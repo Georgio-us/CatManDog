@@ -1,3 +1,5 @@
+import { journalPath, journalRoute, legacyJournalRoute } from './journal-routes.js';
+
 export const storefrontLanguages = ['es', 'ru', 'uk'];
 
 export function storefrontRoute(pathname) {
@@ -15,6 +17,8 @@ export function isStorefrontPage(pathname) {
 export function storefrontHref(href, language) {
   if (!href.startsWith('/') || href.startsWith('//')) return href;
   const [, path, suffix] = href.match(/^([^?#]*)(.*)$/u);
+  const journal = journalRoute(path) ?? legacyJournalRoute(path);
+  if (journal) return journalPath(language, journal.id) + suffix;
   const { pathname } = storefrontRoute(path);
   if (!isStorefrontPage(pathname)) return href;
   const canonicalPath = pathname === '/index.html' ? '/' : pathname;
@@ -22,6 +26,8 @@ export function storefrontHref(href, language) {
 }
 
 export function storefrontLanguage(pathname, hash, preference) {
+  const journal = journalRoute(pathname) ?? legacyJournalRoute(pathname);
+  if (journal) return journal.language;
   const route = storefrontRoute(pathname);
   if (route.language !== 'es' || (!hash.startsWith('#/') && isStorefrontPage(route.pathname))) return route.language;
   return storefrontLanguages.includes(preference) ? preference : 'es';

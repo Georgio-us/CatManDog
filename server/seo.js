@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { articlesEs } from '../journal-content-es.js';
+import { journalArticles, journalCopy, renderJournalArticle, renderJournalList } from '../journal-ui.js';
+import { journalLanguages, journalPath, journalRoute, legacyJournalRoute } from '../journal-routes.js';
 import { products, catalogProducts } from '../data.js';
 import { homeShortcutProducts } from '../home-shortcuts.js';
 import { esProductText } from '../locales/product-es.js';
@@ -19,10 +20,7 @@ import { seoProducts, seoProductForPath } from '../seo-products.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot } from './catalog.js';
 import { merchantGtin } from './merchant-gtin.js';
-import { journalCatalogLinks } from '../journal-catalog-links.js';
 import { es } from '../locales/es.js';
-import { articles } from '../journal-content.js';
-import { articlesUk } from '../journal-content-uk.js';
 import { storefrontHref, storefrontRoute } from '../storefront-language-routes.js';
 import { storefrontPageCopy } from '../storefront-language-copy.js';
 import { languageAlternates, localizedProductCopy, localizedShell, localizedText } from './storefront-language.js';
@@ -78,13 +76,6 @@ export const spanishVariantLabel = label => churuFormatsEs[label] || es[label] |
   .replace(/(\d+)\s*штук/gu, '$1 uds.')
   .replace(/(\d+)\s*шт\.?/gu, '$1 uds.');
 
-const articleLinks = articlesEs.map(article =>
-  `<a class="article-card" href="/revista/${article.id}"><div class="article-meta"><span>${escapeHtml(article.section)}</span><span>${escapeHtml(article.time)}</span></div><h3>${escapeHtml(article.title)}</h3><p>${escapeHtml(article.summary)}</p></a>`).join('');
-const articleImages = {
-  home: 'https://img.catmandog.es/assets/journal-home-v2.webp',
-  play: 'https://img.catmandog.es/assets/journal-play-v2.webp',
-  travel: 'https://img.catmandog.es/assets/journal-travel-v2.webp'
-};
 const categoryLinks = seoCategories.filter(category => category.indexable).map(category =>
   `<a class="article-card" href="${category.path}"><h2>${escapeHtml(category.title)}</h2><p>${escapeHtml(category.intro)}</p></a>`).join('');
 const productDescription = (product, publishedProduct) => publishedProduct.description ||
@@ -107,14 +98,13 @@ const defaultVariantId = (product, rows) => {
   return rows.find(merchantVariant)?.variant_id || preferred;
 };
 
-const journalByLanguage = { es: articlesEs, ru: articles, uk: articlesUk };
 const copyByLanguage = {
   ru: { details: 'О товаре', formats: 'Доступные форматы', catalog: 'Весь каталог',
-    listed: 'Товары', journal: 'Все статьи', sources: 'Источники', available: 'В наличии' },
+    listed: 'Товары', available: 'В наличии' },
   uk: { details: 'Про товар', formats: 'Доступні формати', catalog: 'Увесь каталог',
-    listed: 'Товари', journal: 'Усі статті', sources: 'Джерела', available: 'У наявності' },
+    listed: 'Товари', available: 'У наявності' },
   es: { details: 'Sobre el producto', formats: 'Formatos disponibles', catalog: 'Todo el catálogo',
-    listed: 'Productos disponibles', journal: 'Toda la revista', sources: 'Fuentes', available: 'Disponible' }
+    listed: 'Productos disponibles', available: 'Disponible' }
 };
 const publicProduct = (published, rows) => products.find(item => item.id === published.id) ||
   (rows[0] && { id: published.id, name: rows[0].name, brand: rows[0].brand,
@@ -140,10 +130,7 @@ function localizedLanding(pathname, language, category, pick, ui) {
   const [title, description] = input;
   let links = '';
   let robots;
-  if (pathname === '/revista') {
-    links = journalByLanguage[language].map(article =>
-      `<a class="article-card" href="${storefrontHref('/revista/' + article.id, language)}"><h2>${escapeHtml(article.title)}</h2><p>${escapeHtml(article.summary)}</p></a>`).join('');
-  } else if (pick || category || pathname === '/catalogo') {
+  if (pick || category || pathname === '/catalogo') {
     const picks = pick && new Set(homeShortcutProducts(catalogProducts, pick.pet).map(product => product.id));
     links = localizedListings(seoProducts.filter(item => item.indexable &&
       (picks ? picks.has(item.id) : item.categoryPath === pathname)), language);
@@ -239,25 +226,40 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     robots: 'noindex,follow',
     content: '<div class="page"><h1 class="page-title">Disponible para recogida</h1><p class="lead">Consulta los productos con disponibilidad física para recogida en València</p><p>Cargando disponibilidad actual</p></div>'
   };
-  if (pathname === '/revista') return {
-    title: 'Revista sobre mascotas | CatManDog',
-    description: 'Ideas y consejos para vivir con gatos y perros: hogar, juegos y viajes',
-    content: `<div class="page"><div class="journal-top"><h1>Revista sobre mascotas</h1><p>Ideas para compartir la vida con gatos y perros</p></div><div class="journal-grid">${articleLinks}</div></div>`
+  return null;
+}
+
+function journalPage(requestPath) {
+  const journal = journalRoute(requestPath);
+  if (!journal) return null;
+
+  const { language, id } = journal;
+  const copy = journalCopy(language);
+  const alternates = Object.fromEntries(journalLanguages.map(lang => [lang, origin + journalPath(lang, id)]));
+  alternates['x-default'] = alternates.es;
+  if (!id) return {
+    language, alternates,
+    title: `${copy.title} | CatManDog`,
+    description: copy.description,
+    content: renderJournalList(language)
   };
-  const match = pathname.match(/^\/revista\/([a-z0-9-]+)$/u);
-  const article = match && journalByLanguage[language].find(item => item.id === match[1]);
-  if (!article) return null;
-  const sections = article.sections.map(section =>
-    `<section class="editorial-section"><h2>${escapeHtml(section.title)}</h2>${section.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>`).join('');
-  const sources = article.sources.map(source =>
-    `<li><a href="${escapeHtml(source.url)}" rel="noopener noreferrer">${escapeHtml(source.label)}</a></li>`).join('');
-  const takeaway = `<aside class="editorial-takeaway"><h2>${escapeHtml(article.takeaway.title)}</h2><ul>${article.takeaway.items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></aside>`;
-  const articleImage = articleImages[article.id];
+
+  const article = journalArticles(language).find(item => item.id === id);
+  const url = origin + requestPath;
+  const image = absoluteImage(article.cover.src);
   return {
+    language, alternates, image, type: 'article',
     title: `${article.title} | CatManDog`,
     description: article.summary,
-    image: articleImage, type: 'article',
-    content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(article.section)} · ${escapeHtml(article.time)}</p><h1>${escapeHtml(article.title)}</h1><p class="editorial-deck">${escapeHtml(article.summary)}</p></header>${articleImage ? `<div class="article-photo"><img src="${escapeHtml(articleImage)}" alt="${escapeHtml(article.title)}" width="1200" height="800"></div>` : ''}<div class="editorial-body"><p class="editorial-intro">${escapeHtml(article.intro)}</p>${sections}${takeaway}${journalCatalogLinks(article.id, language, escapeHtml, storefrontHref)}<h2>${ui.sources}</h2><ul>${sources}</ul></div></article><a class="text-link" href="${storefrontHref('/revista', language)}">${ui.journal}</a></div>`
+    content: renderJournalArticle(article, language),
+    articleSchema: {
+      '@context': 'https://schema.org', '@type': 'BlogPosting',
+      mainEntityOfPage: url, url, inLanguage: language,
+      headline: article.title, description: article.summary, image: [image],
+      author: { '@type': 'Organization', name: 'CatManDog', url: origin },
+      publisher: { '@type': 'Organization', name: 'CatManDog', url: origin },
+      ...(article.relatedIds ? { datePublished: '2026-11-28' } : {})
+    }
   };
 }
 
@@ -265,11 +267,15 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const { pathname, language } = storefrontRoute(requestPath);
   const published = seoProductForPath(pathname);
   const rows = db && published ? (await catalogSnapshot(db)).filter(row => row.product_id === published.id) : [];
-  const data = await pageData(pathname, rows, selectedVariantId, language);
+  const journal = journalPage(requestPath);
+  const data = journal ?? await pageData(pathname, rows, selectedVariantId, language);
   // The default home page is served from the same original shell as the client.
   if (!data && pathname !== '/') return null;
-  const canonical = storefrontHref(pathname, language);
-  const alternate = !data?.robots ? languageAlternates(pathname, origin) : '';
+  const canonical = journal ? requestPath : storefrontHref(pathname, language);
+  const alternate = data?.alternates
+    ? Object.entries(data.alternates).map(([lang, url]) =>
+      `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(url)}">`).join('')
+    : !data?.robots ? languageAlternates(pathname, origin) : '';
   const template = localizedShell(await readFile(shell, 'utf8'), language, data?.homeCopy);
   if (!data) return template.replace('</head>', alternate + '</head>');
   let offerMarkup = '';
@@ -296,13 +302,15 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
       data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${price(selected.sale_price_cents)} € · ${copyByLanguage[language].available}</p>`);
     }
   }
+  const articleMarkup = data.articleSchema
+    ? `<script type="application/ld+json">${safeJson(data.articleSchema)}</script>` : '';
   const html = template
     .replace(/<title>[^<]*<\/title>/u, `<title>${escapeHtml(data.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/u,
       `<meta name="description" content="${escapeHtml(data.description)}">`)
     .replace(/<link rel="canonical" href="[^"]*">/u,
       `<link rel="canonical" href="${origin}${canonical}">`)
-    .replace('</head>', `${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${canonical}">${data.image ? `<meta property="og:image" content="${escapeHtml(data.image)}">` : ''}${alternate}${offerMarkup}</head>`);
+    .replace('</head>', `${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${canonical}">${data.image ? `<meta property="og:image" content="${escapeHtml(data.image)}">` : ''}${alternate}${articleMarkup}${offerMarkup}</head>`);
   return data.content ? html.replace(/<main id="app">[\s\S]*?<\/main>/u,
     `<main id="app" data-server-content>${data.content}</main>`) : html;
 }
@@ -312,6 +320,7 @@ export async function serveSeo(req, res, pathname, db = null) {
   if (pathname === '/sitemap.xml') {
     const sitemap = await readFile(sitemapFile, 'utf8');
     const variants = [...sitemap.matchAll(/<loc>https:\/\/catmandog\.es(\/[^<]*)<\/loc>/gu)]
+      .filter(([, path]) => !journalRoute(path))
       .flatMap(([, path]) => ['ru', 'uk'].map(language => {
         const localPath = path.endsWith('-es.html') ? path.replace('-es.html', language === 'ru' ? '.html' : '-uk.html')
           : storefrontHref(path, language);
@@ -325,8 +334,10 @@ export async function serveSeo(req, res, pathname, db = null) {
   }
   const { pathname: basePath, language } = storefrontRoute(pathname);
   const query = new URL(req.url || pathname, origin).search;
-  if (pathname === '/index.html' || pathname === '/ru' || pathname === '/uk') {
-    res.writeHead(301, { Location: storefrontHref('/', language) + query,
+  const legacyJournal = legacyJournalRoute(pathname);
+  if (legacyJournal || pathname === '/index.html' || pathname === '/ru' || pathname === '/uk') {
+    const destination = legacyJournal ? journalPath(legacyJournal.language, legacyJournal.id) : storefrontHref('/', language);
+    res.writeHead(301, { Location: destination + query,
       'Cache-Control': 'public, max-age=3600' });
     res.end();
     return true;

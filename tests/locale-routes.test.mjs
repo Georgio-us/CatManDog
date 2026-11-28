@@ -39,3 +39,16 @@ for (const language of ['ru', 'uk', 'es']) {
     }
   });
 }
+
+
+for (const [lang, path] of [['es', '/revista/play'], ['ru', '/ru/zhurnal/igry-s-pitomtsem'], ['uk', '/uk/zhurnal/ihry-z-ulublentsem']]) {
+  globalThis.localStorage = { getItem: () => lang === 'ru' ? 'uk' : 'ru' };
+  globalThis.location = { pathname: path, search: '', hash: '', assign: value => { globalThis.switchDestination = value; } };
+  const current = await import(`../locale.js?journal-language-${lang}`);
+  test(`journal URL selects ${lang} regardless of saved language`, () => {
+    assert.equal(current.locale(), lang);
+    globalThis.location.pathname = path;
+    current.setLocale('es');
+    assert.equal(globalThis.switchDestination, '/revista/play');
+  });
+}

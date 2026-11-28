@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url><loc>https://catmandog.es/</loc></url>
   <url><loc>https://catmandog.es/catalogo</loc></url>
   <url><loc>https://catmandog.es/selecciones/gatos</loc></url>
@@ -314,10 +314,186 @@
   <url><loc>https://catmandog.es/producto/cats-atelier-co-w-f60</loc></url>
   <url><loc>https://catmandog.es/producto/cats-atelier-co-w-f75</loc></url>
   <url><loc>https://catmandog.es/producto/cats-atelier-sh-m-a95</loc></url>
-  <url><loc>https://catmandog.es/revista</loc></url>
-  <url><loc>https://catmandog.es/revista/home</loc></url>
-  <url><loc>https://catmandog.es/revista/play</loc></url>
-  <url><loc>https://catmandog.es/revista/travel</loc></url>
+  <url><loc>https://catmandog.es/revista</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista"/>
+  </url>
+  <url><loc>https://catmandog.es/revista/home</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/home"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/dom-dlya-pitomtsa"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/dim-dlia-ulublentsia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/home"/>
+  </url>
+  <url><loc>https://catmandog.es/revista/play</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/play"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/igry-s-pitomtsem"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/ihry-z-ulublentsem"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/play"/>
+  </url>
+  <url><loc>https://catmandog.es/revista/travel</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/travel"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/puteshestvie-s-pitomtsem"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/podorozh-z-ulublentsem"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/travel"/>
+  </url>
+  <url><loc>https://catmandog.es/revista/comida-para-gato-esfinge</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/comida-para-gato-esfinge"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/korm-dlya-sfinksa"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/korm-dlia-sfinksa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/comida-para-gato-esfinge"/>
+  </url>
+  <url><loc>https://catmandog.es/revista/esterilizacion-gatos</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/esterilizacion-gatos"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/sterilizatsiya-i-kastratsiya-koshek"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/sterylizatsiia-ta-kastratsiia-kotiv"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/esterilizacion-gatos"/>
+  </url>
+  <url><loc>https://catmandog.es/revista/como-elegir-comida-para-gatos</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/como-elegir-comida-para-gatos"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/kak-vybrat-korm-dlya-koshki"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/iak-obraty-korm-dlia-kishky"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/como-elegir-comida-para-gatos"/>
+  </url>
+  <url><loc>https://catmandog.es/revista/por-que-mi-gato-bebe-poca-agua</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/por-que-mi-gato-bebe-poca-agua"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/pochemu-koshka-malo-pyot"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/chomu-kishka-malo-pie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/por-que-mi-gato-bebe-poca-agua"/>
+  </url>
+  <url><loc>https://catmandog.es/revista/pulgas-garrapatas-gatos-perros</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/pulgas-garrapatas-gatos-perros"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/blohi-i-kleshchi-u-koshek-i-sobak"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/blokhy-i-klishchi-u-kotiv-ta-sobak"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/pulgas-garrapatas-gatos-perros"/>
+  </url>
+  <url><loc>https://catmandog.es/revista/como-elegir-arnes-para-perros</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/como-elegir-arnes-para-perros"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/kak-vybrat-shleyku-dlya-sobaki"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/iak-obraty-shleiu-dlia-sobaky"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/como-elegir-arnes-para-perros"/>
+  </url>
+  <url><loc>https://catmandog.es/ru/zhurnal</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista"/>
+  </url>
+  <url><loc>https://catmandog.es/ru/zhurnal/dom-dlya-pitomtsa</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/home"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/dom-dlya-pitomtsa"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/dim-dlia-ulublentsia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/home"/>
+  </url>
+  <url><loc>https://catmandog.es/ru/zhurnal/igry-s-pitomtsem</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/play"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/igry-s-pitomtsem"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/ihry-z-ulublentsem"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/play"/>
+  </url>
+  <url><loc>https://catmandog.es/ru/zhurnal/puteshestvie-s-pitomtsem</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/travel"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/puteshestvie-s-pitomtsem"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/podorozh-z-ulublentsem"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/travel"/>
+  </url>
+  <url><loc>https://catmandog.es/ru/zhurnal/korm-dlya-sfinksa</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/comida-para-gato-esfinge"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/korm-dlya-sfinksa"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/korm-dlia-sfinksa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/comida-para-gato-esfinge"/>
+  </url>
+  <url><loc>https://catmandog.es/ru/zhurnal/sterilizatsiya-i-kastratsiya-koshek</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/esterilizacion-gatos"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/sterilizatsiya-i-kastratsiya-koshek"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/sterylizatsiia-ta-kastratsiia-kotiv"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/esterilizacion-gatos"/>
+  </url>
+  <url><loc>https://catmandog.es/ru/zhurnal/kak-vybrat-korm-dlya-koshki</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/como-elegir-comida-para-gatos"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/kak-vybrat-korm-dlya-koshki"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/iak-obraty-korm-dlia-kishky"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/como-elegir-comida-para-gatos"/>
+  </url>
+  <url><loc>https://catmandog.es/ru/zhurnal/pochemu-koshka-malo-pyot</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/por-que-mi-gato-bebe-poca-agua"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/pochemu-koshka-malo-pyot"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/chomu-kishka-malo-pie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/por-que-mi-gato-bebe-poca-agua"/>
+  </url>
+  <url><loc>https://catmandog.es/ru/zhurnal/blohi-i-kleshchi-u-koshek-i-sobak</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/pulgas-garrapatas-gatos-perros"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/blohi-i-kleshchi-u-koshek-i-sobak"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/blokhy-i-klishchi-u-kotiv-ta-sobak"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/pulgas-garrapatas-gatos-perros"/>
+  </url>
+  <url><loc>https://catmandog.es/ru/zhurnal/kak-vybrat-shleyku-dlya-sobaki</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/como-elegir-arnes-para-perros"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/kak-vybrat-shleyku-dlya-sobaki"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/iak-obraty-shleiu-dlia-sobaky"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/como-elegir-arnes-para-perros"/>
+  </url>
+  <url><loc>https://catmandog.es/uk/zhurnal</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista"/>
+  </url>
+  <url><loc>https://catmandog.es/uk/zhurnal/dim-dlia-ulublentsia</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/home"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/dom-dlya-pitomtsa"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/dim-dlia-ulublentsia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/home"/>
+  </url>
+  <url><loc>https://catmandog.es/uk/zhurnal/ihry-z-ulublentsem</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/play"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/igry-s-pitomtsem"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/ihry-z-ulublentsem"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/play"/>
+  </url>
+  <url><loc>https://catmandog.es/uk/zhurnal/podorozh-z-ulublentsem</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/travel"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/puteshestvie-s-pitomtsem"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/podorozh-z-ulublentsem"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/travel"/>
+  </url>
+  <url><loc>https://catmandog.es/uk/zhurnal/korm-dlia-sfinksa</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/comida-para-gato-esfinge"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/korm-dlya-sfinksa"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/korm-dlia-sfinksa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/comida-para-gato-esfinge"/>
+  </url>
+  <url><loc>https://catmandog.es/uk/zhurnal/sterylizatsiia-ta-kastratsiia-kotiv</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/esterilizacion-gatos"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/sterilizatsiya-i-kastratsiya-koshek"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/sterylizatsiia-ta-kastratsiia-kotiv"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/esterilizacion-gatos"/>
+  </url>
+  <url><loc>https://catmandog.es/uk/zhurnal/iak-obraty-korm-dlia-kishky</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/como-elegir-comida-para-gatos"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/kak-vybrat-korm-dlya-koshki"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/iak-obraty-korm-dlia-kishky"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/como-elegir-comida-para-gatos"/>
+  </url>
+  <url><loc>https://catmandog.es/uk/zhurnal/chomu-kishka-malo-pie</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/por-que-mi-gato-bebe-poca-agua"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/pochemu-koshka-malo-pyot"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/chomu-kishka-malo-pie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/por-que-mi-gato-bebe-poca-agua"/>
+  </url>
+  <url><loc>https://catmandog.es/uk/zhurnal/blokhy-i-klishchi-u-kotiv-ta-sobak</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/pulgas-garrapatas-gatos-perros"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/blohi-i-kleshchi-u-koshek-i-sobak"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/blokhy-i-klishchi-u-kotiv-ta-sobak"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/pulgas-garrapatas-gatos-perros"/>
+  </url>
+  <url><loc>https://catmandog.es/uk/zhurnal/iak-obraty-shleiu-dlia-sobaky</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/como-elegir-arnes-para-perros"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/kak-vybrat-shleyku-dlya-sobaki"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/iak-obraty-shleiu-dlia-sobaky"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/como-elegir-arnes-para-perros"/>
+  </url>
   <url><loc>https://catmandog.es/legal-es.html</loc></url>
   <url><loc>https://catmandog.es/purchase-terms-es.html</loc></url>
   <url><loc>https://catmandog.es/privacy-es.html</loc></url>

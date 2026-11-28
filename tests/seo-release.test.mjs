@@ -1,3 +1,6 @@
+import { storefrontHref } from '../storefront-language-routes.js';
+import { journalIds, journalLanguages, journalPath } from '../journal-routes.js';
+import { journalArticles } from '../journal-ui.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -47,15 +50,14 @@ test('the initial storefront shell and legal language groups advertise the corre
   }
 });
 
-test('the sitemap contains only released public pages with Spanish editorial content', async () => {
+test('the sitemap contains released public pages and every localized journal route', async () => {
   const sitemap = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(match => match[1]);
   assert.deepEqual(urls, ['https://catmandog.es/', 'https://catmandog.es/catalogo',
     ...seoPicks.map(pick => `https://catmandog.es${pick.path}`),
     ...seoCategories.filter(category => category.indexable).map(category => `https://catmandog.es${category.path}`),
     ...seoProducts.filter(product => product.indexable).map(product => `https://catmandog.es${product.path}`),
-    'https://catmandog.es/revista',
-    ...articlesEs.map(article => `https://catmandog.es/revista/${article.id}`),
+    ...journalLanguages.flatMap(lang => [null, ...journalIds].map(id => `https://catmandog.es${journalPath(lang, id)}`)),
     'https://catmandog.es/legal-es.html', 'https://catmandog.es/purchase-terms-es.html',
     'https://catmandog.es/privacy-es.html']);
   assert.equal(urls.some(url => /\/admin|#/u.test(url)), false);
@@ -71,6 +73,50 @@ test('the sitemap contains only released public pages with Spanish editorial con
     assert.ok(relatedLinks.length, article.id);
     for (const [, path] of relatedLinks) assert.equal(seoProductForPath(path)?.indexable, true, path);
     assert.doesNotMatch(html, /<meta name="robots" content="noindex/u);
+  }
+});
+
+test('every journal locale has an indexable canonical, full copy and reciprocal alternates', async () => {
+  const origin = 'https://catmandog.es';
+  const sitemap = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
+  const seen = new Set();
+  for (const lang of journalLanguages) {
+    const articles = journalArticles(lang);
+    assert.equal(articles.length, journalIds.length);
+    for (const id of [null, ...journalIds]) {
+      const path = journalPath(lang, id);
+      const html = await seoDocument(path);
+      assert.ok(html, path);
+      assert.match(html, new RegExp(`<html lang="${lang}"`, 'u'));
+      assert.ok(html.includes(`rel="canonical" href="${origin}${path}"`), path);
+      assert.doesNotMatch(html, /<meta name="robots" content="noindex/u);
+      assert.equal((html.match(/<h1(?:\s|>)/gu) ?? []).length, 1, path);
+      const row = sitemap.split('<url>').find(entry => entry.startsWith(`<loc>${origin}${path}</loc>`));
+      assert.ok(row, path);
+      const alternatives = Object.fromEntries(journalLanguages.map(locale => [locale, journalPath(locale, id)]));
+      alternatives['x-default'] = alternatives.es;
+      for (const [locale, alternate] of Object.entries(alternatives)) {
+        const link = `hreflang="${locale}" href="${origin}${alternate}"`;
+        assert.ok(html.includes(link), path);
+        assert.ok(row.includes(link), path);
+      }
+      const title = html.match(/<title>(.*?)<\/title>/u)?.[1];
+      assert.ok(title && !seen.has(title), path);
+      seen.add(title);
+      if (!id) {
+        assert.equal((html.match(/class="article-card"/gu) ?? []).length, articles.length);
+        continue;
+      }
+      const article = articles.find(item => item.id === id);
+      const data = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/u)[1]);
+      assert.equal(data['@type'], 'BlogPosting');
+      assert.equal(data.inLanguage, lang);
+      assert.equal(data.headline, article.title);
+      assert.equal(data.url, origin + path);
+      assert.ok(data.image[0].startsWith('https://'), path);
+      assert.ok(article.sections.every(section => html.includes(`id="${section.id}"`)), path);
+      if (lang === 'ru' && id === 'flea-tick-valencia') assert.match(html, /801 слово/u);
+    }
   }
 });
 
@@ -92,7 +138,7 @@ test('cat and dog selections have crawlable Spanish pages and distinct canonical
 
 test('the public languages have reciprocal canonical pages and stay out of held releases', async () => {
   const pages = ['/', '/catalogo', '/catalogo/gatos/premios', '/selecciones/perros',
-    '/revista', '/revista/travel', '/producto/churu-kuritsa'];
+    '/producto/churu-kuritsa'];
   for (const path of pages) {
     const variants = { es: path, ru: '/ru' + path, uk: '/uk' + path, 'x-default': path };
     for (const language of ['es', 'ru', 'uk']) {
@@ -118,7 +164,9 @@ test('the public languages have reciprocal canonical pages and stay out of held 
   const spanish = urls.filter(url => !/\/(ru|uk)\//u.test(new URL(url).pathname) && !url.endsWith('.html'));
   assert.equal(new Set(urls).size, urls.length);
   for (const url of spanish) {
-    for (const prefix of ['/ru', '/uk']) assert.ok(urls.includes('https://catmandog.es' + prefix + new URL(url).pathname));
+    for (const language of ['ru', 'uk']) {
+      assert.ok(urls.includes('https://catmandog.es' + storefrontHref(new URL(url).pathname, language)), url);
+    }
   }
   for (const name of ['legal', 'privacy', 'purchase-terms']) {
     for (const suffix of ['', '-es', '-uk']) assert.ok(urls.includes(`https://catmandog.es/${name}${suffix}.html`));
@@ -352,5 +400,22 @@ test('catalog landing and the released category are indexable', async () => {
     else assert.match(html, /<meta name="robots" content="noindex,follow">/u);
     assert.ok(html.includes(`<h1 class="page-title">${category.title}</h1>`));
     assert.equal(sitemap.includes(category.path), Boolean(category.indexable));
+  }
+});
+
+
+test('previous localized journal links redirect permanently and preserve the query', async () => {
+  for (const [path, target] of [
+    ['/ru/revista', '/ru/zhurnal'],
+    ['/uk/revista/play', '/uk/zhurnal/ihry-z-ulublentsem']
+  ]) {
+    const response = {
+      writeHead(status, headers) {
+        assert.equal(status, 301);
+        assert.equal(headers.Location, target + '?utm_source=journal');
+      },
+      end() {}
+    };
+    assert.equal(await serveSeo({ method: 'GET', url: path + '?utm_source=journal' }, response, path), true);
   }
 });

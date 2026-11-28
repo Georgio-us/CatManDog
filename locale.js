@@ -1,3 +1,4 @@
+import { journalPath, journalRoute, legacyJournalId } from './journal-routes.js';
 import { es, esPatterns } from './locales/es.js?v=all-spain-final-20261128';
 import { esProductText } from './locales/product-es.js?v=litter-photos-20261121';
 import { esDetails } from './locales/details-es.js?v=open-seo-audit-20261125';
@@ -23,7 +24,8 @@ import { couponEs, couponUk } from './locales/coupon.js?v=all-spain-final-202611
 
 const storageKey = 'catmandog-language';
 const saved = (() => { try { return localStorage.getItem(storageKey); } catch { return null; } })();
-const language = storefrontLanguage(globalThis.location?.pathname || '', globalThis.location?.hash || '', saved);
+const currentJournal = journalRoute(globalThis.location?.pathname);
+const language = currentJournal?.language ?? storefrontLanguage(globalThis.location?.pathname || '', globalThis.location?.hash || '', saved);
 const translatedNodes = new WeakMap();
 const translatedAttributes = new WeakMap();
 const attributes = ['aria-label', 'title', 'placeholder', 'alt'];
@@ -67,12 +69,19 @@ export function setLocale(value) {
   if (!storefrontLanguages.includes(value)) return;
   try { localStorage.setItem(storageKey, value); } catch { /* Private browsing */ }
 
+  const journal = journalRoute(location.pathname) ?? legacyJournalId(location.hash);
+  if (journal) {
+    const query = new URLSearchParams(location.search);
+    for (const [key, parameter] of new URLSearchParams(journal.search)) query.set(key, parameter);
+    location.assign(journalPath(value, journal.id) + (query.size ? `?${query}` : ''));
+    return;
+  }
+
   const { pathname } = storefrontRoute(location.pathname);
-  const hash = (location.hash || '').match(/^#\/(catalog|picks\/(cat|dog)|journal(?:\/[a-z0-9-]+)?)(\?.*)?$/u);
+  const hash = (location.hash || '').match(/^#\/(catalog|picks\/(cat|dog))(\?.*)?$/u);
   if (hash) {
     const path = hash[1] === 'catalog' ? '/catalogo'
-      : hash[2] ? (hash[2] === 'cat' ? '/selecciones/gatos' : '/selecciones/perros')
-      : hash[1].replace(/^journal/u, '/revista');
+      : hash[2] === 'cat' ? '/selecciones/gatos' : '/selecciones/perros';
     const query = new URLSearchParams(location.search);
     for (const [key, parameter] of new URLSearchParams(hash[3])) query.set(key, parameter);
     location.assign(storefrontHref(path + (query.size ? `?${query}` : ''), value));
@@ -196,9 +205,12 @@ function translateTree(root) {
 }
 
 export function installLocale() {
+  if (currentJournal) {
+    try { localStorage.setItem(storageKey, language); } catch { /* Private browsing */ }
+  }
   restoreSeoShell();
   document.documentElement.lang = language;
-  if (language !== 'ru') {
+  if (language !== 'ru' && !currentJournal) {
     const description = document.querySelector('meta[name="description"]');
     if (description) description.content = translate(description.content);
   }
