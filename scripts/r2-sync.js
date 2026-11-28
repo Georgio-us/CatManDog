@@ -1,12 +1,30 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { readdir, stat } from 'node:fs/promises';
+import { readdir, realpath, stat } from 'node:fs/promises';
 import { resolve, relative, sep, extname } from 'node:path';
+import { parseArgs } from 'node:util';
 import { S3Client, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 
-const root = resolve('assets');
-const apply = process.argv.includes('--apply');
-const verify = process.argv.includes('--verify');
+const { values: { apply, verify, prefix } } = parseArgs({
+  options: {
+    apply: { type: 'boolean' },
+    verify: { type: 'boolean' },
+    prefix: { type: 'string' }
+  }
+});
+if (apply && verify) {
+  console.error('Use either --apply or --verify');
+  process.exit(1);
+}
+
+const root = await realpath('assets');
+const directory = prefix === undefined ? root : resolve(root, prefix);
+if (prefix !== undefined && (!directory.startsWith(root + sep) ||
+    await realpath(directory).catch(() => null) !== directory ||
+    !(await stat(directory)).isDirectory())) {
+  console.error('--prefix must be a directory inside assets/');
+  process.exit(1);
+}
 const required = ['R2_ACCOUNT_ID','R2_BUCKET','R2_ACCESS_KEY_ID','R2_SECRET_ACCESS_KEY'];
 if ((apply || verify) && required.some(key => !process.env[key])) {
   console.error(`Missing environment variables: ${required.filter(key => !process.env[key]).join(', ')}`);
@@ -38,24 +56,28 @@ async function sha256(path) {
 
 let count = 0, bytes = 0, uploaded = 0, missing = 0, failed = 0;
 const localFiles = [];
-for await (const file of files(root)) localFiles.push(file);
+for await (const file of files(directory)) localFiles.push(file);
 
 async function syncFile(file) {
   const info = await stat(file);
   const key = `assets/${relative(root, file).split(sep).join('/')}`;
   count += 1; bytes += info.size;
-  if (!client) return;
+  if (!client) {
+    if (prefix !== undefined) console.log(`${key} ${info.size} bytes`);
+    return;
+  }
   const digest = await sha256(file);
+  const contentType = types[extname(file).toLowerCase()] || 'application/octet-stream';
   let remote = null;
   try { remote = await client.send(new HeadObjectCommand({ Bucket: process.env.R2_BUCKET, Key: key })); }
   catch (error) { if (error.$metadata?.httpStatusCode !== 404 && error.name !== 'NotFound') throw error; }
   if (remote?.ContentLength === info.size && remote.Metadata?.sha256 === digest &&
-      remote.CacheControl === cacheControl) return;
+      remote.CacheControl === cacheControl && remote.ContentType === contentType) return;
   if (verify) { missing += 1; console.log(`Missing or changed: ${key}`); return; }
   try {
     await client.send(new PutObjectCommand({ Bucket: process.env.R2_BUCKET, Key: key,
       Body: createReadStream(file), ContentLength: info.size,
-      ContentType: types[extname(file).toLowerCase()] || 'application/octet-stream',
+      ContentType: contentType,
       CacheControl: cacheControl, Metadata: { sha256: digest } }));
     uploaded += 1;
     if (uploaded % 25 === 0) console.log(`Uploaded ${uploaded} files`);
@@ -67,6 +89,6 @@ async function worker() {
   while (nextFile < localFiles.length) await syncFile(localFiles[nextFile++]);
 }
 await Promise.all(Array.from({ length: Math.min(8, localFiles.length) }, worker));
-console.log(JSON.stringify({ count, megabytes: Math.round(bytes / 1048576), uploaded, missing, failed,
+console.log(JSON.stringify({ count, bytes, megabytes: Math.round(bytes / 1048576), uploaded, missing, failed,
   mode: apply ? 'upload' : verify ? 'verify' : 'dry-run' }));
 if (missing || failed) process.exitCode = 1;
