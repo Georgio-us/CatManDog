@@ -1723,6 +1723,8 @@ button:hover:not(:disabled) {
   align-items: center;
 }
 
+[data-app-deep-link] [data-home-initial] { display: none; }
+
 .hero:has(.hero-search .search-suggestions:not([hidden])) { z-index: 2; }
 
 .hero > picture,
