@@ -130,3 +130,13 @@ test('Russian link normalization keeps scanning after ordinary text and leaves e
   assert.equal(cart.getAttribute('href'), '/ru/#/cart');
   assert.equal(alternate.getAttribute('href'), '/revista/travel');
 });
+
+
+test('explicit language change replaces the language in a payment return URL', async () => {
+  let url;
+  globalThis.location = { pathname: '/ru/', hash: '#/checkout/payment-error', search: '?lang=ru',
+    assign: value => { url = value; } };
+  const current = await import('../locale.js?switch-return-language');
+  current.setLocale('es');
+  assert.equal(url, '/?lang=es#/checkout/payment-error');
+});

@@ -204,8 +204,11 @@ const checkout = createCheckoutUI({
     const parent = products.find(product => product.id === (item.productId || item.id));
     const sku = cartSku(item, products);
     const offer = parent?.gift ? giftOffer(parent, item.giftConfig) : null;
-    return { productId: parent?.id, variantId: item.variantId, name: sku?.name || parent?.name || '',
-      variant: offer?.label || item.variantLabel || item.size, image: offer?.image || sku?.image || parent?.image,
+    const copy = parent?.localized?.[locale()];
+    const image = offer?.image || sku?.image || parent?.image;
+    return { productId: parent?.id, variantId: item.variantId, name: copy?.name || sku?.name || parent?.name || '',
+      variant: offer?.label || (item.configuration && copy?.cartLabel) || item.variantLabel || item.size,
+      image: copy?.name && image && typeof image === 'object' ? { ...image, alt: copy.name } : image,
       qty: item.qty, price: cartUnitPrice(item), fulfillment: fulfillmentState(sku),
       serverSourcingAvailability: sku?.serverSourcingAvailability,
       serverAvailabilityStatus: sku?.serverAvailabilityStatus, configuration:item.configuration || null };

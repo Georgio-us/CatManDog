@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { basketGroups, renderLiveBasket } from '../live-basket-ui.js';
+import { giftBoxProducts } from '../gift-box-products.js';
 
 const product = {
   id: 'food', name: 'Корм для кошек', variants: [
@@ -83,4 +84,21 @@ test('basket does not describe a fixed displayed price as merely indicative', ()
     cart:[{ id:'food', productId:'food', variantId:'food-small', qty:1 }], grouping:'together' });
   assert.match(html, /id="checkout"[^>]*disabled/);
   assert.doesNotMatch(html, /оплата откроется после подтверждения цен/);
+});
+
+
+test('configured gift boxes show the active language even with legacy Spanish cart labels', () => {
+  for (const gift of giftBoxProducts) {
+    const item = { productId: gift.id, variantId: gift.id, qty: 1,
+      size: gift.localized.es.cartLabel, configuration: {} };
+    for (const language of ['es', 'ru', 'uk']) {
+      const html = renderLiveBasket({ ...helpers, products: [gift], cart: [item], language });
+      assert.ok(html.includes(gift.localized[language].name), language);
+      assert.ok(html.includes(gift.localized[language].cartLabel), language);
+      if (language !== 'es') {
+        assert.ok(!html.includes(gift.localized.es.name));
+        assert.ok(!html.includes(gift.localized.es.cartLabel));
+      }
+    }
+  }
 });

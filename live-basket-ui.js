@@ -53,10 +53,15 @@ export function renderLiveBasket({ cart, products, promo, grouping, language = '
   const promoStatus = promo ? `<p class="rc-flow-promo-status" role="status"><strong data-no-translate>${escape(promo.code)}</strong><span>${promo.freeShipping ? 'Скидка 10% на товары и бесплатная доставка применены' : 'Промокод принят - скидка 10% будет учтена при оформлении подходящего заказа'}</span></p>` : '';
   if (!entries.length) return `<div class="page rc-flow-page live-order-page"><a class="rc-flow-back" href="${escape(continueHref)}">${icon('arrow')} В каталог</a>${progress}<div class="rc-flow-heading"><h1>Ваша корзина</h1><p>Пока здесь пусто</p>${promoStatus}</div><a class="button" href="${escape(continueHref)}">За покупками ${icon('arrow')}</a></div>`;
 
-  const itemName = entry => escape(entry.product?.name || entry.sku?.name || 'Товар');
-  const itemLabel = entry => escape(entry.item.configuration ? entry.item.size :
+  const itemName = entry => escape(entry.product?.localized?.[language]?.name ||
+    entry.product?.name || entry.sku?.name || 'Товар');
+  const itemLabel = entry => escape(entry.item.configuration ? entry.product?.localized?.[language]?.cartLabel || entry.item.size :
     entry.sku?.label || entry.item.variantLabel || entry.item.size || 'Вариант не выбран');
-  const itemImage = entry => imageBlock(entry.sku?.image || entry.product?.image);
+  const itemImage = entry => {
+    const image = entry.sku?.image || entry.product?.image;
+    const alt = entry.product?.localized?.[language]?.name;
+    return imageBlock(alt && image && typeof image === 'object' ? { ...image, alt } : image);
+  };
   const row = entry => `<div class="rc-flow-basket-item">${itemImage(entry)}<div><a href="${escape(productHref(entry.product?.id || ''))}"><strong>${itemName(entry)}</strong></a><span>${itemLabel(entry)}</span><small>${label(entry.state)}</small><div class="rc-flow-quantity" aria-label="Количество"><button type="button" data-cart-qty="${entry.index}" data-delta="-1" aria-label="Уменьшить количество">${icon('minus')}</button><span>${entry.item.qty}</span><button type="button" data-cart-qty="${entry.index}" data-delta="1" aria-label="Увеличить количество">${icon('plus')}</button></div><button class="rc-flow-remove" type="button" data-remove="${entry.index}">Удалить</button></div><strong>${entry.price === null ? 'Цена уточняется' : money(entry.price * entry.item.qty)}</strong></div>`;
   const summaryItem = entry => `<div class="rc-flow-summary-item">${itemImage(entry)}<div><strong>${itemName(entry)}</strong><small>${itemLabel(entry)} · ${entry.item.qty} × ${entry.price === null ? 'цена уточняется' : money(entry.price)}</small></div><strong>${entry.price === null ? '' : money(entry.price * entry.item.qty)}</strong></div>`;
   const discountLine = totals => totals.discount ? `<div class="rc-flow-total-line"><span>Скидка</span><strong>-${money(totals.discount)}</strong></div>` : '';
