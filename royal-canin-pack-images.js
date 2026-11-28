@@ -135,9 +135,14 @@ const packImageBase = 'https://img.catmandog.es/assets/royal-canin-packs-2026-11
 
 export const royalCaninOriginalPackImageUrl = sku => `${packImageBase}/${sku}-studio-v1.webp`;
 
-const reviewedSterilisedPackImages = new Map([
-  'rc-sterilised-400g', 'rc-sterilised-2000g', 'rc-sterilised-4000g'
-].map(sku => [sku, ['rc-sterilised', royalCaninOriginalPackImageUrl(sku), `${packImageBase}/${sku}-studio-photo-v2.webp`]]));
+const reviewedPackImages = (productId, weights) => new Map(weights.map(weight => {
+  const sku = `${productId}-${weight}`;
+  return [sku, [productId, royalCaninOriginalPackImageUrl(sku), `${packImageBase}/${sku}-studio-photo-v2.webp`]];
+}));
+
+const reviewedSterilisedPackImages = reviewedPackImages('rc-sterilised', ['400g', '2000g', '4000g']);
+const reviewedKittenPackImages = reviewedPackImages('rc-kitten-regular', ['400g', '2000g', '4000g']);
+const reviewedMotherBabycatPackImages = reviewedPackImages('rc-mother-babycat', ['400g', '2000g', '4000g']);
 
 export const royalCaninPackImageBatches = [
   ['royal_canin_verified_pack_images_2026_11_28', initialPackImages],
@@ -145,7 +150,9 @@ export const royalCaninPackImageBatches = [
   ['royal_canin_exact_source_pack_images_2026_11_28', exactSourcePackImages],
   ['royal_canin_remaining_verified_pack_images_2026_11_28', remainingVerifiedPackImages],
   ['royal_canin_labrador_adult5_pack_image_2026_11_28', labradorAdult5PackImages],
-  ['royal_canin_sterilised_photo_review_2026_11_28', reviewedSterilisedPackImages]
+  ['royal_canin_sterilised_photo_review_2026_11_28', reviewedSterilisedPackImages],
+  ['royal_canin_kitten_photo_review_2026_11_28', reviewedKittenPackImages],
+  ['royal_canin_mother_babycat_photo_review_2026_11_28', reviewedMotherBabycatPackImages]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
