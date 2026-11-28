@@ -17,9 +17,10 @@ import { customerFacts, orderedVariants } from '../product-content.js';
 import { seoCategories, seoCategoryForPath } from '../seo-categories.js';
 import { seoProducts, seoProductForPath } from '../seo-products.js';
 import { seoPickForPath } from '../seo-picks.js';
-import { shellTranslations } from '../shell-translations.js';
 import { catalogSnapshot } from './catalog.js';
 import { merchantGtin } from './merchant-gtin.js';
+import { journalCatalogLinks } from '../journal-catalog-links.js';
+import { es } from '../locales/es.js';
 
 const origin = 'https://catmandog.es';
 const shell = new URL('../index.html', import.meta.url);
@@ -33,6 +34,11 @@ const safeJson = value => JSON.stringify(value).replace(/</gu, '\\u003c');
 const merchantVariant = row => (row?.pickup_available || row?.product_id?.startsWith('cmd-gift-box-')) &&
   row?.orderable && row?.price_accepted &&
   Number.isInteger(row.sale_price_cents) && row.sale_price_cents > 0;
+const retailGtin = (product, variantId) => {
+  if (product.giftBoxType) return '';
+  const variant = product.variants?.find(item => item.id === variantId);
+  return merchantGtin(variantId, (variant || (product.id === variantId ? product : null))?.ean);
+};
 const productImage = (product, row) => row?.variant_image_path || row?.image_path ||
   product?.image?.src || (typeof product?.image === 'string' ? product.image : '');
 const absoluteImage = image => {
@@ -44,7 +50,7 @@ const absoluteImage = image => {
 };
 const price = cents => (cents / 100).toFixed(2);
 const variantUrl = (path, id) => `${origin}${path}?variant=${encodeURIComponent(id)}`;
-export const spanishVariantLabel = label => churuFormatsEs[label] || String(label || '')
+export const spanishVariantLabel = label => churuFormatsEs[label] || es[label] || String(label || '')
   .replace(/Зелёный чай/giu, 'Té verde')
   .replace(/Для небольших животных/giu, 'Para animales pequeños')
   .replace(/Размер\s+([A-Z0-9]+)/giu, 'Talla $1')
@@ -73,13 +79,6 @@ const articleImages = {
   play: 'https://img.catmandog.es/assets/journal-play-v2.webp',
   travel: 'https://img.catmandog.es/assets/journal-travel-v2.webp'
 };
-function spanishShell(template) {
-  return Object.entries(shellTranslations).sort((a, b) => b[0].length - a[0].length)
-    .reduce((html, [from, to]) => html.replaceAll(from, to), template)
-    .replaceAll('href="/legal.html"', 'href="/legal-es.html"')
-    .replaceAll('href="/purchase-terms.html"', 'href="/purchase-terms-es.html"')
-    .replaceAll('href="/privacy.html"', 'href="/privacy-es.html"');
-}
 const categoryLinks = seoCategories.filter(category => category.indexable).map(category =>
   `<a class="article-card" href="${category.path}"><h2>${escapeHtml(category.title)}</h2><p>${escapeHtml(category.intro)}</p></a>`).join('');
 const productDescription = (product, publishedProduct) => publishedProduct.description ||
@@ -186,7 +185,7 @@ async function pageData(pathname, rows = [], selectedVariantId = null) {
     title: `${article.title} | CatManDog`,
     description: article.summary,
     image: articleImage, type: 'article',
-    content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(article.section)} · ${escapeHtml(article.time)}</p><h1>${escapeHtml(article.title)}</h1><p class="editorial-deck">${escapeHtml(article.summary)}</p></header>${articleImage ? `<div class="article-photo"><img src="${escapeHtml(articleImage)}" alt="${escapeHtml(article.title)}" width="1200" height="800"></div>` : ''}<div class="editorial-body"><p class="editorial-intro">${escapeHtml(article.intro)}</p>${sections}${takeaway}<h2>Fuentes</h2><ul>${sources}</ul></div></article><a class="text-link" href="/revista">Toda la revista</a></div>`
+    content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(article.section)} · ${escapeHtml(article.time)}</p><h1>${escapeHtml(article.title)}</h1><p class="editorial-deck">${escapeHtml(article.summary)}</p></header>${articleImage ? `<div class="article-photo"><img src="${escapeHtml(articleImage)}" alt="${escapeHtml(article.title)}" width="1200" height="800"></div>` : ''}<div class="editorial-body"><p class="editorial-intro">${escapeHtml(article.intro)}</p>${sections}${takeaway}${journalCatalogLinks(article.id, 'es', escapeHtml)}<h2>Fuentes</h2><ul>${sources}</ul></div></article><a class="text-link" href="/revista">Toda la revista</a></div>`
   };
 }
 
@@ -204,11 +203,13 @@ export async function seoDocument(pathname, db = null, selectedVariantId = null)
     const selected = rows.find(row => row.variant_id === (selectedVariantId || defaultId));
     if (merchantVariant(selected)) {
       const image = absoluteImage(productImage(product, selected));
+      const gtin = retailGtin(product, selected.variant_id);
       const jsonLd = {
         '@context': 'https://schema.org', '@type': 'Product',
         name: published.name || productName(product), description: productDescription(product, published),
         ...(image ? { image: [image] } : {}),
         sku: selected.variant_id,
+        ...(gtin ? { [`gtin${gtin.length}`]: gtin } : {}),
         ...(product.brand ? { brand: { '@type': 'Brand', name: product.brand } } : {}),
         offers: { '@type': 'Offer', url: variantUrl(pathname, selected.variant_id),
           priceCurrency: 'EUR', price: price(selected.sale_price_cents),
@@ -218,7 +219,7 @@ export async function seoDocument(pathname, db = null, selectedVariantId = null)
       data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(spanishVariantLabel(selected.label))} - ${price(selected.sale_price_cents)} € · Disponible</p>`);
     }
   }
-  const template = spanishShell(await readFile(shell, 'utf8'));
+  const template = await readFile(shell, 'utf8');
   return template
     .replace(/<title>[^<]*<\/title>/u, `<title>${escapeHtml(data.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/u,
@@ -296,7 +297,7 @@ export async function serveMerchantFeed(req, res, pathname, db) {
     const image = absoluteImage(productImage(product, row));
     if (!image) return '';
     const variant = product.variants?.find(item => item.id === row.variant_id);
-    const gtin = merchantGtin(row.variant_id, (variant || (product.id === row.variant_id ? product : null))?.ean);
+    const gtin = retailGtin(product, row.variant_id);
     const size = spanishVariantLabel(row.label || variant?.label);
     const name = published.name || productName(product);
     const variantTitle = size.split(' · ').filter(part => !name.endsWith(part)).join(' · ');

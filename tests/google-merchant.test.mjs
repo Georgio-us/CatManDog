@@ -62,6 +62,8 @@ test('product structured data matches the selected in-stock variant', async () =
   const html = await seoDocument(path, dbWith([stocked]), stocked.variant_id);
   const json = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/u)[1]);
   assert.equal(json['@type'], 'Product');
+  assert.equal(json.gtin13, '8859387700674');
+  assert.ok(html.includes(`rel="canonical" href="https://catmandog.es${path}"`));
   assert.equal(json.offers.price, '3.29');
   assert.equal(json.offers.url, `https://catmandog.es${path}?variant=${stocked.variant_id}`);
   assert.match(html, /3\.29 € · Disponible/u);

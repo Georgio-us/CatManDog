@@ -27,6 +27,26 @@ import { catalogEditorialLeonardoCorrections } from '../catalog-editorial-leonar
 import { editorialEs, editorialUk } from '../locales/editorial-translations.js';
 import { accessoryDetail } from '../accessory-ui.js';
 
+test('the initial storefront shell and legal language groups advertise the correct language', async () => {
+  const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(home, /<html lang="es">/u);
+  assert.match(home, /href="\/legal-es.html">Información legal<\/a>/u);
+  assert.doesNotMatch(home.replace(/Русский|Українська|УКР/gu, ''), /[А-Яа-яЁёІіЇїЄєҐґ]/u);
+
+  for (const name of ['legal', 'privacy', 'purchase-terms']) {
+    const paths = { es: `/${name}-es.html`, ru: `/${name}.html`, uk: `/${name}-uk.html` };
+    for (const [lang, path] of Object.entries(paths)) {
+      const html = await readFile(new URL(`..${path}`, import.meta.url), 'utf8');
+      assert.ok(html.includes(`<html lang="${lang}">`), path);
+      assert.ok(html.includes(`rel="canonical" href="https://catmandog.es${path}"`), path);
+      for (const [alternate, url] of Object.entries({ ...paths, 'x-default': paths.es })) {
+        assert.ok(html.includes(`hreflang="${alternate}" href="https://catmandog.es${url}"`), path);
+      }
+      assert.doesNotMatch(html, /<meta name="robots" content="noindex/u, path);
+    }
+  }
+});
+
 test('the sitemap contains only released public pages with Spanish editorial content', async () => {
   const sitemap = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(match => match[1]);
@@ -47,6 +67,9 @@ test('the sitemap contains only released public pages with Spanish editorial con
     assert.match(html, /<meta property="og:type" content="article">/u);
     assert.match(html, /<meta property="og:image" content="https:\/\/img\.catmandog\.es\/assets\/journal-/u);
     assert.match(html, /<h2>Fuentes<\/h2><ul><li><a href="https:\/\//u);
+    const relatedLinks = [...html.matchAll(/<li><a href="(\/producto\/[^"]+)">/gu)];
+    assert.ok(relatedLinks.length, article.id);
+    for (const [, path] of relatedLinks) assert.equal(seoProductForPath(path)?.indexable, true, path);
     assert.doesNotMatch(html, /<meta name="robots" content="noindex/u);
   }
 });
@@ -124,6 +147,9 @@ test('the verified product release has unique Spanish source content and crawlab
     assert.equal(titles.has(title.toLocaleLowerCase('es')), false, product.path);
     titles.add(title.toLocaleLowerCase('es'));
     assert.doesNotMatch(title + description, /[А-Яа-яЁё]/u, product.path);
+    const main = html.match(/<main[^>]*>([\s\S]+?)<\/main>/u)?.[1];
+    assert.ok(main, product.path);
+    assert.doesNotMatch(main, /[А-Яа-яЁёІіЇїЄєҐґ]/u, product.path);
     assert.match(html, /<img src="[^"]+" alt="[^"]+" width="640" height="640">/u, product.path);
     assert.doesNotMatch(html, /<meta name="robots" content="noindex/u, product.path);
     assert.equal(descriptions.has(description), false, product.path);
