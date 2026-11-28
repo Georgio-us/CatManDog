@@ -30,4 +30,8 @@ const uk = {
   '/recogida': ['Самовивіз у Валенсії', 'Товари CatManDog у наявності для самовивозу у Валенсії']
 };
 
-export const storefrontPageCopy = (path, language) => (language === 'ru' ? ru : language === 'uk' ? uk : null)?.[path];
+const es = {
+  '/catalogo': ['Catálogo para gatos y perros', 'Compara comida, arena y accesorios para gatos y perros. Envíos a València y toda España']
+};
+
+export const storefrontPageCopy = (path, language) => ({ es, ru, uk })[language]?.[path];

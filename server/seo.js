@@ -224,13 +224,15 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     robots: category.indexable ? null : 'noindex,follow',
     content: `<div class="page"><h1 class="page-title">${escapeHtml(category.title)}</h1><p class="lead">${escapeHtml(category.intro)}</p><p><a class="text-link" href="/catalogo">Todo el catálogo</a></p>${productLinks(pathname)}</div>`
   };
-  if (pathname === '/catalogo') return {
-    title: 'Catálogo de productos para gatos y perros | CatManDog',
-    description: 'Explora comida, arena y accesorios para gatos y perros en CatManDog. Consulta marcas, formatos y precios antes de elegir',
-    content: `<div class="page"><div class="journal-top"><h1>Catálogo para gatos y perros</h1>
-      <p>Encuentra comida, arena y accesorios para tus compañeros. Compara marcas, formatos y precios en cada ficha de producto</p></div>
-      <div class="journal-grid">${categoryLinks}</div><h2>Productos disponibles</h2><div class="journal-grid">${productLinks('/catalogo')}</div></div>`
-  };
+  if (pathname === '/catalogo') {
+    const [heading, description] = storefrontPageCopy(pathname, 'es');
+    return {
+      title: 'Catálogo de productos para gatos y perros | CatManDog', description,
+      content: `<div class="page"><div class="journal-top"><h1>${escapeHtml(heading)}</h1>
+        <p>${escapeHtml(description)}</p></div>
+        <div class="journal-grid">${categoryLinks}</div><h2>Productos disponibles</h2><div class="journal-grid">${productLinks('/catalogo')}</div></div>`
+    };
+  }
   if (pathname === '/recogida') return {
     title: 'Disponible para recogida | CatManDog',
     description: 'Consulta los productos de CatManDog con disponibilidad física para recogida en València',
