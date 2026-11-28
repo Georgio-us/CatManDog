@@ -1725,6 +1725,11 @@ button:hover:not(:disabled) {
 
 [data-app-deep-link] [data-home-initial] { display: none; }
 
+html:not([data-app-deep-link]) #app:has(> [data-home-initial]),
+#app[data-server-content] {
+  min-height: 100svh;
+}
+
 .hero:has(.hero-search .search-suggestions:not([hidden])) { z-index: 2; }
 
 .hero > picture,

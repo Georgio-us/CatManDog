@@ -54,7 +54,7 @@ test('the sitemap contains only released public pages with Spanish editorial con
 test('cat and dog selections have crawlable Spanish pages and distinct canonicals', async () => {
   for (const pick of seoPicks) {
     const html = await seoDocument(pick.path);
-    const main = html.match(/<main id="app">([\s\S]*?)<\/main>/u)?.[1];
+    const main = html.match(/<main id="app" data-server-content>([\s\S]*?)<\/main>/u)?.[1];
     assert.ok(main, pick.path);
     assert.match(main, new RegExp(`<h1>${pick.title}</h1>`, 'u'));
     assert.match(main, /href="\/producto\/[a-z0-9-]+"/u);

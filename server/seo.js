@@ -221,7 +221,7 @@ export async function seoDocument(pathname, db = null, selectedVariantId = null)
     .replace(/<link rel="canonical" href="[^"]*">/u,
       `<link rel="canonical" href="${origin}${pathname}">`)
     .replace('</head>', `${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${pathname}">${data.image ? `<meta property="og:image" content="${escapeHtml(data.image)}">` : ''}${offerMarkup}</head>`)
-    .replace(/<main id="app">[\s\S]*?<\/main>/u, `<main id="app">${data.content}</main>`);
+    .replace(/<main id="app">[\s\S]*?<\/main>/u, `<main id="app" data-server-content>${data.content}</main>`);
 }
 
 export async function serveSeo(req, res, pathname, db = null) {

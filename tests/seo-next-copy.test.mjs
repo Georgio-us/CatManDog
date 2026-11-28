@@ -59,7 +59,7 @@ test('the verified recipes are indexable with distinct copy in three languages',
     assert.equal(headers['X-Robots-Tag'], undefined, id);
     assert.ok(html.includes(escapeHtml(copy.esDescription)), `${id}: Spanish HTML`);
     for (const detail of copy.esDetails) assert.ok(html.includes(escapeHtml(detail)), `${id}: HTML detail`);
-    assert.doesNotMatch(html.match(/<main id="app">([\s\S]*?)<\/main>/u)?.[1] || '',
+    assert.doesNotMatch(html.match(/<main id="app" data-server-content>([\s\S]*?)<\/main>/u)?.[1] || '',
       /[А-Яа-яЁё]/u, `${id}: Russian in Spanish HTML`);
   }
   assert.equal(variantCount, 57);
