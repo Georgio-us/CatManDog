@@ -27,7 +27,7 @@ export const giftBoxProducts = [
     price: 14.99, priceStatus: 'confirmed', saleStatus: 'unavailable',
     availabilityStatus: 'pending', sourceOrderable: false,
     isReal: true, catalogHidden: true, giftBoxType: 'mixed',
-    image: mixedGallery[0], gallery: mixedGallery,
+    image: mixedGallery[0], landingImage: mixedGallery[1], gallery: mixedGallery,
     sizes: ['1 set'], optionLabel: 'Contenido',
     description: 'Una casita regalo para gatos con un paquete Churu de cuatro sticks, dos sobres de comida húmeda y un juguete pequeño. Puedes cambiar cada componente.',
     details: [
@@ -64,7 +64,7 @@ export const giftBoxProducts = [
     price: 14.99, priceStatus: 'confirmed', saleStatus: 'unavailable',
     availabilityStatus: 'pending', sourceOrderable: false,
     isReal: true, catalogHidden: true, giftBoxType: 'churu_only',
-    image: churuGallery[0], gallery: churuGallery,
+    image: churuGallery[0], landingImage: churuGallery[1], gallery: churuGallery,
     sizes: ['1 set'], optionLabel: 'Sabores',
     description: 'Una casita regalo con doce sticks Churu individuales. Combina cuatro sabores para prepararla a tu gusto.',
     details: [

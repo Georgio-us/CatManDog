@@ -13,7 +13,7 @@ import { recommendForProduct } from './recommendations.js?v=atelier-related-2026
 import { homeGroups, homeGroupsForPet, homeGroupForProduct, homeFeatureOptions, matchesHomeFeature, matchesHomePrice, homePriceOptions, matchesPet, homeCatOrder, homeDogOrder, homeFeaturedVariant, prioritizeHomeShelf, prioritizePetCatalog, prioritizeCatalogCategory } from './home-catalog.js?v=category-shelves';
 import { categories, products, catalogProducts, articles } from './data.js?v=gift-box-preview-20261128-v2';
 import { normalizeGift, giftOffer, cartUnitPrice as legacyCartUnitPrice, giftOptions, giftSummary, giftDetail, applyGiftPreset, giftLanding } from './gifts.js?v=yagu-toys-20261116';
-import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=gift-options-20261128-v4';
+import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=gift-options-20261128-v5';
 import { createCheckoutUI } from './checkout-ui.js?v=all-spain-copy-20261128';
 import { normalizeRecurringDraft, recurringChoiceFromCart, renderRecurringCart, recurringKey } from './recurring-cart.js?v=quick-basket-20261127';
 import { availabilityRequestPage } from './availability-request-ui.js?v=yagu-toys-20261116';
@@ -22,7 +22,7 @@ import { applyServerCatalog } from './server-prices.js?v=heybo-white-main-202611
 import { pickupBasketPage, pickupCheckoutPage, pickupConfirmationPage, pickupCopy } from './pickup-flow.js?v=pickup-shared-ui-20261121';
 
 import { activeHomeLanding } from './collections.js?v=yagu-toys-20261116';
-import { homePromotions, homeShortcutLanding } from './home-shortcuts.js?v=gift-box-preview-20261128';
+import { homePromotions, homeShortcutLanding } from './home-shortcuts.js?v=gift-box-preview-20261128-v2';
 import { handleCatPickClick } from './cat-picks.js?v=picks-seo-20261112';
 import { installLocale, intlLocale, locale, localizedSeoRoute, translate } from './locale.js?v=ownat-editorial-20261128';
 import { articlesEs } from './journal-content-es.js?v=es-1';

@@ -1,12 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { products } from '../data.js';
-import { giftBoxDetail, normalizeGiftBoxState } from '../gift-box-ui.js';
+import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from '../gift-box-ui.js';
+import { giftBoxProducts } from '../gift-box-products.js';
 
 const helpers = {
   language: 'es', products, productHref: id => `/producto/${id}`,
   escape: value => String(value), imageBlock: () => '', money: value => String(value), crumbs: () => ''
 };
+
+test('mobile gift landing distinguishes the two sets by their contents', () => {
+  const landing = giftBoxLanding(products, helpers);
+  assert.match(landing, /mixed-house-and-contents-light-v4\.webp/);
+  assert.match(landing, /churu-house-side-spill-light-v4\.webp/);
+  assert.match(landing, /4 sticks Churu · 2 sobres · juguete/);
+  assert.match(landing, /12 sticks · sabores a tu gusto/);
+});
+
+test('the default mixed set stays readable if the live catalog is unavailable', () => {
+  const product = giftBoxProducts[0];
+  const html = giftBoxDetail(product, normalizeGiftBoxState('mixed'), { ...helpers, products: giftBoxProducts });
+  assert.match(html, /Leonardo Finest Selection Pure Chicken 85 g/);
+  assert.match(html, /leonardo-wet-pure-chicken-85g-studio-20261128\.webp/);
+  assert.doesNotMatch(html, /<strong>leonardo-wet-pure-chicken<\/strong>/);
+});
 
 test('gift box starts ready and offers saleable 85 g Leonardo pouches as an optional change', () => {
   const product = products.find(item => item.id === 'cmd-gift-box-mix');

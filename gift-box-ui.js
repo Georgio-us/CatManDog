@@ -12,6 +12,7 @@ const text = {
     wetOne: 'Первый пауч', wetTwo: 'Второй пауч', toy: 'Игрушка',
     tuna: 'Тунец', chicken: 'Курица', cheese: 'Курица с сыром', scallop: 'Тунец с гребешком',
     royal: 'Royal Canin Sterilised 85 г', leonardo: 'Leonardo Pollo 85 г',
+    'leonardo-wet-pure-chicken': 'Leonardo Finest Selection Pure Chicken 85 г',
     kittenJelly: 'Royal Canin Kitten в желе 85 г', kittenGravy: 'Royal Canin Kitten в соусе 85 г', persianPate: 'Royal Canin Persian паштет 85 г',
     mice: 'Duvo+ - две мышки', fish: 'Duvo+ - маленькая рыбка',
     mouse: 'Duvo+ - мышка с хвостиком',
@@ -36,6 +37,7 @@ const text = {
     churuFlavor: 'Sabor de Churu', wetOne: 'Primer sobre', wetTwo: 'Segundo sobre', toy: 'Juguete',
     tuna: 'Atún', chicken: 'Pollo', cheese: 'Pollo con queso', scallop: 'Atún con vieira', royal: 'Royal Canin Sterilised 85 g',
     leonardo: 'Leonardo Pollo 85 g', mice: 'Duvo+ - dos ratones',
+    'leonardo-wet-pure-chicken': 'Leonardo Finest Selection Pure Chicken 85 g',
     kittenJelly: 'Royal Canin Kitten en gelatina 85 g', kittenGravy: 'Royal Canin Kitten en salsa 85 g', persianPate: 'Royal Canin Persian paté 85 g',
     fish: 'Duvo+ - pez pequeño', mouse: 'Duvo+ - ratón con cola',
     selected: 'Tu casita', sticks: 'sticks',
@@ -58,6 +60,7 @@ const text = {
     mixedTitle: 'Оберіть наповнення', churuTitle: 'Оберіть смаки для 12 стіків',
     churuFlavor: 'Смак Churu', wetOne: 'Перший пауч', wetTwo: 'Другий пауч', toy: 'Іграшка',
     tuna: 'Тунець', chicken: 'Курка', cheese: 'Курка із сиром', scallop: 'Тунець із гребінцем', royal: 'Royal Canin Sterilised 85 г',
+    'leonardo-wet-pure-chicken': 'Leonardo Finest Selection Pure Chicken 85 г',
     leonardo: 'Leonardo Pollo 85 г', mice: 'Duvo+ - дві мишки',
     kittenJelly: 'Royal Canin Kitten у желе 85 г', kittenGravy: 'Royal Canin Kitten у соусі 85 г', persianPate: 'Royal Canin Persian паштет 85 г',
     fish: 'Duvo+ - маленька рибка', mouse: 'Duvo+ - мишка з хвостиком',
@@ -90,9 +93,9 @@ const wetIds = ['royal', 'kittenJelly', 'kittenGravy', 'persianPate', ...leonard
 const toyIds = ['mice', 'fish', 'mouse'];
 
 const landingCopy = {
-  ru: { eyebrow: 'CatManDog · Gift Box', title: 'Подарочный домик для кота', intro: 'Выберите наполнение подарочного домика', mixed: 'Churu, два пауча и игрушка', churu: '12 стиков Churu', action: 'Посмотреть набор' },
-  es: { eyebrow: 'CatManDog · Gift Box', title: 'Casita regalo para tu gato', intro: 'Elige el contenido de la casita regalo', mixed: 'Churu, dos sobres y un juguete', churu: '12 sticks Churu', action: 'Ver el set' },
-  uk: { eyebrow: 'CatManDog · Gift Box', title: 'Подарунковий будиночок для кота', intro: 'Оберіть наповнення подарункового будиночка', mixed: 'Churu, два паучі та іграшка', churu: '12 стіків Churu', action: 'Переглянути набір' }
+  ru: { eyebrow: 'CatManDog · Gift Box', title: 'Подарочный домик для кота', intro: 'Два варианта наполнения по 14,99 €', mixed: 'С паучами и игрушкой', mixedContents: '4 стика Churu · 2 пауча · игрушка', churu: 'Только Churu', churuContents: '12 стиков · вкусы на выбор', action: 'Выбрать состав' },
+  es: { eyebrow: 'CatManDog · Gift Box', title: 'Casita regalo para tu gato', intro: 'Dos opciones de contenido por 14,99 €', mixed: 'Con sobres y juguete', mixedContents: '4 sticks Churu · 2 sobres · juguete', churu: 'Solo Churu', churuContents: '12 sticks · sabores a tu gusto', action: 'Elegir contenido' },
+  uk: { eyebrow: 'CatManDog · Gift Box', title: 'Подарунковий будиночок для кота', intro: 'Два варіанти наповнення по 14,99 €', mixed: 'Із паучами та іграшкою', mixedContents: '4 стіки Churu · 2 паучі · іграшка', churu: 'Лише Churu', churuContents: '12 стіків · смаки на вибір', action: 'Обрати склад' }
 };
 
 export function giftBoxLanding(products, helpers) {
@@ -103,7 +106,8 @@ export function giftBoxLanding(products, helpers) {
     if (!product) return '';
     const name = product.localized?.[language]?.name || product.name;
     const href = productHref(id);
-    return `<a class="giftbox-landing-card" href="${href}"><img src="${escape(product.image.src)}" alt="${escape(name)}" loading="lazy"><span class="giftbox-landing-card-copy"><strong>${escape(index ? copy.churu : copy.mixed)}</strong><span>${money(product.price)}</span><span class="giftbox-landing-action">${escape(copy.action)}</span></span></a>`;
+    const image = product.landingImage || product.image;
+    return `<a class="giftbox-landing-card" href="${href}"><img src="${escape(image.src)}" alt="${escape(name)}" width="1254" height="1254" loading="lazy"><span class="giftbox-landing-card-copy"><strong>${escape(index ? copy.churu : copy.mixed)}</strong><span class="giftbox-landing-contents">${escape(index ? copy.churuContents : copy.mixedContents)}</span><span class="giftbox-landing-price">${money(product.price)}</span><span class="giftbox-landing-action">${escape(copy.action)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></span></a>`;
   }).join('');
   return `<div class="page giftbox-landing"><header class="giftbox-landing-intro"><span class="eyebrow">${escape(copy.eyebrow)}</span><h1>${escape(copy.title)}</h1><p>${escape(copy.intro)}</p></header><div class="giftbox-landing-grid">${cards}</div></div>`;
 }
@@ -137,6 +141,7 @@ const productImages = {
   kittenJelly: [null, 'rc-kitten-jelly-85g', 'https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial/rc-kitten-jelly-85g-studio-v1.webp'],
   kittenGravy: [null, 'royalcanin-93e8aeca-85g', 'https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial/royalcanin-93e8aeca-85g-studio-v1.webp'],
   persianPate: [null, 'royalcanin-676d439a-85g', 'https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial/royalcanin-676d439a-85g-studio-v1.webp'],
+  'leonardo-wet-pure-chicken': ['leonardo-wet-pure-chicken', 'leonardo-wet-pure-chicken-85g', 'https://img.catmandog.es/assets/food/editorial/leonardo-variants-2026-11-28/leonardo-wet-pure-chicken-85g-studio-20261128.webp'],
   mice: ['yagu-7517019', null, 'https://img.catmandog.es/assets/yagu/editorial/7517019-v1.webp'],
   fish: ['yagu-7514629', null, 'https://img.catmandog.es/assets/yagu/editorial/7514629-v1.webp'],
   mouse: ['yagu-7514626', null, 'https://img.catmandog.es/assets/yagu/editorial/7514626-v1.webp']
@@ -165,7 +170,7 @@ function selectionRow(field, label, ids, state, copy, products, escape) {
   const image = optionImage(id, products);
   const open = state.editField === field;
   const selectedLabel = copy[id] || products?.find(item => item.id === id)?.name || id;
-  return `<section class="giftbox-component"><div class="giftbox-component-head">${image ? `<img src="${escape(image)}" alt="" loading="lazy">` : ''}<span><small>${escape(label)}</small><strong>${escape(selectedLabel)}</strong></span><button type="button" data-giftbox-edit="${field}" aria-expanded="${open}">${escape(open ? copy.close : copy.change)}</button></div>${open ? optionCards(field, ids, state, copy, products, escape) : ''}</section>`;
+  return `<section class="giftbox-component"><button type="button" class="giftbox-component-head" data-giftbox-edit="${field}" aria-expanded="${open}" aria-label="${escape(`${label}: ${selectedLabel}. ${open ? copy.close : copy.change}`)}">${image ? `<img src="${escape(image)}" alt="" loading="lazy">` : ''}<span><small>${escape(label)}</small><strong>${escape(selectedLabel)}</strong></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>${open ? optionCards(field, ids, state, copy, products, escape) : ''}</section>`;
 }
 
 const availableWetIds = products => wetIds.filter(id => !id.startsWith('leonardo-wet-') ||
@@ -188,7 +193,7 @@ export function giftBoxDetail(product, state, helpers) {
   const churuOnly = product.giftBoxType === 'churu_only';
   const chosenCount = flavorIds.reduce((sum, id) => sum + state[id], 0);
   const fields = churuOnly
-    ? `<section class="giftbox-component"><div class="giftbox-component-head"><span><small>${escape(copy.flavorMix)}</small><strong>${escape(flavorIds.filter(id => state[id]).map(id => `${copy[id]} ${state[id]}`).join(' · '))}</strong></span><button type="button" data-giftbox-edit="flavors" aria-expanded="${state.editField === 'flavors'}">${escape(state.editField === 'flavors' ? copy.close : copy.change)}</button></div>${state.editField === 'flavors' ? `<p class="giftbox-help">${escape(copy.stickHelp)}</p><p class="giftbox-count-total" aria-live="polite">${escape(copy.stickCount)} ${chosenCount} ${escape(copy.stickCountOf)}</p><div class="giftbox-flavor-presets" role="group" aria-label="${escape(copy.oneFlavor)}">${flavorIds.map(id => `<button type="button" data-giftbox-preset="${id}">${escape(copy[id])} × 12</button>`).join('')}</div><div class="giftbox-counts">${flavorIds.map(id => {
+    ? `<section class="giftbox-component"><button type="button" class="giftbox-component-head" data-giftbox-edit="flavors" aria-expanded="${state.editField === 'flavors'}"><span><small>${escape(copy.flavorMix)}</small><strong>${escape(flavorIds.filter(id => state[id]).map(id => `${copy[id]} ${state[id]}`).join(' · '))}</strong></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>${state.editField === 'flavors' ? `<p class="giftbox-help">${escape(copy.stickHelp)}</p><p class="giftbox-count-total" aria-live="polite">${escape(copy.stickCount)} ${chosenCount} ${escape(copy.stickCountOf)}</p><div class="giftbox-flavor-presets" role="group" aria-label="${escape(copy.oneFlavor)}">${flavorIds.map(id => `<button type="button" data-giftbox-preset="${id}">${escape(copy[id])} × 12</button>`).join('')}</div><div class="giftbox-counts">${flavorIds.map(id => {
       const image = productImages[id]?.[3];
       return `<div class="giftbox-count-card">${image ? `<img src="${escape(image)}" alt="" loading="lazy">` : ''}<span class="giftbox-count-name">${escape(copy[id])}</span><div class="giftbox-count-controls"><button type="button" data-giftbox-count="${id}" data-giftbox-delta="-1" aria-label="${escape(copy[id])} -" ${state[id] === 0 ? 'disabled' : ''}>${stepIcon('minus')}</button><strong aria-live="polite">${state[id]}</strong><button type="button" data-giftbox-count="${id}" data-giftbox-delta="1" aria-label="${escape(copy[id])} +" ${state[id] === 12 ? 'disabled' : ''}>${stepIcon('plus')}</button></div></div>`;
     }).join('')}</div>` : ''}</section>`

@@ -5358,10 +5358,13 @@ details .text-link {
 .giftbox-landing-card { display: block; min-width: 0; border: 1px solid #dededb; border-radius: 20px; overflow: hidden; color: var(--ink); text-decoration: none; background: white; }
 .giftbox-landing-card:hover { border-color: var(--ink); }
 .giftbox-landing-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.giftbox-landing-card > img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.giftbox-landing-card > img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }
 .giftbox-landing-card-copy { display: grid; gap: 9px; padding: 20px; }
 .giftbox-landing-card-copy strong { font-size: 21px; }
-.giftbox-landing-action { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.giftbox-landing-contents { color: var(--muted); font-size: 14px; }
+.giftbox-landing-price { font-size: 19px; font-weight: 700; }
+.giftbox-landing-action { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.giftbox-landing-action svg { width: 17px; height: 17px; }
 .giftbox-detail .detail-grid { gap: clamp(26px, 4vw, 56px); }
 .giftbox-gallery { min-width: 0; }
 .giftbox-gallery h2 { font-size: 18px; margin: 0 0 14px; }
@@ -5420,13 +5423,15 @@ details .text-link {
 .giftbox-builder > h2 { margin: 0; font-size: 21px; }
 .giftbox-builder > p { margin: 5px 0 13px; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .giftbox-component { border-top: 1px solid #e0e1dd; padding: 10px 0; }
-.giftbox-component-head { display: flex; align-items: center; gap: 11px; min-height: 52px; }
+.giftbox-component-head { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 60px; padding: 4px 0; border: 0; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.giftbox-component-head:hover { background: var(--surface); }
+.giftbox-component-head svg { width: 20px; height: 20px; flex: 0 0 20px; transition: transform 160ms ease; }
+.giftbox-component-head[aria-expanded="true"] svg { transform: rotate(90deg); }
 .giftbox-component-head > img { width: 50px; height: 52px; flex: 0 0 50px; object-fit: contain; border-radius: 6px; background: #e4e7eb; }
 .giftbox-component-head > span { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .giftbox-component-head small { color: var(--muted); font-size: 12px; }
 .giftbox-component-head strong { font-size: 13px; line-height: 1.3; }
-.giftbox-component-head > button { flex: 0 0 auto; min-height: 38px; padding: 7px 9px; border: 1px solid #c9cbc6; border-radius: 8px; background: white; color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
-.giftbox-component-head > button:focus-visible, .giftbox-other-set:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.giftbox-component-head:focus-visible, .giftbox-other-set:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .giftbox-component .giftbox-options { margin-top: 10px; }
 .giftbox-component .giftbox-help { margin: 8px 0 0; }
 .giftbox-flavor-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0; }
