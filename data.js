@@ -1,6 +1,7 @@
 import { acanaStudioImage, acanaStudioImages } from './acana-variant-images.js';
 import { orijenPackImages, orijenPackImageUrl } from './orijen-pack-images.js';
 import { leonardoStudioImages } from './leonardo-variant-images.js';
+import { ownatPackImages, ownatPackImageUrl } from './ownat-pack-images.js';
 import { applyCatalogPolicy } from './catalog-policy.js';
 import { applyRetailUpdates } from './retail-updates.js?v=retail-coverage-1';
 import { applyProvisionalPrices } from './provisional-prices.js';
@@ -438,9 +439,12 @@ const merchandisingTags = {
 export const products = applyChuruRetailFormats(applyProvisionalPrices(applyRetailUpdates(applyCatalogPolicy(withSelectedAcanaOrijenFormats([...foodProducts, ...dogProducts, ...confirmedDemandProducts, ...churuDogProducts, ...expandYaguCare(treatsCareProducts), ...expandYaguColourVariants(yaguProducts), ...yaguStorefrontProducts, ...yaguExpansionProducts, ...yaguDogActivityProducts, ...yaguToyExpansionProducts, ...yaguBasketProducts, ...yaguChewTestProducts, ...catalogHeybopetProducts, ...launchHeyboPetProducts, ...catsAtelierProducts, ...newLitterProducts, ...demoProducts.map(p => ["Игрушки", "Миски и поилки"].includes(p.category) ? { ...p, catalogHidden: true } : p)])).map(mergeCategory)))).map(product => {
   const copy = catalogEditorialContent[product.id];
   const tag = !product.tag && merchandisingTags[product.id];
-  const variants = product.brand?.toLowerCase() === 'orijen' && product.variants
-    ? product.variants.map(variant => orijenPackImages.has(variant.id)
-      ? { ...variant, image: { src: orijenPackImageUrl(variant.id),
+  const brand = product.brand?.toLowerCase();
+  const packImages = brand === 'orijen' ? orijenPackImages : brand === 'ownat' ? ownatPackImages : null;
+  const packImageUrl = brand === 'orijen' ? orijenPackImageUrl : ownatPackImageUrl;
+  const variants = packImages && product.variants
+    ? product.variants.map(variant => packImages.has(variant.id)
+      ? { ...variant, image: { src: packImageUrl(variant.id),
         alt: `${product.name} ${variant.label}`, presentation: 'editorial' } }
       : variant)
     : product.variants;

@@ -3,6 +3,7 @@ import { products } from '../data.js';
 import { acanaStudioImage, acanaStudioImages } from '../acana-variant-images.js';
 import { orijenPackImages, orijenPackImageUrl } from '../orijen-pack-images.js';
 import { leonardoStudioImages } from '../leonardo-variant-images.js';
+import { ownatPackImages, ownatPackImageUrl } from '../ownat-pack-images.js';
 import { retiredProductIds } from '../catalog-policy.js';
 import { snapshots, confirmedPrice, canBuy } from '../variants.js';
 import { yaguRetailBenchmarks } from '../yagu-retail-benchmarks.js';
@@ -1302,6 +1303,16 @@ export async function importCatalog(db, items = products) {
           }
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [leonardoMigration]);
+      }
+      const ownatImageMigration = 'ownat_verified_pack_images_2026_11_28';
+      const ownatImagesDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [ownatImageMigration]);
+      if (!ownatImagesDone.rowCount) {
+        for (const [sku, productId] of ownatPackImages) {
+          await client.query(`UPDATE catalog_variants SET image_path=$3,updated_at=now()
+            WHERE id=$1 AND product_id=$2 AND image_path IS NULL`,
+          [sku, productId, ownatPackImageUrl(sku)]);
+        }
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [ownatImageMigration]);
       }
       await seedInitialSalesLedger(client);
     }
