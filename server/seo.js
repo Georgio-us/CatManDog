@@ -21,9 +21,15 @@ import { catalogSnapshot } from './catalog.js';
 import { merchantGtin } from './merchant-gtin.js';
 import { journalCatalogLinks } from '../journal-catalog-links.js';
 import { es } from '../locales/es.js';
+import { articles } from '../journal-content.js';
+import { articlesUk } from '../journal-content-uk.js';
+import { storefrontHref, storefrontRoute } from '../storefront-language-routes.js';
+import { storefrontPageCopy } from '../storefront-language-copy.js';
+import { languageAlternates, localizedProductCopy, localizedShell, localizedText } from './storefront-language.js';
 
 const origin = 'https://catmandog.es';
 const shell = new URL('../index.html', import.meta.url);
+const sitemapFile = new URL('../sitemap.xml', import.meta.url);
 const escapeHtml = value => String(value).replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]);
 const escapeXml = escapeHtml;
@@ -101,37 +107,102 @@ const defaultVariantId = (product, rows) => {
   return rows.find(merchantVariant)?.variant_id || preferred;
 };
 
-async function pageData(pathname, rows = [], selectedVariantId = null) {
+const journalByLanguage = { es: articlesEs, ru: articles, uk: articlesUk };
+const copyByLanguage = {
+  ru: { details: 'О товаре', formats: 'Доступные форматы', catalog: 'Весь каталог',
+    listed: 'Товары', journal: 'Все статьи', sources: 'Источники', available: 'В наличии' },
+  uk: { details: 'Про товар', formats: 'Доступні формати', catalog: 'Увесь каталог',
+    listed: 'Товари', journal: 'Усі статті', sources: 'Джерела', available: 'У наявності' },
+  es: { details: 'Sobre el producto', formats: 'Formatos disponibles', catalog: 'Todo el catálogo',
+    listed: 'Productos disponibles', journal: 'Toda la revista', sources: 'Fuentes', available: 'Disponible' }
+};
+const publicProduct = (published, rows) => products.find(item => item.id === published.id) ||
+  (rows[0] && { id: published.id, name: rows[0].name, brand: rows[0].brand,
+    category: rows[0].category, description: rows[0].description, details: rows[0].details,
+    image: { src: rows[0].image_path },
+    variants: rows.map(row => ({ id: row.variant_id, label: row.label })) });
+
+function localizedListings(items, language) {
+  return items.map(item => {
+    const product = products.find(entry => entry.id === item.id);
+    const copy = product ? localizedProductCopy(product, language) : { name: item.name };
+    if (!copy.name) return '';
+    return `<a class="article-card" href="${storefrontHref(item.path, language)}"><h2>${escapeHtml(copy.name)}</h2>${copy.description ? `<p>${escapeHtml(copy.description)}</p>` : ''}</a>`;
+  }).join('');
+}
+
+function localizedLanding(pathname, language, category, pick, ui) {
+  const input = storefrontPageCopy(pathname, language);
+  if (!input) return null;
+  if (pathname === '/') {
+    return { title: `${input[0]} ${input[1]} | CatManDog`, description: input[3], homeCopy: input };
+  }
+  const [title, description] = input;
+  let links = '';
+  let robots;
+  if (pathname === '/revista') {
+    links = journalByLanguage[language].map(article =>
+      `<a class="article-card" href="${storefrontHref('/revista/' + article.id, language)}"><h2>${escapeHtml(article.title)}</h2><p>${escapeHtml(article.summary)}</p></a>`).join('');
+  } else if (pick || category || pathname === '/catalogo') {
+    const picks = pick && new Set(homeShortcutProducts(catalogProducts, pick.pet).map(product => product.id));
+    links = localizedListings(seoProducts.filter(item => item.indexable &&
+      (picks ? picks.has(item.id) : item.categoryPath === pathname)), language);
+    if (category?.indexable === false) robots = 'noindex,follow';
+    if (pathname === '/catalogo') {
+      const categories = seoCategories.filter(item => item.indexable).map(item => {
+        const [name, text] = storefrontPageCopy(item.path, language);
+        return `<a class="article-card" href="${storefrontHref(item.path, language)}"><h2>${escapeHtml(name)}</h2><p>${escapeHtml(text)}</p></a>`;
+      }).join('');
+      links = categories + links;
+    }
+  } else if (pathname === '/recogida') {
+    robots = 'noindex,follow';
+  }
+  const catalogLink = category || pick
+    ? `<p><a href="${storefrontHref('/catalogo', language)}">${ui.catalog}</a></p>` : '';
+  return { title: `${title} | CatManDog`, description, robots,
+    content: `<div class="page"><h1 class="page-title">${escapeHtml(title)}</h1><p class="lead">${escapeHtml(description)}</p>${catalogLink}<div class="journal-grid">${links}</div></div>` };
+}
+
+async function pageData(pathname, rows, selectedVariantId, language) {
+  const ui = copyByLanguage[language];
   const publishedProduct = seoProductForPath(pathname);
   if (publishedProduct) {
-    const staticProduct = products.find(item => item.id === publishedProduct.id);
-    const stockRows = rows;
-    const first = stockRows[0];
-    const product = staticProduct || (first && { id: first.product_id, name: first.name,
-      brand: first.brand, category: first.category, description: first.description,
-      details: first.details, image: { src: first.image_path },
-      variants: stockRows.map(row => ({ id: row.variant_id, label: row.label })) });
+    const product = publicProduct(publishedProduct, rows);
     if (!product) return null;
+    const labelFor = language === 'es' ? spanishVariantLabel : label => localizedText(label, language);
     const formats = (product.variants?.length ? orderedVariants(product).map(variant => variant.label) : product.sizes || [])
-      .map(label => escapeHtml(spanishVariantLabel(label)));
-    const description = productDescription(product, publishedProduct);
-    const atelierCopy = atelierDescription(product, 'es');
+      .map(label => escapeHtml(labelFor(label)));
+    const copy = language === 'es'
+      ? { name: publishedProduct.name || productName(product), description: productDescription(product, publishedProduct) }
+      : localizedProductCopy(product, language);
+    const description = copy.description || copy.name;
+    const atelierCopy = atelierDescription(product, language);
+    const stockRows = rows;
     const selected = stockRows.find(row => row.variant_id ===
       (selectedVariantId || defaultVariantId(product, stockRows)));
     const image = productImage(product, selected);
-    const facts = customerFacts(product.details).map(detail => catsAtelierEs[detail] || editorialEs[detail] || esDetails[detail] || yaguToyExpansionEs[detail] || yaguChewTestEs[detail] || yaguBasketEs[detail] || yaguExpansionEs[detail] ||
-      (!/[А-Яа-яЁё]/u.test(detail) ? detail : null)).filter(Boolean);
-    const name = publishedProduct.name || productName(product);
+    const facts = language === 'es'
+      ? customerFacts(product.details).map(detail => catsAtelierEs[detail] || editorialEs[detail] || esDetails[detail] || yaguToyExpansionEs[detail] || yaguChewTestEs[detail] || yaguBasketEs[detail] || yaguExpansionEs[detail] ||
+        (!/[А-Яа-яЁё]/u.test(detail) ? detail : null)).filter(Boolean)
+      : customerFacts(copy.details);
+    const { name } = copy;
+    const categoryPath = publishedProduct.categoryPath;
     const categoryLabel = publishedProduct.indexable
-      ? seoCategoryForPath(publishedProduct.categoryPath)?.title || 'Todo el catálogo'
-      : 'Todo el catálogo';
+      ? (language === 'es' ? seoCategoryForPath(categoryPath)?.title : storefrontPageCopy(categoryPath, language)?.[0]) || ui.catalog
+      : ui.catalog;
     return {
-      title: `${publishedProduct.title || name} | CatManDog`, description,
+      title: `${language === 'es' ? publishedProduct.title || name : name} | CatManDog`, name, description,
       robots: publishedProduct.indexable ? null : 'noindex,follow',
-      content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(product.brand || product.category || '')}</p><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p></header><div class="editorial-body">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}${atelierCopy ? `<section aria-label="Detalles del producto">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>Sobre el producto</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>Formatos disponibles</h2><p>${formats.join(', ')}</p>` : ''}<a class="text-link" href="${publishedProduct.categoryPath}">${escapeHtml(categoryLabel)}</a></div></article></div>`
+      content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(product.brand || localizedText(product.category || '', language))}</p><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p></header><div class="editorial-body">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>` : ''}<a class="text-link" href="${storefrontHref(categoryPath, language)}">${escapeHtml(categoryLabel)}</a></div></article></div>`
     };
   }
   const pick = seoPickForPath(pathname);
+  const category = seoCategoryForPath(pathname);
+  if (language !== 'es') {
+    const landing = localizedLanding(pathname, language, category, pick, ui);
+    if (landing) return landing;
+  }
   if (pick) {
     const verified = homeShortcutProducts(catalogProducts, pick.pet)
       .filter(product => seoProducts.some(entry => entry.id === product.id && entry.indexable));
@@ -148,7 +219,6 @@ async function pageData(pathname, rows = [], selectedVariantId = null) {
       content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">Selección CatManDog</p><h1>${escapeHtml(pick.title)}</h1><p class="editorial-deck">${escapeHtml(pick.intro)}</p></header><div class="editorial-body"><h2>${pick.pet === 'cat' ? 'Alimentación, agua y juego' : 'Alimentación y juego'}</h2><p>${escapeHtml(pick.description)}</p><div class="journal-grid">${links}</div><p><a class="text-link" href="${other}">${otherLabel}</a></p><p><a class="text-link" href="/catalogo">Ver todo el catálogo</a></p></div></article></div>`
     };
   }
-  const category = seoCategoryForPath(pathname);
   if (category) return {
     title: `${category.title} | CatManDog`, description: category.description,
     robots: category.indexable ? null : 'noindex,follow',
@@ -173,7 +243,7 @@ async function pageData(pathname, rows = [], selectedVariantId = null) {
     content: `<div class="page"><div class="journal-top"><h1>Revista sobre mascotas</h1><p>Ideas para compartir la vida con gatos y perros</p></div><div class="journal-grid">${articleLinks}</div></div>`
   };
   const match = pathname.match(/^\/revista\/([a-z0-9-]+)$/u);
-  const article = match && articlesEs.find(item => item.id === match[1]);
+  const article = match && journalByLanguage[language].find(item => item.id === match[1]);
   if (!article) return null;
   const sections = article.sections.map(section =>
     `<section class="editorial-section"><h2>${escapeHtml(section.title)}</h2>${section.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>`).join('');
@@ -185,20 +255,24 @@ async function pageData(pathname, rows = [], selectedVariantId = null) {
     title: `${article.title} | CatManDog`,
     description: article.summary,
     image: articleImage, type: 'article',
-    content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(article.section)} · ${escapeHtml(article.time)}</p><h1>${escapeHtml(article.title)}</h1><p class="editorial-deck">${escapeHtml(article.summary)}</p></header>${articleImage ? `<div class="article-photo"><img src="${escapeHtml(articleImage)}" alt="${escapeHtml(article.title)}" width="1200" height="800"></div>` : ''}<div class="editorial-body"><p class="editorial-intro">${escapeHtml(article.intro)}</p>${sections}${takeaway}${journalCatalogLinks(article.id, 'es', escapeHtml)}<h2>Fuentes</h2><ul>${sources}</ul></div></article><a class="text-link" href="/revista">Toda la revista</a></div>`
+    content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(article.section)} · ${escapeHtml(article.time)}</p><h1>${escapeHtml(article.title)}</h1><p class="editorial-deck">${escapeHtml(article.summary)}</p></header>${articleImage ? `<div class="article-photo"><img src="${escapeHtml(articleImage)}" alt="${escapeHtml(article.title)}" width="1200" height="800"></div>` : ''}<div class="editorial-body"><p class="editorial-intro">${escapeHtml(article.intro)}</p>${sections}${takeaway}${journalCatalogLinks(article.id, language, escapeHtml, storefrontHref)}<h2>${ui.sources}</h2><ul>${sources}</ul></div></article><a class="text-link" href="${storefrontHref('/revista', language)}">${ui.journal}</a></div>`
   };
 }
 
-export async function seoDocument(pathname, db = null, selectedVariantId = null) {
+export async function seoDocument(requestPath, db = null, selectedVariantId = null) {
+  const { pathname, language } = storefrontRoute(requestPath);
   const published = seoProductForPath(pathname);
   const rows = db && published ? (await catalogSnapshot(db)).filter(row => row.product_id === published.id) : [];
-  const data = await pageData(pathname, rows, selectedVariantId);
-  if (!data) return null;
+  const data = await pageData(pathname, rows, selectedVariantId, language);
+  // The default home page is served from the same original shell as the client.
+  if (!data && pathname !== '/') return null;
+  const canonical = storefrontHref(pathname, language);
+  const alternate = !data?.robots ? languageAlternates(pathname, origin) : '';
+  const template = localizedShell(await readFile(shell, 'utf8'), language, data?.homeCopy);
+  if (!data) return template.replace('</head>', alternate + '</head>');
   let offerMarkup = '';
   if (db && published?.indexable) {
-    const product = products.find(item => item.id === published.id) || (rows[0] && {
-      id: published.id, name: rows[0].name, brand: rows[0].brand,
-      description: rows[0].description, image: { src: rows[0].image_path } });
+    const product = publicProduct(published, rows);
     const defaultId = defaultVariantId(product, rows);
     const selected = rows.find(row => row.variant_id === (selectedVariantId || defaultId));
     if (merchantVariant(selected)) {
@@ -206,32 +280,55 @@ export async function seoDocument(pathname, db = null, selectedVariantId = null)
       const gtin = retailGtin(product, selected.variant_id);
       const jsonLd = {
         '@context': 'https://schema.org', '@type': 'Product',
-        name: published.name || productName(product), description: productDescription(product, published),
+        name: data.name, description: data.description,
         ...(image ? { image: [image] } : {}),
         sku: selected.variant_id,
         ...(gtin ? { [`gtin${gtin.length}`]: gtin } : {}),
         ...(product.brand ? { brand: { '@type': 'Brand', name: product.brand } } : {}),
-        offers: { '@type': 'Offer', url: variantUrl(pathname, selected.variant_id),
+        offers: { '@type': 'Offer', url: variantUrl(canonical, selected.variant_id),
           priceCurrency: 'EUR', price: price(selected.sale_price_cents),
           availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition' }
       };
       offerMarkup = `<script type="application/ld+json">${safeJson(jsonLd)}</script>`;
-      data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(spanishVariantLabel(selected.label))} - ${price(selected.sale_price_cents)} € · Disponible</p>`);
+      const label = language === 'es' ? spanishVariantLabel(selected.label) : localizedText(selected.label, language);
+      data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${price(selected.sale_price_cents)} € · ${copyByLanguage[language].available}</p>`);
     }
   }
-  const template = await readFile(shell, 'utf8');
-  return template
+  const html = template
     .replace(/<title>[^<]*<\/title>/u, `<title>${escapeHtml(data.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/u,
       `<meta name="description" content="${escapeHtml(data.description)}">`)
     .replace(/<link rel="canonical" href="[^"]*">/u,
-      `<link rel="canonical" href="${origin}${pathname}">`)
-    .replace('</head>', `${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${pathname}">${data.image ? `<meta property="og:image" content="${escapeHtml(data.image)}">` : ''}${offerMarkup}</head>`)
-    .replace(/<main id="app">[\s\S]*?<\/main>/u, `<main id="app" data-server-content>${data.content}</main>`);
+      `<link rel="canonical" href="${origin}${canonical}">`)
+    .replace('</head>', `${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${canonical}">${data.image ? `<meta property="og:image" content="${escapeHtml(data.image)}">` : ''}${alternate}${offerMarkup}</head>`);
+  return data.content ? html.replace(/<main id="app">[\s\S]*?<\/main>/u,
+    `<main id="app" data-server-content>${data.content}</main>`) : html;
 }
 
 export async function serveSeo(req, res, pathname, db = null) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return false;
+  if (pathname === '/sitemap.xml') {
+    const sitemap = await readFile(sitemapFile, 'utf8');
+    const variants = [...sitemap.matchAll(/<loc>https:\/\/catmandog\.es(\/[^<]*)<\/loc>/gu)]
+      .flatMap(([, path]) => ['ru', 'uk'].map(language => {
+        const localPath = path.endsWith('-es.html') ? path.replace('-es.html', language === 'ru' ? '.html' : '-uk.html')
+          : storefrontHref(path, language);
+        return `  <url><loc>${origin}${localPath}</loc></url>\n`;
+      }));
+    const body = sitemap.replace('</urlset>', variants.join('') + '</urlset>');
+    res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8',
+      'Content-Length': Buffer.byteLength(body), 'Cache-Control': 'no-cache' });
+    res.end(req.method === 'HEAD' ? undefined : body);
+    return true;
+  }
+  const { pathname: basePath, language } = storefrontRoute(pathname);
+  const query = new URL(req.url || pathname, origin).search;
+  if (pathname === '/index.html' || pathname === '/ru' || pathname === '/uk') {
+    res.writeHead(301, { Location: storefrontHref('/', language) + query,
+      'Cache-Control': 'public, max-age=3600' });
+    res.end();
+    return true;
+  }
   const correctedLeonardoPaths = {
     '/producto/leonardo-pulled-beef-beef': '/producto/leonardo-beef-extra-pulled-beef',
     '/producto/leonardo-pulled-beef-chicken': '/producto/leonardo-chicken-extra-pulled-beef',
@@ -244,9 +341,8 @@ export async function serveSeo(req, res, pathname, db = null) {
     '/producto/leonardo-finest-selection-beef-vegetables': '/producto/leonardo-finest-selection-veal-vegetables',
     '/producto/leonardo-finest-selection-venison-blueberries': '/producto/leonardo-finest-selection-venison-bilberries'
   };
-  if (correctedLeonardoPaths[pathname]) {
-    const query = new URL(req.url || pathname, origin).search;
-    res.writeHead(301, { Location: correctedLeonardoPaths[pathname] + query,
+  if (Object.hasOwn(correctedLeonardoPaths, basePath)) {
+    res.writeHead(301, { Location: storefrontHref(correctedLeonardoPaths[basePath], language) + query,
       'Cache-Control': 'public, max-age=3600' });
     res.end();
     return true;
@@ -254,8 +350,8 @@ export async function serveSeo(req, res, pathname, db = null) {
   const selectedVariantId = new URL(req.url || pathname, origin).searchParams.get('variant');
   const body = await seoDocument(pathname, db, selectedVariantId);
   if (!body) return false;
-  const noindex = seoCategoryForPath(pathname)?.indexable === false ||
-    seoProductForPath(pathname)?.indexable === false || pathname === '/recogida';
+  const noindex = seoCategoryForPath(basePath)?.indexable === false ||
+    seoProductForPath(basePath)?.indexable === false || basePath === '/recogida';
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
     'Content-Length': Buffer.byteLength(body), 'Cache-Control': 'no-cache',
     'X-Content-Type-Options': 'nosniff',

@@ -90,6 +90,48 @@ test('cat and dog selections have crawlable Spanish pages and distinct canonical
   }
 });
 
+test('the public languages have reciprocal canonical pages and stay out of held releases', async () => {
+  const pages = ['/', '/catalogo', '/catalogo/gatos/premios', '/selecciones/perros',
+    '/revista', '/revista/travel', '/producto/churu-kuritsa'];
+  for (const path of pages) {
+    const variants = { es: path, ru: '/ru' + path, uk: '/uk' + path, 'x-default': path };
+    for (const language of ['es', 'ru', 'uk']) {
+      const html = await seoDocument(variants[language]);
+      assert.ok(html.includes(`<html lang="${language}">`), variants[language]);
+      assert.ok(html.includes(`rel="canonical" href="https://catmandog.es${variants[language]}"`));
+      for (const [alternate, url] of Object.entries(variants)) {
+        assert.ok(html.includes(`hreflang="${alternate}" href="https://catmandog.es${url}"`), url);
+      }
+    }
+  }
+  for (const prefix of ['/ru', '/uk']) {
+    const held = await seoDocument(prefix + productHref('hills-ster'));
+    assert.match(held, /content="noindex,follow"/u);
+    assert.doesNotMatch(held, /hreflang=/u);
+    assert.equal(await seoDocument(prefix + '/producto/unknown'), null);
+  }
+
+  const response = { writeHead(status) { assert.equal(status, 200); }, end(value) { this.body = value; } };
+  await serveSeo({ method: 'GET', url: '/sitemap.xml' }, response, '/sitemap.xml');
+  const { body } = response;
+  const urls = [...body.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(match => match[1]);
+  const spanish = urls.filter(url => !/\/(ru|uk)\//u.test(new URL(url).pathname) && !url.endsWith('.html'));
+  assert.equal(new Set(urls).size, urls.length);
+  for (const url of spanish) {
+    for (const prefix of ['/ru', '/uk']) assert.ok(urls.includes('https://catmandog.es' + prefix + new URL(url).pathname));
+  }
+  for (const name of ['legal', 'privacy', 'purchase-terms']) {
+    for (const suffix of ['', '-es', '-uk']) assert.ok(urls.includes(`https://catmandog.es/${name}${suffix}.html`));
+  }
+  assert.ok(!body.includes(productHref('hills-ster')));
+
+  const ru = await seoDocument('/ru/producto/churu-kuritsa');
+  const uk = await seoDocument('/uk/producto/churu-kuritsa');
+  assert.match(ru, /Курица составляет 30%/u);
+  assert.match(uk, /Курка становить 30 %/u);
+  assert.match(uk, /href="\/uk\/catalogo\/gatos\/premios"/u);
+});
+
 test('the first published product remains indexable', async () => {
   const path = '/producto/royal-canin-sterilised-37';
   const html = await seoDocument(path);

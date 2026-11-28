@@ -8,8 +8,7 @@ import { ukProductCopy } from './locales/uk-product-copy.js?v=litter-photos-2026
 import { ukDetails } from './locales/uk-details.js?v=open-seo-audit-20261125';
 import { churuFormatsEs, churuFormatsUk } from './locales/churu-formats.js';
 import { churuDogEs, churuDogUk } from './locales/churu-dog.js';
-import { seoCategoryForPath } from './seo-categories.js';
-import { seoPickForPath } from './seo-picks.js';
+import { isStorefrontPage, storefrontHref, storefrontLanguage, storefrontLanguages, storefrontRoute } from './storefront-language-routes.js';
 import { deliveryStatusEs, deliveryStatusUk } from './locales/delivery-status.js?v=all-spain-final-20261128';
 import { yaguExpansionEs, yaguExpansionUk } from './locales/yagu-expansion.js?v=dog-activity-20261116';
 import { yaguToyExpansionEs, yaguToyExpansionUk } from './locales/yagu-toy-expansion.js';
@@ -24,7 +23,7 @@ import { couponEs, couponUk } from './locales/coupon.js?v=all-spain-final-202611
 
 const storageKey = 'catmandog-language';
 const saved = (() => { try { return localStorage.getItem(storageKey); } catch { return null; } })();
-const language = saved === 'ru' || saved === 'es' || saved === 'uk' ? saved : 'es';
+const language = storefrontLanguage(globalThis.location?.pathname || '', globalThis.location?.hash || '', saved);
 const translatedNodes = new WeakMap();
 const translatedAttributes = new WeakMap();
 const attributes = ['aria-label', 'title', 'placeholder', 'alt'];
@@ -39,7 +38,7 @@ export function restoreShellText(value) {
 }
 
 function restoreSeoShell() {
-  if (language === 'es') return;
+  if (language === 'es' || document.documentElement.lang === language) return;
   for (const root of document.querySelectorAll('.announcement, .header, #search-form, .footer')) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     let node = root;
@@ -64,40 +63,37 @@ function restoreSeoShell() {
 
 export const locale = () => language;
 export const intlLocale = () => ({ es: 'es-ES', ru: 'ru-RU', uk: 'uk-UA' })[language];
-export function localizedSeoRoute(pathname, search = '', targetLanguage = language) {
-  if (targetLanguage === 'es') return null;
-  const pick = seoPickForPath(pathname);
-  if (pick) return `/${search}#/picks/${pick.pet}`;
-  if (pathname === '/revista' || pathname.startsWith('/revista/'))
-    return `/${search}#/journal${pathname.slice('/revista'.length)}`;
-  const category = seoCategoryForPath(pathname);
-  if (category) return `/${search}#/catalog?pet=${category.pet}&group=${category.group}`;
-  return null;
-}
 export function setLocale(value) {
-  if (value !== 'ru' && value !== 'es' && value !== 'uk') return;
-  try {
-    localStorage.setItem(storageKey, value);
-  } catch { /* Private browsing */ }
-  if (value !== 'es') {
-    const target = localizedSeoRoute(location.pathname, location.search, value);
-    if (target) { location.assign(target); return; }
+  if (!storefrontLanguages.includes(value)) return;
+  try { localStorage.setItem(storageKey, value); } catch { /* Private browsing */ }
+
+  const { pathname } = storefrontRoute(location.pathname);
+  const hash = (location.hash || '').match(/^#\/(catalog|picks\/(cat|dog)|journal(?:\/[a-z0-9-]+)?)(\?.*)?$/u);
+  if (hash) {
+    const path = hash[1] === 'catalog' ? '/catalogo'
+      : hash[2] ? (hash[2] === 'cat' ? '/selecciones/gatos' : '/selecciones/perros')
+      : hash[1].replace(/^journal/u, '/revista');
+    const query = new URLSearchParams(location.search);
+    for (const [key, parameter] of new URLSearchParams(hash[3])) query.set(key, parameter);
+    location.assign(storefrontHref(path + (query.size ? `?${query}` : ''), value));
+    return;
   }
-  const hashPick = (location.hash || '').match(/^#\/picks\/(cat|dog)(?:\?|$)/u);
-  if (value === 'es' && hashPick) {
-    location.assign(hashPick[1] === 'cat' ? '/selecciones/gatos' : '/selecciones/perros');
+  if (isStorefrontPage(pathname)) {
+    location.assign(storefrontHref(pathname + location.search + location.hash, value));
     return;
   }
   location.reload();
 }
 
-export function translate(value) {
+export const translate = value => translateFor(value, language);
+
+export function translateFor(value, language, strict = false) {
   if (language === 'ru' || typeof value !== 'string' ||
       (!/[А-Яа-яЁё]/.test(value) && !editorialEs[value] && !editorialUk[value])) return value;
   const whitespace = value.match(/^(\s*)([\s\S]*?)(\s*)$/);
   const source = whitespace?.[2] ?? value;
   let result = language === 'uk'
-    ? couponUk[source] ?? catsAtelierUk[source] ?? recurringUk[source] ?? checkoutLaunchUk[source] ?? editorialUk[source] ?? churuDogUk[source] ?? yaguToyExpansionUk[source] ?? yaguChewTestUk[source] ?? yaguBasketUk[source] ?? yaguExpansionUk[source] ?? deliveryStatusUk[source] ?? uk[source] ?? ukExtra[source] ?? churuFormatsUk[source] ?? ukProductNames[source] ?? ukProductCopy(source) ?? ukDetails[source] ?? esProductText[source] ?? esDetails[source]
+    ? couponUk[source] ?? catsAtelierUk[source] ?? recurringUk[source] ?? checkoutLaunchUk[source] ?? editorialUk[source] ?? churuDogUk[source] ?? yaguToyExpansionUk[source] ?? yaguChewTestUk[source] ?? yaguBasketUk[source] ?? yaguExpansionUk[source] ?? deliveryStatusUk[source] ?? uk[source] ?? ukExtra[source] ?? churuFormatsUk[source] ?? ukProductNames[source] ?? ukProductCopy(source) ?? ukDetails[source] ?? (strict ? undefined : esProductText[source] ?? esDetails[source])
     : couponEs[source] ?? catsAtelierEs[source] ?? recurringEs[source] ?? checkoutLaunchEs[source] ?? editorialEs[source] ?? churuDogEs[source] ?? yaguToyExpansionEs[source] ?? yaguChewTestEs[source] ?? yaguBasketEs[source] ?? yaguExpansionEs[source] ?? deliveryStatusEs[source] ?? es[source] ?? churuFormatsEs[source] ?? esProductText[source] ?? esDetails[source] ?? shellTranslations[source];
   if (result === undefined) {
     const promoLabel = source.match(/^Промокод ([A-Z0-9_-]+)$/u);
@@ -112,17 +108,17 @@ export function translate(value) {
     // name separately while keeping the label's original internal value.
     const action = result.match(/^([^:]+: )(.+)$/u);
     if (action && /[А-Яа-яЁё]/u.test(action[2])) {
-      const name = translate(action[2]);
+      const name = translateFor(action[2], language, strict);
       if (name !== action[2]) result = action[1] + name;
     }
     if (/[А-Яа-яЁё]/u.test(result) && result.includes(', ')) {
-      result = result.split(', ').map(part => translate(part)).join(', ');
+      result = result.split(', ').map(part => translateFor(part, language, strict)).join(', ');
     }
     if (/[А-Яа-яЁё]/u.test(result) && result.includes(' · ')) {
-      result = result.split(' · ').map(part => translate(part)).join(' · ');
+      result = result.split(' · ').map(part => translateFor(part, language, strict)).join(' · ');
     }
     if (/[А-Яа-яЁё]/u.test(result) && result.includes(' - ')) {
-      result = result.split(' - ').map(part => translate(part)).join(' - ');
+      result = result.split(' - ').map(part => translateFor(part, language, strict)).join(' - ');
     }
   }
   if (language === 'es') result = result.replace(/(^|[\s×/·-])(\d+(?:,\d+)?)\s*(кг|г|см|мл|л|шт)(?=$|[\s×/·-])/gu,
@@ -142,15 +138,11 @@ function textNode(node) {
 }
 
 function elementAttributes(element) {
-  if (language !== 'es' && element.tagName === 'A') {
+  if (element.tagName === 'A') {
     const href = element.getAttribute('href');
-    if (href === '/catalogo' || href?.startsWith('/catalogo?')) {
-      element.setAttribute('href', `/#/catalog${href.slice('/catalogo'.length)}`);
-    }
-    const pick = seoPickForPath(href);
-    if (pick) element.setAttribute('href', `#/picks/${pick.pet}`);
-    if (href === '/revista' || href?.startsWith('/revista/')) {
-      element.setAttribute('href', `#/journal${href.slice('/revista'.length)}`);
+    if (href) {
+      const localized = storefrontHref(language !== 'es' && href.startsWith('#/') ? '/' + href : href, language);
+      if (localized !== href) element.setAttribute('href', localized);
     }
   }
   // An <option> without an explicit value otherwise changes its form value
@@ -186,7 +178,7 @@ function elementAttributes(element) {
 }
 
 function translateTree(root) {
-  if (language === 'ru' || !root) return;
+  if (!root) return;
   if (root.nodeType === Node.TEXT_NODE) {
     if (!root.parentElement?.closest('script, style, [data-no-translate]')) textNode(root);
     return;
@@ -197,7 +189,8 @@ function translateTree(root) {
   while (walker.nextNode()) {
     const node = walker.currentNode;
     if (node.nodeType === Node.TEXT_NODE) {
-      if (!node.parentElement?.closest('script, style, [data-no-translate]')) textNode(node);
+    if (language === 'ru') return;
+      if (language !== 'ru' && !node.parentElement?.closest('script, style, [data-no-translate]')) textNode(node);
     } else if (!node.closest('script, style, [data-no-translate]')) elementAttributes(node);
   }
 }
@@ -251,10 +244,6 @@ export function installLocale() {
       close();
       trigger.focus();
     });
-  }
-  if (language === 'ru') {
-    document.querySelectorAll('a[href^="/selecciones/"], a[href^="/catalogo"], a[href^="/revista"]').forEach(elementAttributes);
-    return;
   }
   translateTree(document.body);
   const observer = new MutationObserver(changes => {

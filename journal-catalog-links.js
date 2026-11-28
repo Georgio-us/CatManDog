@@ -14,9 +14,9 @@ const links = {
 
 const headings = { es: 'En el catálogo', ru: 'В каталоге', uk: 'У каталозі' };
 
-export function journalCatalogLinks(id, language, escape) {
+export function journalCatalogLinks(id, language, escape, publicHref = url => url) {
   const products = links[id];
   if (!products) return '';
-  const items = products.map(([url, labels]) => `<li><a href="${escape(url)}">${escape(labels[language])}</a></li>`).join('');
+  const items = products.map(([url, labels]) => `<li><a href="${escape(publicHref(url, language))}">${escape(labels[language])}</a></li>`).join('');
   return `<section class="editorial-section"><h2>${headings[language]}</h2><ul>${items}</ul></section>`;
 }

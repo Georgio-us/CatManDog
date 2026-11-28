@@ -15,7 +15,7 @@ globalThis.localStorage = {
   setItem: (key, value) => saved.set(key, value),
   removeItem: key => saved.delete(key)
 };
-globalThis.location = { pathname: '/', search: '', reload() {} };
+globalThis.location = { pathname: '/uk/', search: '', hash: '', assign(href) { this.target = href; } };
 const ukrainian = await import('../locale.js?uk-public-test');
 const { retailResearchBlock } = await import('../retail-research.js?v=ukrainian-public-3');
 
@@ -85,6 +85,8 @@ test('The retail price comparison follows the Ukrainian selection', () => {
 test('Selecting a language saves the public preference', () => {
   ukrainian.setLocale('ru');
   assert.equal(saved.get('catmandog-language'), 'ru');
+  assert.equal(location.target, '/ru/');
   ukrainian.setLocale('uk');
   assert.equal(saved.get('catmandog-language'), 'uk');
+  assert.equal(location.target, '/uk/');
 });

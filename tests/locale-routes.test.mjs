@@ -1,21 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { storefrontHref, storefrontLanguage } from '../storefront-language-routes.js';
+
+test('public URL sets language independently of a previous preference', () => {
+  assert.equal(storefrontLanguage('/producto/royal-canin-sterilised-37', '', 'ru'), 'es');
+  assert.equal(storefrontLanguage('/uk/selecciones/gatos', '', 'ru'), 'uk');
+  assert.equal(storefrontLanguage('/ru/', '#/checkout', 'uk'), 'ru');
+  assert.equal(storefrontLanguage('/', '#/checkout', 'uk'), 'uk');
+  assert.equal(storefrontHref('/ru/producto/churu-kuritsa?variant=one&utm_source=test', 'uk'),
+    '/uk/producto/churu-kuritsa?variant=one&utm_source=test');
+  assert.equal(storefrontHref('/uk/revista/play', 'es'), '/revista/play');
+  assert.equal(storefrontHref('/admin', 'uk'), '/admin');
+});
+
 for (const language of ['ru', 'uk', 'es']) {
-  globalThis.localStorage = { getItem: () => language };
-  globalThis.location = { pathname: '/revista', search: '' };
+  globalThis.localStorage = { getItem: () => 'ru' };
+  globalThis.location = { pathname: storefrontHref('/revista', language), search: '' };
   const current = await import(`../locale.js?route-preference-${language}`);
-  test(`${language} remains selected on direct SEO links`, () => {
+  test(`${language} opens on its stable public links`, () => {
     assert.equal(current.locale(), language);
-    const localized = language !== 'es';
-    assert.equal(current.localizedSeoRoute('/revista'), localized ? '/#/journal' : null);
-    assert.equal(current.localizedSeoRoute('/revista/play'), localized ? '/#/journal/play' : null);
-    assert.equal(current.localizedSeoRoute('/selecciones/perros'), localized ? '/#/picks/dog' : null);
-    assert.equal(current.localizedSeoRoute('/catalogo/gatos/pienso-seco', '?utm_source=instagram'),
-      localized ? '/?utm_source=instagram#/catalog?pet=cat&group=dry-food' : null);
-    assert.equal(current.localizedSeoRoute('/recogida'), null);
     if (language === 'es') {
-      assert.equal(current.localizedSeoRoute('/revista', '', 'uk'), '/#/journal');
       assert.equal(current.translate('Самовывоз'), 'Recogida');
       assert.equal(current.translate('Добавить товары'), 'Añadir productos');
       assert.equal(current.translate('Без промокода'), 'Quitar código promocional');
