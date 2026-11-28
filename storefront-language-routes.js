@@ -25,10 +25,18 @@ export function storefrontHref(href, language) {
   return (language === 'es' ? canonicalPath : `/${language}${canonicalPath}`) + suffix;
 }
 
-export function storefrontLanguage(pathname, hash, preference) {
+export function storefrontNavigationHref(href, language) {
+  const legal = /^\/(legal|purchase-terms|privacy)(?:-es|-uk)?\.html([?#].*)?$/u.exec(href);
+  if (legal) return `/${legal[1]}${language === 'ru' ? '' : '-' + language}.html${legal[2] || ''}`;
+  return storefrontHref(language !== 'es' && href.startsWith('#/') ? '/' + href : href, language);
+}
+
+export function storefrontLanguage(pathname, hash, preference, activeLanguage, explicitLanguage) {
   const journal = journalRoute(pathname) ?? legacyJournalRoute(pathname);
   if (journal) return journal.language;
   const route = storefrontRoute(pathname);
   if (route.language !== 'es' || (!hash.startsWith('#/') && isStorefrontPage(route.pathname))) return route.language;
+  if (hash.startsWith('#/') && storefrontLanguages.includes(explicitLanguage)) return explicitLanguage;
+  if (storefrontLanguages.includes(activeLanguage)) return activeLanguage;
   return storefrontLanguages.includes(preference) ? preference : 'es';
 }

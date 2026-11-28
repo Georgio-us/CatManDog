@@ -2,7 +2,7 @@ import { catalogEditorialContent } from '../catalog-editorial-content.js';
 import { atelierDescription } from '../atelier-description.js';
 import { translateFor } from '../locale.js';
 import { shellTranslations } from '../shell-translations.js';
-import { storefrontHref, storefrontLanguages } from '../storefront-language-routes.js';
+import { storefrontHref, storefrontLanguages, storefrontNavigationHref } from '../storefront-language-routes.js';
 
 export const localizedText = (value, language) => translateFor(value, language, true);
 
@@ -41,12 +41,8 @@ export function localizedShell(template, language, homeCopy) {
     .replace('<html lang="es">', `<html lang="${language}">`)
     .replace('<span data-current-language>ES</span>',
       `<span data-current-language>${language === 'ru' ? 'RU' : 'УКР'}</span>`)
-    .replace(/\b(href|action)="([^"]*)"/gu, (attribute, name, url) => {
-      const legal = url.match(/^\/(legal|purchase-terms|privacy)-es\.html$/u);
-      const translated = legal ? `/${legal[1]}${language === 'ru' ? '' : '-uk'}.html`
-        : storefrontHref(url.startsWith('#/') ? '/' + url : url, language);
-      return `${name}="${translated}"`;
-    });
+    .replace(/\b(href|action)="([^"]*)"/gu, (_, name, url) =>
+      `${name}="${storefrontNavigationHref(url, language)}"`);
 }
 
 export function languageAlternates(pathname, origin) {

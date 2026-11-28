@@ -31,7 +31,7 @@ import { journalPath, journalRoute, legacyJournalId } from './journal-routes.js'
 import { seoCategoryForPath, seoCategoryPath } from './seo-categories.js';
 import { productHref as canonicalProductHref, seoProductForPath } from './seo-products.js?v=ciao-stew-seo-20261128';
 import { seoPickForPath } from './seo-picks.js';
-import { storefrontHref, storefrontRoute } from './storefront-language-routes.js';
+import { storefrontNavigationHref, storefrontRoute } from './storefront-language-routes.js';
 import { storefrontPageCopy } from './storefront-language-copy.js';
 import { analyticsItem, announceCommerce } from './analytics-events.js?v=delivery-status-3';
 import { installAnalytics } from './analytics-consent.js?v=internal-browser-20261117';
@@ -43,7 +43,7 @@ import { rememberProductOrigin, productOrigin, browserProductReturn, requestProd
 
 const app = document.querySelector('#app');
 const pathname = storefrontRoute(location.pathname).pathname;
-const localizedHref = href => storefrontHref(locale() !== 'es' && href.startsWith('#/') ? '/' + href : href, locale());
+const localizedHref = href => storefrontNavigationHref(href, locale());
 const productHref = id => localizedHref(canonicalProductHref(id));
 installLocale();
 const analytics = installAnalytics(locale());
@@ -242,7 +242,7 @@ function notify(text,{cartAction=false}={}){
   const el=document.querySelector('#toast');
   el.classList.toggle('toast-cart',cartAction);
   if(cartAction){
-    el.innerHTML=`<span class="toast-check">${icon('check')}</span><span class="toast-message">${escape(text)}</span><button class="toast-undo" type="button">Отменить</button><a class="toast-link" href="#/cart">В корзину</a><button class="toast-close" type="button" aria-label="Закрыть уведомление">${icon('close')}</button>`;
+    el.innerHTML=`<span class="toast-check">${icon('check')}</span><span class="toast-message">${escape(text)}</span><button class="toast-undo" type="button">Отменить</button><a class="toast-link" href="${localizedHref('#/cart')}">В корзину</a><button class="toast-close" type="button" aria-label="Закрыть уведомление">${icon('close')}</button>`;
   }else el.textContent=text;
   el.classList.add('visible');
   clearTimeout(toastTimer);
@@ -262,7 +262,10 @@ document.addEventListener('click', event => {
     const id = route().path.split('/')[2];
     const product = products.find(item => item.id === id || item.variants?.some(variant => variant.id === id));
     const origin = productOrigin(product?.id);
-    if (origin && returnLink.getAttribute('href') === origin.url) requestProductReturn(origin);
+    if (origin) {
+      const url = localizedHref(origin.url);
+      if (returnLink.getAttribute('href') === url) requestProductReturn({ ...origin, url });
+    }
     return;
   }
   const target = event.target.closest('a[href], button[data-configure]');

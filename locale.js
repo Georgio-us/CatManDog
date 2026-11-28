@@ -9,7 +9,7 @@ import { ukProductCopy } from './locales/uk-product-copy.js?v=litter-photos-2026
 import { ukDetails } from './locales/uk-details.js?v=open-seo-audit-20261125';
 import { churuFormatsEs, churuFormatsUk } from './locales/churu-formats.js';
 import { churuDogEs, churuDogUk } from './locales/churu-dog.js';
-import { isStorefrontPage, storefrontHref, storefrontLanguage, storefrontLanguages, storefrontRoute } from './storefront-language-routes.js';
+import { isStorefrontPage, storefrontHref, storefrontLanguage, storefrontLanguages, storefrontNavigationHref, storefrontRoute } from './storefront-language-routes.js';
 import { deliveryStatusEs, deliveryStatusUk } from './locales/delivery-status.js?v=all-spain-final-20261128';
 import { yaguExpansionEs, yaguExpansionUk } from './locales/yagu-expansion.js?v=dog-activity-20261116';
 import { yaguToyExpansionEs, yaguToyExpansionUk } from './locales/yagu-toy-expansion.js';
@@ -23,9 +23,20 @@ import { catsAtelierEs, catsAtelierUk } from './locales/cats-atelier.js?v=atelie
 import { couponEs, couponUk } from './locales/coupon.js?v=all-spain-final-20261128';
 
 const storageKey = 'catmandog-language';
+const activeLanguageKey = 'catmandog-active-language';
 const saved = (() => { try { return localStorage.getItem(storageKey); } catch { return null; } })();
+const active = (() => { try { return sessionStorage.getItem(activeLanguageKey); } catch { return null; } })();
+const referred = (() => {
+  try {
+    const source = new URL(document.referrer);
+    if (source.origin === location.origin && isStorefrontPage(storefrontRoute(source.pathname).pathname))
+      return storefrontLanguage(source.pathname, source.hash, saved);
+  } catch { /* No same-origin referrer */ }
+  return null;
+})();
 const currentJournal = journalRoute(globalThis.location?.pathname);
-const language = currentJournal?.language ?? storefrontLanguage(globalThis.location?.pathname || '', globalThis.location?.hash || '', saved);
+const explicit = new URLSearchParams(globalThis.location?.search).get('lang');
+const language = storefrontLanguage(globalThis.location?.pathname || '', globalThis.location?.hash || '', saved, active ?? referred, explicit);
 const translatedNodes = new WeakMap();
 const translatedAttributes = new WeakMap();
 const attributes = ['aria-label', 'title', 'placeholder', 'alt'];
@@ -57,17 +68,18 @@ function restoreSeoShell() {
   }
   const journal = document.querySelector('.footer a[href="/revista"]');
   if (journal?.textContent.trim() === 'Журнал') journal.textContent = 'Полезный журнал';
-  for (const page of ['legal', 'privacy', 'purchase-terms']) {
-    document.querySelectorAll(`.footer a[href="/${page}-es.html"]`)
-      .forEach(link => link.setAttribute('href', `/${page}.html`));
-  }
 }
 
 export const locale = () => language;
 export const intlLocale = () => ({ es: 'es-ES', ru: 'ru-RU', uk: 'uk-UA' })[language];
+function saveLanguage(value) {
+  try { localStorage.setItem(storageKey, value); } catch { /* Private browsing */ }
+  try { sessionStorage.setItem(activeLanguageKey, value); } catch { /* Private browsing */ }
+}
+
 export function setLocale(value) {
   if (!storefrontLanguages.includes(value)) return;
-  try { localStorage.setItem(storageKey, value); } catch { /* Private browsing */ }
+  saveLanguage(value);
 
   const journal = journalRoute(location.pathname) ?? legacyJournalId(location.hash);
   if (journal) {
@@ -88,7 +100,10 @@ export function setLocale(value) {
     return;
   }
   if (isStorefrontPage(pathname)) {
-    location.assign(storefrontHref(pathname + location.search + location.hash, value));
+    const query = new URLSearchParams(location.search);
+    if (location.hash?.startsWith('#/') && query.has('lang')) query.set('lang', value);
+    const search = query.size ? `?${query}` : '';
+    location.assign(storefrontHref(pathname + search + (location.hash || ''), value));
     return;
   }
   location.reload();
@@ -147,31 +162,18 @@ function textNode(node) {
 }
 
 function elementAttributes(element) {
-  if (element.tagName === 'A') {
+  if (element.tagName === 'A' && !element.hasAttribute('hreflang')) {
     const href = element.getAttribute('href');
     if (href) {
-      const localized = storefrontHref(language !== 'es' && href.startsWith('#/') ? '/' + href : href, language);
+      const localized = storefrontNavigationHref(href, language);
       if (localized !== href) element.setAttribute('href', localized);
     }
   }
+  if (language === 'ru' || element.closest('[data-no-translate]')) return;
   // An <option> without an explicit value otherwise changes its form value
   // when its visible Russian label is translated.
   if (element.tagName === 'OPTION' && !element.hasAttribute('value')) {
     element.setAttribute('value', element.textContent.trim());
-  }
-  if (language === 'es' && element.tagName === 'A' && element.getAttribute('href') === '/privacy.html') {
-    element.setAttribute('href', '/privacy-es.html');
-  }
-  if (language === 'es' && element.tagName === 'A' && element.getAttribute('href') === '/legal.html') {
-    element.setAttribute('href', '/legal-es.html');
-  }
-  if (language === 'es' && element.tagName === 'A' && element.getAttribute('href') === '/purchase-terms.html') {
-    element.setAttribute('href', '/purchase-terms-es.html');
-  }
-  if (language === 'uk' && element.tagName === 'A') {
-    for (const page of ['privacy', 'legal', 'purchase-terms']) {
-      if (element.getAttribute('href') === `/${page}.html`) element.setAttribute('href', `/${page}-uk.html`);
-    }
   }
   const previous = translatedAttributes.get(element) || {};
   for (const name of attributes) {
@@ -186,28 +188,35 @@ function elementAttributes(element) {
   translatedAttributes.set(element, previous);
 }
 
+function translateText(node) {
+  if (language !== 'ru' && !node.parentElement?.closest('script, style, [data-no-translate]')) textNode(node);
+}
+
 function translateTree(root) {
   if (!root) return;
   if (root.nodeType === Node.TEXT_NODE) {
-    if (!root.parentElement?.closest('script, style, [data-no-translate]')) textNode(root);
+    translateText(root);
     return;
   }
-  if (root.nodeType !== Node.ELEMENT_NODE || root.matches('script, style, [data-no-translate]')) return;
+  if (root.nodeType !== Node.ELEMENT_NODE || root.matches('script, style')) return;
   elementAttributes(root);
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode;
-    if (node.nodeType === Node.TEXT_NODE) {
-    if (language === 'ru') return;
-      if (language !== 'ru' && !node.parentElement?.closest('script, style, [data-no-translate]')) textNode(node);
-    } else if (!node.closest('script, style, [data-no-translate]')) elementAttributes(node);
+    if (node.nodeType === Node.TEXT_NODE) translateText(node);
+    else if (!node.matches('script, style')) elementAttributes(node);
   }
 }
 
 export function installLocale() {
-  if (currentJournal) {
-    try { localStorage.setItem(storageKey, language); } catch { /* Private browsing */ }
-  }
+  try { sessionStorage.setItem(activeLanguageKey, language); } catch { /* Private browsing */ }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-storefront-language]');
+    const choice = link?.dataset.storefrontLanguage;
+    if (!storefrontLanguages.includes(choice) || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    saveLanguage(choice);
+  });
   restoreSeoShell();
   document.documentElement.lang = language;
   if (language !== 'ru' && !currentJournal) {
@@ -265,5 +274,5 @@ export function installLocale() {
       else for (const node of change.addedNodes) translateTree(node);
     }
   });
-  observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
+  observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...attributes, 'href'] });
 }

@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { isStaging } from './environment.js';
+import { storefrontLanguages, storefrontNavigationHref } from '../storefront-language-routes.js';
 
 const secretKey = () => process.env.STRIPE_SECRET_KEY || '';
 const webhookSecret = () => process.env.STRIPE_WEBHOOK_SECRET || '';
@@ -40,6 +41,9 @@ export async function createStripeCheckout(order, language = 'es', fetcher = fet
   if (!Array.isArray(order.items) || !order.items.length || order.total_cents < 50)
     throw Object.assign(new Error('Сумма заказа слишком мала для оплаты картой'), { status: 400 });
   const base = new URL(process.env.PUBLIC_BASE_URL);
+  const returnLanguage = storefrontLanguages.includes(language) ? language : 'es';
+  base.pathname = storefrontNavigationHref(base.pathname, returnLanguage);
+  base.searchParams.set('lang', returnLanguage);
   const success = new URL(base);
   success.hash = order.delivery_mode === 'pickup'
     ? '/pickup-confirmation?session_id={CHECKOUT_SESSION_ID}'

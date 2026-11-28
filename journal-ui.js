@@ -56,7 +56,7 @@ export const journalArticles = language => articles[language];
 const paragraphs = text => (text ?? []).map(value => `<p>${escape(value)}</p>`).join('');
 const languageNames = { es: 'Español', ru: 'Русский', uk: 'Українська' };
 const languages = (language, id) => `<nav class="journal-language-links" aria-label="${shell[language].languages}">${journalLanguages.map(lang =>
-  `<a class="text-link" href="${journalPath(lang, id)}" lang="${lang}" hreflang="${lang}"${lang === language ? ' aria-current="page"' : ''}>${languageNames[lang]}</a>`).join('')}</nav>`;
+  `<a class="text-link" href="${journalPath(lang, id)}" lang="${lang}" hreflang="${lang}" data-storefront-language="${lang}"${lang === language ? ' aria-current="page"' : ''}>${languageNames[lang]}</a>`).join('')}</nav>`;
 const crumbs = (language, article = false) => `<div class="crumbs"><a href="${storefrontHref('/', language)}">${shell[language].start}</a><span aria-hidden="true"> / </span>${article ? `<a href="${journalPath(language)}">${shell[language].journal}</a>` : shell[language].journal}</div>`;
 const picture = (article, eager = false) => `<div class="article-photo"><img src="${escape(article.cover.src)}" alt="${escape(article.cover.alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></div>`;
 

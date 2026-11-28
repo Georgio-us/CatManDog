@@ -43,6 +43,30 @@ test('Stripe session uses only server order total and an idempotency key', () =>
   assert.match(request.params.get('success_url'), /checkout\/confirmation\?session_id=\{CHECKOUT_SESSION_ID\}/);
 }));
 
+test('Stripe return links preserve storefront language for delivery and pickup', () => withStripeEnv(async () => {
+  const order = { id: 'order-language', email: 'buyer@example.com',
+    subtotal_cents: 329, discount_cents: 0, delivery_cents: 0, total_cents: 329,
+    items: [{ name: 'Churu', variantLabel: '4 × 14 g', qty: 1, lineCents: 329 }] };
+  for (const language of ['es', 'ru', 'uk']) {
+    for (const deliveryMode of ['national', 'pickup']) {
+      await createStripeCheckout({ ...order, delivery_mode: deliveryMode }, language, async (_, options) => {
+        const params = new URLSearchParams(options.body);
+        const path = language === 'es' ? '/' : `/${language}/`;
+        const success = new URL(params.get('success_url'));
+        const cancel = new URL(params.get('cancel_url'));
+        assert.equal(success.pathname, path);
+        assert.equal(cancel.pathname, path);
+        assert.equal(success.searchParams.get('lang'), language);
+        assert.equal(cancel.searchParams.get('lang'), language);
+        assert.match(success.hash, deliveryMode === 'pickup' ? /^#\/pickup-confirmation\?/u : /^#\/checkout\/confirmation\?/u);
+        assert.match(cancel.hash, deliveryMode === 'pickup' ? /^#\/pickup-cart\?/u : /^#\/checkout\/payment-error$/u);
+        return { ok: true, async json() { return { id: 'cs_test_123',
+          url: 'https://checkout.stripe.com/c/pay/cs_test_123', amount_total: 329, currency: 'eur' }; } };
+      });
+    }
+  }
+}));
+
 test('Stripe rejects an unexpected payment amount', () => withStripeEnv(async () => {
   await assert.rejects(createStripeCheckout({ id: 'order', number: 'CMD-10001',
     email: 'buyer@example.com', subtotal_cents: 5317, discount_cents: 0,
