@@ -202,7 +202,14 @@ export const royalCaninPackImageBatches = [
   ['royal_canin_persian_generated_studio_2026_11_28', generatedFromOriginal('rc-persian', ['400g', '2000g', '4000g'])],
   ['royal_canin_kitten_10kg_generated_studio_2026_11_28', generatedFromOriginal('rc-kitten-regular', ['10000g'])],
   ['royal_canin_chihuahua_labrador_generated_studio_2026_11_28', generatedDogPackImages],
-  ['royal_canin_dog_sizes_generated_studio_2026_11_28', generatedDogSizePackImages]
+  ['royal_canin_dog_sizes_generated_studio_2026_11_28', generatedDogSizePackImages],
+  ['royal_canin_fit_generated_studio_2026_11_28', generatedFromOriginal('rc-fit', ['400g', '2000g', '4000g', '10000g'])],
+  ['royal_canin_indoor_generated_studio_2026_11_28', generatedFromOriginal('rc-indoor', ['400g', '2000g', '4000g', '10000g'])],
+  ['royal_canin_cat_10kg_generated_studio_2026_11_28', new Map([
+    ...generatedFromOriginal('rc-persian', ['10000g']),
+    ...generatedFromOriginal('rc-sterilised', ['10000g']),
+    ['rc-mother-babycat-10000g', ['rc-mother-babycat', null, generatedPackImageUrl('rc-mother-babycat-10000g')]]
+  ])]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
