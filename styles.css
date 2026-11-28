@@ -2274,8 +2274,17 @@ details ul {
 }
 
 .home-shortcuts .promo-holiday {
-  background: #edf4df;
+  background: radial-gradient(ellipse at 80% 88%, #f7f2e9, #fff 62%);
   color: var(--ink);
+}
+
+.home-shortcuts .promo-holiday:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url('/media/gift-box-2026-11-28/winter-details-v1.svg') right 18px top 14px / 170px 132px no-repeat;
+  opacity: .65;
 }
 
 .home-shortcuts .promo-holiday .promo-copy {
@@ -5378,6 +5387,16 @@ details .text-link {
   .home-shortcuts .promo-holiday .promo-copy { width: 100%; min-height: 0; padding-bottom: 8px; }
   .home-shortcuts .promo-holiday .promo-link { margin-top: 20px; }
   .home-shortcuts .promo-holiday > .giftbox-banner-image { position: relative; display: block; width: calc(100% - 24px); height: auto; inset: auto; margin: 0 auto 8px; }
+}
+@media (max-width: 760px) {
+  .home-shortcuts .promo-atelier .shortcut-image {
+    height: clamp(155px, 42vw, 195px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 54%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 54%, transparent 100%);
+  }
+  .home-shortcuts .promo-atelier .promo-copy {
+    margin-top: -25px;
+  }
 }
 @media (max-width: 600px) {
   .giftbox-landing-grid, .giftbox-fields { grid-template-columns: 1fr; }
