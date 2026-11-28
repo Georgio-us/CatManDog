@@ -96,10 +96,42 @@ const exactSourcePackImages = new Map([
   ["royalcanin-86568be1-85g", ["royalcanin-86568be1", null]]
 ]);
 
+const remainingVerifiedPackImages = new Map([
+  ["dog-rc-mini-adult-R462987", ["dog-rc-mini-adult", null]],
+  ["dog-rc-mini-adult-R462991", ["dog-rc-mini-adult", null]],
+  ["dog-rc-mini-puppy-3000403", ["dog-rc-mini-puppy", null]],
+  ["rc-british-2000g", ["rc-british", null]],
+  ["rc-british-4000g", ["rc-british", null]],
+  ["rc-digestive-2000g", ["rc-digestive", null]],
+  ["rc-digestive-4000g", ["rc-digestive", null]],
+  ["rc-fit-10000g", ["rc-fit", null]],
+  ["rc-fit-4000g", ["rc-fit", null]],
+  ["rc-fit-400g", ["rc-fit", null]],
+  ["rc-hairball-2000g", ["rc-hairball", null]],
+  ["rc-indoor-10000g", ["rc-indoor", null]],
+  ["rc-indoor-2000g", ["rc-indoor", null]],
+  ["rc-kitten-2000g", ["rc-kitten", null]],
+  ["rc-kitten-3500g", ["rc-kitten", null]],
+  ["rc-kitten-400g", ["rc-kitten", null]],
+  ["rc-light-1500g", ["rc-light", null]],
+  ["rc-light-3000g", ["rc-light", null]],
+  ["rc-maine-coon-10000g", ["rc-maine-coon", null]],
+  ["rc-maine-coon-2000g", ["rc-maine-coon", null]],
+  ["rc-maine-coon-400g", ["rc-maine-coon", null]],
+  ["rc-mother-babycat-2000g", ["rc-mother-babycat", null]],
+  ["rc-mother-babycat-4000g", ["rc-mother-babycat", null]],
+  ["rc-mother-babycat-400g", ["rc-mother-babycat", null]],
+  ["rc-sensible-4000g", ["rc-sensible", null]],
+  ["rc-urinary-4000g", ["rc-urinary", null]],
+  ["rc-urinary-400g", ["rc-urinary", null]],
+  ["royal-canin-gastrointestinal-kitten-dry-2kg", ["royal-canin-gastrointestinal-kitten-dry", null]]
+]);
+
 export const royalCaninPackImageBatches = [
   ['royal_canin_verified_pack_images_2026_11_28', initialPackImages],
   ['royal_canin_official_pack_images_2026_11_28', officialPackImages],
-  ['royal_canin_exact_source_pack_images_2026_11_28', exactSourcePackImages]
+  ['royal_canin_exact_source_pack_images_2026_11_28', exactSourcePackImages],
+  ['royal_canin_remaining_verified_pack_images_2026_11_28', remainingVerifiedPackImages]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
