@@ -1,5 +1,6 @@
 import { acanaStudioImage, acanaStudioImages } from './acana-variant-images.js';
 import { orijenPackImages, orijenPackImageUrl } from './orijen-pack-images.js';
+import { leonardoStudioImages } from './leonardo-variant-images.js';
 import { applyCatalogPolicy } from './catalog-policy.js';
 import { applyRetailUpdates } from './retail-updates.js?v=retail-coverage-1';
 import { applyProvisionalPrices } from './provisional-prices.js';
@@ -463,6 +464,19 @@ export const products = applyChuruRetailFormats(applyProvisionalPrices(applyReta
     ? { ...variant, image: imageByVariant.get(variant.id) } : variant);
   const image = imageByVariant.get(product.defaultVariantId) || product.image;
   return { ...product, image, variants };
+}).map(product => {
+  if (!product.variants?.some(variant => leonardoStudioImages.has(variant.id))) return product;
+  const variants = product.variants.map(variant => {
+    const entry = leonardoStudioImages.get(variant.id);
+    return entry ? { ...variant, image: {
+      src: entry.url, alt: `${product.name} ${variant.label}`, presentation: 'editorial',
+      generated: true
+    } } : variant;
+  });
+  const defaultImage = leonardoStudioImages.get(product.defaultVariantId)?.url;
+  return { ...product, ...(defaultImage ? { image: {
+    src: defaultImage, alt: product.name, presentation: 'editorial', generated: true
+  } } : {}), variants };
 });
 export const catalogProducts = products.filter(p => !p.catalogHidden);
 

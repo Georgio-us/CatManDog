@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { products } from '../data.js';
 import { acanaStudioImage, acanaStudioImages } from '../acana-variant-images.js';
 import { orijenPackImages, orijenPackImageUrl } from '../orijen-pack-images.js';
+import { leonardoStudioImages } from '../leonardo-variant-images.js';
 import { retiredProductIds } from '../catalog-policy.js';
 import { snapshots, confirmedPrice, canBuy } from '../variants.js';
 import { yaguRetailBenchmarks } from '../yagu-retail-benchmarks.js';
@@ -1280,6 +1281,27 @@ export async function importCatalog(db, items = products) {
           [variantId, productId, orijenPackImageUrl(variantId), previousImage]);
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [migration]);
+      }
+      const leonardoMigration = 'leonardo_exact_pack_images_2026_11_28';
+      const leonardoDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [leonardoMigration]);
+      if (!leonardoDone.rowCount) {
+        const defaultVariantIds = new Map(products.map(product => [product.id, product.defaultVariantId]));
+        for (const [variantId, { productId, previousImage, url }] of leonardoStudioImages) {
+          await client.query(`UPDATE catalog_variants SET image_path=$3,
+            source=CASE WHEN source->'image'->>'src'=$4
+              THEN jsonb_set(source,'{image,src}',to_jsonb($3::text),true) ELSE source END,
+            updated_at=now()
+            WHERE id=$1 AND product_id=$2 AND (image_path IS NULL OR image_path=$4)`,
+          [variantId, productId, url, previousImage]);
+          if (defaultVariantIds.get(productId) === variantId) {
+            await client.query(`UPDATE catalog_products SET image_path=$2,
+              source=CASE WHEN source->'image'->>'src'=$3
+                THEN jsonb_set(source,'{image,src}',to_jsonb($2::text),true) ELSE source END
+              WHERE id=$1 AND (image_path IS NULL OR image_path=$3)`,
+            [productId, url, previousImage]);
+          }
+        }
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [leonardoMigration]);
       }
       await seedInitialSalesLedger(client);
     }
