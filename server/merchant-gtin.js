@@ -34,7 +34,11 @@ const verifiedRetailGtins = new Map([
   ['yagu-7516214-studio', '5414365461966'],
 
   // Yommy packing documentation, YM4405, one 6 L bag
-  ['cat-litter-yommy-tofu-lavanda-6l-pack', '8435419444053']
+  ['cat-litter-yommy-tofu-lavanda-6l-pack', '8435419444053'],
+
+  // Retail labels read by the owner (2026-11-28)
+  ['cat-litter-yommy-tofu-verde-6l-pack', '8435419444091'],
+  ['heybopet-hb-pwfs-s30s-white', '6978711260331']
 ]);
 
 export function merchantGtin(variantId, catalogEan) {
