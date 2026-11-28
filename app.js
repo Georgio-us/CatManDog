@@ -39,7 +39,7 @@ import { installAnalytics } from './analytics-consent.js?v=internal-browser-2026
 import { createCartActivity } from './cart-activity.js?v=internal-browser-20261117';
 import { searchCatalog, foodCategoryForQuery, matchesFoodCategory } from './catalog-search.js?v=brand-alias-20261127';
 import { keepUnavailableLast } from './catalog-stock-sort.js?v=heybo-stock-order3-20261125';
-import { rememberProductOrigin, productOrigin, requestProductReturn,
+import { rememberProductOrigin, productOrigin, browserProductReturn, requestProductReturn,
   takeProductReturnScroll } from './product-return.js';
 
 const app = document.querySelector('#app');
@@ -112,6 +112,20 @@ let catalogLoading = ['http:', 'https:'].includes(location.protocol);
 const cartActivity = createCartActivity(() => catalogLoading ? [] : cart, () => activityStage());
 const displayedMinPrice = p => catalogPrice(p).min;
 let homePet='cat', homeGroup='', homeBrand='', homePrice='', homeFeature='', homeVisible=homePageSize(), selectedSize='', detailQuantity=1, detailOptions={}, priceLimit=catalogPriceMax, journalCategory='Все материалы';
+const browserReturn = browserProductReturn(location.pathname + location.search + location.hash,
+  performance.getEntriesByType('navigation')[0]?.type);
+let browserReturnPending = Boolean(browserReturn);
+if (browserReturn?.path === '/') {
+  const home = browserReturn.home;
+  if (home && (home.pet === 'cat' || home.pet === 'dog')) {
+    homePet = home.pet;
+    homeGroup = home.group || '';
+    homeBrand = home.brand || '';
+    homePrice = home.price || '';
+    homeFeature = home.feature || '';
+    homeVisible = Math.max(homePageSize(), Math.min(200, Number(home.visible) || homePageSize()));
+  }
+}
 let selectedVariantId=null;
 let availabilityRequestState = null;
 let giftState=normalizeGift();
@@ -263,7 +277,9 @@ document.addEventListener('click', event => {
   if (!['/', '/catalog', '/favorites', '/picks/cat', '/picks/dog', '/gift-boxes'].includes(sourcePath) &&
       !sourcePath.startsWith('/product/')) return;
   rememberProductOrigin(id, { url: location.pathname + location.search + location.hash,
-    path: sourcePath, scrollY: window.scrollY });
+    path: sourcePath, scrollY: window.scrollY,
+    home: sourcePath === '/' ? { pet:homePet, group:homeGroup, brand:homeBrand,
+      price:homePrice, feature:homeFeature, visible:homeVisible } : null });
 }, true);
 const journalHref = id => localizedHref(`/revista${id ? `/${encodeURIComponent(id)}` : ''}`);
 let lastCommerceView = '';
@@ -1109,7 +1125,10 @@ function notFound(){return `<div class="page">${empty('Эта страница �
 function restoreProductReturnScroll(){
   if (catalogLoading) return;
   const y = takeProductReturnScroll(location.pathname + location.search + location.hash);
-  if (y !== null) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)));
+  const target = y ?? (browserReturnPending ? browserReturn?.scrollY : null);
+  browserReturnPending = false;
+  if (target !== null && target !== undefined)
+    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, target)));
 }
 let stopHomeBannerPreview;
 let homeBannerPreviewDone = false;

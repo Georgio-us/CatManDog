@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { rememberProductOrigin, productOrigin, requestProductReturn,
-  takeProductReturnScroll } from '../product-return.js';
+  takeProductReturnScroll, browserProductReturn } from '../product-return.js';
 
 const storage = () => {
   const values = new Map();
@@ -28,4 +28,16 @@ test('product return never saves an external destination', () => {
   rememberProductOrigin('yagu-7815320', { url: '//example.com', path: '/picks/cat',
     scrollY: 20 }, session);
   assert.equal(productOrigin('yagu-7815320', session), null);
+});
+
+test('browser Back can restore the home catalog filters and scroll after a fresh document load', () => {
+  const session = storage();
+  const home = { pet: 'cat', group: 'wet', brand: 'Leonardo', price: '', feature: '', visible: 16 };
+  rememberProductOrigin('leonardo-kitten', { url: '/', path: '/', scrollY: 2340, home }, session);
+  assert.equal(browserProductReturn('/', 'navigate', session), null);
+  assert.deepEqual(browserProductReturn('/', 'back_forward', session)?.home, home);
+  assert.equal(browserProductReturn('/', 'back_forward', session)?.scrollY, 2340);
+  assert.equal(browserProductReturn('/catalogo', 'back_forward', session), null);
+  requestProductReturn(productOrigin('leonardo-kitten', session), session);
+  assert.deepEqual(browserProductReturn('/', 'navigate', session)?.home, home);
 });

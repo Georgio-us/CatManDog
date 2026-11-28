@@ -10,6 +10,7 @@ export function rememberProductOrigin(productId, source, storage = globalThis.se
   try {
     storage.setItem(originKey, JSON.stringify({ productId, url: source.url,
       path: source.path, scrollY: Math.max(0, Number(source.scrollY) || 0),
+      home: source.path === '/' ? source.home : null,
       savedAt: Date.now() }));
   } catch { /* Browsing without session storage */ }
 }
@@ -21,6 +22,17 @@ export function productOrigin(productId, storage = globalThis.sessionStorage) {
         Date.now() - origin.savedAt < maxAgeMs) return origin;
   } catch { /* Invalid or unavailable session storage */ }
   return null;
+}
+
+export function browserProductReturn(url, navigationType, storage = globalThis.sessionStorage) {
+  try {
+    const origin = JSON.parse(storage.getItem(originKey));
+    const explicit = JSON.parse(storage.getItem(restoreKey));
+    if (!safePath(url) || origin?.url !== url || !safePath(origin.url) ||
+        Date.now() - origin.savedAt >= maxAgeMs ||
+        (navigationType !== 'back_forward' && explicit?.url !== url)) return null;
+    return origin;
+  } catch { return null; }
 }
 
 export function requestProductReturn(origin, storage = globalThis.sessionStorage) {
