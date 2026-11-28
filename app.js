@@ -1198,21 +1198,38 @@ app.addEventListener('click',event=>{
   refreshGiftBox(`[data-giftbox-photo="${index}"]`);
 });
 app.addEventListener('click',event=>{
+  const edit=event.target.closest('button[data-giftbox-edit]');
   const choice=event.target.closest('button[data-giftbox-choice]');
   const count=event.target.closest('button[data-giftbox-count]');
-  if(!giftBoxState||(!choice&&!count))return;
+  const preset=event.target.closest('button[data-giftbox-preset]');
+  if(!giftBoxState||(!edit&&!choice&&!count&&!preset))return;
+  if(edit){
+    const field=edit.dataset.giftboxEdit;
+    giftBoxState=normalizeGiftBoxState(giftBoxState.type,{...giftBoxState,editField:giftBoxState.editField===field?'':field});
+    refreshGiftBox(`[data-giftbox-edit="${field}"]`);
+    return;
+  }
   if(choice){
     const field=choice.dataset.giftboxChoice;
     const value=choice.dataset.giftboxValue;
-    giftBoxState=normalizeGiftBoxState(giftBoxState.type,{...giftBoxState,[field]:value});
-    refreshGiftBox(`[data-giftbox-choice="${field}"][data-giftbox-value="${value}"]`);
+    giftBoxState=normalizeGiftBoxState(giftBoxState.type,{...giftBoxState,[field]:value,editField:''});
+    refreshGiftBox(`[data-giftbox-edit="${field}"]`);
+    return;
+  }
+  if(preset){
+    const flavor=preset.dataset.giftboxPreset;
+    if(!['tuna','chicken','cheese','scallop'].includes(flavor))return;
+    giftBoxState=normalizeGiftBoxState('churu_only',{...giftBoxState,tuna:0,chicken:0,cheese:0,scallop:0,[flavor]:12,editField:'flavors'});
+    refreshGiftBox(`[data-giftbox-preset="${flavor}"]`);
     return;
   }
   const flavor=count.dataset.giftboxCount;
-  const other=flavor==='tuna'?'chicken':'tuna';
   const delta=Number(count.dataset.giftboxDelta);
   const next=Math.max(0,Math.min(12,giftBoxState[flavor]+delta));
-  giftBoxState=normalizeGiftBoxState(giftBoxState.type,{...giftBoxState,[flavor]:next,[other]:12-next});
+  const others=['tuna','chicken','cheese','scallop'].filter(id=>id!==flavor);
+  const other=delta>0 ? others.sort((a,b)=>giftBoxState[b]-giftBoxState[a])[0] : others.find(id=>id==='tuna')||others[0];
+  if(delta>0&&giftBoxState[other]===0)return;
+  giftBoxState=normalizeGiftBoxState(giftBoxState.type,{...giftBoxState,[flavor]:next,[other]:giftBoxState[other]-delta});
   refreshGiftBox(`[data-giftbox-count="${flavor}"][data-giftbox-delta="${delta}"]`);
 });
 function updateGiftDetail(){
