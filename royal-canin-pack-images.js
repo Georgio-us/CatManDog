@@ -264,7 +264,12 @@ export const royalCaninPackImageBatches = [
   ].map(productId => {
     const sku = `${productId}-4000g`;
     return [sku, [productId, generatedPackImageUrl(sku), `${packImageBase}/${sku}-studio-imagegen-v4.webp`]];
-  }))]
+  }))],
+  ['royal_canin_wet_lids_generated_studio_2026_11_28', new Map([
+    ...generatedFromOriginal('royalcanin-e34b38d7', ['85g']),
+    ...generatedFromOriginal('royalcanin-0eae4742', ['85g']),
+    ...generatedFromOriginal('royalcanin-5536b29b', ['195g'])
+  ])]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
