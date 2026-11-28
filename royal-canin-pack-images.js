@@ -170,6 +170,22 @@ const generatedDogPackImages = new Map([
   ['rc-labrador-sterilised-12kg', 'rc-labrador-sterilised-12kg']
 ].map(([sku, productId]) => [sku, [productId, royalCaninOriginalPackImageUrl(sku), generatedPackImageUrl(sku)]]));
 
+const generatedDogSizePackImages = new Map([
+  ['dog-rc-maxi-adult-R463060', 'dog-rc-maxi-adult', false],
+  ['dog-rc-maxi-adult-R463056', 'dog-rc-maxi-adult', false],
+  ['dog-rc-medium-adult-R463039', 'dog-rc-medium-adult', false],
+  ['dog-rc-medium-adult-R463035', 'dog-rc-medium-adult', false],
+  ['dog-rc-mini-adult-R462987', 'dog-rc-mini-adult', true],
+  ['dog-rc-mini-adult-R462991', 'dog-rc-mini-adult', true],
+  ['dog-rc-mini-digestive-2447001', 'dog-rc-mini-digestive', true],
+  ['dog-rc-mini-digestive-2447401', 'dog-rc-mini-digestive', false],
+  ['dog-rc-mini-puppy-3000202', 'dog-rc-mini-puppy', true],
+  ['dog-rc-mini-puppy-3000403', 'dog-rc-mini-puppy', true]
+].map(([sku, productId, hasOriginalPackImage]) => [
+  sku,
+  [productId, hasOriginalPackImage ? royalCaninOriginalPackImageUrl(sku) : null, generatedPackImageUrl(sku)]
+]));
+
 export const royalCaninPackImageBatches = [
   ['royal_canin_verified_pack_images_2026_11_28', initialPackImages],
   ['royal_canin_official_pack_images_2026_11_28', officialPackImages],
@@ -185,7 +201,8 @@ export const royalCaninPackImageBatches = [
   ['royal_canin_kitten_sterilised_generated_studio_2026_11_28', generatedFromOriginal('rc-kitten', ['400g', '2000g', '3500g'])],
   ['royal_canin_persian_generated_studio_2026_11_28', generatedFromOriginal('rc-persian', ['400g', '2000g', '4000g'])],
   ['royal_canin_kitten_10kg_generated_studio_2026_11_28', generatedFromOriginal('rc-kitten-regular', ['10000g'])],
-  ['royal_canin_chihuahua_labrador_generated_studio_2026_11_28', generatedDogPackImages]
+  ['royal_canin_chihuahua_labrador_generated_studio_2026_11_28', generatedDogPackImages],
+  ['royal_canin_dog_sizes_generated_studio_2026_11_28', generatedDogSizePackImages]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
