@@ -2274,8 +2274,8 @@ details ul {
 }
 
 .home-shortcuts .promo-holiday {
-  background: radial-gradient(ellipse at 95% 20%, #974c57, transparent 65%), #652c35;
-  color: #fff7ee;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .home-shortcuts .promo-holiday .promo-copy {
@@ -5340,7 +5340,7 @@ details .text-link {
 .home-shortcuts .promo-holiday { display: flex; align-items: stretch; }
 .home-shortcuts .promo-holiday .promo-copy { width: 58%; box-sizing: border-box; justify-content: center; }
 .home-shortcuts .promo-holiday .promo-copy h2 { font-size: clamp(26px, 2.4vw, 39px); }
-.home-shortcuts .promo-holiday .promo-link { color: #fff7ee; }
+.home-shortcuts .promo-holiday .promo-link { color: var(--ink); }
 .home-shortcuts .promo-holiday > .giftbox-banner-image { width: 37%; height: calc(100% - 36px); inset: 18px 18px 18px auto; object-fit: cover; border-radius: 13px; }
 .giftbox-landing-intro { max-width: 680px; margin: 22px 0 35px; }
 .giftbox-landing-intro h1 { font-size: clamp(30px, 4vw, 52px); line-height: 1.12; margin: 10px 0 14px; }
