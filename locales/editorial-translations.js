@@ -1,4 +1,4 @@
-import { catalogEditorialContent } from '../catalog-editorial-content.js?v=leonardo-wave4-20261125';
+import { catalogEditorialContent } from '../catalog-editorial-content.js?v=ownat-editorial-20261128';
 import { royalCaninLabradorTranslations } from '../royal-canin-labrador-products.js';
 import { catalogEditorialOpenAudit } from '../catalog-editorial-open-audit.js';
 import { catalogEditorialRoyalCaninNext } from '../catalog-editorial-royal-canin-next.js';

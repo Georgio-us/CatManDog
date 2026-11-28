@@ -1,5 +1,6 @@
 // Product-specific facts checked against the European manufacturer pages.
 // These URLs are editorial evidence, not customer-facing links or price sources.
+import { catalogEditorialOwnat } from './catalog-editorial-ownat.js';
 import { catalogEditorialCats } from './catalog-editorial-cats.js';
 import { catalogEditorialDogs } from './catalog-editorial-dogs.js';
 import { catalogEditorialRoyalCanin } from './catalog-editorial-royal-canin.js';
@@ -37,6 +38,7 @@ export const catalogEditorialContent = {
   ...catalogEditorialWave6,
   ...catalogEditorialWave7,
   ...catalogEditorialLeonardoCorrections,
+  ...catalogEditorialOwnat,
   ...royalCaninLabradorEditorial,
   'leonardo-poultry': {
     source: 'https://www.leonardo-catfood.com/leonardo-adult-gf-poultry-1.8-kg',

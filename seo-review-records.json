@@ -258,5 +258,224 @@
       "rc-labrador-adult-wet-140g": "https://img.catmandog.es/assets/food/editorial/rc-labrador-wet-studio-v1.webp"
     },
     "note": "Royal Canin B2B 1259000, в B2B короб 10 x 140 g; в розницу один пауч 140 g, EAN не заявлен; визуальная сверка с официальным кадром и живой R2; розничная цена принята владельцем"
+  },
+  "ownat-classic-kitten": {
+    "productId": "ownat-classic-kitten",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/classic-kitten-gato-es",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "ownat-classic-kitten-031426",
+      "ownat-classic-kitten-031582",
+      "ownat-classic-kitten-031425"
+    ],
+    "editorialSha256": "bc39815f81947b097db938286237a70e4b50e7a56cc253078ca3b714054d4536",
+    "imageIdentityVerified": false,
+    "note": "Обновлены описание и характеристики RU/ES/UK, факты сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "ownat-classic-daily-care": {
+    "productId": "ownat-classic-daily-care",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/classic-daily-care-gato-es",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "ownat-classic-daily-care-031418",
+      "ownat-classic-daily-care-031416",
+      "ownat-classic-daily-care-031584",
+      "ownat-classic-daily-care-031417"
+    ],
+    "editorialSha256": "2d637c2ac713debccc942b87417d2a2609a1a0350616bc0c2f7d6404c49d5ddd",
+    "imageIdentityVerified": false,
+    "note": "Обновлены описание и характеристики RU/ES/UK, факты сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "ownat-classic-fish": {
+    "productId": "ownat-classic-fish",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/classic-fish-gato-es",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "ownat-classic-fish-031424",
+      "ownat-classic-fish-031585",
+      "ownat-classic-fish-031423"
+    ],
+    "editorialSha256": "b83101e9be47ca6007ef344859e9d1d7688d8a859f66bec139a8047d5fe42cc9",
+    "imageIdentityVerified": false,
+    "note": "Обновлены описание и характеристики RU/ES/UK, факты сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "ownat-classic-light": {
+    "productId": "ownat-classic-light",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/classic-light-gato-es",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "ownat-classic-light-031420",
+      "ownat-classic-light-031419"
+    ],
+    "editorialSha256": "fc918fa574690e7ba4b34107f2141aa0d2d5f485fa824788d536158a7e0fcea4",
+    "imageIdentityVerified": false,
+    "note": "Обновлены описание и характеристики RU/ES/UK, факты сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "ownat-classic-hairball": {
+    "productId": "ownat-classic-hairball",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/classic-hairball-gato-es",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "ownat-classic-hairball-031422",
+      "ownat-classic-hairball-031421"
+    ],
+    "editorialSha256": "874938150d597f8896f34ee52658885a6cff1f5b3af9cb3f33eb91cc26aa4c65",
+    "imageIdentityVerified": false,
+    "note": "Обновлены описание и характеристики RU/ES/UK, факты сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "ownat-classic-sterilized": {
+    "productId": "ownat-classic-sterilized",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/classic-sterilized-gato-es",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "ownat-classic-sterilized-031428",
+      "ownat-classic-sterilized-031559",
+      "ownat-classic-sterilized-031583",
+      "ownat-classic-sterilized-031427"
+    ],
+    "editorialSha256": "5c505a2d53876065dcb91bb6a69095c5b7f69667759498921f5179d84dbcd9a0",
+    "imageIdentityVerified": false,
+    "note": "Обновлены описание и характеристики RU/ES/UK, факты сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "ownat-just-adult-chicken": {
+    "productId": "ownat-just-adult-chicken",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/gf-just-adult-chicken-cat",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "ownat-just-adult-chicken-031466",
+      "ownat-just-adult-chicken-031465",
+      "ownat-just-adult-chicken-031590",
+      "ownat-just-adult-chicken-031607"
+    ],
+    "editorialSha256": "c90d12cf7d998f6a8d503256306be18a4847253f53be1aaf2070811eef9bf7a6",
+    "imageIdentityVerified": false,
+    "note": "Обновлены описание и характеристики RU/ES/UK, факты сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "ownat-just-sterilized": {
+    "productId": "ownat-just-sterilized",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/gf-just-sterilized-cat",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "ownat-just-sterilized-031469",
+      "ownat-just-sterilized-031468",
+      "ownat-just-sterilized-031591",
+      "ownat-just-sterilized-031467"
+    ],
+    "editorialSha256": "17c8a661d6cb199f26eaed2b3324a44def823744148642e04718e31c048e82f1",
+    "imageIdentityVerified": false,
+    "note": "Обновлены описание и характеристики RU/ES/UK, факты сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "ownat-just-sterilized-fish": {
+    "productId": "ownat-just-sterilized-fish",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/gf-just-sterilized-fish-gato",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "ownat-just-sterilized-fish-031617",
+      "ownat-just-sterilized-fish-031616",
+      "ownat-just-sterilized-fish-031615"
+    ],
+    "editorialSha256": "e98e53a9207a05b61921f1392b4d2126ff98d7800c0100e79fbd7890e7060722",
+    "imageIdentityVerified": false,
+    "note": "Обновлены описание и характеристики RU/ES/UK, факты сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "ownat-author-fresh-oily-fish-poultry": {
+    "productId": "ownat-author-fresh-oily-fish-poultry",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/author-fresh-oily-fish-poultry-cat",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "ownat-author-fresh-oily-fish-poultry-031641",
+      "ownat-author-fresh-oily-fish-poultry-031640"
+    ],
+    "editorialSha256": "b3057bcbbc83b2a78d498abe342d1910401741bc7e72eb5a1858cdc7cdacdb52",
+    "imageIdentityVerified": false,
+    "note": "Обновлены описание и характеристики RU/ES/UK, факты сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "ownat-author-sterilized-fresh-chicken": {
+    "productId": "ownat-author-sterilized-fresh-chicken",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/author-sterilized-fresh-chicken-gato",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "ownat-author-sterilized-fresh-chicken-031644",
+      "ownat-author-sterilized-fresh-chicken-031643"
+    ],
+    "editorialSha256": "524d9e149357cbdb7160a149c5a7fcd81e4ffac3207583d12c9d250f4f23af7f",
+    "imageIdentityVerified": false,
+    "note": "Обновлены описание и характеристики RU/ES/UK, факты сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "dog-ownat-classic-complet": {
+    "productId": "dog-ownat-classic-complet",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/classic-complet-perro",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "dog-ownat-classic-complet-031471",
+      "dog-ownat-classic-complet-031404"
+    ],
+    "editorialSha256": "fb10061e516dfc2d3a75b0be010656a9f20ee62ebd81f7f38d70ee5a0207068e",
+    "imageIdentityVerified": false,
+    "note": "Факты в опубликованных текстах RU/ES/UK сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "dog-ownat-ultra-medium": {
+    "productId": "dog-ownat-ultra-medium",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/ultra-medium-adult-perro",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "dog-ownat-ultra-medium-031674",
+      "dog-ownat-ultra-medium-031684"
+    ],
+    "editorialSha256": "437cbffd8b9a36aad07919d508751b6794bf7aa03dd07cc0ff74333a8aaf76a7",
+    "imageIdentityVerified": false,
+    "note": "Факты в опубликованных текстах RU/ES/UK сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "dog-ownat-just-gf-chicken": {
+    "productId": "dog-ownat-just-gf-chicken",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/gf-just-adult-chicken-perro",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "dog-ownat-just-gf-chicken-031447",
+      "dog-ownat-just-gf-chicken-031448"
+    ],
+    "editorialSha256": "362cbc09804f74bcfc0dbc1a60fd428f500f8df1f42ef6309bf7d04ed6b42989",
+    "imageIdentityVerified": false,
+    "note": "Факты в опубликованных текстах RU/ES/UK сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "dog-ownat-gf-prime": {
+    "productId": "dog-ownat-gf-prime",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/gf-prime-adult-chickenturkey-perro",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "dog-ownat-gf-prime-031600",
+      "dog-ownat-gf-prime-031432"
+    ],
+    "editorialSha256": "df0bd269827e996d1c939f2dae60aefb75e87494738b22090563f559c2c6c1f6",
+    "imageIdentityVerified": false,
+    "note": "Факты в опубликованных текстах RU/ES/UK сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "dog-ownat-author-duck": {
+    "productId": "dog-ownat-author-duck",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/author-fresh-duck-chicken-perro",
+    "saleUnit": "Одна упаковка выбранной фасовки",
+    "variantIds": [
+      "dog-ownat-author-duck-031628",
+      "dog-ownat-author-duck-031629"
+    ],
+    "editorialSha256": "ccb2842bacc5b6cca7576fb4d1322e822d7c64209159ff5415aeac07a0e830c5",
+    "imageIdentityVerified": false,
+    "note": "Факты в опубликованных текстах RU/ES/UK сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
   }
 }

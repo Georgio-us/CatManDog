@@ -22,6 +22,7 @@ import { catalogEditorialChuruDog } from '../catalog-editorial-churu-dog.js';
 import { catalogEditorialAcanaWet } from '../catalog-editorial-acana-wet.js';
 import { catalogEditorialChuruCat } from '../catalog-editorial-churu-cat.js';
 import { catalogEditorialNext } from '../catalog-editorial-next.js';
+import { catalogEditorialOwnat } from '../catalog-editorial-ownat.js';
 import { catalogEditorialOpenAudit } from '../catalog-editorial-open-audit.js';
 import { catalogEditorialRoyalCaninNext } from '../catalog-editorial-royal-canin-next.js';
 import { catalogEditorialRoyalCaninWave3 } from '../catalog-editorial-royal-canin-wave3.js';
@@ -1323,6 +1324,18 @@ export async function importCatalog(db, items = products) {
           WHERE id=$1 AND product_id='leonardo-salmon' AND image_path IS NULL`,
         ['leonardo-salmon-1800g', 'https://img.catmandog.es/assets/food/editorial/leonardo-salmon-v1.webp']);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [salmonGuard]);
+      }
+      const ownatCopyMigration = 'ownat_editorial_copy_2026_11_28';
+      const ownatCopyDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [ownatCopyMigration]);
+      if (!ownatCopyDone.rowCount) {
+        for (const [id, copy] of Object.entries(catalogEditorialOwnat)) {
+          const params = [id, copy.description, JSON.stringify(copy.details), copy.previousDescription];
+          await client.query(`UPDATE catalog_products SET description=$2,details=$3::jsonb
+            WHERE id=$1 AND description=$4`, params);
+          await client.query(`UPDATE catalog_variants SET description=$2,details=$3::jsonb,updated_at=now()
+            WHERE product_id=$1 AND description=$4`, params);
+        }
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [ownatCopyMigration]);
       }
       await seedInitialSalesLedger(client);
     }
