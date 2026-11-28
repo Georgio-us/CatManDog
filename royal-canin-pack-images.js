@@ -131,14 +131,23 @@ const labradorAdult5PackImages = new Map([
   ["rc-labrador-adult5-12kg", ["rc-labrador-adult5-12kg", null]]
 ]);
 
+const packImageBase = 'https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial';
+
+export const royalCaninOriginalPackImageUrl = sku => `${packImageBase}/${sku}-studio-v1.webp`;
+
+const reviewedSterilisedPackImages = new Map([
+  'rc-sterilised-400g', 'rc-sterilised-2000g', 'rc-sterilised-4000g'
+].map(sku => [sku, ['rc-sterilised', royalCaninOriginalPackImageUrl(sku), `${packImageBase}/${sku}-studio-photo-v2.webp`]]));
+
 export const royalCaninPackImageBatches = [
   ['royal_canin_verified_pack_images_2026_11_28', initialPackImages],
   ['royal_canin_official_pack_images_2026_11_28', officialPackImages],
   ['royal_canin_exact_source_pack_images_2026_11_28', exactSourcePackImages],
   ['royal_canin_remaining_verified_pack_images_2026_11_28', remainingVerifiedPackImages],
-  ['royal_canin_labrador_adult5_pack_image_2026_11_28', labradorAdult5PackImages]
+  ['royal_canin_labrador_adult5_pack_image_2026_11_28', labradorAdult5PackImages],
+  ['royal_canin_sterilised_photo_review_2026_11_28', reviewedSterilisedPackImages]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
 export const royalCaninPackImageUrl = sku =>
-  `https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial/${sku}-studio-v1.webp`;
+  royalCaninPackImages.get(sku)?.[2] ?? royalCaninOriginalPackImageUrl(sku);
