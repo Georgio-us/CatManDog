@@ -13,7 +13,7 @@ import { recommendForProduct } from './recommendations.js?v=atelier-related-2026
 import { homeGroups, homeGroupsForPet, homeGroupForProduct, homeFeatureOptions, matchesHomeFeature, matchesHomePrice, homePriceOptions, matchesPet, homeCatOrder, homeDogOrder, homeFeaturedVariant, prioritizeHomeShelf, prioritizePetCatalog, prioritizeCatalogCategory } from './home-catalog.js?v=category-shelves';
 import { categories, products, catalogProducts, articles } from './data.js?v=gift-box-preview-20261128-v2';
 import { normalizeGift, giftOffer, cartUnitPrice as legacyCartUnitPrice, giftOptions, giftSummary, giftDetail, applyGiftPreset, giftLanding } from './gifts.js?v=yagu-toys-20261116';
-import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=gift-preview-20261128';
+import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=gift-options-20261128-v4';
 import { createCheckoutUI } from './checkout-ui.js?v=all-spain-copy-20261128';
 import { normalizeRecurringDraft, recurringChoiceFromCart, renderRecurringCart, recurringKey } from './recurring-cart.js?v=quick-basket-20261127';
 import { availabilityRequestPage } from './availability-request-ui.js?v=yagu-toys-20261116';
@@ -253,7 +253,7 @@ document.addEventListener('click', event => {
     (href.startsWith('#/product/') ? href.slice('#/product/'.length).split('?')[0] : null);
   if (!id || route().path === `/product/${id}`) return;
   const sourcePath = route().path;
-  if (!['/', '/catalog', '/favorites', '/picks/cat', '/picks/dog'].includes(sourcePath) &&
+  if (!['/', '/catalog', '/favorites', '/picks/cat', '/picks/dog', '/gift-boxes'].includes(sourcePath) &&
       !sourcePath.startsWith('/product/')) return;
   rememberProductOrigin(id, { url: location.pathname + location.search + location.hash,
     path: sourcePath, scrollY: window.scrollY });
@@ -291,7 +291,7 @@ function imageBlock(index,extra='',decorative=false){
   if(index && typeof index==='object'){
     const supplier=index.presentation==='supplier';
     const studio=!supplier&&(index.presentation==='editorial'||
-      /(?:\/assets\/(?:launch-studio-[^/]+|cats-atelier|[^/]+\/editorial)\/|\/media\/(?:launch-studio|churu-formats|confirmed-demand)-[^/]+\/|\/media\/yagu\/[^/]+-studio-v\d+\.webp)/u.test(index.src));
+      /(?:\/assets\/(?:launch-studio-[^/]+|cats-atelier|merchant\/ai-origin-v1|[^/]+\/editorial)\/|\/media\/(?:launch-studio|churu-formats|confirmed-demand)-[^/]+\/|\/media\/yagu\/[^/]+-studio-v\d+\.webp)/u.test(index.src));
     const alt=String(index.alt||'').replace(/\s*-\s*студийное изображение(?: рецептуры)?$/iu,'');
     return `<div class="product-image real-product-image ${supplier?'supplier-product-image ':studio?'editorial-product-image ':''}${extra}"><img src="${escape(index.src)}" alt="${decorative ? '' : escape(alt)}" loading="lazy" decoding="async"></div>`;
   }
@@ -304,17 +304,21 @@ function crumbs(title){
   const id = path.split('/')[2];
   const product = products.find(item => item.id === id || item.variants?.some(variant => variant.id === id));
   const origin = productOrigin(product?.id);
-  const destination = origin?.url || `/#/catalog?pet=${product?.pet === 'dog' ? 'dog' : 'cat'}`;
+  const giftBox = Boolean(product?.giftBoxType);
+  const destination = origin?.url || (giftBox ? '/#/gift-boxes' : `/#/catalog?pet=${product?.pet === 'dog' ? 'dog' : 'cat'}`);
   const previousProduct = origin?.path?.startsWith('/product/')
     ? products.find(item => item.id === origin.path.split('/')[2]) : null;
-  const source = origin?.path === '/picks/cat' ? 'Подборка для кошек' :
+  const source = origin?.path === '/gift-boxes' || (giftBox && !origin) ? 'Подарочные наборы' :
+    origin?.path === '/picks/cat' ? 'Подборка для кошек' :
     origin?.path === '/picks/dog' ? 'Подборка для собак' :
       origin?.path === '/favorites' ? 'Избранное' : origin?.path === '/' ? 'Главная' :
         previousProduct?.name || 'Каталог';
-  const back = locale() === 'es' ? `Volver ${source === 'Главная' ? 'al inicio' : source === 'Каталог' ? 'al catálogo' : source === 'Избранное' ? 'a favoritos' : previousProduct ? 'al producto' : 'a la selección'}` :
-    locale() === 'uk' ? `Назад ${source === 'Главная' ? 'на головну' : source === 'Каталог' ? 'до каталогу' : source === 'Избранное' ? 'до обраного' : previousProduct ? 'до товару' : 'до добірки'}` :
-      `Назад ${source === 'Главная' ? 'на главную' : source === 'Каталог' ? 'в каталог' : source === 'Избранное' ? 'в избранное' : previousProduct ? 'к товару' : 'к подборке'}`;
-  const sourceCrumb = source === 'Главная' ? '' : `<span>/</span><a href="${escape(destination)}" data-product-return>${escape(translate(source))}</a>`;
+  const back = source === 'Подарочные наборы'
+    ? ({ es: 'Volver a los sets', uk: 'Назад до наборів', ru: 'Назад к наборам' }[locale()] || 'Назад к наборам')
+    : locale() === 'es' ? `Volver ${source === 'Главная' ? 'al inicio' : source === 'Каталог' ? 'al catálogo' : source === 'Избранное' ? 'a favoritos' : previousProduct ? 'al producto' : 'a la selección'}` :
+      locale() === 'uk' ? `Назад ${source === 'Главная' ? 'на головну' : source === 'Каталог' ? 'до каталогу' : source === 'Избранное' ? 'до обраного' : previousProduct ? 'до товару' : 'до добірки'}` :
+        `Назад ${source === 'Главная' ? 'на главную' : source === 'Каталог' ? 'в каталог' : source === 'Избранное' ? 'в избранное' : previousProduct ? 'к товару' : 'к подборке'}`;
+  const sourceCrumb = source === 'Главная' ? '' : `<span>/</span><a href="${escape(destination)}" data-product-return>${escape(source === 'Подарочные наборы' ? ({ es: 'Sets regalo', uk: 'Подарункові набори', ru: source }[locale()] || source) : translate(source))}</a>`;
   const navigationLabel = { ru: 'Путь по каталогу', es: 'Ruta del catálogo', uk: 'Шлях каталогом' }[locale()] || 'Путь по каталогу';
   return `<nav class="product-navigation" aria-label="${navigationLabel}"><div class="breadcrumbs"><a href="/#/">Главная</a>${sourceCrumb}<span>/</span><span>${escape(title)}</span></div><a class="product-back-link" href="${escape(destination)}" data-product-return>${icon('arrow')}<span>${escape(back)}</span></a></nav>`;
 }
@@ -342,7 +346,8 @@ function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect=''){
     : 'Цена с IVA';
   const displayPrice=pricing.amount===null?'Цена уточняется':pricing.min!==pricing.max?`${money(pricing.min)} - ${money(pricing.max)}`:`${p.gift==='personal'?'от ':''}${money(pricing.amount)}`;
   const href=exactSku?`${productHref(p.id)}?variant=${encodeURIComponent(sku.id)}${pickup?'&pickup=1':''}`:productHref(p.id);
-  const tag=exactSku?(sku.tag?.trim()||p.tag?.trim()):p.tag?.trim();
+  const tag=exactSku?(sku.tag?.trim()||p.tag?.trim()):p.tag?.trim() || (p.id === 'cat-litter-yommy-tofu-lavanda-6l'
+    ? ({ es: 'Tofu vegetal', uk: 'Рослинний тофу', ru: 'Растительный тофу' }[locale()] || 'Растительный тофу') : '');
   const action=exactSku&&configure
     ? `<a class="product-card-action" href="${escape(href)}" aria-label="${actionLabel}: ${escape(p.name)} ${escape(sku.label||'')}">${actionLabel}${icon('arrow')}</a>`
     : `<button class="product-card-action" ${pickup?`data-pickup-add="${escape(sku.id)}" data-product-id="${escape(p.id)}"`:featuredSku?`data-add-variant="${escape(sku.id)}" data-product-id="${escape(p.id)}"`: `${configure?'data-configure':'data-add'}="${escape(p.id)}"`} aria-label="${actionLabel}: ${escape(p.name)}${exactSku&&sku.label?` ${escape(sku.label)}`:''}">${buttonLabel}${icon(configure?'arrow':addIcon)}</button>`;
@@ -1226,10 +1231,7 @@ app.addEventListener('click',event=>{
   const flavor=count.dataset.giftboxCount;
   const delta=Number(count.dataset.giftboxDelta);
   const next=Math.max(0,Math.min(12,giftBoxState[flavor]+delta));
-  const others=['tuna','chicken','cheese','scallop'].filter(id=>id!==flavor);
-  const other=delta>0 ? others.sort((a,b)=>giftBoxState[b]-giftBoxState[a])[0] : others.find(id=>id==='tuna')||others[0];
-  if(delta>0&&giftBoxState[other]===0)return;
-  giftBoxState=normalizeGiftBoxState(giftBoxState.type,{...giftBoxState,[flavor]:next,[other]:giftBoxState[other]-delta});
+  giftBoxState=normalizeGiftBoxState(giftBoxState.type,{...giftBoxState,[flavor]:next});
   refreshGiftBox(`[data-giftbox-count="${flavor}"][data-giftbox-delta="${delta}"]`);
 });
 function updateGiftDetail(){

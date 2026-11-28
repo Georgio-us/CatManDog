@@ -8,7 +8,7 @@ const helpers = {
   escape: value => String(value), imageBlock: () => '', money: value => String(value), crumbs: () => ''
 };
 
-test('gift box starts ready and offers every verified on-hand component as an optional change', () => {
+test('gift box starts ready and offers saleable 85 g Leonardo pouches as an optional change', () => {
   const product = products.find(item => item.id === 'cmd-gift-box-mix');
   const state = normalizeGiftBoxState('mixed');
   const ready = giftBoxDetail(product, state, helpers);
@@ -21,8 +21,9 @@ test('gift box starts ready and offers every verified on-hand component as an op
   assert.doesNotMatch(ready, /giftbox-step-number/);
 
   const wet = giftBoxDetail(product, normalizeGiftBoxState('mixed', { ...state, editField: 'wetOne' }), helpers);
-  assert.equal((wet.match(/data-giftbox-choice="wetOne"/g) || []).length, 5);
+  assert.equal((wet.match(/data-giftbox-choice="wetOne"/g) || []).length, 21);
   for (const name of ['Kitten en gelatina', 'Kitten en salsa', 'Persian paté']) assert.match(wet, new RegExp(name));
+  for (const name of ['Leonardo Finest Selection Rabbit & Cranberries', 'Leonardo Finest Selection Duck & Cheese', 'Leonardo Finest Selection Pure Chicken']) assert.ok(wet.includes(name));
 
   const churu = giftBoxDetail(product, normalizeGiftBoxState('mixed', { ...state, editField: 'churu' }), helpers);
   assert.equal((churu.match(/data-giftbox-choice="churu"/g) || []).length, 4);
@@ -37,4 +38,7 @@ test('12 stick set starts as a complete mix and exposes four flavors and one-tap
   const editing = giftBoxDetail(product, normalizeGiftBoxState('churu_only', { ...state, editField: 'flavors' }), helpers);
   assert.equal((editing.match(/data-giftbox-preset=/g) || []).length, 4);
   assert.equal((editing.match(/data-giftbox-count=/g) || []).length, 8);
+  const changing = giftBoxDetail(product, normalizeGiftBoxState('churu_only', { tuna: 7, chicken: 6, cheese: 0, scallop: 0, editField: 'flavors' }), helpers);
+  assert.match(changing, /Elegidos 13 de 12/);
+  assert.match(changing, /exactamente 12 sticks/);
 });
