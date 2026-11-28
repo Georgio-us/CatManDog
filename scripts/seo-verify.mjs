@@ -91,7 +91,8 @@ if (args.includes('--live')) {
         if (!title || !description || !h1 || /[А-Яа-яЁёІіЇїЄєҐґ]/u.test(`${title} ${description} ${h1}`)) {
           problems.push('неполные или не испанские title, description, H1');
         }
-        const image = match(html, /<main id="app">[\s\S]*?<img src="([^"]*)"/u);
+        const main = match(html, /<main\b[^>]*\bid="app"[^>]*>([\s\S]*?)<\/main>/u);
+        const image = match(main, /<img\b[^>]*\ssrc="([^"]*)"/u);
         if (!image) problems.push('нет основного изображения в HTML');
         else {
           const imageResponse = await fetchWithRetry(new URL(image, origin), { method: 'HEAD' });

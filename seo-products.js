@@ -6,6 +6,7 @@ import { seoWave2Copy } from './seo-wave2-copy.js';
 // Keep this list explicit: a newly imported product must not become indexable by accident.
 const releasedByCategory = {
   '/catalogo': [
+    'dog-ownat-wetline-chicken',
     'rc-labrador-adult-wet-140g',
     'yagu-7510074-studio', 'yagu-7510082-studio', 'yagu-7514697-studio',
     'yagu-7514626', 'yagu-7514629', 'yagu-7570678-studio',
@@ -70,6 +71,8 @@ const releasedByCategory = {
     'leonardo-complete', 'rc-persian', 'rc-persian-kitten', 'rc-sphynx-adult', 'leonardo-fish', 'leonardo-lamb'
   ],
   '/catalogo/gatos/comida-humeda': [
+    'royalcanin-0eae4742', 'royalcanin-d3493c23', 'royalcanin-6542b0c4',
+    'royalcanin-7661a067', 'royalcanin-47767475', 'royalcanin-da9b039e',
     'leonardo-wet-salmon', 'leonardo-wet-herring', 'leonardo-wet-lamb',
     'leonardo-wet-venison', 'leonardo-wet-poultry-egg', 'leonardo-wet-pure-beef',
     'royalcanin-1fdaaee6', 'royalcanin-78dac31b', 'royalcanin-11fd4a79',
@@ -106,6 +109,7 @@ const releasedByCategory = {
     'royalcanin-9f8011d7', 'royalcanin-7f8c2e4e', 'rc-kitten-jelly'
   ],
   '/catalogo/gatos/premios': [
+    'tc-61ec2b29f1',
     'tc-0ed7b07305', 'tc-4b391892b7', 'tc-57f941fe4f',
     'tc-185b159101', 'tc-5da4b0e874', 'tc-0206d66a70',
     'tc-4e50c58957', 'tc-0707caf730', 'tc-768abf17c2',

@@ -477,5 +477,145 @@
     "editorialSha256": "ccb2842bacc5b6cca7576fb4d1322e822d7c64209159ff5415aeac07a0e830c5",
     "imageIdentityVerified": false,
     "note": "Факты в опубликованных текстах RU/ES/UK сверены с производителем. Для полного допуска нужна отдельная сверка фото каждой фасовки."
+  },
+  "royalcanin-0eae4742": {
+    "productId": "royalcanin-0eae4742",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.royalcanin.com/es/cats/products/retail-products/light-weight-care-airlift-mousse-1606",
+    "saleUnit": "Одна банка 85 г",
+    "variantIds": [
+      "royalcanin-0eae4742-85g"
+    ],
+    "editorialSha256": "a70729c11173125d45bb60673a24668be49aff0652141bdd1c163fde8a989771",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://marspetcareaprimocdn.petcare.global/e4ad3cf9-1e00-49b8-95e6-b3d8009d8627/e4ad3cf9-1e00-49b8-95e6-b3d8009d8627_DownloadAsJpg.jpg",
+    "imagePaths": {
+      "royalcanin-0eae4742-85g": "https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial/royalcanin-0eae4742-85g-studio-v1.webp"
+    },
+    "note": "Сверены формула, текст на трёх языках и фронтальная упаковка 85 г. Розничный EAN 9003579052235. В живом каталоге доступно под заказ, без самовывоза."
+  },
+  "royalcanin-47767475": {
+    "productId": "royalcanin-47767475",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.royalcanin.com/mt/cats/products/retail-products/ultra-light-gravy-4070",
+    "saleUnit": "Один пауч 85 г",
+    "variantIds": [
+      "royalcanin-47767475-85g"
+    ],
+    "editorialSha256": "aaeebac079b09d6c9be15f834aa4a66234c453b3a644bb95242efb3b209c8eb2",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://www.kiwoko.pt/on/demandware.static/-/Sites-kiwoko-master-catalog/default/dwf49ed3f5/images/comida_humeda_gatos_royal_canin_feline_sabores_salsa_care_ultra_light_85_ROY380326_M_2.jpg",
+    "imagePaths": {
+      "royalcanin-47767475-85g": "https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial/royalcanin-47767475-85g-studio-v1.webp"
+    },
+    "note": "Сверены формула, текст на трёх языках и фронтальная упаковка 85 г. Розничный EAN 9003579308769. В живом каталоге доступно под заказ, без самовывоза."
+  },
+  "royalcanin-6542b0c4": {
+    "productId": "royalcanin-6542b0c4",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.royalcanin.com/uk/cats/products/retail-products/sterilised-jelly-4156",
+    "saleUnit": "Один пауч 85 г",
+    "variantIds": [
+      "royalcanin-6542b0c4-85g"
+    ],
+    "editorialSha256": "e94ce1d5477a84068ef2b4746af4255c2945499ec972ec12ba71d7c2fe2630ee",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://marspetcareaprimocdn.petcare.global/fc0ab2a5-ba2e-417c-98c1-b455010b8e5f/fc0ab2a5-ba2e-417c-98c1-b455010b8e5f_DownloadAsJpg.jpg",
+    "imagePaths": {
+      "royalcanin-6542b0c4-85g": "https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial/royalcanin-6542b0c4-85g-studio-v1.webp"
+    },
+    "note": "Сверены формула, текст на трёх языках и фронтальная упаковка 85 г. Розничный EAN 9003579311776. В живом каталоге доступно под заказ, без самовывоза."
+  },
+  "royalcanin-7661a067": {
+    "productId": "royalcanin-7661a067",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.royalcanin.com/fr/cats/products/retail-products/light-weight-care-thin-slices-in-jelly-4152",
+    "saleUnit": "Один пауч 85 г",
+    "variantIds": [
+      "royalcanin-7661a067-85g"
+    ],
+    "editorialSha256": "ac00004c942e275c5897b75c5c2b0fb0bdae6aff33aab18a0925fe221b7dc715",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://cdn.royalcanin-weshare-online.io/viEya2QBaxEApS7LUf1f/v120/fcnw16-ul-light-cij-n-pouch",
+    "imagePaths": {
+      "royalcanin-7661a067-85g": "https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial/royalcanin-7661a067-85g-studio-v1.webp"
+    },
+    "note": "Сверены формула, текст на трёх языках и фронтальная упаковка 85 г. Розничный EAN 9003579311738. В живом каталоге доступно под заказ, без самовывоза."
+  },
+  "royalcanin-d3493c23": {
+    "productId": "royalcanin-d3493c23",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.royalcanin.com/es/cats/products/retail-products/instinctive-7%2B-gravy-4083",
+    "saleUnit": "Один пауч 85 г",
+    "variantIds": [
+      "royalcanin-d3493c23-85g"
+    ],
+    "editorialSha256": "9f8e20a757469d277b4fcd5edbd09f0b111195e5306513bd006a19d939217ff3",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://marspetcareaprimocdn.petcare.global/95b30871-357b-454a-8d7b-b399014e2ae5/95b30871-357b-454a-8d7b-b399014e2ae5_DownloadAsJpg.jpg",
+    "imagePaths": {
+      "royalcanin-d3493c23-85g": "https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial/royalcanin-d3493c23-85g-studio-v1.webp"
+    },
+    "note": "Сверены формула, текст на трёх языках и фронтальная упаковка 85 г. Розничный EAN 9003579310168. В живом каталоге доступно под заказ, без самовывоза."
+  },
+  "royalcanin-da9b039e": {
+    "productId": "royalcanin-da9b039e",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.royalcanin.com/es/cats/products/retail-products/urinary-care-thin-slices-in-jelly-1610",
+    "saleUnit": "Один пауч 85 г",
+    "variantIds": [
+      "royalcanin-da9b039e-85g"
+    ],
+    "editorialSha256": "38833a07719f93815b27d628e7d8ad65ae4b09a7decb4cc574cf4f8f791956ec",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://marspetcareaprimocdn.petcare.global/24f31421-bc85-4a02-9c54-b1ef001209e0/24f31421-bc85-4a02-9c54-b1ef001209e0_DownloadAsJpg.jpg",
+    "imagePaths": {
+      "royalcanin-da9b039e-85g": "https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial/royalcanin-da9b039e-85g-studio-v1.webp"
+    },
+    "note": "Сверены формула, текст на трёх языках и фронтальная упаковка 85 г. Розничный EAN 9003579022351. В живом каталоге доступно под заказ, без самовывоза."
+  },
+  "dog-ownat-wetline-chicken": {
+    "productId": "dog-ownat-wetline-chicken",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.ownat.com/wetline-chicken-with-carrots-perro",
+    "saleUnit": "Одна банка 395 г",
+    "variantIds": [
+      "dog-ownat-wetline-chicken-057019"
+    ],
+    "editorialSha256": "9edded8af35b0433f12f86b912bcbbc58dbdc408ceb64399f96d5a55f97a85bf",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://www.ownat.com/wetline-chicken-with-carrots-perro",
+    "imagePaths": {
+      "dog-ownat-wetline-chicken-057019": "https://img.catmandog.es/assets/ownat-studio-2026-11-28/editorial/dog-ownat-wetline-chicken-057019-studio-v1.webp"
+    },
+    "note": "OWNAT 057019, одна банка 395 г с курицей и морковью. Фото сверено с оригиналом производителя. Покупка под заказ подтверждена владельцем, самовывоза нет. Прямой канал поставщика отдельно не подтверждён."
+  },
+  "tc-61ec2b29f1": {
+    "productId": "tc-61ec2b29f1",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://inabafoods-europe.com/product/ciao-broth-chicken-with-scallop-recipe/",
+    "saleUnit": "Один пауч 40 г",
+    "variantIds": [
+      "tc-61ec2b29f1-reference-pack"
+    ],
+    "editorialSha256": "61678121bc7f45d9e3d27a0700e676160fce217aefbbc255a46eb37e6cd9c460",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/treats-care/references/tc-61ec2b29f1.jpg",
+    "imagePaths": {
+      "tc-61ec2b29f1-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-61ec2b29f1-v1.webp"
+    },
+    "note": "Куриный бульон с гребешком, дополнительный корм. Эталон и опубликованное фото сверены. Продажа по одному паучу, на сайте доступен под заказ без самовывоза; прямой канал поставщика отдельно не подтверждён."
+  },
+  "yagu-7510074-studio": {
+    "productId": "yagu-7510074-studio",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://odoo.grupoyagu.com/shop/product/duvo-beauty-cortaunas-30004",
+    "saleUnit": "Один когтерез размера L",
+    "variantIds": [
+      "yagu-7510074-studio"
+    ],
+    "editorialSha256": "7348ede996e7ca58acb2758d934281b6e199b4655a2ea97350d733a6d250003b",
+    "imageIdentityVerified": false,
+    "note": "Текст о размере L, пружине и фиксаторе сверён; артикул Grupo Yagu 7510074, EAN 5414365262242 по FA2607714. Точный эталон для визуальной сверки нового изображения в этой итерации не идентифицирован."
   }
 }

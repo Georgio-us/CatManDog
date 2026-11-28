@@ -24,6 +24,7 @@ import { catalogEditorialChuruDog } from '../catalog-editorial-churu-dog.js';
 import { catalogEditorialAcanaWet } from '../catalog-editorial-acana-wet.js';
 import { catalogEditorialChuruCat } from '../catalog-editorial-churu-cat.js';
 import { catalogEditorialNext } from '../catalog-editorial-next.js';
+import { catalogEditorialGscWave } from '../catalog-editorial-gsc-wave.js';
 import { catalogEditorialOwnat } from '../catalog-editorial-ownat.js';
 import { catalogEditorialOpenAudit } from '../catalog-editorial-open-audit.js';
 import { catalogEditorialRoyalCaninNext } from '../catalog-editorial-royal-canin-next.js';
@@ -1348,6 +1349,18 @@ export async function importCatalog(db, items = products) {
             WHERE product_id=$1 AND description=$4`, params);
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [ownatCopyMigration]);
+      }
+      const gscWaveMigration = 'gsc_priority_editorial_copy_2026_11_28';
+      const gscWaveDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [gscWaveMigration]);
+      if (!gscWaveDone.rowCount) {
+        for (const [id, copy] of Object.entries(catalogEditorialGscWave)) {
+          const params = [id, copy.description, JSON.stringify(copy.details), copy.previousDescription];
+          await client.query(`UPDATE catalog_products SET description=$2,details=$3::jsonb
+            WHERE id=$1 AND description=$4`, params);
+          await client.query(`UPDATE catalog_variants SET description=$2,details=$3::jsonb,updated_at=now()
+            WHERE product_id=$1 AND description=$4`, params);
+        }
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [gscWaveMigration]);
       }
       const yaguDetailsMigration = 'yagu_verified_variant_details_2026_11_28';
       const yaguDetailsDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [yaguDetailsMigration]);

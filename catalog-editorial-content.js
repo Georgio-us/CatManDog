@@ -20,7 +20,10 @@ import { catalogEditorialWave7 } from './catalog-editorial-wave7.js';
 import { catalogEditorialLeonardoCorrections } from './catalog-editorial-leonardo-corrections.js';
 import { royalCaninLabradorEditorial } from './royal-canin-labrador-products.js';
 
+import { catalogEditorialGscWave } from './catalog-editorial-gsc-wave.js';
+
 export const catalogEditorialContent = {
+  ...catalogEditorialGscWave,
   ...catalogEditorialCats,
   ...catalogEditorialDogs,
   ...catalogEditorialRoyalCanin,

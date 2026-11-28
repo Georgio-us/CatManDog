@@ -1,3 +1,4 @@
+import { gscWaveProductNames } from '../catalog-editorial-gsc-wave.js';
 import { catalogEditorialContent } from '../catalog-editorial-content.js?v=ownat-editorial-20261128';
 import { royalCaninLabradorTranslations } from '../royal-canin-labrador-products.js';
 import { catalogEditorialOpenAudit } from '../catalog-editorial-open-audit.js';
@@ -148,6 +149,7 @@ const pairs = [
   ['Кусочки в желе', ['Trocitos en gelatina', 'Шматочки в желе']],
   ['Один пауч 85 г', ['Un sobre de 85 g', 'Один пауч 85 г']],
   ...Object.entries(catalogEditorialNextNames),
+  ...Object.entries(gscWaveProductNames),
   ...royalCaninLabradorTranslations,
   ...Object.values(catalogEditorialContent).filter(copy => copy.esDescription && copy.ukDescription).flatMap(copy => [
     [copy.description, [copy.esDescription, copy.ukDescription]],

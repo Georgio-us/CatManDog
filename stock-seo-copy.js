@@ -1,3 +1,5 @@
+import { catalogEditorialGscWave } from './catalog-editorial-gsc-wave.js';
+
 // Spanish search copy for the physically stocked families audited on 22 November 2026.
 // Facts come from the published catalog, purchase records and existing product editorial.
 export const stockSeoCopy = {
@@ -12,7 +14,7 @@ export const stockSeoCopy = {
   'cmd-source-11acbc9ed4d69f1c': { name: 'ACANA Puppy', description: 'ACANA Puppy es un pienso seco formulado para cachorros. La receta combina pollo, pavo, huevos y platija, con nutrientes orientados a la etapa de crecimiento del perro.' },
   'cmd-source-5902317db04f9f0e': { name: 'ACANA Singles Beef with Pumpkin', description: 'ACANA Singles Beef with Pumpkin es un pienso seco sin cereales con ternera como única fuente de proteína animal. La calabaza y el boniato completan la receta.' },
   'cmd-source-3e01ebf957337e76': { name: 'ACANA Singles Free-Run Duck', description: 'ACANA Singles Free-Run Duck es un pienso seco con pato como única fuente de proteína animal. Incluye carne y vísceras de pato junto con pera; el fabricante indica un 50 % de ingredientes de pato.' },
-  'yagu-7510074-studio': { name: 'Duvo+ Beauty - cortaúñas L', description: 'Cortaúñas Duvo+ Beauty de tamaño L para mascotas. Tiene un mecanismo de resorte y mangos antideslizantes que ayudan a controlar el movimiento durante el corte de uñas grandes.' },
+  'yagu-7510074-studio': { name: 'Duvo+ Beauty - cortaúñas L', description: catalogEditorialGscWave['yagu-7510074-studio'].esDescription },
   'yagu-7510082-studio': { name: 'Duvo+ Beauty - tijeras para uñas', description: 'Tijeras para uñas Duvo+ Beauty de talla L. Sus mangos de anilla permiten sujetarlas con precisión durante el cuidado habitual de las uñas de las mascotas.' },
   'yagu-7514697-studio': { name: 'Duvo+ Black Carbon - arena para gatos', description: 'Arena de bentonita Duvo+ Black Carbon para el arenero del gato. Contiene carbón activado y se presenta en una bolsa de 12 kg; comprueba el formato antes de elegirla.' },
   'yagu-7514626': { name: 'Duvo+ Eco - ratón de juguete', description: 'Ratón textil Duvo+ Eco para gatos, con cola larga y colores gris y azul. Su tamaño compacto facilita los juegos de persecución y los movimientos con las patas en casa.' },
