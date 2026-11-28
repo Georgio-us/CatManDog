@@ -144,10 +144,14 @@ const reviewedSterilisedPackImages = reviewedPackImages('rc-sterilised', ['400g'
 const reviewedKittenPackImages = reviewedPackImages('rc-kitten-regular', ['400g', '2000g', '4000g']);
 const reviewedMotherBabycatPackImages = reviewedPackImages('rc-mother-babycat', ['400g', '2000g', '4000g']);
 
-const generatedSterilisedPackImages = new Map([...reviewedSterilisedPackImages].map(
+const generatedPackImages = reviewed => new Map([...reviewed].map(
   ([sku, [productId, , previousImage]]) =>
     [sku, [productId, previousImage, `${packImageBase}/${sku}-studio-imagegen-v3.webp`]]
 ));
+
+const generatedSterilisedPackImages = generatedPackImages(reviewedSterilisedPackImages);
+const generatedKittenPackImages = generatedPackImages(reviewedKittenPackImages);
+const generatedMotherBabycatPackImages = generatedPackImages(reviewedMotherBabycatPackImages);
 
 export const royalCaninPackImageBatches = [
   ['royal_canin_verified_pack_images_2026_11_28', initialPackImages],
@@ -158,7 +162,9 @@ export const royalCaninPackImageBatches = [
   ['royal_canin_sterilised_photo_review_2026_11_28', reviewedSterilisedPackImages],
   ['royal_canin_kitten_photo_review_2026_11_28', reviewedKittenPackImages],
   ['royal_canin_mother_babycat_photo_review_2026_11_28', reviewedMotherBabycatPackImages],
-  ['royal_canin_sterilised_generated_studio_2026_11_28', generatedSterilisedPackImages]
+  ['royal_canin_sterilised_generated_studio_2026_11_28', generatedSterilisedPackImages],
+  ['royal_canin_kitten_generated_studio_2026_11_28', generatedKittenPackImages],
+  ['royal_canin_mother_babycat_generated_studio_2026_11_28', generatedMotherBabycatPackImages]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
