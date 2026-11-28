@@ -144,10 +144,16 @@ const reviewedSterilisedPackImages = reviewedPackImages('rc-sterilised', ['400g'
 const reviewedKittenPackImages = reviewedPackImages('rc-kitten-regular', ['400g', '2000g', '4000g']);
 const reviewedMotherBabycatPackImages = reviewedPackImages('rc-mother-babycat', ['400g', '2000g', '4000g']);
 
+const generatedPackImageUrl = sku => `${packImageBase}/${sku}-studio-imagegen-v3.webp`;
+
 const generatedPackImages = reviewed => new Map([...reviewed].map(
-  ([sku, [productId, , previousImage]]) =>
-    [sku, [productId, previousImage, `${packImageBase}/${sku}-studio-imagegen-v3.webp`]]
+  ([sku, [productId, , previousImage]]) => [sku, [productId, previousImage, generatedPackImageUrl(sku)]]
 ));
+
+const generatedFromOriginal = (productId, weights) => new Map(weights.map(weight => {
+  const sku = `${productId}-${weight}`;
+  return [sku, [productId, royalCaninOriginalPackImageUrl(sku), generatedPackImageUrl(sku)]];
+}));
 
 const generatedSterilisedPackImages = generatedPackImages(reviewedSterilisedPackImages);
 const generatedKittenPackImages = generatedPackImages(reviewedKittenPackImages);
@@ -164,7 +170,10 @@ export const royalCaninPackImageBatches = [
   ['royal_canin_mother_babycat_photo_review_2026_11_28', reviewedMotherBabycatPackImages],
   ['royal_canin_sterilised_generated_studio_2026_11_28', generatedSterilisedPackImages],
   ['royal_canin_kitten_generated_studio_2026_11_28', generatedKittenPackImages],
-  ['royal_canin_mother_babycat_generated_studio_2026_11_28', generatedMotherBabycatPackImages]
+  ['royal_canin_mother_babycat_generated_studio_2026_11_28', generatedMotherBabycatPackImages],
+  ['royal_canin_kitten_sterilised_generated_studio_2026_11_28', generatedFromOriginal('rc-kitten', ['400g', '2000g', '3500g'])],
+  ['royal_canin_persian_generated_studio_2026_11_28', generatedFromOriginal('rc-persian', ['400g', '2000g', '4000g'])],
+  ['royal_canin_kitten_10kg_generated_studio_2026_11_28', generatedFromOriginal('rc-kitten-regular', ['10000g'])]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
