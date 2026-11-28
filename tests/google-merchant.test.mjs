@@ -74,6 +74,22 @@ test('database-only ACANA product has a crawlable Spanish page and exact variant
   assert.match(feed.body, /<g:image_link>https:\/\/img\.catmandog\.es\/assets\/acana-small-6kg\.webp<\/g:image_link>/u);
 });
 
+test('Merchant GTIN is tied to the exact variant, including database-only products', async () => {
+  const productId = 'cmd-source-f025a9dbc9d479c7';
+  const base = { ...stocked, product_id: productId, name: 'ACANA Adult Dog', brand: 'ACANA' };
+  const response = feedResponse();
+  await serveMerchantFeed({ method: 'GET' }, response, '/google-products.xml', dbWith([
+    { ...base, variant_id: 'cmd-source-sku-056ca5c0a341fff1', label: '6 кг' },
+    { ...base, variant_id: 'acana-adult-dog-11-4kg', label: '11,4 кг' },
+    { ...base, variant_id: 'test-unverified-format', label: '2 кг' }
+  ]));
+  const items = [...response.body.matchAll(/<item>(.*?)<\/item>/gu)].map(match => match[1]);
+  assert.equal(items.length, 3);
+  assert.match(items[0], /<g:gtin>064992525606<\/g:gtin>/u);
+  assert.match(items[1], /<g:gtin>064992525118<\/g:gtin>/u);
+  assert.doesNotMatch(items[2], /<g:gtin>/u);
+});
+
 test('newly released stock pages have substantive Spanish names and descriptions', () => {
   assert.equal(Object.keys(stockSeoCopy).length, 39);
   for (const [id, copy] of Object.entries(stockSeoCopy)) {

@@ -19,6 +19,7 @@ import { seoProducts, seoProductForPath } from '../seo-products.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { shellTranslations } from '../shell-translations.js';
 import { catalogSnapshot } from './catalog.js';
+import { merchantGtin } from './merchant-gtin.js';
 
 const origin = 'https://catmandog.es';
 const shell = new URL('../index.html', import.meta.url);
@@ -274,13 +275,13 @@ export async function serveMerchantFeed(req, res, pathname, db) {
     const image = absoluteImage(productImage(product, row));
     if (!image) return '';
     const variant = product.variants?.find(item => item.id === row.variant_id);
-    const ean = String(variant?.ean || '').replace(/\D/gu, '');
+    const gtin = merchantGtin(row.variant_id, (variant || (product.id === row.variant_id ? product : null))?.ean);
     const size = spanishVariantLabel(row.label || variant?.label);
     const name = published.name || productName(product);
     const variantTitle = size.split(' · ').filter(part => !name.endsWith(part)).join(' · ');
     const title = variantTitle ? `${name} - ${variantTitle}` : name;
     const description = productDescription(product, published);
-    return `<item><g:id>${escapeXml(row.variant_id)}</g:id>${generatedMerchantText('title', title)}${generatedMerchantText('description', description)}<link>${escapeXml(variantUrl(published.path, row.variant_id))}</link><g:image_link>${escapeXml(image)}</g:image_link><g:availability>in_stock</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>${product.brand ? `<g:brand>${escapeXml(product.brand)}</g:brand>` : ''}${product.variants?.length > 1 && size ? `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id><g:size>${escapeXml(size)}</g:size>` : ''}${/^\d{8}$|^\d{12,14}$/u.test(ean) ? `<g:gtin>${ean}</g:gtin>` : ''}</item>`;
+    return `<item><g:id>${escapeXml(row.variant_id)}</g:id>${generatedMerchantText('title', title)}${generatedMerchantText('description', description)}<link>${escapeXml(variantUrl(published.path, row.variant_id))}</link><g:image_link>${escapeXml(image)}</g:image_link><g:availability>in_stock</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>${product.brand ? `<g:brand>${escapeXml(product.brand)}</g:brand>` : ''}${product.variants?.length > 1 && size ? `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id><g:size>${escapeXml(size)}</g:size>` : ''}${gtin ? `<g:gtin>${gtin}</g:gtin>` : ''}</item>`;
   }).filter(Boolean);
   const body = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>CatManDog - productos en stock</title><link>${origin}</link><description>Productos disponibles para compra en CatManDog</description>${items.join('')}</channel></rss>`;
   res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Content-Length': Buffer.byteLength(body),
