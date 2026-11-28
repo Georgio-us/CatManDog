@@ -5356,15 +5356,22 @@ details .text-link {
 .giftbox-landing-intro h1 { font-size: clamp(30px, 3vw, 44px); line-height: 1.12; margin: 8px 0 9px; text-wrap: balance; }
 .giftbox-landing-intro p { margin: 0; color: var(--muted); line-height: 1.6; }
 .giftbox-landing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.giftbox-landing-card { display: grid; grid-template-columns: 43% minmax(0, 1fr); min-width: 0; min-height: 244px; border: 1px solid #dededb; border-radius: 16px; overflow: hidden; color: var(--ink); text-decoration: none; background: white; transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+.giftbox-landing-card { display: grid; grid-template-columns: 38% minmax(0, 1fr); min-width: 0; min-height: 302px; border: 1px solid #dededb; border-radius: 16px; overflow: hidden; color: var(--ink); text-decoration: none; background: white; transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
 .giftbox-landing-card:hover { border-color: #aeb1aa; box-shadow: 0 12px 28px rgb(25 28 24 / 7%); transform: translateY(-2px); }
 .giftbox-landing-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.giftbox-landing-card > img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
-.giftbox-landing-card-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 9px; min-width: 0; padding: 22px; }
+.giftbox-landing-photo { width: 100%; height: 100%; background: #e4e7eb; object-fit: contain; display: block; }
+.giftbox-landing-card-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px; min-width: 0; padding: 17px 19px; }
 .giftbox-landing-card-copy strong { font-size: 21px; line-height: 1.2; }
 .giftbox-landing-contents { color: var(--muted); font-size: 14px; }
-.giftbox-landing-price { margin-top: 6px; font-size: 20px; font-weight: 700; }
-.giftbox-landing-action { display: inline-flex; align-items: center; gap: 7px; margin-top: 5px; padding: 8px 12px; border: 1px solid #dededb; border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 700; }
+.giftbox-landing-preview { display: block; width: 100%; min-width: 0; margin-top: 8px; }
+.giftbox-landing-preview-title { display: block; margin-bottom: 7px; color: var(--muted); font-size: 12px; }
+.giftbox-landing-preview-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.giftbox-landing-preview-item { display: block; min-width: 0; color: var(--ink); font-size: 10px; line-height: 1.25; text-align: center; }
+.giftbox-landing-preview-item img { display: block; width: 100%; height: 53px; margin-bottom: 4px; border-radius: 7px; background: #e4e7eb; object-fit: contain; }
+.giftbox-landing-preview-item > span { display: block; overflow-wrap: anywhere; }
+.giftbox-landing-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: 9px; }
+.giftbox-landing-price { font-size: 20px; font-weight: 700; white-space: nowrap; }
+.giftbox-landing-action { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid #dededb; border-radius: 10px; background: var(--surface); font-size: 12px; font-weight: 700; }
 .giftbox-landing-action svg { width: 17px; height: 17px; }
 @media (prefers-reduced-motion: reduce) { .giftbox-landing-card { transition: none; } }
 .giftbox-detail .detail-grid { gap: clamp(26px, 4vw, 56px); }
@@ -5466,8 +5473,9 @@ details .text-link {
 }
 @media (max-width: 600px) {
   .giftbox-landing-card { display: block; min-height: 0; }
-  .giftbox-landing-card > img { height: auto; }
+  .giftbox-landing-photo { height: 230px; object-fit: cover; object-position: center; }
   .giftbox-landing-card-copy { padding: 17px 19px 20px; }
+  .giftbox-landing-preview-item img { height: 62px; }
   .giftbox-detail .detail-grid { display: flex; flex-direction: column; gap: 18px; }
   .giftbox-copy h1 { font-size: 28px; line-height: 1.15; }
   .giftbox-option { min-height: 72px; }

@@ -9,12 +9,19 @@ const helpers = {
   escape: value => String(value), imageBlock: () => '', money: value => String(value), crumbs: () => ''
 };
 
-test('mobile gift landing distinguishes the two sets by their contents', () => {
+test('gift landing shows both fillings before the customer opens a set', () => {
   const landing = giftBoxLanding(products, helpers);
   assert.match(landing, /mixed-house-and-contents-light-v4\.webp/);
   assert.match(landing, /churu-house-side-spill-light-v4\.webp/);
   assert.match(landing, /4 sticks Churu · 2 sobres · juguete/);
-  assert.match(landing, /12 sticks · sabores a tu gusto/);
+  assert.match(landing, /Surtido Churu/);
+  assert.match(landing, /12 sticks · combina 4 sabores/);
+  assert.match(landing, /Sobre 1.*Sobre 2.*Juguete/);
+  assert.match(landing, /Atún.*Pollo.*Queso.*Vieira/);
+  assert.equal((landing.match(/Elegir el contenido/g) || []).length, 2);
+  assert.equal((landing.match(/class="giftbox-landing-preview-item"/g) || []).length, 8);
+  assert.match(giftBoxLanding(products, { ...helpers, language: 'ru' }), /Выбрать наполнение/);
+  assert.match(giftBoxLanding(products, { ...helpers, language: 'uk' }), /Обрати наповнення/);
 });
 
 test('the default mixed set stays readable if the live catalog is unavailable', () => {

@@ -93,9 +93,9 @@ const wetIds = ['royal', 'kittenJelly', 'kittenGravy', 'persianPate', ...leonard
 const toyIds = ['mice', 'fish', 'mouse'];
 
 const landingCopy = {
-  ru: { eyebrow: 'CatManDog · Gift Box', title: 'Подарочный домик для кота', intro: 'Два варианта наполнения по 14,99 €', mixed: 'С паучами и игрушкой', mixedContents: '4 стика Churu · 2 пауча · игрушка', churu: 'Только Churu', churuContents: '12 стиков · вкусы на выбор', action: 'Выбрать состав' },
-  es: { eyebrow: 'CatManDog · Gift Box', title: 'Casita regalo para tu gato', intro: 'Dos opciones de contenido por 14,99 €', mixed: 'Con sobres y juguete', mixedContents: '4 sticks Churu · 2 sobres · juguete', churu: 'Solo Churu', churuContents: '12 sticks · sabores a tu gusto', action: 'Elegir contenido' },
-  uk: { eyebrow: 'CatManDog · Gift Box', title: 'Подарунковий будиночок для кота', intro: 'Два варіанти наповнення по 14,99 €', mixed: 'Із паучами та іграшкою', mixedContents: '4 стіки Churu · 2 паучі · іграшка', churu: 'Лише Churu', churuContents: '12 стіків · смаки на вибір', action: 'Обрати склад' }
+  ru: { eyebrow: 'CatManDog · Gift Box', title: 'Подарочный домик для кота', intro: 'Два варианта наполнения по 14,99 €', mixed: 'С паучами и игрушкой', mixedContents: '4 стика Churu · 2 пауча · игрушка', churu: 'Ассортимент Churu', churuContents: '12 стиков · сочетайте 4 вкуса', mixedPreview: 'Внутри набора', churuPreview: 'Вкусы на выбор', mixedLabels: ['Churu', 'Пауч 1', 'Пауч 2', 'Игрушка'], churuLabels: ['Тунец', 'Курица', 'С сыром', 'С гребешком'], action: 'Выбрать наполнение' },
+  es: { eyebrow: 'CatManDog · Gift Box', title: 'Casita regalo para tu gato', intro: 'Dos opciones de contenido por 14,99 €', mixed: 'Con sobres y juguete', mixedContents: '4 sticks Churu · 2 sobres · juguete', churu: 'Surtido Churu', churuContents: '12 sticks · combina 4 sabores', mixedPreview: 'Dentro del set', churuPreview: 'Sabores a elegir', mixedLabels: ['Churu', 'Sobre 1', 'Sobre 2', 'Juguete'], churuLabels: ['Atún', 'Pollo', 'Queso', 'Vieira'], action: 'Elegir el contenido' },
+  uk: { eyebrow: 'CatManDog · Gift Box', title: 'Подарунковий будиночок для кота', intro: 'Два варіанти наповнення по 14,99 €', mixed: 'Із паучами та іграшкою', mixedContents: '4 стіки Churu · 2 паучі · іграшка', churu: 'Асортимент Churu', churuContents: '12 стіків · поєднуйте 4 смаки', mixedPreview: 'У наборі', churuPreview: 'Смаки на вибір', mixedLabels: ['Churu', 'Пауч 1', 'Пауч 2', 'Іграшка'], churuLabels: ['Тунець', 'Курка', 'Із сиром', 'Із гребінцем'], action: 'Обрати наповнення' }
 };
 
 export function giftBoxLanding(products, helpers) {
@@ -107,7 +107,13 @@ export function giftBoxLanding(products, helpers) {
     const name = product.localized?.[language]?.name || product.name;
     const href = productHref(id);
     const image = product.landingImage || product.image;
-    return `<a class="giftbox-landing-card" href="${href}"><img src="${escape(image.src)}" alt="${escape(name)}" width="1254" height="1254" loading="lazy"><span class="giftbox-landing-card-copy"><strong>${escape(index ? copy.churu : copy.mixed)}</strong><span class="giftbox-landing-contents">${escape(index ? copy.churuContents : copy.mixedContents)}</span><span class="giftbox-landing-price">${money(product.price)}</span><span class="giftbox-landing-action">${escape(copy.action)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></span></a>`;
+    const previewIds = index ? ['tuna', 'chicken', 'cheese', 'scallop'] : ['tuna', 'royal', 'leonardo-wet-pure-chicken', 'mice'];
+    const previewLabels = index ? copy.churuLabels : copy.mixedLabels;
+    const previews = previewIds.map((item, itemIndex) => {
+      const src = optionImage(item, products, Boolean(index));
+      return `<span class="giftbox-landing-preview-item">${src ? `<img src="${escape(src)}" alt="" loading="lazy">` : ''}<span>${escape(previewLabels[itemIndex])}</span></span>`;
+    }).join('');
+    return `<a class="giftbox-landing-card" href="${href}"><img class="giftbox-landing-photo" src="${escape(image.src)}" alt="${escape(name)}" width="1254" height="1254" loading="lazy"><span class="giftbox-landing-card-copy"><strong>${escape(index ? copy.churu : copy.mixed)}</strong><span class="giftbox-landing-contents">${escape(index ? copy.churuContents : copy.mixedContents)}</span><span class="giftbox-landing-preview"><span class="giftbox-landing-preview-title">${escape(index ? copy.churuPreview : copy.mixedPreview)}</span><span class="giftbox-landing-preview-items">${previews}</span></span><span class="giftbox-landing-footer"><span class="giftbox-landing-price">${money(product.price)}</span><span class="giftbox-landing-action">${escape(copy.action)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></span></span></a>`;
   }).join('');
   return `<div class="page giftbox-landing"><header class="giftbox-landing-intro"><span class="eyebrow">${escape(copy.eyebrow)}</span><h1>${escape(copy.title)}</h1><p>${escape(copy.intro)}</p></header><div class="giftbox-landing-grid">${cards}</div></div>`;
 }
