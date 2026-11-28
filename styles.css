@@ -1689,7 +1689,7 @@ button:hover:not(:disabled) {
   row-gap: 42px;
 }
 
-.home-catalog-more {
+.home-catalog-more:not([hidden]) {
   display: flex;
   justify-content: center;
   margin-top: 36px;
