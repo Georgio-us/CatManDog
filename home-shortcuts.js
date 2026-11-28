@@ -100,27 +100,30 @@ export function homeShortcutProducts(products, pet) {
 const homePromotionCopy = {
   ru: {
     label: 'Подарки и идеи для дома',
-    comingSoon: 'Скоро',
+    comingSoon: 'Новинка CatManDog',
     giftTitle: 'Новогодний домик для кота',
     giftDescription: 'Пачка Churu, маленькая игрушка и два пауча влажного корма',
+    giftAction: 'Смотреть два набора',
     atelierTitle: 'Любимое место у окна',
     atelierDescription: 'Полки для окна и балконной рамы без сверления. А если хочется больше высоты, есть настенные маршруты',
     atelierAction: 'Смотреть Cat’s Atelier',
   },
   es: {
     label: 'Regalos e ideas para casa',
-    comingSoon: 'Próximamente',
+    comingSoon: 'Novedad CatManDog',
     giftTitle: 'Casita navideña para tu gato',
     giftDescription: 'Un paquete de Churu, un juguete pequeño y dos sobres de comida húmeda',
+    giftAction: 'Ver los dos sets',
     atelierTitle: 'Su rincón favorito junto a la ventana',
     atelierDescription: 'Baldas para marcos de ventanas y balcones sin taladrar. También hay recorridos de pared para trepar más alto',
     atelierAction: 'Ver Cat’s Atelier',
   },
   uk: {
     label: 'Подарунки та ідеї для дому',
-    comingSoon: 'Незабаром',
+    comingSoon: 'Новинка CatManDog',
     giftTitle: 'Новорічний будиночок для кота',
     giftDescription: 'Пачка Churu, маленька іграшка та два паучі вологого корму',
+    giftAction: 'Переглянути два набори',
     atelierTitle: 'Улюблене місце біля вікна',
     atelierDescription: 'Полиці для віконних і балконних рам без свердління. А для тих, хто любить забиратися вище, є настінні маршрути',
     atelierAction: 'Переглянути Cat’s Atelier',
@@ -132,13 +135,15 @@ export function homePromotions(icon, language) {
   const atelierHref = '/catalogo?q=' + encodeURIComponent('Cat’s Atelier');
 
   return `<section class="editorial-promos home-shortcuts" aria-label="${copy.label}">
-    <article class="editorial-promo promo-holiday">
+    <a class="editorial-promo promo-holiday" href="#/gift-boxes">
       <div class="promo-copy">
         <span class="direction-label">${copy.comingSoon}</span>
         <h2>${copy.giftTitle}</h2>
         <p>${copy.giftDescription}</p>
+        <span class="promo-link">${copy.giftAction} ${icon('arrow')}</span>
       </div>
-    </article>
+      <img class="giftbox-banner-image" src="/media/gift-box-2026-11-28/house-front-black-ribbon-light-v4.webp" alt="" loading="lazy">
+    </a>
     <a class="editorial-promo promo-atelier" href="${atelierHref}">
       <img class="shortcut-image" src="https://img.catmandog.es/assets/cats-atelier/SH-W-F75-G-studio-v6.webp" alt="" loading="lazy">
       <div class="promo-copy">

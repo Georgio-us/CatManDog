@@ -30,7 +30,7 @@ test('selections show real available catalog products in each language', () => {
   }
 });
 
-test('homepage promotions show the holiday teaser and lead to Cat’s Atelier', () => {
+test('homepage promotions lead to the gift box preview and Cat’s Atelier', () => {
   for (const [language, title] of [
     ['ru', 'Новогодний домик для кота'],
     ['es', 'Casita navideña para tu gato'],
@@ -38,7 +38,8 @@ test('homepage promotions show the holiday teaser and lead to Cat’s Atelier', 
   ]) {
     const html = homePromotions(helpers.icon, language);
     assert.ok(html.includes(title));
+    assert.match(html, /href="#\/gift-boxes"/u);
+    assert.match(html, /giftbox-banner-image/u);
     assert.match(html, /href="\/catalogo\?q=Cat%E2%80%99s%20Atelier"/u);
-    assert.doesNotMatch(html, /href="[^"]*(?:selecciones|picks|gift)/u);
   }
 });

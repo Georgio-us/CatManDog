@@ -5336,3 +5336,48 @@ details .text-link {
     margin-top: 12px;
   }
 }
+
+.home-shortcuts .promo-holiday { display: flex; align-items: stretch; }
+.home-shortcuts .promo-holiday .promo-copy { width: 58%; box-sizing: border-box; justify-content: center; }
+.home-shortcuts .promo-holiday .promo-copy h2 { font-size: clamp(26px, 2.4vw, 39px); }
+.home-shortcuts .promo-holiday .promo-link { color: #fff7ee; }
+.home-shortcuts .promo-holiday > .giftbox-banner-image { width: 37%; height: calc(100% - 36px); inset: 18px 18px 18px auto; object-fit: cover; border-radius: 13px; }
+.giftbox-landing-intro { max-width: 680px; margin: 22px 0 35px; }
+.giftbox-landing-intro h1 { font-size: clamp(30px, 4vw, 52px); line-height: 1.12; margin: 10px 0 14px; }
+.giftbox-landing-intro p { color: var(--muted); line-height: 1.7; }
+.giftbox-landing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.giftbox-landing-card { display: block; min-width: 0; border: 1px solid #dededb; border-radius: 20px; overflow: hidden; color: var(--ink); text-decoration: none; background: white; }
+.giftbox-landing-card:hover { border-color: var(--ink); }
+.giftbox-landing-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.giftbox-landing-card > img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.giftbox-landing-card-copy { display: grid; gap: 9px; padding: 20px; }
+.giftbox-landing-card-copy strong { font-size: 21px; }
+.giftbox-landing-action { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.giftbox-gallery { min-width: 0; }
+.giftbox-thumbnails { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.giftbox-thumbnails button { padding: 0; border: 2px solid transparent; border-radius: 12px; background: var(--surface); cursor: pointer; overflow: hidden; aspect-ratio: 1; }
+.giftbox-thumbnails button[aria-pressed="true"] { border-color: var(--ink); }
+.giftbox-thumbnails button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.giftbox-thumbnails img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.giftbox-photo-note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.giftbox-copy .giftbox-status { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; }
+.giftbox-copy .giftbox-preview { padding: 12px 14px; border-left: 3px solid var(--ink); background: var(--surface); }
+.giftbox-fieldset { border: 0; padding: 0; margin: 24px 0; }
+.giftbox-fieldset legend { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+.giftbox-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.giftbox-fields label, .giftbox-counts label { display: grid; gap: 7px; font-size: 13px; font-weight: 600; }
+.giftbox-fields select, .giftbox-counts input { width: 100%; min-height: 44px; border: 1px solid #c8c8c8; border-radius: 8px; background: white; color: var(--ink); padding: 8px 12px; font: inherit; }
+.giftbox-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.giftbox-copy .giftbox-error { color: #a82727; font-weight: 600; }
+.giftbox-selection { border-top: 1px solid #ddd; padding-top: 16px; }
+.giftbox-selection h2 { font-size: 16px; margin: 0 0 9px; }
+.giftbox-selection ul { margin: 0 0 20px; padding-left: 20px; line-height: 1.7; }
+.giftbox-copy .button[disabled] { cursor: not-allowed; opacity: .55; }
+@media (max-width: 800px) {
+  .home-shortcuts .promo-holiday .promo-copy { width: 100%; padding-bottom: 240px; }
+  .home-shortcuts .promo-holiday > .giftbox-banner-image { width: 190px; height: 190px; inset: auto 22px 20px auto; }
+}
+@media (max-width: 600px) {
+  .giftbox-landing-grid, .giftbox-fields { grid-template-columns: 1fr; }
+  .giftbox-thumbnails { gap: 6px; }
+}

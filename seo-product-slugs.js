@@ -2,6 +2,8 @@ import { catsAtelierProducts } from './cats-atelier-products.js';
 
 // Stable URL slugs for the current public catalog. Keep existing values when product names change.
 export const seoProductSlugs = Object.freeze({
+  "cmd-gift-box-mix": "catmandog-casita-regalo-gato-churu-sobres-juguete",
+  "cmd-gift-box-churu-12": "catmandog-casita-regalo-gato-12-sticks-churu",
   "rc-sterilised": "royal-canin-sterilised-37",
   "leonardo-poultry": "leonardo-adult-gf-poultry",
   "hills-ster": "hill-s-science-plan-sterilised-cat-adult-chicken",
