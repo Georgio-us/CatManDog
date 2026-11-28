@@ -28,10 +28,29 @@ const verifiedRetailGtins = new Map([
   ['cat-litter-uniko-tofu-18l-pack', '8428540772386'],
   ['cat-litter-sanicat-clumping-unscented-8l-pack', '8411514805845'],
 
-  // Manufacturer references 54111MFG012, 15987 and the 100 g duck tenders
+  // Manufacturer references 54111MFG012 and 15987
   ['yagu-M0295-studio', '8414580004716'],
   ['yagu-7515987-studio', '5414365456535'],
-  ['yagu-7516214-studio', '5414365461966'],
+
+  // Yagu, confirmed retail units for the received assortment
+  ['yagu-1127352', '8433872089767'],
+  ['yagu-1127842', '8433872102930'],
+  ['yagu-1127893', '8433872103449'],
+  ['yagu-1128036', '8433872104835'],
+  ['yagu-1128082', '8433872103272'],
+  ['yagu-7510074-studio', '5414365262242'],
+  ['yagu-7510082-studio', '5414365262488'],
+  ['yagu-7514626-catalog-pack', '5414365420031'],
+  ['yagu-7514629-catalog-pack', '5414365420093'],
+  ['yagu-7514696-studio', '5414365426873'],
+  ['yagu-7514697-studio', '5414365426880'],
+  ['yagu-7515817-catalog-pack', '5414365450168'],
+  ['yagu-7516214-studio', '5414365461829'],
+  ['yagu-7516245-studio', '5414365462611'],
+  ['yagu-7516254-studio', '5414365462888'],
+  ['yagu-7517019-catalog-pack', '5414365116217'],
+  ['yagu-7570675-studio', '5413382007706'],
+  ['yagu-7570678-studio', '5413382007638'],
 
   // Yommy packing documentation, YM4405, one 6 L bag
   ['cat-litter-yommy-tofu-lavanda-6l-pack', '8435419444053'],

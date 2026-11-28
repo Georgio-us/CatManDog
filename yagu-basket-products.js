@@ -6,9 +6,9 @@ const cartUrl = 'https://odoo.grupoyagu.com/shop/cart';
 const items = [
   {
     sku: '7510082', name: 'Duvo+ Beauty - ножницы для когтей', pet: 'cat',
-    category: 'Уход', tag: 'Уход за когтями', label: 'Для небольших животных',
-    description: 'Небольшие ножницы с кольцевыми ручками для аккуратной стрижки когтей домашних животных',
-    details: ['Короткая режущая часть', 'Кольцевые ручки для точного хвата', 'Для небольших домашних животных'],
+    category: 'Уход', tag: 'Уход за когтями', label: 'Размер L',
+    description: 'Ножницы размера L с кольцевыми ручками для аккуратной стрижки когтей домашних животных',
+    details: ['Размер L', 'Кольцевые ручки для точного хвата'],
     purchase: 4.42, price: 12.99, retailKind: 'analogue_single',
     retailName: 'Complementos para Aves - точный артикул 7510082',
     retailUrl: 'https://complementosparaaves.com/es/304-cepillos-cardas-unas',

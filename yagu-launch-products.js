@@ -75,7 +75,7 @@ export const yaguLaunchProducts = [
     details: ['Ткань pana ancha', 'Нескользящая основа', 'Наполнитель из переработанного волокна'],
     variants: [
       ['1128035','Бежевый · T1 · 52 × 52 × 12 см','donut-pana-beige'],
-      ['1128036','Бежевый · T2 · 65 × 65 × 13 см','donut-pana-beige'],
+      ['1128036','Бежевый · T2 · 65 × 65 см','donut-pana-beige'],
       ['1128037','Бежевый · T3 · 85 × 85 × 15 см','donut-pana-beige'],
       ['1128029','Серый · T1 · 52 × 52 × 12 см','donut-pana-gris'],
       ['1128030','Серый · T2 · 65 × 65 × 13 см','donut-pana-gris'],
