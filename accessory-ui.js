@@ -25,7 +25,7 @@ const availabilityCopy = {
   es: {
     available: ['Disponible para pedir', 'Entrega en València en 24-48 horas y en la península en 2-4 días y en las islas en 2-10 días laborables.'],
     pending: ['Disponibilidad pendiente', 'Estamos comprobando la disponibilidad de este formato. Todavía no se puede pedir.'],
-    on_hand: ['Disponible', 'Entrega en València en 24-48 horas y en la península en 2-4 días y en las islas en 2-10 días laborables. Verás el coste al finalizar el pedido.'],
+    on_hand: ['En stock', 'Entrega en València en 24-48 horas y en la península en 2-4 días y en las islas en 2-10 días laborables. Verás el coste al finalizar el pedido.'],
     source_on_demand: ['Por encargo', 'Pediremos este formato al proveedor. El plazo depende del suministro y de la dirección; lo confirmaremos tras revisar el pedido.'],
     unavailable: ['No disponible ahora', 'Déjanos una solicitud y te avisaremos cuando podamos ofrecer este formato.'],
     add: 'Añadir a la cesta', order: 'Pedir con entrega', request:'Avisadme cuando esté disponible', pricePending:'Precio pendiente de confirmar', delivery:'València: 24-48 horas · península: 2-4 días · islas: 2-10 días'
@@ -51,6 +51,13 @@ function customerAvailability(variant) {
   return 'pending';
 }
 
+function displayedAvailability(variant, saleState) {
+  if (saleState !== 'available') return saleState;
+  if (variant.pickupAvailable === true) return 'on_hand';
+  if (variant.serverSourcingAvailability === 'source_on_demand') return 'source_on_demand';
+  return saleState;
+}
+
 export function accessoryDetail(product, helpers) {
   const { crumbs, imageBlock, escape, icon, favorites, goodTogether, money,
     translate = value => value, variantId, quantity = 1, language = 'ru', configuration = { fabric:'41', wood:'57' }, pickupMode = false } = helpers;
@@ -68,6 +75,7 @@ export function accessoryDetail(product, helpers) {
       note:'Після оплати узгодимо з вами час отримання'}
   }[language] || {ready:'Доступно к самовывозу',missing:'Недоступно к самовывозу',add:'Добавить в корзину',note:'После оплаты согласуем время получения'};
   const state = customerAvailability(p);
+  const displayState = displayedAvailability(p, state);
   const deliveryKind = productDeliveryKind(product, p);
   const timing = deliveryTiming(deliveryKind, language);
   const allowed = canBuy(p) && state !== 'pending' && state !== 'unavailable';
@@ -87,7 +95,7 @@ export function accessoryDetail(product, helpers) {
   const label = product.optionLabel || p.optionLabel || 'Вариант';
   const optionMarkup = specialAvailability && variants
     ? displayVariants.map(v => {
-      const optionState = pickupMode ? (v.pickupAvailable ? 'on_hand' : 'unavailable') : customerAvailability(v);
+      const optionState = pickupMode ? (v.pickupAvailable ? 'on_hand' : 'unavailable') : displayedAvailability(v, customerAvailability(v));
       return `<button type="button" class="size availability-option ${v.id===p.id?'active':''} ${optionState==='unavailable'?'availability-option-unavailable':''}" data-variant="${escape(v.id)}" aria-pressed="${v.id===p.id}"><strong>${escape(translate(v.label))}</strong><small>${escape(pickupMode ? (v.pickupAvailable ? pickupText.ready : pickupText.missing) : t[optionState][0])}</small></button>`;
     }).join('')
     : variants ? displayVariants.map(v=>`<button class="size ${v.id===p.id?'active':''}" data-variant="${escape(v.id)}" aria-pressed="${v.id===p.id}">${escape(translate(v.label))}</button>`).join('')
@@ -95,7 +103,7 @@ export function accessoryDetail(product, helpers) {
   const selectedAvailability = pickupMode
     ? `<div class="availability-selected availability-selected-${p.pickupAvailable ? 'on_hand' : 'unavailable'}" role="status"><strong>${escape(p.pickupAvailable ? pickupText.ready : pickupText.missing)}</strong>${p.pickupAvailable ? `<p>${escape(pickupText.note)}</p>` : ''}</div>`
     : specialAvailability
-      ? `<div class="availability-selected availability-selected-${state}" role="status"><strong>${escape(t[state][0])}</strong><p>${escape(deliveryKind === 'standard' || state === 'unavailable' || state === 'pending' ? t[state][1] : timing)}</p></div>` : '';
+      ? `<div class="availability-selected availability-selected-${displayState}" role="status"><strong>${escape(t[displayState][0])}</strong><p>${escape(deliveryKind === 'standard' || displayState === 'unavailable' || displayState === 'pending' ? t[displayState][1] : timing)}</p></div>` : '';
   const buyable = pickupMode ? p.pickupAvailable === true && canBuy(p)
     : specialAvailability ? allowed : canBuy(p) && state !== 'unavailable';
   const action = pickupMode ? buyable ? pickupText.add : pickupText.missing

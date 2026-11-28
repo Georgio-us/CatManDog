@@ -31,7 +31,10 @@ test('Merchant feed publishes only released, priced, physically available varian
   assert.match(response.body, /<g:price>3\.29 EUR<\/g:price>/u);
   assert.match(response.body, /<g:availability>in_stock<\/g:availability>/u);
   assert.match(response.body, /<g:gtin>8859387700674<\/g:gtin>/u);
-  assert.match(response.body, /Churu - atún - 4 tubos × 14 g/u);
+  const item = response.body.match(/<item>(.*?)<\/item>/u)[1];
+  assert.match(item, /<g:structured_title><g:digital_source_type>trained_algorithmic_media<\/g:digital_source_type><g:content>Churu - atún - 4 tubos × 14 g<\/g:content><\/g:structured_title>/u);
+  assert.match(item, /<g:structured_description><g:digital_source_type>trained_algorithmic_media<\/g:digital_source_type><g:content>[^<]+<\/g:content><\/g:structured_description>/u);
+  assert.doesNotMatch(item, /<(?:g:)?(?:title|description)>/u);
   assert.doesNotMatch(response.body, /[А-Яа-яЁё]/u);
 });
 

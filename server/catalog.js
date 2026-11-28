@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { merchantImageUrl } from './merchant-image-urls.js';
 import { products } from '../data.js';
 import { acanaStudioImage, acanaStudioImages } from '../acana-variant-images.js';
 import { orijenPackImages, orijenPackImageUrl } from '../orijen-pack-images.js';
@@ -1384,7 +1385,10 @@ export async function catalogSnapshot(db) {
       ? 'unavailable' : row.availability === 'on_hand' && row.stock_quantity > 0
       ? 'on_hand' : supplier || directSource ? 'source_on_demand' : 'unavailable';
     return {
-      ...row, sale_price_cents: price.priceCents, price_accepted: price.accepted,
+      ...row,
+      image_path: merchantImageUrl(row.image_path),
+      variant_image_path: merchantImageUrl(row.variant_image_path),
+      sale_price_cents: price.priceCents, price_accepted: price.accepted,
       price_basis: price.basis, price_review: price.review,
       sourcing_availability: sourcingAvailability,
       pickup_available: row.availability === 'on_hand' &&

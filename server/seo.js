@@ -25,6 +25,9 @@ const shell = new URL('../index.html', import.meta.url);
 const escapeHtml = value => String(value).replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]);
 const escapeXml = escapeHtml;
+function generatedMerchantText(attribute, text) {
+  return `<g:structured_${attribute}><g:digital_source_type>trained_algorithmic_media</g:digital_source_type><g:content>${escapeXml(text)}</g:content></g:structured_${attribute}>`;
+}
 const safeJson = value => JSON.stringify(value).replace(/</gu, '\\u003c');
 const merchantVariant = row => row?.pickup_available && row?.orderable && row?.price_accepted &&
   Number.isInteger(row.sale_price_cents) && row.sale_price_cents > 0;
@@ -277,7 +280,7 @@ export async function serveMerchantFeed(req, res, pathname, db) {
     const variantTitle = size.split(' · ').filter(part => !name.endsWith(part)).join(' · ');
     const title = variantTitle ? `${name} - ${variantTitle}` : name;
     const description = productDescription(product, published);
-    return `<item><g:id>${escapeXml(row.variant_id)}</g:id><title>${escapeXml(title)}</title><description>${escapeXml(description)}</description><link>${escapeXml(variantUrl(published.path, row.variant_id))}</link><g:image_link>${escapeXml(image)}</g:image_link><g:availability>in_stock</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>${product.brand ? `<g:brand>${escapeXml(product.brand)}</g:brand>` : ''}${product.variants?.length > 1 && size ? `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id><g:size>${escapeXml(size)}</g:size>` : ''}${/^\d{8}$|^\d{12,14}$/u.test(ean) ? `<g:gtin>${ean}</g:gtin>` : ''}</item>`;
+    return `<item><g:id>${escapeXml(row.variant_id)}</g:id>${generatedMerchantText('title', title)}${generatedMerchantText('description', description)}<link>${escapeXml(variantUrl(published.path, row.variant_id))}</link><g:image_link>${escapeXml(image)}</g:image_link><g:availability>in_stock</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>${product.brand ? `<g:brand>${escapeXml(product.brand)}</g:brand>` : ''}${product.variants?.length > 1 && size ? `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id><g:size>${escapeXml(size)}</g:size>` : ''}${/^\d{8}$|^\d{12,14}$/u.test(ean) ? `<g:gtin>${ean}</g:gtin>` : ''}</item>`;
   }).filter(Boolean);
   const body = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>CatManDog - productos en stock</title><link>${origin}</link><description>Productos disponibles para compra en CatManDog</description>${items.join('')}</channel></rss>`;
   res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Content-Length': Buffer.byteLength(body),

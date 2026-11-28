@@ -73,6 +73,22 @@ test('Sterilised 37 keeps its retail price when supplier availability changes', 
   assert.doesNotMatch(unconfirmed, /Цены в изученных магазинах|Precios observados en otras tiendas|Розничный ориентир/);
 });
 
+test('Spanish detail distinguishes free stock from orderable supplier inventory', () => {
+  const product = structuredClone(family);
+  Object.assign(product.variants[0], { saleStatus: 'available', pickupAvailable: true,
+    serverSourcingAvailability: 'on_hand' });
+  Object.assign(product.variants[1], { saleStatus: 'available', pickupAvailable: false,
+    serverSourcingAvailability: 'source_on_demand' });
+  const html = accessoryDetail(product, {
+    crumbs: () => '', imageBlock: () => '', escape: String, icon: () => '',
+    favorites: [], goodTogether: () => '', money: euro, language: 'es',
+    variantId: product.variants[0].id
+  });
+  assert.match(html, /400 г<\/strong><small>En stock<\/small>/u);
+  assert.match(html, /2 кг<\/strong><small>Por encargo<\/small>/u);
+  assert.match(html, /role="status"><strong>En stock<\/strong>/u);
+});
+
 test('cart keeps distinct variants and an exact unit price', () => {
   const items = normalizeCart([
     { productId: family.id, variantId: 'rc-sterilised-4000g', size: '4 кг', qty: 2 },
