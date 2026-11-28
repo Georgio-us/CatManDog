@@ -1,5 +1,5 @@
-// Only use a packshot when its product and printed net weight match the SKU.
-export const royalCaninPackImages = new Map([
+// Only use a packshot with evidence for the formula and net weight of the SKU.
+const initialPackImages = new Map([
   ["rc-kitten-regular-10000g", ["rc-kitten-regular", null]],
   ["rc-labrador-adult-wet-140g", ["rc-labrador-adult-wet-140g", null]],
   ["rc-persian-10000g", ["rc-persian", null]],
@@ -12,6 +12,59 @@ export const royalCaninPackImages = new Map([
   ["royalcanin-aad6d1bc-85g", ["royalcanin-aad6d1bc", null]],
   ["royalcanin-d861a238-85g", ["royalcanin-d861a238", null]]
 ]);
+
+const officialPackImages = new Map([
+  ["rc-kitten-jelly-85g", ["rc-kitten-jelly", null]],
+  ["rc-kitten-regular-4000g", ["rc-kitten-regular", null]],
+  ["rc-wet-85g", ["rc-wet", null]],
+  ["royalcanin-04439e9c-85g", ["royalcanin-04439e9c", null]],
+  ["royalcanin-0a55a9ec-85g", ["royalcanin-0a55a9ec", null]],
+  ["royalcanin-0eae4742-85g", ["royalcanin-0eae4742", null]],
+  ["royalcanin-1a4d5753-85g", ["royalcanin-1a4d5753", null]],
+  ["royalcanin-1fdaaee6-85g", ["royalcanin-1fdaaee6", null]],
+  ["royalcanin-475d5e2b-85g", ["royalcanin-475d5e2b", null]],
+  ["royalcanin-5536b29b-195g", ["royalcanin-5536b29b", null]],
+  ["royalcanin-5c2e58b7-85g", ["royalcanin-5c2e58b7", null]],
+  ["royalcanin-5dbd7826-85g", ["royalcanin-5dbd7826", null]],
+  ["royalcanin-6168e429-85g", ["royalcanin-6168e429", null]],
+  ["royalcanin-659556dc-85g", ["royalcanin-659556dc", null]],
+  ["royalcanin-77b93f1a-85g", ["royalcanin-77b93f1a", null]],
+  ["royalcanin-78dac31b-85g", ["royalcanin-78dac31b", null]],
+  ["royalcanin-7f8c2e4e-85g", ["royalcanin-7f8c2e4e", null]],
+  ["royalcanin-8ae2a1d3-85g", ["royalcanin-8ae2a1d3", null]],
+  ["royalcanin-8d039848-85g", ["royalcanin-8d039848", null]],
+  ["royalcanin-8ffe447c-85g", ["royalcanin-8ffe447c", null]],
+  ["royalcanin-92ee61fb-85g", ["royalcanin-92ee61fb", null]],
+  ["royalcanin-93e8aeca-85g", ["royalcanin-93e8aeca", null]],
+  ["royalcanin-955edaaa-85g", ["royalcanin-955edaaa", null]],
+  ["royalcanin-96e21d56-85g", ["royalcanin-96e21d56", null]],
+  ["royalcanin-97849099-85g", ["royalcanin-97849099", null]],
+  ["royalcanin-99cd69dd-85g", ["royalcanin-99cd69dd", null]],
+  ["royalcanin-9f8011d7-85g", ["royalcanin-9f8011d7", null]],
+  ["royalcanin-a510d4e9-85g", ["royalcanin-a510d4e9", null]],
+  ["royalcanin-a78036ba-85g", ["royalcanin-a78036ba", null]],
+  ["royalcanin-a85257e1-85g", ["royalcanin-a85257e1", null]],
+  ["royalcanin-b298cb91-85g", ["royalcanin-b298cb91", null]],
+  ["royalcanin-b348c5c6-85g", ["royalcanin-b348c5c6", null]],
+  ["royalcanin-b96b1ee0-85g", ["royalcanin-b96b1ee0", null]],
+  ["royalcanin-c1fbc2a8-85g", ["royalcanin-c1fbc2a8", null]],
+  ["royalcanin-c23304f8-85g", ["royalcanin-c23304f8", null]],
+  ["royalcanin-ce70b2a8-85g", ["royalcanin-ce70b2a8", null]],
+  ["royalcanin-d3493c23-85g", ["royalcanin-d3493c23", null]],
+  ["royalcanin-da9b039e-85g", ["royalcanin-da9b039e", null]],
+  ["royalcanin-db40d730-85g", ["royalcanin-db40d730", null]],
+  ["royalcanin-dce3f76e-195g", ["royalcanin-dce3f76e", null]],
+  ["royalcanin-e29af258-85g", ["royalcanin-e29af258", null]],
+  ["royalcanin-e34b38d7-85g", ["royalcanin-e34b38d7", null]],
+  ["royalcanin-f055ffce-85g", ["royalcanin-f055ffce", null]],
+  ["royalcanin-f2600773-85g", ["royalcanin-f2600773", null]]
+]);
+
+export const royalCaninPackImageBatches = [
+  ['royal_canin_verified_pack_images_2026_11_28', initialPackImages],
+  ['royal_canin_official_pack_images_2026_11_28', officialPackImages]
+];
+export const royalCaninPackImages = new Map([...initialPackImages, ...officialPackImages]);
 
 export const royalCaninPackImageUrl = sku =>
   `https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial/${sku}-studio-v1.webp`;
