@@ -1,6 +1,7 @@
 const text = {
   ru: {
-    intro: 'Соберите маленький праздник для кота',
+    intro: 'Выберите вкус Churu, два пауча и игрушку - свой набор увидите сразу',
+    churuIntro: 'Соберите 12 стиков Churu по вкусам вашего кота',
     draft: 'Карточка готовится к запуску',
     preview: 'Варианты наполнения ниже - предварительный макет. Покупка откроется после проверки доступных товаров и складского учёта.',
     gallery: 'Фотографии набора',
@@ -25,7 +26,8 @@ const text = {
     specifications: 'О наборе', more: 'Другие фотографии'
   },
   es: {
-    intro: 'Prepara una pequeña sorpresa para tu gato',
+    intro: 'Elige el sabor de Churu, dos sobres y un juguete. Verás tu set al instante',
+    churuIntro: 'Combina 12 sticks Churu con los sabores que más le gustan a tu gato',
     draft: 'Ficha en preparación',
     preview: 'Las opciones de contenido son una vista previa. La compra se abrirá tras confirmar la disponibilidad y el control del inventario.',
     gallery: 'Fotos del set', image: 'Foto', price: 'Precio del set con IVA',
@@ -45,7 +47,8 @@ const text = {
     specifications: 'Sobre el set', more: 'Más fotos'
   },
   uk: {
-    intro: 'Зберіть маленьке свято для кота',
+    intro: 'Оберіть смак Churu, два паучі та іграшку - свій набір побачите одразу',
+    churuIntro: 'Складіть 12 стіків Churu зі смаками, які любить ваш кіт',
     draft: 'Картку готуємо до запуску',
     preview: 'Варіанти наповнення нижче - попередній макет. Купівля стане доступною після перевірки товарів і складського обліку.',
     gallery: 'Фотографії набору', image: 'Фото', price: 'Ціна набору з ПДВ',
@@ -178,7 +181,7 @@ export function giftBoxDetail(product, state, helpers) {
         <span class="eyebrow">CatManDog · Gift Box</span>
         <h1>${escape(product.localized?.[language]?.name || product.name)}</h1>
         <div class="giftbox-price-line"><div class="detail-price">${money(product.price)}</div><span class="giftbox-status">${escape(copy.draft)}</span></div>
-        <p class="giftbox-intro">${escape(copy.intro)}</p>
+        <p class="giftbox-intro">${escape(churuOnly ? copy.churuIntro : copy.intro)}</p>
         <div class="giftbox-format-picker"><h2>${escape(copy.format)}</h2><div>${formatCards}</div></div>
         <fieldset class="giftbox-fieldset"><legend>${escape(copy.start)}</legend>${churuOnly ? `<p class="giftbox-help">${escape(copy.stickHelp)}</p>` : ''}${fields}${countError}</fieldset>
         <div class="giftbox-selection"><h2>${escape(copy.complete)}</h2><div class="giftbox-selection-items">${selectionImages.map(item => `<span class="giftbox-selection-item">${item.image ? `<img src="${escape(item.image)}" alt="">` : ''}<span>${escape(item.label)}</span></span>`).join('')}</div></div>
