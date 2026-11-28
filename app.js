@@ -1,7 +1,7 @@
 import { orderedVariants } from './product-content.js?v=pack-weight-20261128';
 import { createUsefulUI } from './useful.js?v=yagu-toys-20261116';
 import { createAccountUI } from './account.js?v=delivery-regions-20261122';
-import { hasVariants, snapshots, resolveVariant, confirmedPrice, storefrontPrice, canBuy, catalogPrice, normalizeCart, cartSku, sameCartSku } from './variants.js?v=sale-price-policy-20261109';
+import { hasVariants, snapshots, resolveVariant, confirmedPrice, storefrontPrice, canBuy, catalogPrice, normalizeCart, cartSku, sameCartSku } from './variants.js?v=giftbox-sale-20261128';
 import { accessoryDetail, customerDetails } from './accessory-ui.js?v=all-spain-20261128';
 import { atelierDescriptionMarkup } from './atelier-description.js';
 import { deliveryPage } from './delivery-page.js?v=all-spain-20261128';
@@ -11,9 +11,10 @@ import { productGallery } from './product-gallery.js?v=atelier-hidden-studio-202
 import { basketGroups, fulfillmentState, renderLiveBasket } from './live-basket-ui.js?v=all-spain-final-20261128';
 import { recommendForProduct } from './recommendations.js?v=atelier-related-20261121';
 import { homeGroups, homeGroupsForPet, homeGroupForProduct, homeFeatureOptions, matchesHomeFeature, matchesHomePrice, homePriceOptions, matchesPet, homeCatOrder, homeDogOrder, homeFeaturedVariant, prioritizeHomeShelf, prioritizePetCatalog, prioritizeCatalogCategory } from './home-catalog.js?v=category-shelves';
-import { categories, products, catalogProducts, articles } from './data.js?v=gsc-priority-20261128';
+import { categories, products, catalogProducts, articles } from './data.js?v=gsc-giftbox-sale-20261128';
 import { normalizeGift, giftOffer, cartUnitPrice as legacyCartUnitPrice, giftOptions, giftSummary, giftDetail, applyGiftPreset, giftLanding } from './gifts.js?v=yagu-toys-20261116';
-import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=gift-options-20261128-v7';
+import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=giftbox-sale-20261128';
+import { giftBoxSelection } from './gift-box-configuration.js';
 import { createCheckoutUI } from './checkout-ui.js?v=all-spain-copy-20261128';
 import { normalizeRecurringDraft, recurringChoiceFromCart, renderRecurringCart, recurringKey } from './recurring-cart.js?v=quick-basket-20261127';
 import { availabilityRequestPage } from './availability-request-ui.js?v=yagu-toys-20261116';
@@ -28,7 +29,7 @@ import { installLocale, intlLocale, locale, localizedSeoRoute, translate } from 
 import { articlesEs } from './journal-content-es.js?v=es-1';
 import { articlesUk } from './journal-content-uk.js';
 import { seoCategoryForPath, seoCategoryPath } from './seo-categories.js';
-import { productHref, seoProductForPath } from './seo-products.js?v=gsc-priority-20261128';
+import { productHref, seoProductForPath } from './seo-products.js?v=gsc-giftbox-sale-20261128';
 import { seoPickForPath } from './seo-picks.js';
 import { analyticsItem, announceCommerce } from './analytics-events.js?v=delivery-status-3';
 import { installAnalytics } from './analytics-consent.js?v=internal-browser-20261117';
@@ -1070,7 +1071,7 @@ function updateCatalogSearch(query){
   updateCatalogCount(result, value);
 }
 function empty(title,text,label,link){return `<div class="empty-state"><h2>${title}</h2><p>${text}</p><a class="button" href="${link}">${label}</a></div>`;}
-function detail(id,preserveSelection=false){const p=products.find(p=>p.id===id)||products.find(p=>hasVariants(p)&&p.variants.some(v=>v.id===id));if(!p)return notFound();if(p.storefrontRetired)return `<div class="page">${crumbs('Каталог')}${empty('Товар больше не представлен','Мы обновили ассортимент - посмотрите актуальные товары для вашего питомца','В каталог','#/catalog')}</div>`;if(!preserveSelection){detailOptions=atelierDefaults(p.id);selectedVariantId=hasVariants(p)?(route().params.get('variant')||(p.id!==id?id:p.defaultVariantId)||p.variants[0].id):null;detailQuantity=1;}const selected=resolveVariant(p,selectedVariantId);if(!selected)return notFound();selectedSize=selected.sizes?.[0]||selected.label||'';if(p.giftBoxType){if(!preserveSelection||!giftBoxState||giftBoxState.type!==p.giftBoxType)giftBoxState=normalizeGiftBoxState(p.giftBoxType);return giftBoxDetail(p,giftBoxState,{crumbs,imageBlock,escape,money,language:locale(),products,productHref});}if(hasVariants(p)||(p.isReal&&!canBuy(p))||route().params.get('pickup')==='1'){const pickupMode=route().params.get('pickup')==='1';return accessoryDetail(p,{crumbs,imageBlock,escape,icon,favorites,goodTogether:pickupMode?pickupTogether:goodTogether,money,translate,variantId:selectedVariantId,quantity:detailQuantity,language:locale(),configuration:detailOptions,pickupMode})+(pickupMode?pickupBar():'');}if(p.gift){giftState=normalizeGift({season:route().params.get('season')});return giftDetail(p,giftState,giftHelpers);}return `<div class="page">${crumbs(p.name)}<div class="detail-grid">${productGallery(p,imageBlock,escape,locale())}<div class="detail-copy"><span class="eyebrow">${p.line}</span><h1>${p.name}</h1><div class="detail-price">${money(p.price)} ${p.old?`<span class="old-price">${money(p.old)}</span>`:''}</div>${p.isReal?`<p class="retail-note">Цена товара${p.packageWeightKg ? ` · ${money(p.price/p.packageWeightKg)} / кг` : ''}</p>`:''}${atelierDescriptionMarkup(p, locale(), escape) || `<p>${p.description}</p>`}${atelierHasOptions(p.id)?atelierOptionsMarkup(p.id,detailOptions,locale(),escape):`<span class="size-label">${p.optionLabel||'Размер'}</span><div class="size-options" aria-label="Вариант товара">${p.sizes.map((s,i)=>`<button class="size ${i===0?'active':''}" data-size="${s}" aria-pressed="${i===0}">${s}</button>`).join('')}</div>`}<div class="buy-row"><div class="quantity"><button data-detail-qty="-1" aria-label="Уменьшить количество">${icon('minus')}</button><span id="detail-qty">1</span><button data-detail-qty="1" aria-label="Увеличить количество">${icon('plus')}</button></div><button class="button" data-buy="${p.id}">Добавить в корзину ${icon('bag')}</button><button class="icon-button favorite-detail ${favorites.includes(p.id)?'selected':''}" data-favorite="${p.id}" aria-label="В избранное" aria-pressed="${favorites.includes(p.id)}">${icon('heart')}</button></div><div class="detail-service">${icon('check')} Выбирайте то, что подходит именно вашему питомцу<br>${deliveryTiming(productDeliveryKind(p, selected), locale())} · <a class="text-link" href="#/info/delivery">подробнее</a></div><p class="detail-import-note">${escape(importChargesNotice(locale()))}</p>${customerDetails(p.details, translate, escape, p.category)}</div></div></div>${goodTogether(p)}`;}
+function detail(id,preserveSelection=false){const p=products.find(p=>p.id===id)||products.find(p=>hasVariants(p)&&p.variants.some(v=>v.id===id));if(!p)return notFound();if(p.storefrontRetired)return `<div class="page">${crumbs('Каталог')}${empty('Товар больше не представлен','Мы обновили ассортимент - посмотрите актуальные товары для вашего питомца','В каталог','#/catalog')}</div>`;if(!preserveSelection){detailOptions=atelierDefaults(p.id);selectedVariantId=hasVariants(p)?(route().params.get('variant')||(p.id!==id?id:p.defaultVariantId)||p.variants[0].id):null;detailQuantity=1;}const selected=resolveVariant(p,selectedVariantId);if(!selected)return notFound();selectedSize=selected.sizes?.[0]||selected.label||'';if(p.giftBoxType){if(!preserveSelection||!giftBoxState||giftBoxState.type!==p.giftBoxType)giftBoxState=normalizeGiftBoxState(p.giftBoxType);return giftBoxDetail(p,giftBoxState,{crumbs,imageBlock,escape,money,language:locale(),products,productHref,canBuy});}if(hasVariants(p)||(p.isReal&&!canBuy(p))||route().params.get('pickup')==='1'){const pickupMode=route().params.get('pickup')==='1';return accessoryDetail(p,{crumbs,imageBlock,escape,icon,favorites,goodTogether:pickupMode?pickupTogether:goodTogether,money,translate,variantId:selectedVariantId,quantity:detailQuantity,language:locale(),configuration:detailOptions,pickupMode})+(pickupMode?pickupBar():'');}if(p.gift){giftState=normalizeGift({season:route().params.get('season')});return giftDetail(p,giftState,giftHelpers);}return `<div class="page">${crumbs(p.name)}<div class="detail-grid">${productGallery(p,imageBlock,escape,locale())}<div class="detail-copy"><span class="eyebrow">${p.line}</span><h1>${p.name}</h1><div class="detail-price">${money(p.price)} ${p.old?`<span class="old-price">${money(p.old)}</span>`:''}</div>${p.isReal?`<p class="retail-note">Цена товара${p.packageWeightKg ? ` · ${money(p.price/p.packageWeightKg)} / кг` : ''}</p>`:''}${atelierDescriptionMarkup(p, locale(), escape) || `<p>${p.description}</p>`}${atelierHasOptions(p.id)?atelierOptionsMarkup(p.id,detailOptions,locale(),escape):`<span class="size-label">${p.optionLabel||'Размер'}</span><div class="size-options" aria-label="Вариант товара">${p.sizes.map((s,i)=>`<button class="size ${i===0?'active':''}" data-size="${s}" aria-pressed="${i===0}">${s}</button>`).join('')}</div>`}<div class="buy-row"><div class="quantity"><button data-detail-qty="-1" aria-label="Уменьшить количество">${icon('minus')}</button><span id="detail-qty">1</span><button data-detail-qty="1" aria-label="Увеличить количество">${icon('plus')}</button></div><button class="button" data-buy="${p.id}">Добавить в корзину ${icon('bag')}</button><button class="icon-button favorite-detail ${favorites.includes(p.id)?'selected':''}" data-favorite="${p.id}" aria-label="В избранное" aria-pressed="${favorites.includes(p.id)}">${icon('heart')}</button></div><div class="detail-service">${icon('check')} Выбирайте то, что подходит именно вашему питомцу<br>${deliveryTiming(productDeliveryKind(p, selected), locale())} · <a class="text-link" href="#/info/delivery">подробнее</a></div><p class="detail-import-note">${escape(importChargesNotice(locale()))}</p>${customerDetails(p.details, translate, escape, p.category)}</div></div></div>${goodTogether(p)}`;}
 function cartPage() {
   return renderLiveBasket({ cart, products, promo: checkoutPromo(), grouping: CUSTOMER_SPLIT_CHECKOUT_ENABLED ? basketGrouping : 'together',
     allowSplit: CUSTOMER_SPLIT_CHECKOUT_ENABLED, language: locale(),
@@ -1165,11 +1166,12 @@ function add(id,size,qty=1,config,variantId){
   if(hasVariants(p)&&!variantId){if(p.variants.length>1){location.assign(productHref(id));return;}variantId=resolveVariant(p).id;}
   const selected=resolveVariant(p,variantId);if(!canBuy(selected)){notify('Цена или наличие выбранного варианта уточняются');return;}
   const offer=p.gift?giftOffer(p,config):null;
-  const configuration=atelierHasOptions(p.id)?atelierSelection(p.id,detailOptions):null;
+  const configuration=p.giftBoxType ? { options:config, label:p.giftBoxType==='churu_only' ? '12 sticks Churu' : 'Churu + 2 sobres + juguete' } :
+    atelierHasOptions(p.id)?atelierSelection(p.id,detailOptions):null;
   size=configuration?.label||offer?.label||selected.label||size||selected.sizes[0];
-  const next={id:p.id,productId:p.id,variantId:hasVariants(p)?selected.id:null,size,qty,...(hasVariants(p)?{variantLabel:selected.label}:{}),...(offer?{giftConfig:offer.config}:{}),...(configuration?{configuration:configuration.options}:{})};
+  const next={id:p.id,productId:p.id,variantId:hasVariants(p)?selected.id:p.giftBoxType?p.id:null,size,qty,...(hasVariants(p)?{variantLabel:selected.label}:{}),...(offer?{giftConfig:offer.config}:{}),...(configuration?{configuration:configuration.options}:{})};
   if(hasVariants(p))cart=cart.filter(item=>!(item.productId===p.id&&item.needsVariantSelection));
-  const item=cart.find(x=>sameCartSku(x,next)&&(!offer||JSON.stringify(normalizeGift(x.giftConfig))===JSON.stringify(offer.config)));
+  const item=cart.find(x=>sameCartSku(x,next)&&(!offer||JSON.stringify(normalizeGift(x.giftConfig))===JSON.stringify(offer.config))&&(!p.giftBoxType||JSON.stringify(x.configuration)===JSON.stringify(next.configuration)));
   const beforeQty=item?.qty||0;
   if(item)item.qty=Math.min(99,item.qty+qty);else cart.push(next);
   lastCartAddition={item:next,beforeQty,afterQty:item?.qty||next.qty};
@@ -1203,6 +1205,16 @@ app.addEventListener('click',event=>{
   refreshGiftBox(`[data-giftbox-photo="${index}"]`);
 });
 app.addEventListener('click',event=>{
+  const buy=event.target.closest('button[data-giftbox-buy]');
+  if(buy&&giftBoxState){
+    const id=buy.dataset.giftboxBuy;
+    const configuration=giftBoxState.type==='churu_only'
+      ? {tuna:giftBoxState.tuna,chicken:giftBoxState.chicken,cheese:giftBoxState.cheese,scallop:giftBoxState.scallop}
+      : {churu:giftBoxState.churu,wetOne:giftBoxState.wetOne,wetTwo:giftBoxState.wetTwo,toy:giftBoxState.toy};
+    try{giftBoxSelection(id,configuration);add(id,null,1,configuration,id);}
+    catch(error){notify(error.message);}
+    return;
+  }
   const edit=event.target.closest('button[data-giftbox-edit]');
   const choice=event.target.closest('button[data-giftbox-choice]');
   const count=event.target.closest('button[data-giftbox-count]');

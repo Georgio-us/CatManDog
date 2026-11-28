@@ -3,6 +3,7 @@ import { LOCAL_DELIVERY_FEE_CENTS, LOCAL_FREE_DELIVERY_FROM_CENTS, isFreeLocalDe
   isSupportedSpanishPostcode } from '../shipping-policy.js';
 import { salePriceDecision } from './sale-price-policy.js';
 import { atelierSelection } from '../atelier-configuration.js';
+import { giftBoxSelection } from '../gift-box-configuration.js';
 
 export const DELIVERY_FEE_CENTS = LOCAL_DELIVERY_FEE_CENTS;
 export const FREE_DELIVERY_FROM_CENTS = LOCAL_FREE_DELIVERY_FROM_CENTS;
@@ -56,7 +57,8 @@ export function priceQuote(lines, variants, promo = null, shippingCents = null, 
     const variant = byId.get(id);
     if (!variant || variant.product_id !== line.productId) throw invalidQuote('Вариант товара не найден');
     let selection;
-    try { selection = atelierSelection(variant.product_id, line.configuration ?? null); }
+    try { selection = giftBoxSelection(variant.product_id, line.configuration ?? null) ||
+      atelierSelection(variant.product_id, line.configuration ?? null); }
     catch (error) { throw invalidQuote(error.message); }
     const key = `${id}:${selection ? JSON.stringify(selection.options) : ''}`;
     if (seen.has(key)) throw invalidQuote('Повторяющийся вариант в корзине');

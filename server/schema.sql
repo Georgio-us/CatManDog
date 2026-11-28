@@ -371,6 +371,14 @@ CREATE TABLE IF NOT EXISTS order_items (
   source_mode text NOT NULL CHECK (source_mode IN ('on_hand','open_order','source_on_demand'))
 );
 CREATE INDEX IF NOT EXISTS order_items_order_id_idx ON order_items(order_id);
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS configuration jsonb;
+
+CREATE TABLE IF NOT EXISTS gift_box_stock (
+  id text PRIMARY KEY,
+  capacity integer NOT NULL CHECK (capacity >= 0)
+);
+INSERT INTO gift_box_stock(id,capacity) VALUES('house-12x12x11',12)
+  ON CONFLICT(id) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS recurring_orders (
   id uuid PRIMARY KEY,

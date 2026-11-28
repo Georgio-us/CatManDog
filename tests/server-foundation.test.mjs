@@ -152,6 +152,7 @@ test('public catalog keeps the sale status separate from payment readiness', asy
   let query, parameters;
   const db = { async query(sql, params) {
     if (sql.includes('FROM supplier_catalog_matches')) return { rows: [] };
+    if (sql.includes('FROM gift_box_stock')) return { rows: [{ remaining: 12 }] };
     query = sql; parameters = params;
     return { rows: [{ variant_id:'cmd-sku-new',product_id:'cmd-new',name:'Новый товар',
       source_price_cents:null,price_override_cents:1299,price_confirmed:true,
@@ -159,8 +160,8 @@ test('public catalog keeps the sale status separate from payment readiness', asy
   } };
   const rows = await catalogSnapshot(db);
   assert.match(query, /p\.active=true AND v\.active=true/);
-  assert.doesNotMatch(query, /p\.id = ANY/);
-  assert.equal(parameters, undefined);
+  assert.match(query, /p\.id=ANY/);
+  assert.deepEqual(parameters, [['cmd-gift-box-mix', 'cmd-gift-box-churu-12']]);
   assert.equal(rows[0].sale_price_cents, 1299);
   assert.equal(rows[0].sale_status, 'available');
   assert.equal(rows[0].orderable, true);

@@ -1,5 +1,4 @@
-// Own assembled products. These remain private drafts until the component list,
-// availability and order payload have been reviewed with the owner.
+// Own assembled products. The customer selects the contents at checkout.
 const photo = (file, alt) => ({
   src: `/media/gift-box-2026-11-28/${file}`,
   alt,
@@ -24,8 +23,8 @@ export const giftBoxProducts = [
     id: 'cmd-gift-box-mix',
     name: 'Casita regalo para gatos - Churu, sobres y juguete',
     brand: 'CatManDog', category: 'Подарочные наборы', pet: 'cat',
-    price: 14.99, priceStatus: 'confirmed', saleStatus: 'unavailable',
-    availabilityStatus: 'pending', sourceOrderable: false,
+    price: 14.99, priceStatus: 'confirmed', saleStatus: 'available',
+    availabilityStatus: 'source_on_demand', sourceOrderable: true,
     isReal: true, catalogHidden: true, giftBoxType: 'mixed',
     image: mixedGallery[0], landingImage: mixedGallery[1], gallery: mixedGallery,
     sizes: ['1 set'], optionLabel: 'Contenido',
@@ -61,8 +60,8 @@ export const giftBoxProducts = [
     id: 'cmd-gift-box-churu-12',
     name: 'Casita regalo para gatos - 12 sticks Churu',
     brand: 'CatManDog', category: 'Подарочные наборы', pet: 'cat',
-    price: 14.99, priceStatus: 'confirmed', saleStatus: 'unavailable',
-    availabilityStatus: 'pending', sourceOrderable: false,
+    price: 14.99, priceStatus: 'confirmed', saleStatus: 'available',
+    availabilityStatus: 'source_on_demand', sourceOrderable: true,
     isReal: true, catalogHidden: true, giftBoxType: 'churu_only',
     image: churuGallery[0], landingImage: churuGallery[1], gallery: churuGallery,
     sizes: ['1 set'], optionLabel: 'Sabores',

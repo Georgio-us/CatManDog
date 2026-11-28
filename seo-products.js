@@ -6,7 +6,7 @@ import { seoWave2Copy } from './seo-wave2-copy.js';
 // Keep this list explicit: a newly imported product must not become indexable by accident.
 const releasedByCategory = {
   '/catalogo': [
-    'dog-ownat-wetline-chicken',
+    'cmd-gift-box-mix', 'cmd-gift-box-churu-12', 'dog-ownat-wetline-chicken',
     'rc-labrador-adult-wet-140g',
     'yagu-7510074-studio', 'yagu-7510082-studio', 'yagu-7514697-studio',
     'yagu-7514626', 'yagu-7514629', 'yagu-7570678-studio',

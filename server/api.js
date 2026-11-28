@@ -1,5 +1,6 @@
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import { catalogSnapshot } from './catalog.js';
+import { giftBoxQuantity, giftBoxRemaining } from './gift-box-stock.js';
 import { priceQuote, validateAddress, validateDelivery } from './pricing.js';
 import { verifyDeliveryAddress } from './address-validation.js';
 import { nationalShippingQuote } from './national-shipping.js';
@@ -230,6 +231,8 @@ async function createOrder(db, payload, customer, manual = null) {
   const client = await db.connect();
   try {
     await client.query('BEGIN');
+    if (Array.isArray(payload.items) && giftBoxQuantity(payload.items))
+      await client.query('SELECT pg_advisory_xact_lock(1043321)');
     const existing = await client.query(`SELECT id,number,email,payment_status,
       stripe_checkout_url,payment_expires_at FROM orders WHERE idempotency_key=$1`, [idempotency]);
     if (existing.rows[0]) {
@@ -261,6 +264,9 @@ async function createOrder(db, payload, customer, manual = null) {
     const promo = await promoFor(client, payload.promoCode, customer, { email, phone }, true,
       payload.skipSavedPromo === true);
     const productsQuote = priceQuote(lines, variants.rows, promo);
+    if (giftBoxQuantity(productsQuote.items) &&
+        giftBoxQuantity(productsQuote.items) > await giftBoxRemaining(client))
+      bad('Подарочные домики закончились. Уменьшите количество', 409);
     const shipping = delivery.mode === 'national'
       ? await nationalShippingQuote({ postalCode: address.postcode, lines, variants: variants.rows,
         productsCents: productsQuote.subtotalCents - productsQuote.discountCents,
@@ -342,11 +348,12 @@ async function createOrder(db, payload, customer, manual = null) {
       furthest_stage='payment',updated_at=now() WHERE id=$1`, [linkedCartId]);
     for (const item of quote.items) {
       await client.query(`INSERT INTO order_items(id,order_id,product_id,variant_id,name,variant_label,quantity,
-        unit_price_cents,source_mode,tax_rate_bps) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+        unit_price_cents,source_mode,tax_rate_bps,configuration) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
       [randomUUID(), orderId, item.productId, item.variantId, item.name, item.variantLabel,
         item.qty, item.unitPriceCents, item.sourceMode,
         outsideIvaTerritory ? 0 :
-          variants.rows.find(row => row.variant_id === item.variantId)?.tax_rate_bps ?? null]);
+          variants.rows.find(row => row.variant_id === item.variantId)?.tax_rate_bps ?? null,
+        item.configuration ? JSON.stringify(item.configuration) : null]);
       if (item.sourceMode === 'on_hand') {
         const changed = await client.query(`UPDATE catalog_variants
           SET reserved_quantity=reserved_quantity+$1,updated_at=now() WHERE id=$2
@@ -2514,6 +2521,8 @@ export async function handleApi(db, req, res, pathname) {
         body.delivery?.mode === 'pickup' ? 0 : shipping?.available ? shipping.deliveryCents : null,
         ['national','pickup'].includes(body.delivery?.mode) ? null : body.address);
       const publicResult = publicQuote(quote);
+      if (giftBoxQuantity(quote.items) &&
+          giftBoxQuantity(quote.items) > await giftBoxRemaining(db)) publicResult.orderable = false;
       if (body.delivery?.mode === 'pickup' && quote.items.some(item => item.sourceMode !== 'on_hand'))
         publicResult.orderable = false;
       if (shipping && !shipping.available) {
@@ -2648,7 +2657,7 @@ export async function handleApi(db, req, res, pathname) {
       if (!rows[0]) bad('Заказ не найден', 404);
       const items = rows[0].payment_status === 'paid'
         ? (await db.query(`SELECT product_id AS "productId",variant_id AS "variantId",
-            quantity AS qty,unit_price_cents AS "unitPriceCents"
+            quantity AS qty,unit_price_cents AS "unitPriceCents",configuration
             FROM order_items WHERE order_id=$1`, [rows[0].id])).rows : [];
       const recurringSaved = rows[0].payment_status === 'paid' && rows[0].recurring_intent
         ? (await db.query('SELECT 1 FROM recurring_orders WHERE source_order_id=$1', [rows[0].id])).rowCount > 0

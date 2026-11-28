@@ -37,6 +37,7 @@ import { catalogEditorialLeonardoCorrections } from '../catalog-editorial-leonar
 import { publishYaguToys } from './yagu-toy-publication.js';
 import { catsAtelierLegacyCopy, catsAtelierProducts } from '../cats-atelier-products.js';
 import { seedInitialSalesLedger } from './initial-sales-ledger.js';
+import { giftBoxIds, giftBoxRemaining } from './gift-box-stock.js';
 
 const cents = value => Number.isFinite(value) && value > 0 ? Math.round(value * 100) : null;
 const imagePath = image => typeof image === 'string' ? image : image?.src || null;
@@ -98,7 +99,7 @@ async function publishAcanaStudioImages(client) {
 }
 
 export function catalogRows(items = products) {
-  return items.filter(product => !product.gift && !product.catalogHidden)
+  return items.filter(product => !product.gift && (!product.catalogHidden || product.giftBoxType))
     .flatMap(product => snapshots(product).map(variant => ({
     product: {
       id: product.id, name: product.name, brand: product.brand || null,
@@ -170,6 +171,10 @@ export async function importCatalog(db, items = products) {
       }
     }
     if (items === products) {
+      for (const id of giftBoxIds) await client.query(`UPDATE catalog_variants
+        SET source_price_cents=1499,price_confirmed=true,source_orderable=true,
+          sale_status='available',availability='source_on_demand',updated_at=now()
+        WHERE id=$1 AND price_override_cents IS NULL`, [id]);
       const migration = 'labrador_owner_retail_prices_2026_11_26';
       const done = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [migration]);
       if (!done.rows.length) {
@@ -1416,14 +1421,17 @@ export async function catalogSnapshot(db) {
     v.tax_rate_bps,v.display_priority
     FROM catalog_variants v JOIN catalog_products p ON p.id=v.product_id
     WHERE p.active=true AND v.active=true
-      AND coalesce(p.source->>'gift','')='' AND coalesce(p.source->>'catalogHidden','false')!='true'
-    ORDER BY p.name,v.display_priority DESC,v.label`),
+      AND coalesce(p.source->>'gift','')='' AND (coalesce(p.source->>'catalogHidden','false')!='true' OR p.id=ANY($1::text[]))
+    ORDER BY p.name,v.display_priority DESC,v.label`, [giftBoxIds]),
     supplierSourcingByVariant(db)]);
+  const giftRemaining = rows.some(row => giftBoxIds.includes(row.product_id))
+    ? await giftBoxRemaining(db) : 0;
   return rows.map(({ price_source, ...row }) => {
     const supplier = supplierStates.get(row.variant_id);
     const directSource = directSupplierSource(row.variant_id, price_source);
     const price = salePriceDecision({ ...row, price_source });
-    const sourcingAvailability = ['unavailable', 'pending'].includes(row.availability)
+    const giftBox = giftBoxIds.includes(row.product_id);
+    const sourcingAvailability = giftBox ? (giftRemaining > 0 ? 'source_on_demand' : 'unavailable') : ['unavailable', 'pending'].includes(row.availability)
       ? 'unavailable' : row.availability === 'on_hand' && row.stock_quantity > 0
       ? 'on_hand' : supplier || directSource ? 'source_on_demand' : 'unavailable';
     return {
@@ -1433,13 +1441,13 @@ export async function catalogSnapshot(db) {
       sale_price_cents: price.priceCents, price_accepted: price.accepted,
       price_basis: price.basis, price_review: price.review,
       sourcing_availability: sourcingAvailability,
-      pickup_available: row.availability === 'on_hand' &&
+      pickup_available: !giftBox && row.availability === 'on_hand' &&
         Number(row.stock_quantity) - Number(row.reserved_quantity || 0) -
         Number(row.committed_quantity || 0) > 0,
       selected_supplier_units: supplier?.selectedUnits || 0,
       supplier_source_count: supplier?.sourceCount || (directSource ? 1 : 0),
       direct_supplier_verified_at: directSource?.checkedAt || null,
-      orderable: row.sale_status !== 'unavailable' && price.accepted
+      orderable: row.sale_status !== 'unavailable' && price.accepted && (!giftBox || giftRemaining > 0)
     };
   });
 }

@@ -50,7 +50,7 @@ export function normalizeCart(items, products) {
     }
     if (!hasVariants(product) && typeof item.size !== 'string') return [];
     return [{ ...item, id: product.id, productId: product.id, qty: Math.min(99,item.qty),
-      ...(hasVariants(product) ? { variantId: sku.id, variantLabel: sku.label, size: sku.label, needsVariantSelection: false } : { variantId: null }) }];
+      ...(hasVariants(product) ? { variantId: sku.id, variantLabel: sku.label, size: sku.label, needsVariantSelection: false } : { variantId: product.giftBoxType ? product.id : null }) }];
   });
 }
 export function cartSku(item, products) {
