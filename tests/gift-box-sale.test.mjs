@@ -41,7 +41,7 @@ test('both gift SKUs use one pool of twelve houses', async () => {
   assert.ok(seoProducts.filter(item => item.id.startsWith('cmd-gift-box-')).every(item => item.indexable));
 });
 
-test('gift page is indexable and Merchant identifies the assembled bundle without a made-up GTIN', async () => {
+test('gift page is indexable and Merchant omits GTIN and bundle without a main product', async () => {
   const path = '/producto/catmandog-casita-regalo-gato-12-sticks-churu';
   const html = await seoDocument(path);
   assert.doesNotMatch(html, /name="robots" content="noindex/u);
@@ -51,7 +51,7 @@ test('gift page is indexable and Merchant identifies the assembled bundle withou
     ? [{...row,brand:'CatManDog',image_path:'/media/gift-box-2026-11-28/house-front-green-ribbon-light-v4.webp'}]
     : sql.includes('FROM gift_box_stock') ? [{remaining:12}] : [] }) };
   await serveMerchantFeed({method:'GET'},response,'/google-products.xml',db);
-  assert.match(response.body, /<g:is_bundle>yes<\/g:is_bundle>/u);
+  assert.doesNotMatch(response.body, /<g:is_bundle>yes<\/g:is_bundle>/u);
   assert.match(response.body, /<g:identifier_exists>no<\/g:identifier_exists>/u);
   assert.doesNotMatch(response.body, /<g:gtin>/u);
 });
