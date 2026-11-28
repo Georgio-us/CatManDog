@@ -1,3 +1,11 @@
+FROM node:22-bookworm-slim AS storefront-build
+
+WORKDIR /source
+COPY package.json package-lock.json ./
+RUN npm ci --include=dev
+COPY . .
+RUN npm run build:storefront
+
 FROM node:22-bookworm-slim
 
 ENV NODE_ENV=production
@@ -24,6 +32,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY . .
+COPY --from=storefront-build /source/.storefront-build/index.html ./index.html
+COPY --from=storefront-build /source/.storefront-build/assets/ ./storefront-build/
 
 EXPOSE 8080
 CMD ["node", "server/index.js"]

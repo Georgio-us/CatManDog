@@ -51,9 +51,12 @@ export async function serveStatic(req, res, pathname) {
   try { info = await stat(file); } catch { return json(res, 404, { error: 'Не найдено' }); }
   if (!info.isFile()) return json(res, 404, { error: 'Не найдено' });
   const adminAsset = parts[0] === 'admin';
+  const storefrontBundle = parts.length === 2 && parts[0] === 'storefront-build' &&
+    /^app-[A-Z0-9]{8}\.js$/u.test(parts[1]);
   res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream',
     'Content-Length': info.size, 'X-Content-Type-Options': 'nosniff',
     'Cache-Control': adminAsset ? 'no-store' :
+      storefrontBundle ? 'public, max-age=31536000, immutable' :
       ['sitemap.xml', 'robots.txt'].includes(parts[0]) ||
       ['.html', '.js', '.css'].includes(extname(file)) ? 'no-cache' : 'public, max-age=3600',
     ...(adminAsset ? { 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer',

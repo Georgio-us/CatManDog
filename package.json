@@ -1,6 +1,7 @@
 {
   "type": "module",
   "scripts": {
+    "build:storefront": "node scripts/build-storefront.js",
     "start": "node server/index.js",
     "test": "node --test tests/*.test.mjs",
     "assets:r2": "node scripts/r2-sync.js"
@@ -13,5 +14,8 @@
     "google-auth-library": "^10.9.1",
     "pdfjs-dist": "^6.5.438",
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

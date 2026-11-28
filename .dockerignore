@@ -7,3 +7,5 @@ assets
 research/supplier-files
 research/supplier-cats
 *.log
+
+.storefront-build
