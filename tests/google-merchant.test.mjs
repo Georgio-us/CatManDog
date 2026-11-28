@@ -38,6 +38,25 @@ test('Merchant feed publishes only released, priced, physically available varian
   assert.doesNotMatch(response.body, /[А-Яа-яЁё]/u);
 });
 
+test('Merchant unit pricing uses the total retail contents for weight and volume', async () => {
+  const response = feedResponse();
+  await serveMerchantFeed({ method: 'GET' }, response, '/google-products.xml', dbWith([
+    { ...stocked, category: 'Лакомства', label: '4 × 14 г' },
+    { ...stocked, variant_id: 'orijen-original-340g', product_id: 'orijen-original',
+      category: 'Корм', label: '340 г', package_weight_kg: '0.34' },
+    { ...stocked, variant_id: 'yagu-M0295-studio', product_id: 'yagu-M0295-studio',
+      category: 'Уход', label: '300 мл' },
+    { ...stocked, variant_id: 'yagu-1128036', product_id: 'yagu-donut-pana',
+      category: 'Игрушки и аксессуары', label: 'Бежевый · T2 · 65 × 65 × 15 см' }
+  ]));
+  const items = [...response.body.matchAll(/<item>(.*?)<\/item>/gu)].map(match => match[1]);
+  assert.equal(items.length, 4);
+  assert.match(items[0], /<g:unit_pricing_measure>56g<\/g:unit_pricing_measure><g:unit_pricing_base_measure>1kg<\/g:unit_pricing_base_measure>/u);
+  assert.match(items[1], /<g:unit_pricing_measure>340g<\/g:unit_pricing_measure><g:unit_pricing_base_measure>1kg<\/g:unit_pricing_base_measure>/u);
+  assert.match(items[2], /<g:unit_pricing_measure>300ml<\/g:unit_pricing_measure><g:unit_pricing_base_measure>1l<\/g:unit_pricing_base_measure>/u);
+  assert.doesNotMatch(items[3], /unit_pricing_measure/u);
+});
+
 test('product structured data matches the selected in-stock variant', async () => {
   const path = seoProductForId(stocked.product_id).path;
   const html = await seoDocument(path, dbWith([stocked]), stocked.variant_id);

@@ -262,6 +262,26 @@ export async function serveSeo(req, res, pathname, db = null) {
   return true;
 }
 
+const unitPricingCategories = new Set(['Корм', 'Лакомства', 'Наполнитель', 'Уход']);
+
+function merchantUnitPricing(row, product, size) {
+  if (!unitPricingCategories.has(row.category || product.category)) return '';
+  const kilograms = Number(row.package_weight_kg);
+  const measures = [...size.matchAll(/(?:^| · )(?:(\d+)\s*×\s*)?(\d+(?:[,.]\d+)?)\s*(kg|g|ml|l)(?=$| · )/giu)];
+  let amount, unit;
+  if (Number.isFinite(kilograms) && kilograms > 0 && !measures[0]?.[1]) {
+    unit = kilograms < 1 ? 'g' : 'kg';
+    amount = unit === 'g' ? Math.round(kilograms * 1000) : kilograms;
+  } else if (measures.length === 1) {
+    const [, count, decimal, suffix] = measures[0];
+    amount = Number(count || 1) * Number(decimal.replace(',', '.'));
+    unit = suffix.toLowerCase();
+  }
+  if (!Number.isFinite(amount) || amount <= 0) return '';
+  const base = unit === 'ml' || unit === 'l' ? '1l' : '1kg';
+  return `<g:unit_pricing_measure>${amount}${unit}</g:unit_pricing_measure><g:unit_pricing_base_measure>${base}</g:unit_pricing_base_measure>`;
+}
+
 export async function serveMerchantFeed(req, res, pathname, db) {
   if (pathname !== '/google-products.xml' || !['GET', 'HEAD'].includes(req.method)) return false;
   if (!db) { res.writeHead(503, { 'Cache-Control': 'no-store' }); res.end(); return true; }
@@ -281,7 +301,7 @@ export async function serveMerchantFeed(req, res, pathname, db) {
     const variantTitle = size.split(' · ').filter(part => !name.endsWith(part)).join(' · ');
     const title = variantTitle ? `${name} - ${variantTitle}` : name;
     const description = productDescription(product, published);
-    return `<item><g:id>${escapeXml(row.variant_id)}</g:id>${generatedMerchantText('title', title)}${generatedMerchantText('description', description)}<link>${escapeXml(variantUrl(published.path, row.variant_id))}</link><g:image_link>${escapeXml(image)}</g:image_link><g:availability>in_stock</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>${product.brand ? `<g:brand>${escapeXml(product.brand)}</g:brand>` : ''}${product.variants?.length > 1 && size ? `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id><g:size>${escapeXml(size)}</g:size>` : ''}${gtin ? `<g:gtin>${gtin}</g:gtin>` : ''}</item>`;
+    return `<item><g:id>${escapeXml(row.variant_id)}</g:id>${generatedMerchantText('title', title)}${generatedMerchantText('description', description)}<link>${escapeXml(variantUrl(published.path, row.variant_id))}</link><g:image_link>${escapeXml(image)}</g:image_link><g:availability>in_stock</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>${product.brand ? `<g:brand>${escapeXml(product.brand)}</g:brand>` : ''}${product.variants?.length > 1 && size ? `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id><g:size>${escapeXml(size)}</g:size>` : ''}${gtin ? `<g:gtin>${gtin}</g:gtin>` : ''}${merchantUnitPricing(row, product, size)}</item>`;
   }).filter(Boolean);
   const body = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>CatManDog - productos en stock</title><link>${origin}</link><description>Productos disponibles para compra en CatManDog</description>${items.join('')}</channel></rss>`;
   res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Content-Length': Buffer.byteLength(body),
