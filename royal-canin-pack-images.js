@@ -60,11 +60,48 @@ const officialPackImages = new Map([
   ["royalcanin-f2600773-85g", ["royalcanin-f2600773", null]]
 ]);
 
+const exactSourcePackImages = new Map([
+  ["dog-rc-mini-digestive-2447001", ["dog-rc-mini-digestive", null]],
+  ["dog-rc-mini-puppy-3000202", ["dog-rc-mini-puppy", null]],
+  ["rc-british-10000g", ["rc-british", null]],
+  ["rc-digestive-400g", ["rc-digestive", null]],
+  ["rc-fit-2000g", ["rc-fit", null]],
+  ["rc-hairball-4000g", ["rc-hairball", null]],
+  ["rc-hairball-400g", ["rc-hairball", null]],
+  ["rc-indoor-4000g", ["rc-indoor", null]],
+  ["rc-indoor-400g", ["rc-indoor", null]],
+  ["rc-kitten-regular-2000g", ["rc-kitten-regular", null]],
+  ["rc-kitten-regular-400g", ["rc-kitten-regular", null]],
+  ["rc-labrador-adult-12kg", ["rc-labrador-adult-12kg", null]],
+  ["rc-labrador-adult-3kg", ["rc-labrador-adult-3kg", null]],
+  ["rc-labrador-puppy-12kg", ["rc-labrador-puppy-12kg", null]],
+  ["rc-labrador-puppy-3kg", ["rc-labrador-puppy-3kg", null]],
+  ["rc-labrador-sterilised-12kg", ["rc-labrador-sterilised-12kg", null]],
+  ["rc-persian-2000g", ["rc-persian", null]],
+  ["rc-persian-4000g", ["rc-persian", null]],
+  ["rc-persian-400g", ["rc-persian", null]],
+  ["rc-sensible-2000g", ["rc-sensible", null]],
+  ["rc-sensible-400g", ["rc-sensible", null]],
+  ["rc-sphynx-adult-2kg", ["rc-sphynx-adult", null]],
+  ["rc-sterilised-2000g", ["rc-sterilised", null]],
+  ["rc-sterilised-4000g", ["rc-sterilised", null]],
+  ["rc-sterilised-senior-10000g", ["rc-sterilised-senior", null]],
+  ["rc-sterilised-senior-400g", ["rc-sterilised-senior", null]],
+  ["rc-urinary-10000g", ["rc-urinary", null]],
+  ["rc-urinary-2000g", ["rc-urinary", null]],
+  ["royal-canin-chihuahua-adult-3kg", ["royal-canin-chihuahua-adult", null]],
+  ["royalcanin-3e9915b4-195g", ["royalcanin-3e9915b4", null]],
+  ["royalcanin-47767475-85g", ["royalcanin-47767475", null]],
+  ["royalcanin-7661a067-85g", ["royalcanin-7661a067", null]],
+  ["royalcanin-86568be1-85g", ["royalcanin-86568be1", null]]
+]);
+
 export const royalCaninPackImageBatches = [
   ['royal_canin_verified_pack_images_2026_11_28', initialPackImages],
-  ['royal_canin_official_pack_images_2026_11_28', officialPackImages]
+  ['royal_canin_official_pack_images_2026_11_28', officialPackImages],
+  ['royal_canin_exact_source_pack_images_2026_11_28', exactSourcePackImages]
 ];
-export const royalCaninPackImages = new Map([...initialPackImages, ...officialPackImages]);
+export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
 export const royalCaninPackImageUrl = sku =>
   `https://img.catmandog.es/assets/royal-canin-packs-2026-11-28/editorial/${sku}-studio-v1.webp`;

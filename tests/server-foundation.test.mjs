@@ -46,10 +46,10 @@ test('catalog import keeps variant identity and source prices separate from purc
     Math.round(row.variant.source.purchasePrice * 100) !== row.variant.sourcePriceCents));
   assert.ok(rows.every(row => !retiredProductIds.has(row.product.id)));
 });
-test('confirmed-demand formats use exact SKUs and local studio images', () => {
+test('confirmed-demand formats use exact SKUs and their studio images', () => {
   const rows = catalogRows();
   for (const [id, ean, image] of [
-    ['royal-canin-chihuahua-adult-3kg', '3182550747820', 'royal-canin-chihuahua-adult-3kg.webp'],
+    ['royal-canin-chihuahua-adult-3kg', '3182550747820', 'royal-canin-chihuahua-adult-3kg-studio-v1.webp'],
     ['royal-canin-gastrointestinal-kitten-dry-2kg', '3182550906258', 'royal-canin-gastrointestinal-kitten-2kg.webp'],
     ['acana-grass-fed-lamb-11-4kg', '064992570125', 'acana-grass-fed-lamb-11-4kg.webp']
   ]) {
