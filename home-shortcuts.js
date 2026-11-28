@@ -142,7 +142,7 @@ export function homePromotions(icon, language) {
         <p>${copy.giftDescription}</p>
         <span class="promo-link">${copy.giftAction} ${icon('arrow')}</span>
       </div>
-      <img class="giftbox-banner-image" src="/media/gift-box-2026-11-28/house-front-black-ribbon-light-v4.webp" alt="" loading="lazy">
+      <img class="giftbox-banner-image" src="/media/gift-box-2026-11-28/banner-mixed-cutout-v1.webp" alt="" loading="lazy">
     </a>
     <a class="editorial-promo promo-atelier" href="${atelierHref}">
       <img class="shortcut-image" src="https://img.catmandog.es/assets/cats-atelier/SH-W-F75-G-studio-v6.webp" alt="" loading="lazy">
