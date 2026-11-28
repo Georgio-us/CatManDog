@@ -1314,6 +1314,16 @@ export async function importCatalog(db, items = products) {
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [ownatImageMigration]);
       }
+      // This SKU has no verified 1.8 kg packshot yet. Its existing NULL
+      // variant path must not inherit the newly approved 300 g parent image.
+      const salmonGuard = 'leonardo_salmon_1800g_image_guard_2026_11_28';
+      const salmonGuardDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [salmonGuard]);
+      if (!salmonGuardDone.rowCount) {
+        await client.query(`UPDATE catalog_variants SET image_path=$2,updated_at=now()
+          WHERE id=$1 AND product_id='leonardo-salmon' AND image_path IS NULL`,
+        ['leonardo-salmon-1800g', 'https://img.catmandog.es/assets/food/editorial/leonardo-salmon-v1.webp']);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [salmonGuard]);
+      }
       await seedInitialSalesLedger(client);
     }
     await client.query('COMMIT');
