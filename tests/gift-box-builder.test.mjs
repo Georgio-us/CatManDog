@@ -20,6 +20,10 @@ test('gift landing shows both fillings before the customer opens a set', () => {
   assert.match(landing, /Atún.*Pollo.*Queso.*Vieira/);
   assert.equal((landing.match(/Elegir el contenido/g) || []).length, 2);
   assert.equal((landing.match(/class="giftbox-landing-preview-item"/g) || []).length, 8);
+  for (const flavor of ['tuna', 'chicken', 'cheese', 'scallop']) {
+    assert.match(landing, new RegExp(`churu-${flavor}-stick-gray-v2\\.webp`));
+  }
+  assert.doesNotMatch(landing, /churu-tuna-stick\.webp|churu-chicken-stick\.webp/);
   assert.match(giftBoxLanding(products, { ...helpers, language: 'ru' }), /Выбрать наполнение/);
   assert.match(giftBoxLanding(products, { ...helpers, language: 'uk' }), /Обрати наповнення/);
 });

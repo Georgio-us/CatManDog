@@ -157,7 +157,7 @@ function optionImage(id, products, sticks = false) {
   const [productId, variantId, fallbackImage, stickImage] = productImages[id] || [];
   const product = products?.find(item => item.id === (productId || id));
   const variant = product?.variants?.find(item => item.id === variantId);
-  return sticks ? variant?.image?.src || stickImage || product?.image?.src || fallbackImage
+  return sticks ? stickImage || variant?.image?.src || product?.image?.src || fallbackImage
     : product?.image?.src || variant?.image?.src || fallbackImage;
 }
 
