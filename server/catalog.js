@@ -1367,6 +1367,17 @@ export async function importCatalog(db, items = products) {
         [...details, scissors.variants[0].label, 'Для небольших животных']);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [yaguDetailsMigration]);
       }
+      const yaguInvoiceHeightMigration = 'yagu_1128036_invoice_height_2026_11_28';
+      const yaguInvoiceHeightDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [yaguInvoiceHeightMigration]);
+      if (!yaguInvoiceHeightDone.rowCount) {
+        const bed = products.find(product => product.id === 'yagu-donut-pana').variants
+          .find(variant => variant.id === 'yagu-1128036');
+        await client.query(`UPDATE catalog_variants SET label=$2,updated_at=now()
+          WHERE id=$1 AND product_id='yagu-donut-pana' AND label=$3`,
+        [bed.id, bed.label, 'Бежевый · T2 · 65 × 65 см']);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [yaguInvoiceHeightMigration]);
+      }
       await seedInitialSalesLedger(client);
     }
     await client.query('COMMIT');
