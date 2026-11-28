@@ -197,6 +197,14 @@ const correctedTenKgPackImages = new Map([
   return [sku, [productId, generatedPackImageUrl(sku), `${packImageBase}/${sku}-studio-imagegen-v4.webp`]];
 }));
 
+const reframedTenKgPackImages = new Map([
+  ['dog-rc-maxi-adult-R463060', 'dog-rc-maxi-adult'],
+  ['dog-rc-medium-adult-R463039', 'dog-rc-medium-adult'],
+  ['rc-indoor-10000g', 'rc-indoor']
+].map(([sku, productId]) => [
+  sku, [productId, generatedPackImageUrl(sku), `${packImageBase}/${sku}-studio-imagegen-v4.webp`]
+]));
+
 export const royalCaninPackImageBatches = [
   ['royal_canin_verified_pack_images_2026_11_28', initialPackImages],
   ['royal_canin_official_pack_images_2026_11_28', officialPackImages],
@@ -223,7 +231,8 @@ export const royalCaninPackImageBatches = [
   ])],
   ['royal_canin_hairball_generated_studio_2026_11_28', generatedFromOriginal('rc-hairball', ['400g', '2000g', '4000g'])],
   ['royal_canin_sensible_generated_studio_2026_11_28', generatedFromOriginal('rc-sensible', ['400g', '2000g', '4000g'])],
-  ['royal_canin_10kg_proportions_2026_11_28', correctedTenKgPackImages]
+  ['royal_canin_10kg_proportions_2026_11_28', correctedTenKgPackImages],
+  ['royal_canin_10kg_framing_2026_11_28', reframedTenKgPackImages]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
