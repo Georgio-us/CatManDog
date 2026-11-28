@@ -238,6 +238,13 @@ export const royalCaninPackImageBatches = [
     ...generatedFromOriginal('rc-maine-coon', ['400g', '2000g', '10000g']),
     ['rc-british-400g', ['rc-british', null, generatedPackImageUrl('rc-british-400g')]],
     ['rc-maine-coon-4000g', ['rc-maine-coon', null, generatedPackImageUrl('rc-maine-coon-4000g')]]
+  ])],
+  ['royal_canin_care_dry_generated_studio_2026_11_28', new Map([
+    ...generatedFromOriginal('rc-digestive', ['400g', '2000g', '4000g']),
+    ...generatedFromOriginal('rc-sterilised-senior', ['400g', '3500g', '10000g']),
+    ...generatedFromOriginal('rc-urinary', ['400g', '2000g', '4000g', '10000g']),
+    ['rc-digestive-10000g', ['rc-digestive', null, generatedPackImageUrl('rc-digestive-10000g')]],
+    ['rc-sterilised-senior-1500g', ['rc-sterilised-senior', null, generatedPackImageUrl('rc-sterilised-senior-1500g')]]
   ])]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
