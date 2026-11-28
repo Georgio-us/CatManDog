@@ -186,6 +186,17 @@ const generatedDogSizePackImages = new Map([
   [productId, hasOriginalPackImage ? royalCaninOriginalPackImageUrl(sku) : null, generatedPackImageUrl(sku)]
 ]));
 
+const correctedTenKgPackImages = new Map([
+  'rc-fit',
+  'rc-kitten-regular',
+  'rc-mother-babycat',
+  'rc-persian',
+  'rc-sterilised'
+].map(productId => {
+  const sku = `${productId}-10000g`;
+  return [sku, [productId, generatedPackImageUrl(sku), `${packImageBase}/${sku}-studio-imagegen-v4.webp`]];
+}));
+
 export const royalCaninPackImageBatches = [
   ['royal_canin_verified_pack_images_2026_11_28', initialPackImages],
   ['royal_canin_official_pack_images_2026_11_28', officialPackImages],
@@ -209,7 +220,10 @@ export const royalCaninPackImageBatches = [
     ...generatedFromOriginal('rc-persian', ['10000g']),
     ...generatedFromOriginal('rc-sterilised', ['10000g']),
     ['rc-mother-babycat-10000g', ['rc-mother-babycat', null, generatedPackImageUrl('rc-mother-babycat-10000g')]]
-  ])]
+  ])],
+  ['royal_canin_hairball_generated_studio_2026_11_28', generatedFromOriginal('rc-hairball', ['400g', '2000g', '4000g'])],
+  ['royal_canin_sensible_generated_studio_2026_11_28', generatedFromOriginal('rc-sensible', ['400g', '2000g', '4000g'])],
+  ['royal_canin_10kg_proportions_2026_11_28', correctedTenKgPackImages]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
