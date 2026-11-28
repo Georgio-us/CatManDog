@@ -2,8 +2,7 @@ const text = {
   ru: {
     intro: 'Churu, два пауча и игрушка уже в наборе. Состав можно изменить',
     churuIntro: 'В домике 12 стиков Churu. Сочетание вкусов можно изменить',
-    draft: 'Карточка готовится к запуску',
-    preview: 'Варианты наполнения ниже - предварительный макет. Покупка откроется после проверки доступных товаров и складского учёта.',
+    draft: 'Скоро в продаже',
     gallery: 'Фотографии набора',
     image: 'Фото',
     price: 'Цена набора с IVA',
@@ -18,22 +17,19 @@ const text = {
     mouse: 'Duvo+ - мышка с хвостиком',
     selected: 'Ваш набор', sticks: 'стиков',
     format: 'Выберите набор', mixFormat: '4 Churu + 2 пауча + игрушка', churuFormat: '12 стиков Churu',
-    start: 'Соберите свой домик', look: 'Как выглядит домик', complete: 'Состав набора',
+    start: 'Наполнение',
     churuHelp: 'Упаковка из 4 стиков', wetHelp: 'Выберите два пауча по отдельности', toyHelp: 'Одна небольшая игрушка',
     stickHelp: 'Всего 12 стиков. Меняйте количество каждого вкуса',
-    ready: 'Набор уже собран - меняйте только то, что хотите', change: 'Изменить', close: 'Закрыть',
+    change: 'Изменить', close: 'Закрыть',
     otherSet: 'Посмотреть другой набор', flavorMix: 'Вкусы в наборе',
     oneFlavor: '12 одного вкуса',
     countError: 'Для этого набора нужно выбрать ровно 12 стиков',
-    unavailable: 'Оформление откроется после утверждения состава',
-    sample: 'Фотографии показывают возможное наполнение. Фактический состав будет соответствовать вашему выбору.',
-    specifications: 'О наборе', more: 'Другие фотографии'
+    specifications: 'Подробнее о наборе', more: 'Другие фотографии'
   },
   es: {
     intro: 'Churu, dos sobres y un juguete ya están en tu set. Puedes cambiar la combinación',
     churuIntro: 'Tu casita lleva 12 sticks Churu. Puedes cambiar la mezcla de sabores',
-    draft: 'Ficha en preparación',
-    preview: 'Las opciones de contenido son una vista previa. La compra se abrirá tras confirmar la disponibilidad y el control del inventario.',
+    draft: 'Próximamente',
     gallery: 'Fotos del set', image: 'Foto', price: 'Precio del set con IVA',
     mixedTitle: 'Elige el contenido', churuTitle: 'Elige los sabores de los 12 sticks',
     churuFlavor: 'Sabor de Churu', wetOne: 'Primer sobre', wetTwo: 'Segundo sobre', toy: 'Juguete',
@@ -43,22 +39,19 @@ const text = {
     fish: 'Duvo+ - pez pequeño', mouse: 'Duvo+ - ratón con cola',
     selected: 'Tu casita', sticks: 'sticks',
     format: 'Elige tu set', mixFormat: '4 Churu + 2 sobres + juguete', churuFormat: '12 sticks Churu',
-    start: 'Prepara tu casita', look: 'Así es la casita', complete: 'Contenido elegido',
+    start: 'Contenido',
     churuHelp: 'Un paquete de 4 sticks', wetHelp: 'Elige cada sobre por separado', toyHelp: 'Un juguete pequeño',
     stickHelp: 'Son 12 sticks en total. Ajusta cuántos quieres de cada sabor',
-    ready: 'Tu set ya está preparado. Cambia solo lo que quieras', change: 'Cambiar', close: 'Cerrar',
+    change: 'Cambiar', close: 'Cerrar',
     otherSet: 'Ver el otro set', flavorMix: 'Sabores del set',
     oneFlavor: '12 de un sabor',
     countError: 'Este set debe contener exactamente 12 sticks',
-    unavailable: 'La compra se abrirá cuando confirmemos el contenido',
-    sample: 'Las fotos muestran posibles combinaciones. Prepararemos el contenido según tu elección.',
-    specifications: 'Sobre el set', more: 'Más fotos'
+    specifications: 'Más sobre el set', more: 'Más fotos'
   },
   uk: {
     intro: 'Churu, два паучі та іграшка вже в наборі. Склад можна змінити',
     churuIntro: 'У будиночку 12 стіків Churu. Поєднання смаків можна змінити',
-    draft: 'Картку готуємо до запуску',
-    preview: 'Варіанти наповнення нижче - попередній макет. Купівля стане доступною після перевірки товарів і складського обліку.',
+    draft: 'Незабаром у продажу',
     gallery: 'Фотографії набору', image: 'Фото', price: 'Ціна набору з ПДВ',
     mixedTitle: 'Оберіть наповнення', churuTitle: 'Оберіть смаки для 12 стіків',
     churuFlavor: 'Смак Churu', wetOne: 'Перший пауч', wetTwo: 'Другий пауч', toy: 'Іграшка',
@@ -68,16 +61,14 @@ const text = {
     fish: 'Duvo+ - маленька рибка', mouse: 'Duvo+ - мишка з хвостиком',
     selected: 'Ваш набір', sticks: 'стіків',
     format: 'Оберіть набір', mixFormat: '4 Churu + 2 паучі + іграшка', churuFormat: '12 стіків Churu',
-    start: 'Складіть свій будиночок', look: 'Який вигляд має будиночок', complete: 'Обраний склад',
+    start: 'Наповнення',
     churuHelp: 'Упаковка з 4 стіків', wetHelp: 'Оберіть кожен пауч окремо', toyHelp: 'Одна невелика іграшка',
     stickHelp: 'Разом 12 стіків. Змінюйте кількість кожного смаку',
-    ready: 'Набір уже зібраний - змінюйте лише те, що хочете', change: 'Змінити', close: 'Закрити',
+    change: 'Змінити', close: 'Закрити',
     otherSet: 'Переглянути інший набір', flavorMix: 'Смаки в наборі',
     oneFlavor: '12 одного смаку',
     countError: 'Для цього набору потрібно обрати рівно 12 стіків',
-    unavailable: 'Оформлення відкриється після затвердження складу',
-    sample: 'Фотографії показують можливе наповнення. Фактичний склад відповідатиме вашому вибору.',
-    specifications: 'Про набір', more: 'Інші фотографії'
+    specifications: 'Докладніше про набір', more: 'Інші фотографії'
   }
 };
 
@@ -86,9 +77,9 @@ const wetIds = ['royal', 'leonardo', 'kittenJelly', 'kittenGravy', 'persianPate'
 const toyIds = ['mice', 'fish', 'mouse'];
 
 const landingCopy = {
-  ru: { eyebrow: 'CatManDog · Gift Box', title: 'Подарочный домик для кота', intro: 'Два способа наполнить маленький домик. Посмотрите фотографии и пример выбора состава; заказы откроем после окончательной проверки набора.', mixed: 'Churu, два пауча и игрушка', churu: '12 стиков Churu', action: 'Посмотреть набор', status: 'Превью' },
-  es: { eyebrow: 'CatManDog · Gift Box', title: 'Casita regalo para tu gato', intro: 'Dos formas de llenar una pequeña casita. Mira las fotos y prueba la selección del contenido; abriremos los pedidos cuando terminemos la revisión.', mixed: 'Churu, dos sobres y un juguete', churu: '12 sticks Churu', action: 'Ver el set', status: 'Vista previa' },
-  uk: { eyebrow: 'CatManDog · Gift Box', title: 'Подарунковий будиночок для кота', intro: 'Два способи наповнити маленький будиночок. Перегляньте фото й приклад вибору складу; замовлення відкриємо після остаточної перевірки.', mixed: 'Churu, два паучі та іграшка', churu: '12 стіків Churu', action: 'Переглянути набір', status: 'Попередній перегляд' }
+  ru: { eyebrow: 'CatManDog · Gift Box', title: 'Подарочный домик для кота', intro: 'Выберите наполнение подарочного домика', mixed: 'Churu, два пауча и игрушка', churu: '12 стиков Churu', action: 'Посмотреть набор' },
+  es: { eyebrow: 'CatManDog · Gift Box', title: 'Casita regalo para tu gato', intro: 'Elige el contenido de la casita regalo', mixed: 'Churu, dos sobres y un juguete', churu: '12 sticks Churu', action: 'Ver el set' },
+  uk: { eyebrow: 'CatManDog · Gift Box', title: 'Подарунковий будиночок для кота', intro: 'Оберіть наповнення подарункового будиночка', mixed: 'Churu, два паучі та іграшка', churu: '12 стіків Churu', action: 'Переглянути набір' }
 };
 
 export function giftBoxLanding(products, helpers) {
@@ -99,7 +90,7 @@ export function giftBoxLanding(products, helpers) {
     if (!product) return '';
     const name = product.localized?.[language]?.name || product.name;
     const href = productHref(id);
-    return `<a class="giftbox-landing-card" href="${href}"><img src="${escape(product.image.src)}" alt="${escape(name)}" loading="lazy"><span class="giftbox-landing-card-copy"><span class="eyebrow">${escape(copy.status)}</span><strong>${escape(index ? copy.churu : copy.mixed)}</strong><span>${money(product.price)}</span><span class="giftbox-landing-action">${escape(copy.action)}</span></span></a>`;
+    return `<a class="giftbox-landing-card" href="${href}"><img src="${escape(product.image.src)}" alt="${escape(name)}" loading="lazy"><span class="giftbox-landing-card-copy"><strong>${escape(index ? copy.churu : copy.mixed)}</strong><span>${money(product.price)}</span><span class="giftbox-landing-action">${escape(copy.action)}</span></span></a>`;
   }).join('');
   return `<div class="page giftbox-landing"><header class="giftbox-landing-intro"><span class="eyebrow">${escape(copy.eyebrow)}</span><h1>${escape(copy.title)}</h1><p>${escape(copy.intro)}</p></header><div class="giftbox-landing-grid">${cards}</div></div>`;
 }
@@ -182,24 +173,18 @@ export function giftBoxDetail(product, state, helpers) {
   return `<div class="page giftbox-detail" data-giftbox-id="${escape(product.id)}">${crumbs(product.localized?.[language]?.name || product.name)}
     <div class="detail-grid">
       <div class="giftbox-gallery" aria-label="${escape(copy.gallery)}">
-        <h2>${escape(copy.look)}</h2>
         ${imageBlock(current, 'detail-image')}
         <h2 class="visually-hidden">${escape(copy.more)}</h2>
         <div class="giftbox-thumbnails" role="group" aria-label="${escape(copy.gallery)}">${photos.map((photo, index) =>
           `<button type="button" data-giftbox-photo="${index}" aria-label="${escape(copy.image)} ${index + 1}" aria-pressed="${index === state.photoIndex}"><img src="${escape(photo.src)}" alt="" loading="lazy"></button>`).join('')}</div>
-        <p class="giftbox-photo-note">${escape(copy.sample)}</p>
       </div>
       <div class="detail-copy giftbox-copy">
-        <span class="eyebrow">CatManDog · Gift Box</span>
+        <span class="eyebrow">CatManDog</span>
         <h1>${escape(product.localized?.[language]?.name || product.name)}</h1>
         <div class="giftbox-price-line"><div class="detail-price">${money(product.price)}</div><span class="giftbox-status">${escape(copy.draft)}</span></div>
-        <p class="giftbox-intro">${escape(churuOnly ? copy.churuIntro : copy.intro)}</p>
-        <div class="giftbox-builder"><h2>${escape(copy.start)}</h2><p>${escape(copy.ready)}</p>${fields}${countError}${selectionImages.length ? `<div class="giftbox-selection-items">${selectionImages.map(item => `<span class="giftbox-selection-item">${item.image ? `<img src="${escape(item.image)}" alt="">` : ''}<span>${escape(item.label)}</span></span>`).join('')}</div>` : ''}</div>
+        <div class="giftbox-builder"><h2>${escape(copy.start)}</h2>${fields}${countError}${selectionImages.length ? `<div class="giftbox-selection-items">${selectionImages.map(item => `<span class="giftbox-selection-item">${item.image ? `<img src="${escape(item.image)}" alt="">` : ''}<span>${escape(item.label)}</span></span>`).join('')}</div>` : ''}</div>
         <a class="giftbox-other-set" href="${escape(productHref(siblingId))}">${escape(copy.otherSet)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
-        <button type="button" class="button" disabled>${escape(copy.unavailable)}</button>
-        <p class="giftbox-preview">${escape(copy.preview)}</p>
-        <p>${escape(product.localized?.[language]?.description || product.description)}</p>
-        <details class="customer-product-details"><summary>${escape(copy.specifications)}</summary><ul>${(product.localized?.[language]?.details || product.details).map(detail => `<li>${escape(detail)}</li>`).join('')}</ul></details>
+        <details class="customer-product-details"><summary>${escape(copy.specifications)}</summary><p>${escape(product.localized?.[language]?.description || product.description)}</p><ul>${(product.localized?.[language]?.details || product.details).map(detail => `<li>${escape(detail)}</li>`).join('')}</ul></details>
       </div>
     </div>
   </div>`;

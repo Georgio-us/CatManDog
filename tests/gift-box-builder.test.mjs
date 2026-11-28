@@ -12,6 +12,10 @@ test('gift box starts ready and offers every verified on-hand component as an op
   const product = products.find(item => item.id === 'cmd-gift-box-mix');
   const state = normalizeGiftBoxState('mixed');
   const ready = giftBoxDetail(product, state, helpers);
+  assert.ok(ready.indexOf('giftbox-gallery') < ready.indexOf('giftbox-copy'));
+  assert.ok(ready.indexOf('giftbox-price-line') < ready.indexOf('giftbox-builder'));
+  assert.match(ready, /<details class="customer-product-details">/);
+  assert.doesNotMatch(ready, /Vista previa|maqueta preliminar|abriremos los pedidos/);
   assert.equal((ready.match(/data-giftbox-edit=/g) || []).length, 4);
   assert.equal((ready.match(/data-giftbox-choice=/g) || []).length, 0);
   assert.doesNotMatch(ready, /giftbox-step-number/);
