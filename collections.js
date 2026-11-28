@@ -7,7 +7,7 @@ export const activeHomeGroups = [
 
 export function homeDirections(icon) {
   return `<section class="editorial-promos home-directions" aria-label="Особенные идеи для вашего кота">
-    <a class="editorial-promo direction-gifts" href="#/gifts"><img src="https://img.catmandog.es/assets/gift-visit.png" alt="Подарочная коробка с игрушками и лакомствами для кота" loading="lazy"><div class="promo-copy"><span class="direction-label">Подарки коту</span><h2>Маленький подарок<br>Большой повод</h2><p>Хэллоуин уже близко<br>А для гостинца повод не нужен</p><span class="promo-link">Выбрать подарок ${icon('arrow')}</span></div></a>
+
     <a class="editorial-promo direction-home" href="#/active-home"><img src="https://img.catmandog.es/assets/yagu/editorial/7502810-v1.webp" alt="Когтеточка-башня Duvo+ Tower для кошек" loading="lazy"><div class="promo-copy"><span class="direction-label">Дом для активного кота</span><h2>Больше движения<br>Без сверления</h2><p>Место для кошачьих привычек<br>Даже в съёмной квартире</p><span class="promo-link">Обустроить его мир ${icon('arrow')}</span></div></a>
   </section>`;
 }

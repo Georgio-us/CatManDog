@@ -1,6 +1,6 @@
 import { acanaStudioImage, acanaStudioImages } from './acana-variant-images.js';
 import { orijenPackImages, orijenPackImageUrl } from './orijen-pack-images.js';
-import { applyCatalogPolicy } from './catalog-policy.js';
+import { applyCatalogPolicy } from './catalog-policy.js?v=legacy-gifts-retired-20261128';
 import { applyRetailUpdates } from './retail-updates.js?v=retail-coverage-1';
 import { applyProvisionalPrices } from './provisional-prices.js';
 import { foodProducts as originalFoodProducts } from './food-products.js?v=product-content-20261110';
@@ -31,7 +31,7 @@ import { catalogEditorialContent } from './catalog-editorial-content.js?v=seo-wa
 
 const foodProducts = [...expandPriorityFood(expandRoyalCaninFood(originalFoodProducts)), royalCaninPersianKitten, ...royalCaninNewProducts, ...royalCaninLabradorProducts, ...ownatProducts];
 
-export const categories = ["Корм", "Лакомства", "Наполнитель", "Игрушки и аксессуары", "Миски и поилки", "Переноски", "Окна и балконы", "Уход", "Подарочные наборы"];
+export const categories = ["Корм", "Лакомства", "Наполнитель", "Игрушки и аксессуары", "Миски и поилки", "Переноски", "Окна и балконы", "Уход"];
 
 const demoProducts = [
   {

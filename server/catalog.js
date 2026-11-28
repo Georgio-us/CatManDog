@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { products } from '../data.js';
 import { acanaStudioImage, acanaStudioImages } from '../acana-variant-images.js';
 import { orijenPackImages, orijenPackImageUrl } from '../orijen-pack-images.js';
-import { retiredProductIds } from '../catalog-policy.js';
+import { legacyGiftProductIds, retiredProductIds } from '../catalog-policy.js';
 import { snapshots, confirmedPrice, canBuy } from '../variants.js';
 import { yaguRetailBenchmarks } from '../yagu-retail-benchmarks.js';
 import { supplierSourcingByVariant } from './sourcing-status.js';
@@ -439,6 +439,8 @@ export async function importCatalog(db, items = products) {
           [[...retiredProductIds]]);
         await client.query("INSERT INTO catalog_migrations(name) VALUES('retired_products_archived')");
       }
+      await client.query('UPDATE catalog_products SET active=false WHERE active=true AND id = ANY($1::text[])',
+        [legacyGiftProductIds]);
       await publishSelectedLaunchImages(client);
       // Publish the three exact formats requested after confirmed customer demand.
       // Store retail and purchase amounts in different columns. The veterinary

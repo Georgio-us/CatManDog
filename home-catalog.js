@@ -186,8 +186,7 @@ const definitions = [
   ['food-prep', 'Приготовление корма'],
   ['carriers', 'Переноски'],
   ['windows', 'Окна и балконы'],
-  ['care', 'Уход'],
-  ['gifts', 'Подарочные наборы']
+  ['care', 'Уход']
 ];
 
 export const homeGroups = definitions.map(([id, label]) => ({ id, label }));
@@ -213,7 +212,6 @@ export function homeGroupForProduct(product) {
     case 'Переноски': return 'carriers';
     case 'Окна и балконы': return 'windows';
     case 'Уход': return 'care';
-    case 'Подарочные наборы': return 'gifts';
     default: return `category:${product.category}`;
   }
 }
