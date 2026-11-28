@@ -11,7 +11,7 @@ import { productGallery } from './product-gallery.js?v=atelier-hidden-studio-202
 import { basketGroups, fulfillmentState, renderLiveBasket } from './live-basket-ui.js?v=all-spain-final-20261128';
 import { recommendForProduct } from './recommendations.js?v=atelier-related-20261121';
 import { homeGroups, homeGroupsForPet, homeGroupForProduct, homeFeatureOptions, matchesHomeFeature, matchesHomePrice, homePriceOptions, matchesPet, homeCatOrder, homeDogOrder, homeFeaturedVariant, prioritizeHomeShelf, prioritizePetCatalog, prioritizeCatalogCategory } from './home-catalog.js?v=category-shelves';
-import { categories, products, catalogProducts, articles } from './data.js?v=gsc-giftbox-sale-20261128';
+import { categories, products, catalogProducts, articles } from './data.js?v=ciao-stew-seo-20261128';
 import { normalizeGift, giftOffer, cartUnitPrice as legacyCartUnitPrice, giftOptions, giftSummary, giftDetail, applyGiftPreset, giftLanding } from './gifts.js?v=yagu-toys-20261116';
 import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=giftbox-sale-20261128';
 import { giftBoxSelection } from './gift-box-configuration.js';
@@ -25,11 +25,11 @@ import { pickupBasketPage, pickupCheckoutPage, pickupConfirmationPage, pickupCop
 import { activeHomeLanding } from './collections.js?v=yagu-toys-20261116';
 import { homePromotions, homeShortcutLanding } from './home-shortcuts.js?v=gift-box-preview-20261128-v2';
 import { handleCatPickClick } from './cat-picks.js?v=picks-seo-20261112';
-import { installLocale, intlLocale, locale, localizedSeoRoute, translate } from './locale.js?v=gsc-priority-20261128';
+import { installLocale, intlLocale, locale, localizedSeoRoute, translate } from './locale.js?v=ciao-stew-seo-20261128';
 import { articlesEs } from './journal-content-es.js?v=es-1';
 import { articlesUk } from './journal-content-uk.js';
 import { seoCategoryForPath, seoCategoryPath } from './seo-categories.js';
-import { productHref, seoProductForPath } from './seo-products.js?v=gsc-giftbox-sale-20261128';
+import { productHref, seoProductForPath } from './seo-products.js?v=ciao-stew-seo-20261128';
 import { seoPickForPath } from './seo-picks.js';
 import { analyticsItem, announceCommerce } from './analytics-events.js?v=delivery-status-3';
 import { installAnalytics } from './analytics-consent.js?v=internal-browser-20261117';

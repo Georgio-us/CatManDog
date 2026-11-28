@@ -617,5 +617,21 @@
     "editorialSha256": "7348ede996e7ca58acb2758d934281b6e199b4655a2ea97350d733a6d250003b",
     "imageIdentityVerified": false,
     "note": "Текст о размере L, пружине и фиксаторе сверён; артикул Grupo Yagu 7510074, EAN 5414365262242 по FA2607714. Точный эталон для визуальной сверки нового изображения в этой итерации не идентифицирован."
+  },
+  "tc-db3fbe95f1": {
+    "productId": "tc-db3fbe95f1",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://www.albet.es/stew-pollo-churu-gatos",
+    "saleUnit": "Один пауч 40 г",
+    "variantIds": [
+      "tc-db3fbe95f1-reference-pack"
+    ],
+    "editorialSha256": "2baeca383e0d27a8bf173874dddf1dd80938155d0259bf480837e30c5daea5fa",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://www.albet.es/cdnassets/stew-pollo_s.png",
+    "imagePaths": {
+      "tc-db3fbe95f1-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-db3fbe95f1-v1.webp"
+    },
+    "note": "Grupo Albet 940550: EAN пауча 4262365738424, оптового короба 12 × 40 г 14262365738421. Точный артикул доступен по данным каталога поставщика. На упаковке Complementary Cat Food. Сверены фронтальное фото, продаваемая единица и тексты RU/ES/UK."
   }
 }

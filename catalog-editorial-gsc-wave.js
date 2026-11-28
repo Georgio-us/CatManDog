@@ -70,6 +70,16 @@ export const catalogEditorialGscWave = {
     ukDescription: 'Inaba Ciao Broth - курячі волокна з гребінцем у рідкому бульйоні. Рецептура містить 68 % курячого бульйону, 28 % курятини та 2 % гребінця. Додатковий корм для котів, один пауч 40 г.',
     ukDetails: ['Додатковий корм для котів', '68 % курячого бульйону, 28 % курятини та 2 % гребінця', 'Один пауч 40 г']
   },
+  'tc-db3fbe95f1': {
+    source: 'https://www.albet.es/stew-pollo-churu-gatos',
+    previousDescription: 'Churu Stew - курица - 40 г',
+    description: 'Inaba Ciao Stew Chicken Recipe - куриные волокна в густом соусе. Это дополнительный корм для кошек, который можно подать отдельно или добавить к основному рациону. Цена указана за один пауч 40 г.',
+    details: ['Куриные волокна в густом соусе', 'Дополнительный корм для кошек', 'Один пауч 40 г'],
+    esDescription: 'Inaba Ciao Stew Chicken Recipe lleva tiras de pollo en una salsa espesa. Es un alimento complementario para gatos que se puede ofrecer solo o añadir a su comida habitual. El precio corresponde a un sobre de 40 g.',
+    esDetails: ['Tiras de pollo en salsa espesa', 'Alimento complementario para gatos', 'Un sobre de 40 g'],
+    ukDescription: 'Inaba Ciao Stew Chicken Recipe - курячі волокна в густому соусі. Це додатковий корм для котів, який можна подати окремо або додати до основного раціону. Ціна вказана за один пауч 40 г.',
+    ukDetails: ['Курячі волокна в густому соусі', 'Додатковий корм для котів', 'Один пауч 40 г']
+  },
   'yagu-7510074-studio': {
     source: 'https://odoo.grupoyagu.com/shop/product/duvo-beauty-cortaunas-30004',
     previousDescription: 'Когтерез с пружинным механизмом и нескользящими ручками рассчитан на контроль при стрижке крупных когтей',
@@ -83,6 +93,7 @@ export const catalogEditorialGscWave = {
 };
 
 export const gscWaveProductNames = {
+  'Churu Stew - курица - 40 г': ['Churu Stew - pollo - 40 g', 'Churu Stew - курка - 40 г'],
   'Churu Broth - курица с гребешком - 40 г': ['Churu Broth - pollo con vieira - 40 g', 'Churu Broth - курка з гребінцем - 40 г'],
   'Royal Canin Light Weight Care Mousse': ['Royal Canin Light Weight Care AirLift Mousse', 'Royal Canin Light Weight Care AirLift - мус'],
   'Royal Canin Instinctive 7+ - соус': ['Royal Canin Instinctive 7+ en salsa', 'Royal Canin Instinctive 7+ у соусі'],

@@ -109,7 +109,7 @@ const releasedByCategory = {
     'royalcanin-9f8011d7', 'royalcanin-7f8c2e4e', 'rc-kitten-jelly'
   ],
   '/catalogo/gatos/premios': [
-    'tc-61ec2b29f1',
+    'tc-61ec2b29f1', 'tc-db3fbe95f1',
     'tc-0ed7b07305', 'tc-4b391892b7', 'tc-57f941fe4f',
     'tc-185b159101', 'tc-5da4b0e874', 'tc-0206d66a70',
     'tc-4e50c58957', 'tc-0707caf730', 'tc-768abf17c2',

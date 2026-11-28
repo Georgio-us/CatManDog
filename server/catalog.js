@@ -1367,6 +1367,18 @@ export async function importCatalog(db, items = products) {
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [gscWaveMigration]);
       }
+      const ciaoStewCopyMigration = 'ciao_stew_exact_unit_copy_2026_11_28';
+      const ciaoStewCopyDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [ciaoStewCopyMigration]);
+      if (!ciaoStewCopyDone.rowCount) {
+        const id = 'tc-db3fbe95f1';
+        const copy = catalogEditorialGscWave[id];
+        const params = [id, copy.description, JSON.stringify(copy.details), copy.previousDescription];
+        await client.query(`UPDATE catalog_products SET description=$2,details=$3::jsonb
+          WHERE id=$1 AND description=$4`, params);
+        await client.query(`UPDATE catalog_variants SET description=$2,details=$3::jsonb,updated_at=now()
+          WHERE product_id=$1 AND description=$4`, params);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [ciaoStewCopyMigration]);
+      }
       const yaguDetailsMigration = 'yagu_verified_variant_details_2026_11_28';
       const yaguDetailsDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [yaguDetailsMigration]);
       if (!yaguDetailsDone.rowCount) {
