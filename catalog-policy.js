@@ -1,6 +1,12 @@
-// IDs removed from the active assortment after the review on 2026-10-16.
+export const legacyGiftProductIds = [
+  'gift-visit', 'gift-season', 'gift-personal',
+  'birthday-bandana', 'halloween-bandana', 'elf-hat'
+];
+
+// IDs removed from the active assortment.
 // Historical order items keep their own name and price snapshots.
 export const retiredProductIds = new Set([
+  ...legacyGiftProductIds,
   "fountain",
   "catit-pixi-smart",
   "catit-pixi-wireless",

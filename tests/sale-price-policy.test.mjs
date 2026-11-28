@@ -72,14 +72,12 @@ test('confirmed demand can use retail fallback while B2B veterinary price is abs
     variantId: lamb.variant_id, qty: 1 }], [lamb]).orderable, true);
 });
 
-test('unverified supplier model and unsourced gift concepts remain blocked', () => {
-  for (const id of ['heybopet-hbzh-icb-19', 'birthday-bandana',
-    'halloween-bandana', 'elf-hat']) {
-    const row = rowFor(id);
-    assert.equal(salePriceDecision(row).accepted, false, id);
-    if (row.source_price_cents) assert.equal(priceQuote([{
-      productId: row.product_id, variantId: id, qty: 1 }], [row]).orderable, false);
-  }
+test('unverified supplier model remains blocked', () => {
+  const id = 'heybopet-hbzh-icb-19';
+  const row = rowFor(id);
+  assert.equal(salePriceDecision(row).accepted, false, id);
+  if (row.source_price_cents) assert.equal(priceQuote([{
+    productId: row.product_id, variantId: id, qty: 1 }], [row]).orderable, false);
 });
 
 test('owner price is separate from purchase cost and unavailable status still blocks', () => {

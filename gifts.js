@@ -52,22 +52,6 @@ export function cartUnitPrice(item) {
   return product.gift ? giftOffer(product, item.giftConfig).price : product.price;
 }
 
-export function giftHome(helpers, showAll = true) {
-  const { imageBlock, icon } = helpers;
-  const items = [
-    { id: 'gift-visit', title: 'В гости с подарком', text: 'Когда у хозяина дома есть ещё один маленький хозяин', note: '2 игрушки + лакомство', price: '24,90 €', action: 'Посмотреть состав' },
-    { id: 'gift-season', title: 'Праздник с хвостиком', text: 'Хэллоуин уже близко А первый Новый год можно подготовить заранее', note: 'Хэллоуин · сейчас', price: '29,90 €', action: 'Выбрать праздник' },
-    { id: 'gift-personal', title: 'Его особенный день', text: 'День рождения, год вместе или просто ваш собственный повод', note: 'Игрушка + лакомство + ваш выбор', price: 'от 16,00 €', action: 'Собрать подарок' }
-  ];
-  return `<section class="gift-section" aria-labelledby="gift-heading">
-    <div class="gift-section-head"><div><h2 id="gift-heading">Подарок С хвостиком</h2><p>В гости, на праздник или просто потому, что любите</p></div>${showAll?'<a class="text-link" href="#/gifts">Все подарочные наборы</a>':''}</div>
-    <div class="gift-grid">${items.map(item => {
-      const p = find(item.id);
-      return `<article class="gift-card"><a class="gift-media" href="${productHref(p.id)}" aria-label="${item.title}">${imageBlock(p.image)}</a><div class="gift-card-top"><span>${item.note}</span><strong>${item.price}</strong></div><h3><a href="${productHref(p.id)}">${item.title}</a></h3><p>${item.text}</p><a class="gift-action" href="${productHref(p.id)}">${item.action} ${icon('arrow')}</a>${p.gift === 'season' ? `<a class="season-alternative" href="${productHref('gift-season')}?season=newyear">Новый год · предзаказ · 34,90 €</a>` : ''}</article>`;
-    }).join('')}</div>
-  </section>`;
-}
-
 export function giftOptions(product, state, helpers) {
   const { money } = helpers;
   const c = normalizeGift(state);
@@ -107,8 +91,4 @@ export function giftDetail(product, state, helpers) {
 
 export function applyGiftPreset(state, name) {
   return normalizeGift({ ...state, ...presets[name], preset: name });
-}
-
-export function giftLanding(helpers) {
-  return `<div class="page gift-landing-intro">${helpers.crumbs('Подарочные наборы')}<div class="gift-intro"><h1 class="page-title">У котов тоже бывают праздники</h1><p class="lead">В гости к друзьям, на первый Новый год или в день, когда вы встретились Три способа сказать маленькому любимцу: «Ты очень важен»</p></div></div>${giftHome(helpers, false)}<section class="gift-how"><h2>Подарить - просто</h2><div><article><span>01</span><h3>Выберите повод</h3><p>Готовый гостинец, сезонный праздник или ваш собственный день</p></article><article><span>02</span><h3>Проверьте состав</h3><p>Выберите то, что нравится коту В индивидуальном наборе можно поменять каждый подарок</p></article><article><span>03</span><h3>Добавьте пару слов</h3><p>Кличка получателя и текст открытки делают коробку именно его подарком</p></article></div></section><section class="section"><div class="section-head"><h2>Маленькие гостинцы отдельно</h2><a class="text-link" href="#/catalog?q=${encodeURIComponent(locale()==='es'?'premios':'лакомства')}">Все лакомства</a></div><div class="product-grid">${['creamy-treats','crunchy-treats','pure-treats','rabbit'].map(id=>helpers.card(find(id))).join('')}</div></section>`;
 }
