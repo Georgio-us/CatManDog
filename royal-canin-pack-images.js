@@ -245,7 +245,26 @@ export const royalCaninPackImageBatches = [
     ...generatedFromOriginal('rc-urinary', ['400g', '2000g', '4000g', '10000g']),
     ['rc-digestive-10000g', ['rc-digestive', null, generatedPackImageUrl('rc-digestive-10000g')]],
     ['rc-sterilised-senior-1500g', ['rc-sterilised-senior', null, generatedPackImageUrl('rc-sterilised-senior-1500g')]]
-  ])]
+  ])],
+  ['royal_canin_remaining_dry_generated_studio_2026_11_28', new Map([
+    ...generatedFromOriginal('rc-light', ['1500g', '3000g']),
+    ...generatedFromOriginal('rc-sphynx-adult', ['2kg']),
+    ...generatedFromOriginal('royal-canin-gastrointestinal-kitten-dry', ['2kg']),
+    ...[
+      ['rc-light-8000g', 'rc-light', null],
+      ['rc-hairball-10000g', 'rc-hairball', null],
+      ['rc-sensible-10000g', 'rc-sensible', null],
+      ['rc-persian-kitten-400g', 'rc-persian-kitten', 'https://img.catmandog.es/assets/food/editorial/rc-persian-kitten-400g-studio-v1.webp'],
+      ['rc-persian-kitten-2kg', 'rc-persian-kitten', null],
+      ['rc-persian-kitten-4kg', 'rc-persian-kitten', 'https://img.catmandog.es/assets/food/editorial/rc-persian-kitten-4kg-studio-v1.webp']
+    ].map(([sku, productId, previousImage]) => [sku, [productId, previousImage, generatedPackImageUrl(sku)]])
+  ])],
+  ['royal_canin_hairball_sensible_4kg_framing_2026_11_28', new Map([
+    'rc-hairball', 'rc-sensible'
+  ].map(productId => {
+    const sku = `${productId}-4000g`;
+    return [sku, [productId, generatedPackImageUrl(sku), `${packImageBase}/${sku}-studio-imagegen-v4.webp`]];
+  }))]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
