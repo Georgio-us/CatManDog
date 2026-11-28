@@ -127,11 +127,16 @@ const remainingVerifiedPackImages = new Map([
   ["royal-canin-gastrointestinal-kitten-dry-2kg", ["royal-canin-gastrointestinal-kitten-dry", null]]
 ]);
 
+const labradorAdult5PackImages = new Map([
+  ["rc-labrador-adult5-12kg", ["rc-labrador-adult5-12kg", null]]
+]);
+
 export const royalCaninPackImageBatches = [
   ['royal_canin_verified_pack_images_2026_11_28', initialPackImages],
   ['royal_canin_official_pack_images_2026_11_28', officialPackImages],
   ['royal_canin_exact_source_pack_images_2026_11_28', exactSourcePackImages],
-  ['royal_canin_remaining_verified_pack_images_2026_11_28', remainingVerifiedPackImages]
+  ['royal_canin_remaining_verified_pack_images_2026_11_28', remainingVerifiedPackImages],
+  ['royal_canin_labrador_adult5_pack_image_2026_11_28', labradorAdult5PackImages]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
