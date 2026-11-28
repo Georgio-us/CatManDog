@@ -633,5 +633,65 @@
       "tc-db3fbe95f1-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-db3fbe95f1-v1.webp"
     },
     "note": "Grupo Albet 940550: EAN пауча 4262365738424, оптового короба 12 × 40 г 14262365738421. Точный артикул доступен по данным каталога поставщика. На упаковке Complementary Cat Food. Сверены фронтальное фото, продаваемая единица и тексты RU/ES/UK."
+  },
+  "tc-0707caf730": {
+    "productId": "tc-0707caf730",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://inabafoods-europe.com/product/churu-chicken-recipe/",
+    "saleUnit": "Один запечатанный тюбик 14 г, заводская пачка 4 × 14 г или короб из 12 пачек по 4 тюбика (48 × 14 г)",
+    "variantIds": [
+      "tc-0707caf730-stick",
+      "tc-0707caf730-reference-pack",
+      "tc-0707caf730-carton48"
+    ],
+    "editorialSha256": "295abd992421ac65e7d67e3824d1924f3d2aabc1ba23ef40ffc96de2d671a42c",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://inabafoods-europe.com/wp-content/uploads/2026/04/INABA-Churu-Chicken-Recipe-EU103-front.webp",
+    "imagePaths": {
+      "tc-0707caf730-stick": "/media/churu-formats-2026-11-05/churu-chicken-stick.webp",
+      "tc-0707caf730-reference-pack": "https://img.catmandog.es/assets/merchant/ai-origin-v1/tc-0707caf730-reference-pack-9450efbd.webp",
+      "tc-0707caf730-carton48": "/media/churu-formats-2026-11-05/churu-chicken-carton48.webp"
+    },
+    "note": "Grupo Albet 940003, документ 2026/VMW/64286. EAN заводской пачки 8859387700698 сверён с упаковкой Inaba, карточкой Albet и Merchant-фидом. GTIN оптового короба 18859387700695 сверен с Albet. Отдельный GTIN одного тюбика не подтверждён. Фото пачки и маркировка тюбика сверены с упаковкой Inaba. На иллюстрации короба 12 пачек этого вкуса. Сверены рецептура и тексты RU/ES/UK."
+  },
+  "tc-dc3d6d94c2": {
+    "productId": "tc-dc3d6d94c2",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://inabafoods-europe.com/product/churu-chicken-with-cheese-recipe/",
+    "saleUnit": "Один запечатанный тюбик 14 г, заводская пачка 4 × 14 г или короб из 12 пачек по 4 тюбика (48 × 14 г)",
+    "variantIds": [
+      "tc-dc3d6d94c2-stick",
+      "tc-dc3d6d94c2-reference-pack",
+      "tc-dc3d6d94c2-carton48"
+    ],
+    "editorialSha256": "aad92cc6ad62194460550ff271b1e094056e8ea469c8f6d830a9a92dc5a0b855",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://inabafoods-europe.com/wp-content/uploads/2026/04/INABA-Churu-Chicken-With-Cheese-Recipe-EU107-front.webp",
+    "imagePaths": {
+      "tc-dc3d6d94c2-stick": "/media/churu-formats-2026-11-05/churu-chicken-cheese-stick.webp",
+      "tc-dc3d6d94c2-reference-pack": "https://img.catmandog.es/assets/merchant/ai-origin-v1/tc-dc3d6d94c2-reference-pack-3a73e0ed.webp",
+      "tc-dc3d6d94c2-carton48": "/media/churu-formats-2026-11-05/churu-chicken-cheese-carton48.webp"
+    },
+    "note": "Grupo Albet 940007, документ 2026/VMW/64286. EAN заводской пачки 8859387700735 сверён с упаковкой Inaba, карточкой Albet и Merchant-фидом. GTIN оптового короба 18859387700732 сверен с Albet. Отдельный GTIN одного тюбика не подтверждён. Фото пачки и маркировка тюбика сверены с упаковкой Inaba. На иллюстрации короба 12 пачек этого вкуса. Сверены рецептура и тексты RU/ES/UK."
+  },
+  "tc-4e50c58957": {
+    "productId": "tc-4e50c58957",
+    "reviewedAt": "2026-11-28",
+    "sourceUrl": "https://inabafoods-europe.com/product/churu-tuna-recipe/",
+    "saleUnit": "Один запечатанный тюбик 14 г, заводская пачка 4 × 14 г или короб из 12 пачек по 4 тюбика (48 × 14 г)",
+    "variantIds": [
+      "tc-4e50c58957-stick",
+      "tc-4e50c58957-reference-pack",
+      "tc-4e50c58957-carton48"
+    ],
+    "editorialSha256": "2be7639e6bb26c17c210240b2d1444024809ad09f1f0e1bba9ad06bc6bc49365",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://inabafoods-europe.com/wp-content/uploads/2026/04/INABA-Churu-Tuna-Recipe-EU101-front.webp",
+    "imagePaths": {
+      "tc-4e50c58957-stick": "/media/churu-formats-2026-11-05/churu-tuna-stick.webp",
+      "tc-4e50c58957-reference-pack": "https://img.catmandog.es/assets/merchant/ai-origin-v1/tc-4e50c58957-reference-pack-ce6d753a.webp",
+      "tc-4e50c58957-carton48": "/media/churu-formats-2026-11-05/churu-tuna-carton48.webp"
+    },
+    "note": "Grupo Albet 940001, документ 2026/VMW/64286. EAN заводской пачки 8859387700674 сверён с упаковкой Inaba, карточкой Albet и Merchant-фидом. GTIN оптового короба 18859387700671 сверен с Albet. Отдельный GTIN одного тюбика не подтверждён. Фото пачки и маркировка тюбика сверены с упаковкой Inaba. На иллюстрации короба 12 пачек этого вкуса. Сверены рецептура и тексты RU/ES/UK."
   }
 }
