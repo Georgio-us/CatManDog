@@ -232,7 +232,13 @@ export const royalCaninPackImageBatches = [
   ['royal_canin_hairball_generated_studio_2026_11_28', generatedFromOriginal('rc-hairball', ['400g', '2000g', '4000g'])],
   ['royal_canin_sensible_generated_studio_2026_11_28', generatedFromOriginal('rc-sensible', ['400g', '2000g', '4000g'])],
   ['royal_canin_10kg_proportions_2026_11_28', correctedTenKgPackImages],
-  ['royal_canin_10kg_framing_2026_11_28', reframedTenKgPackImages]
+  ['royal_canin_10kg_framing_2026_11_28', reframedTenKgPackImages],
+  ['royal_canin_breed_adult_generated_studio_2026_11_28', new Map([
+    ...generatedFromOriginal('rc-british', ['2000g', '4000g', '10000g']),
+    ...generatedFromOriginal('rc-maine-coon', ['400g', '2000g', '10000g']),
+    ['rc-british-400g', ['rc-british', null, generatedPackImageUrl('rc-british-400g')]],
+    ['rc-maine-coon-4000g', ['rc-maine-coon', null, generatedPackImageUrl('rc-maine-coon-4000g')]]
+  ])]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
 
