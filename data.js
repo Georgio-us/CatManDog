@@ -2,6 +2,7 @@ import { acanaStudioImage, acanaStudioImages } from './acana-variant-images.js';
 import { orijenPackImages, orijenPackImageUrl } from './orijen-pack-images.js';
 import { leonardoStudioImages } from './leonardo-variant-images.js';
 import { ownatPackImages, ownatPackImageUrl } from './ownat-pack-images.js';
+import { royalCaninPackImages, royalCaninPackImageUrl } from './royal-canin-pack-images.js';
 import { applyCatalogPolicy } from './catalog-policy.js';
 import { applyRetailUpdates } from './retail-updates.js?v=retail-coverage-1';
 import { applyProvisionalPrices } from './provisional-prices.js';
@@ -440,12 +441,13 @@ export const products = applyChuruRetailFormats(applyProvisionalPrices(applyReta
   const copy = catalogEditorialContent[product.id];
   const tag = !product.tag && merchandisingTags[product.id];
   const brand = product.brand?.toLowerCase();
-  const packImages = brand === 'orijen' ? orijenPackImages : brand === 'ownat' ? ownatPackImages : null;
-  const packImageUrl = brand === 'orijen' ? orijenPackImageUrl : ownatPackImageUrl;
+  const royalCanin = brand === 'royal canin';
+  const packImages = royalCanin ? royalCaninPackImages : brand === 'orijen' ? orijenPackImages : brand === 'ownat' ? ownatPackImages : null;
+  const packImageUrl = royalCanin ? royalCaninPackImageUrl : brand === 'orijen' ? orijenPackImageUrl : ownatPackImageUrl;
   const variants = packImages && product.variants
     ? product.variants.map(variant => packImages.has(variant.id)
       ? { ...variant, image: { src: packImageUrl(variant.id),
-        alt: `${product.name} ${variant.label}`, presentation: 'editorial' } }
+        alt: royalCanin ? product.name : `${product.name} ${variant.label}`, presentation: 'editorial' } }
       : variant)
     : product.variants;
   const taggedProduct = tag || variants !== product.variants
