@@ -40,6 +40,7 @@ import { sendTelegramVisitAlert, telegramReady } from './telegram.js';
 import { recordSiteVisit, deleteSiteVisitor } from './visit-analytics.js';
 import { listCampaignClicks } from './campaign-links.js';
 import { isStaging } from './environment.js';
+import { checkoutReviewOffer } from './google-customer-reviews.js';
 import { createReviewInvitation, requestReviewProof, reviewInvitation, submitProductReview, productReviews,
   adminProductReviews, moderateProductReview } from './product-reviews.js';
 import { saveObservedCart, deleteObservedCart, listObservedCarts,
@@ -2683,6 +2684,10 @@ export async function handleApi(db, req, res, pathname) {
         message, name, phone }); }
       catch (error) { console.error('Urgent request notification failed:', error.message); }
       return json(res, 202, { accepted: true, id });
+    }
+    if (pathname === '/api/checkout/google-customer-reviews' && req.method === 'POST') {
+      const body = await readJson(req, 512);
+      return json(res, 200, { optIn: await checkoutReviewOffer(db, body?.sessionId) });
     }
     if (pathname === '/api/checkout/status' && req.method === 'GET') {
       const url = new URL(req.url || '/', 'https://catmandog.es');

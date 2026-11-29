@@ -1,3 +1,4 @@
+import { showCheckoutReview } from './google-customer-reviews.js';
 import { checkoutTotals, availableDeliverySlots, FREE_DELIVERY_FROM, DELIVERY_FEE, validateCheckout } from './checkout-model.js?v=all-spain-20261128';
 import { isFreeLocalDeliveryAddress } from './shipping-policy.js?v=free-local-suissa-20261119';
 import { locale, intlLocale, translate } from './locale.js?v=all-spain-final-20261128';
@@ -343,6 +344,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
       }
     } catch { paymentReturn = { sessionId, error: 'Не удалось проверить оплату' }; }
     render();
+    if (paymentReturn?.paymentStatus === 'paid') void showCheckoutReview(sessionId, locale());
   }
 
   function liveResultPage(kind, params) {

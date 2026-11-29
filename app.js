@@ -1,3 +1,4 @@
+import { showCheckoutReview } from './google-customer-reviews.js';
 import { loadProductReviews } from './product-reviews.js';
 import { orderedVariants } from './product-content.js?v=pack-weight-20261128';
 import { createUsefulUI } from './useful.js?v=yagu-toys-20261116';
@@ -1444,7 +1445,10 @@ async function checkPickupPayment() {
       }
       void account.refreshOrders();
     }
-    if (route().path === '/pickup-confirmation') render();
+    if (route().path === '/pickup-confirmation') {
+      render();
+      if (result.paymentStatus === 'paid') void showCheckoutReview(sessionId, locale());
+    }
   } catch {
     pickupPayment = null;
     if (route().path === '/pickup-confirmation') render();
