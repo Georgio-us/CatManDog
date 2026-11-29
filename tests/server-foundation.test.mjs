@@ -14,7 +14,7 @@ import { catalogEditorialNext } from '../catalog-editorial-next.js';
 
 test('verified editorial copy is distinct and translated for each curated product', () => {
   const entries = Object.entries(catalogEditorialContent);
-  assert.equal(entries.length, 208);
+  assert.equal(entries.length, 251);
   assert.equal(new Set(entries.map(([,copy]) => copy.description)).size, entries.length);
   for (const [id, copy] of entries) {
     assert.ok(id.startsWith('cmd-source-') || id.startsWith('leonardo-') || id.startsWith('acana-') || id.startsWith('orijen-') || id.startsWith('ownat-') || id.startsWith('dog-') || id.startsWith('rc-') || id.startsWith('churu-dog-') || id.startsWith('tc-') || id.startsWith('royalcanin-') || id.startsWith('yagu-'));
@@ -50,7 +50,6 @@ test('confirmed-demand formats use exact SKUs and their studio images', () => {
   const rows = catalogRows();
   for (const [id, ean, image] of [
     ['royal-canin-chihuahua-adult-3kg', '3182550747820', 'royal-canin-chihuahua-adult-3kg-studio-imagegen-v3.webp'],
-    ['royal-canin-gastrointestinal-kitten-dry-2kg', '3182550906258', 'royal-canin-gastrointestinal-kitten-dry-2kg-studio-imagegen-v3.webp'],
     ['acana-grass-fed-lamb-11-4kg', '064992570125', 'acana-grass-fed-lamb-11-4kg.webp']
   ]) {
     const row = rows.find(item => item.variant.id === id);

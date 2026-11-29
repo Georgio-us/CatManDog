@@ -60,12 +60,11 @@ test('all revised Adrián formats use their own retail price and remain orderabl
   }
 });
 
-test('confirmed demand can use retail fallback while B2B veterinary price is absent', () => {
-  const gastro = rowFor('royal-canin-gastrointestinal-kitten-dry-2kg',
-    { purchase_price_cents: null });
-  assert.equal(salePriceDecision(gastro).basis, 'retail_source_floor');
-  assert.equal(priceQuote([{ productId: gastro.product_id,
-    variantId: gastro.variant_id, qty: 1 }], [gastro]).orderable, true);
+test('confirmed demand retains the exact retail price without a purchase quote', () => {
+  const chihuahua = rowFor('royal-canin-chihuahua-adult-3kg', { purchase_price_cents: null });
+  assert.equal(salePriceDecision(chihuahua).basis, 'exact_retail');
+  assert.equal(priceQuote([{ productId: chihuahua.product_id,
+    variantId: chihuahua.variant_id, qty: 1 }], [chihuahua]).orderable, true);
   const lamb = rowFor('acana-grass-fed-lamb-11-4kg');
   assert.equal(salePriceDecision(lamb).basis, 'supplier_cost_floor');
   assert.equal(priceQuote([{ productId: lamb.product_id,

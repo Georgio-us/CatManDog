@@ -6,7 +6,7 @@ import { orijenPackImages, orijenPackImageUrl } from '../orijen-pack-images.js';
 import { leonardoStudioImages } from '../leonardo-variant-images.js';
 import { ownatPackImages, ownatPackImageUrl } from '../ownat-pack-images.js';
 import { royalCaninPackImageBatches, royalCaninOriginalPackImageUrl } from '../royal-canin-pack-images.js';
-import { retiredProductIds } from '../catalog-policy.js';
+import { retiredProductIds, retiredRoyalCaninVeterinaryIds } from '../catalog-policy.js';
 import { snapshots, confirmedPrice, canBuy } from '../variants.js';
 import { yaguRetailBenchmarks } from '../yagu-retail-benchmarks.js';
 import { supplierSourcingByVariant } from './sourcing-status.js';
@@ -14,6 +14,7 @@ import { directSupplierSource } from './direct-supplier-sources.js';
 import { launchSelectedImageMap } from '../launch-selected-image-map.js';
 import { selectedAcanaOrijenFormats } from '../acana-orijen-selected-formats.js';
 import { salePriceDecision } from './sale-price-policy.js';
+import { catalogEditorialRemaining } from '../catalog-editorial-remaining.js';
 import { catalogEditorialContent } from '../catalog-editorial-content.js';
 import { catalogEditorialCats } from '../catalog-editorial-cats.js';
 import { catalogEditorialDogs } from '../catalog-editorial-dogs.js';
@@ -457,6 +458,14 @@ export async function importCatalog(db, items = products) {
         await client.query('UPDATE catalog_products SET active=false WHERE id=ANY($1::text[])',
           [['halloween-bandana', 'birthday-bandana']]);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [retiredBandanasMigration]);
+      }
+      const veterinaryRetirement = 'retire_unavailable_royal_canin_vet_2026_11_29';
+      const veterinaryRetirementDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [veterinaryRetirement]);
+      if (!veterinaryRetirementDone.rows.length) {
+        await client.query('UPDATE catalog_products SET active=false WHERE id=ANY($1::text[])',
+          [retiredRoyalCaninVeterinaryIds]);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [veterinaryRetirement]);
       }
       await publishSelectedLaunchImages(client);
       // Publish the three exact formats requested after confirmed customer demand.
@@ -1412,6 +1421,25 @@ export async function importCatalog(db, items = products) {
           [variant.id, variant.ean, product.id]);
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [granulaStartEanMigration]);
+      }
+      const remainingCopyMigration = 'remaining_catalog_editorial_2026_11_29';
+      const remainingCopyDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [remainingCopyMigration]);
+      if (!remainingCopyDone.rowCount) {
+        for (const [id, copy] of Object.entries(catalogEditorialRemaining)) {
+          const previous = copy.previousLiveDescription || copy.previousDescription;
+          const details = JSON.stringify(copy.details);
+          await client.query(`UPDATE catalog_products SET description=$2,details=$3::jsonb
+            WHERE id=$1 AND description=$4`, [id, copy.description, details, previous]);
+          await client.query(`UPDATE catalog_variants SET description=$2,details=$3::jsonb,updated_at=now()
+            WHERE product_id=$1 AND description=$4`, [id, copy.description, details, previous]);
+          for (const [variantId, oldDescription] of Object.entries(copy.previousVariantDescriptions || {})) {
+            await client.query(`UPDATE catalog_variants SET description=$3,details=$4::jsonb,updated_at=now()
+              WHERE product_id=$1 AND id=$2 AND description=$5`,
+            [id, variantId, copy.description, details, oldDescription]);
+          }
+        }
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [remainingCopyMigration]);
       }
       const yaguDetailsMigration = 'yagu_verified_variant_details_2026_11_28';
       const yaguDetailsDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [yaguDetailsMigration]);

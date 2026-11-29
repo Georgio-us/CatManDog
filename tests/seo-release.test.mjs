@@ -1,3 +1,5 @@
+import { retiredRoyalCaninVeterinaryIds } from '../catalog-policy.js';
+import { seoProductSlugs } from '../seo-product-slugs.js';
 import { storefrontHref } from '../storefront-language-routes.js';
 import { journalIds, journalLanguages, journalPath } from '../journal-routes.js';
 import { journalArticles } from '../journal-ui.js';
@@ -239,7 +241,7 @@ test('database-only ACANA Pacifica has a stable product URL without premature in
 
 test('the verified product release has unique Spanish source content and crawlable category links', async () => {
   const released = seoProducts.filter(product => product.indexable);
-  assert.equal(released.length, 305);
+  assert.equal(released.length, 342);
   const descriptions = new Set();
   const titles = new Set();
   for (const product of released) {
@@ -450,4 +452,20 @@ test('retired bandana URLs are gone in all storefront languages', async () => {
       assert.match(response.body, new RegExp('href="' + prefix + '/catalogo"'));
     }
   }
+});
+
+test('Royal Canin veterinary diets are removed while retail Care stays published', async () => {
+  for (const id of retiredRoyalCaninVeterinaryIds) {
+    const path = '/producto/' + seoProductSlugs[id];
+    assert.equal(catalogProducts.some(product => product.id === id), false, id);
+    assert.equal(seoProductForPath(path), null, path);
+    for (const language of ['es', 'ru', 'uk']) {
+      const url = storefrontHref(path, language);
+      const response = { writeHead(status) { this.status = status; }, end() {} };
+      assert.equal(await serveSeo({ method: 'HEAD', url }, response, url), true, url);
+      assert.equal(response.status, 410, url);
+    }
+  }
+  assert.equal(seoProductForPath(productHref('rc-urinary')).indexable, true);
+  assert.equal(seoProductForPath(productHref('rc-digestive')).indexable, true);
 });

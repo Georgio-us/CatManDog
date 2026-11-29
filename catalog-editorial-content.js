@@ -1,3 +1,4 @@
+import { catalogEditorialRemaining } from './catalog-editorial-remaining.js';
 // Product-specific facts checked against the European manufacturer pages.
 // These URLs are editorial evidence, not customer-facing links or price sources.
 import { catalogEditorialOwnat } from './catalog-editorial-ownat.js';
@@ -23,6 +24,7 @@ import { royalCaninLabradorEditorial } from './royal-canin-labrador-products.js'
 import { catalogEditorialGscWave } from './catalog-editorial-gsc-wave.js';
 
 export const catalogEditorialContent = {
+  ...catalogEditorialRemaining,
   ...catalogEditorialGscWave,
   ...catalogEditorialCats,
   ...catalogEditorialDogs,

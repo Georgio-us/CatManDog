@@ -1,3 +1,25 @@
+// Royal Canin restricts veterinary diets for the TIENDA online account.
+export const retiredRoyalCaninVeterinaryIds = [
+  "royalcanin-5c2e58b7",
+  "royalcanin-c1fbc2a8",
+  "royalcanin-1a4d5753",
+  "royalcanin-e29af258",
+  "royalcanin-b96b1ee0",
+  "royalcanin-ce70b2a8",
+  "royalcanin-b298cb91",
+  "royalcanin-8ffe447c",
+  "royalcanin-db40d730",
+  "royalcanin-dce3f76e",
+  "royalcanin-f055ffce",
+  "royalcanin-475d5e2b",
+  "royalcanin-3e9915b4",
+  "royalcanin-86568be1",
+  "royalcanin-8ae2a1d3",
+  "royalcanin-955edaaa",
+  "royalcanin-97849099",
+  "royal-canin-gastrointestinal-kitten-dry",
+];
+
 // IDs removed from the active assortment.
 // Historical order items keep their own name and price snapshots.
 export const retiredProductIds = new Set([
@@ -46,7 +68,8 @@ export const retiredProductIds = new Set([
   "nail-clippers",
   "grooming-glove",
   "halloween-bandana",
-  "birthday-bandana"
+  "birthday-bandana",
+  ...retiredRoyalCaninVeterinaryIds
 ]);
 export function applyCatalogPolicy(products) {
   return products.filter(product => !retiredProductIds.has(product.id));

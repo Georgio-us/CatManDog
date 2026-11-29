@@ -7,6 +7,17 @@ import { seoWave2Copy } from './seo-wave2-copy.js';
 // Keep this list explicit: a newly imported product must not become indexable by accident.
 const releasedByCategory = {
   '/catalogo': [
+    'dog-nutriplus-wet-lamb', 'dog-yagu-donut-turquoise', 'dog-yagu-harness-blue',
+    'dog-mp-sensibowl-slomo', 'dog-duvo-huggi-rabbit', 'yagu-7500815',
+    'yagu-7845778', 'yagu-7517046', 'yagu-7514634',
+    'yagu-misi-pana', 'yagu-beti-prints', 'yagu-cubo-pana-green',
+    'yagu-roma-prints', 'yagu-nico-cieza', 'yagu-cosmo-pana-ancha-t2',
+    'yagu-1127850-studio', 'yagu-1127836-studio', 'yagu-1127841-studio',
+    'yagu-9235150-studio', 'yagu-7588782-studio', 'yagu-1126841-studio',
+    'yagu-1126845-studio', 'tc-0c0460f2f4', 'tc-157b188bba',
+    'tc-ea417c8cdd', 'tc-b85b72cc24', 'yagu-2170014',
+    'tc-7934eaf44b', 'tc-bfbb53d6d1', 'yagu-7515812',
+    'yagu-7514968-studio',
     'cmd-gift-box-mix', 'cmd-gift-box-churu-12', 'dog-ownat-wetline-chicken',
     'rc-labrador-adult-wet-140g',
     'yagu-7510074-studio', 'yagu-7510082-studio', 'yagu-7514697-studio',
@@ -110,6 +121,8 @@ const releasedByCategory = {
     'royalcanin-9f8011d7', 'royalcanin-7f8c2e4e', 'rc-kitten-jelly'
   ],
   '/catalogo/gatos/premios': [
+    'tc-0e0e3831a6', 'tc-24dd160a68', 'tc-f617e6e32b',
+    'tc-2b64c192f5',
     'tc-61ec2b29f1', 'tc-db3fbe95f1',
     'tc-0ed7b07305', 'tc-4b391892b7', 'tc-57f941fe4f',
     'tc-185b159101', 'tc-5da4b0e874', 'tc-0206d66a70',
@@ -141,6 +154,7 @@ const releasedByCategory = {
     'dog-rc-mini-puppy', 'dog-rc-maxi-adult', 'dog-ownat-classic-complet'
   ],
   '/catalogo/perros/premios': [
+    'yagu-40BW822-studio', 'yagu-40BW230-studio',
     'churu-dog-chicken', 'churu-dog-tuna-pack4', 'churu-dog-tuna-pack8',
     'churu-dog-tuna-bites', 'churu-dog-salmon-pack4', 'churu-dog-salmon-pack8',
     'churu-dog-salmon-bites', 'churu-dog-cheese-pack4', 'churu-dog-cheese-pack8',

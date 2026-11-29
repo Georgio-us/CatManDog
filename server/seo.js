@@ -56,11 +56,17 @@ const absoluteImage = image => {
 };
 const price = cents => (cents / 100).toFixed(2);
 const variantUrl = (path, id) => `${origin}${path}?variant=${encodeURIComponent(id)}`;
-export const spanishVariantLabel = label => churuFormatsEs[label] || es[label] || String(label || '')
+export const spanishVariantLabel = label => churuFormatsEs[label] || editorialEs[label] || es[label] || String(label || '')
   .replace(/Зелёный чай/giu, 'Té verde')
   .replace(/Для небольших животных/giu, 'Para animales pequeños')
   .replace(/Размер\s+([A-Z0-9]+)/giu, 'Talla $1')
   .replace(/Антрацит/giu, 'Antracita')
+  .replace(/Бежевый цветочный/giu, 'Beige floral')
+  .replace(/Зелёный в горошек/giu, 'Verde de lunares')
+  .replace(/Тёмно-серый/giu, 'Gris oscuro')
+  .replace(/Чёрный/giu, 'Negro')
+  .replace(/шея/giu, 'cuello')
+  .replace(/^Короб /iu, 'Caja de ')
   .replace(/Бежевый/giu, 'Beige')
   .replace(/Голубой/giu, 'Azul')
   .replace(/Коричневый/giu, 'Marrón')

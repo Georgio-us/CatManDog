@@ -693,5 +693,715 @@
       "tc-4e50c58957-carton48": "/media/churu-formats-2026-11-05/churu-tuna-carton48.webp"
     },
     "note": "Grupo Albet 940001, документ 2026/VMW/64286. EAN заводской пачки 8859387700674 сверён с упаковкой Inaba, карточкой Albet и Merchant-фидом. GTIN оптового короба 18859387700671 сверен с Albet. Отдельный GTIN одного тюбика не подтверждён. Фото пачки и маркировка тюбика сверены с упаковкой Inaba. На иллюстрации короба 12 пачек этого вкуса. Сверены рецептура и тексты RU/ES/UK."
+  },
+  "dog-nutriplus-wet-lamb": {
+    "productId": "dog-nutriplus-wet-lamb",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/99",
+    "saleUnit": "400 г",
+    "variantIds": [
+      "dog-nutriplus-wet-lamb-4000202"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/dog/references/dog-nutriplus-wet-lamb.png",
+    "imagePaths": {
+      "dog-nutriplus-wet-lamb-4000202": "https://img.catmandog.es/assets/dog/editorial/dog-nutriplus-wet-lamb-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "96143e19bd28ed745c0521e52a0b5caeeb800a35f319766f5d000b5608fbdef1"
+  },
+  "dog-yagu-donut-turquoise": {
+    "productId": "dog-yagu-donut-turquoise",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/5",
+    "saleUnit": "T1 · 52 × 52 × 13 см / T2 · 65 × 65 × 15 см",
+    "variantIds": [
+      "dog-yagu-donut-turquoise-1127723",
+      "dog-yagu-donut-turquoise-1127724"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/dog/references/dog-yagu-donut-turquoise.png",
+    "imagePaths": {
+      "dog-yagu-donut-turquoise-1127723": "https://img.catmandog.es/assets/dog/editorial/dog-yagu-donut-turquoise-v1.webp",
+      "dog-yagu-donut-turquoise-1127724": "https://img.catmandog.es/assets/dog/editorial/dog-yagu-donut-turquoise-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "5ace28d70b6543f3d02d948d2ab966427bfa99b960a933ff37998030e62a2370"
+  },
+  "dog-yagu-harness-blue": {
+    "productId": "dog-yagu-harness-blue",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/47",
+    "saleUnit": "T2 · шея 25-27 см / T3 · шея 30-32 см / T4 · шея 35-37 см",
+    "variantIds": [
+      "dog-yagu-harness-blue-1128108",
+      "dog-yagu-harness-blue-1128109",
+      "dog-yagu-harness-blue-1128110"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/dog/references/dog-yagu-harness-blue.png",
+    "imagePaths": {
+      "dog-yagu-harness-blue-1128108": "https://img.catmandog.es/assets/dog/editorial/dog-yagu-harness-blue-v1.webp",
+      "dog-yagu-harness-blue-1128109": "https://img.catmandog.es/assets/dog/editorial/dog-yagu-harness-blue-v1.webp",
+      "dog-yagu-harness-blue-1128110": "https://img.catmandog.es/assets/dog/editorial/dog-yagu-harness-blue-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "eb3e4540d5bc0d92d8da382a7c3561e4a2276b2b2548e0190246840521eab95d"
+  },
+  "dog-mp-sensibowl-slomo": {
+    "productId": "dog-mp-sensibowl-slomo",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/128",
+    "saleUnit": "Белый · 950 мл / Чёрный · 950 мл",
+    "variantIds": [
+      "dog-mp-sensibowl-slomo-9235074",
+      "dog-mp-sensibowl-slomo-9235073"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/dog/references/dog-mp-sensibowl-slomo.png",
+    "imagePaths": {
+      "dog-mp-sensibowl-slomo-9235074": "https://img.catmandog.es/assets/dog/editorial/dog-mp-sensibowl-slomo-white-v1.webp",
+      "dog-mp-sensibowl-slomo-9235073": "https://img.catmandog.es/assets/dog/editorial/dog-mp-sensibowl-slomo-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "87b36bf723ccd191dd08e1d949fbac177e15971833e59efc1f9fecfbe5d6911a"
+  },
+  "dog-duvo-huggi-rabbit": {
+    "productId": "dog-duvo-huggi-rabbit",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/147",
+    "saleUnit": "L · 63 × 33 × 4,5 см / S · 41 × 17 × 3,5 см",
+    "variantIds": [
+      "dog-duvo-huggi-rabbit-7516408",
+      "dog-duvo-huggi-rabbit-7516407"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/dog/references/dog-duvo-huggi-rabbit.png",
+    "imagePaths": {
+      "dog-duvo-huggi-rabbit-7516408": "https://img.catmandog.es/assets/dog/editorial/dog-duvo-huggi-rabbit-large-v1.webp",
+      "dog-duvo-huggi-rabbit-7516407": "https://img.catmandog.es/assets/dog/editorial/dog-duvo-huggi-rabbit-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "79ddedf51663280e88ed24a4ae122a57274d21e6f87959a44f9258d0fb2e966f"
+  },
+  "yagu-7500815": {
+    "productId": "yagu-7500815",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/165",
+    "saleUnit": "100 г",
+    "variantIds": [
+      "yagu-7500815-catalog-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/yagu/references/7500815.png",
+    "imagePaths": {
+      "yagu-7500815-catalog-pack": "https://img.catmandog.es/assets/yagu/editorial/7500815-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "0f343905e14565b582aae2374f7b667ef47a42276253e0a7ca948bf1fb4f3e79"
+  },
+  "yagu-7845778": {
+    "productId": "yagu-7845778",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/171",
+    "saleUnit": "Beige - 1,5 л - 22 × 15 см",
+    "variantIds": [
+      "yagu-7845778-catalog-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/yagu/references/7845778.png",
+    "imagePaths": {
+      "yagu-7845778-catalog-pack": "https://img.catmandog.es/assets/yagu/editorial/7845778-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "5285d68d4bffd35c8dd1c81e75d71dfe0ac8eca9e61817820deec58fe14fb30f"
+  },
+  "yagu-7502810": {
+    "productId": "yagu-7502810",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/173",
+    "saleUnit": "Marrón - 36 × 35 × 70 см",
+    "variantIds": [
+      "yagu-7502810-catalog-pack"
+    ],
+    "imageIdentityVerified": false,
+    "note": "Описание сверено. Визуальный допуск требует отдельного первичного образца для этой единицы.",
+    "editorialSha256": "228a451674c48b65c8743339038896e4fa3019d04c0217307c21abf2c81d524c"
+  },
+  "yagu-7517046": {
+    "productId": "yagu-7517046",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/180",
+    "saleUnit": "35 × 14 × 4,5 см",
+    "variantIds": [
+      "yagu-7517046-catalog-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/yagu/references/7517046.png",
+    "imagePaths": {
+      "yagu-7517046-catalog-pack": "https://img.catmandog.es/assets/yagu/editorial/7517046-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "2e602fd19d4b0799302d2a7ae40c05ec9ffe3e995519575912e97426e967ec43"
+  },
+  "yagu-7514634": {
+    "productId": "yagu-7514634",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/181",
+    "saleUnit": "9 × 16,5 × 40 см",
+    "variantIds": [
+      "yagu-7514634-catalog-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/yagu/references/7514634.png",
+    "imagePaths": {
+      "yagu-7514634-catalog-pack": "https://img.catmandog.es/assets/yagu/editorial/7514634-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "77f03168296a2ca5fde7799193b04e70d55fb76f6c92ea0664c54ed67e5c3bdd"
+  },
+  "yagu-misi-pana": {
+    "productId": "yagu-misi-pana",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/13",
+    "saleUnit": "Бежевый · T1 · 47 × 47 × 25 см / Бежевый · T2 · 55 × 55 × 25 см / Серый · T1 · 47 × 47 × 25 см / Серый · T2 · 55 × 55 × 25 см",
+    "variantIds": [
+      "yagu-1128027",
+      "yagu-1128028",
+      "yagu-1128023",
+      "yagu-1128024"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/13",
+    "imagePaths": {
+      "yagu-1128027": "/media/yagu/misi-pana-beige.webp?v=graphite-1",
+      "yagu-1128028": "/media/yagu/misi-pana-beige.webp?v=graphite-1",
+      "yagu-1128023": "/media/yagu/misi-pana-gris.webp?v=graphite-1",
+      "yagu-1128024": "/media/yagu/misi-pana-gris.webp?v=graphite-1"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "d33c1f62fedd2f079acf7d46bed83019d11d2051e08407b2c5310964ed4d8c46"
+  },
+  "yagu-beti-prints": {
+    "productId": "yagu-beti-prints",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/43",
+    "saleUnit": "Бежевый цветочный · T1 · 50 × 38 × 13 см / Бежевый цветочный · T2 · 60 × 45 × 14 см / Бежевый цветочный · T3 · 70 × 50 × 16 см / Бежевый цветочный · T4 · 85 × 60 × 17 см / Зелёный в горошек · T1 · 50 × 38 × 13 см / Зелёный в горошек · T2 · 60 × 45 × 14 см / Зелёный в горошек · T3 · 70 × 50 × 16 см / Зелёный в горошек · T4 · 85 × 60 × 17 см",
+    "variantIds": [
+      "yagu-1128224",
+      "yagu-1128225",
+      "yagu-1128226",
+      "yagu-1128227",
+      "yagu-1128216",
+      "yagu-1128217",
+      "yagu-1128218",
+      "yagu-1128219"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/43",
+    "imagePaths": {
+      "yagu-1128224": "/media/yagu/beti-cieza-beige.webp?v=graphite-1",
+      "yagu-1128225": "/media/yagu/beti-cieza-beige.webp?v=graphite-1",
+      "yagu-1128226": "/media/yagu/beti-cieza-beige.webp?v=graphite-1",
+      "yagu-1128227": "/media/yagu/beti-cieza-beige.webp?v=graphite-1",
+      "yagu-1128216": "/media/yagu/beti-puntito-verde.webp?v=graphite-1",
+      "yagu-1128217": "/media/yagu/beti-puntito-verde.webp?v=graphite-1",
+      "yagu-1128218": "/media/yagu/beti-puntito-verde.webp?v=graphite-1",
+      "yagu-1128219": "/media/yagu/beti-puntito-verde.webp?v=graphite-1"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "f0b61d01878efcb032253e9cb42131f15b639baa740939f66bc1dfc31649f69e"
+  },
+  "yagu-cubo-pana-green": {
+    "productId": "yagu-cubo-pana-green",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/26",
+    "saleUnit": "33 × 33 × 33 см",
+    "variantIds": [
+      "yagu-1128085"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/26",
+    "imagePaths": {
+      "yagu-1128085": "/media/yagu/cubo-pana-green.webp?v=graphite-1"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "101cf5f4eaa732cdd3464906cad34d07e6227ec8f0394b435c0896de9b28909c"
+  },
+  "yagu-roma-prints": {
+    "productId": "yagu-roma-prints",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/39",
+    "saleUnit": "Бежевый цветочный · T2 · 80 × 60 × 6 см / Бежевый цветочный · T3 · 100 × 70 × 6 см / Зелёный в горошек · T2 · 80 × 60 × 6 см / Зелёный в горошек · T3 · 100 × 70 × 6 см",
+    "variantIds": [
+      "yagu-1128188",
+      "yagu-1128189",
+      "yagu-1128184",
+      "yagu-1128185"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/39",
+    "imagePaths": {
+      "yagu-1128188": "/media/yagu/roma-cieza-beige.webp?v=graphite-1",
+      "yagu-1128189": "/media/yagu/roma-cieza-beige.webp?v=graphite-1",
+      "yagu-1128184": "/media/yagu/roma-puntito-verde.webp?v=graphite-1",
+      "yagu-1128185": "/media/yagu/roma-puntito-verde.webp?v=graphite-1"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "b0731c5ebaf0090a692bc629e340a1477c8ce9c1b8da7aa1fb6e21648e6f5575"
+  },
+  "yagu-nico-cieza": {
+    "productId": "yagu-nico-cieza",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/45",
+    "saleUnit": "T2 · 80 × 60 × 10 см / T3 · 100 × 70 × 10 см",
+    "variantIds": [
+      "yagu-1128244",
+      "yagu-1128245"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/45",
+    "imagePaths": {
+      "yagu-1128244": "/media/yagu/nico-cieza-beige.webp?v=graphite-1",
+      "yagu-1128245": "/media/yagu/nico-cieza-beige.webp?v=graphite-1"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "30eff0ad69bd43cc85aa19967ec6dbfd47abbae41a0f7cd822fb0a5693bd6746"
+  },
+  "yagu-cosmo-pana-ancha-t2": {
+    "productId": "yagu-cosmo-pana-ancha-t2",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/15",
+    "saleUnit": "Бежевый / Серый",
+    "variantIds": [
+      "yagu-1128044-studio",
+      "yagu-1128038-studio"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html",
+    "imagePaths": {
+      "yagu-1128044-studio": "/media/yagu/1128044-studio-v1.webp",
+      "yagu-1128038-studio": "/media/yagu/1128038-studio-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "a6a620f121a8507e96ae375ce09e31284f8dad9cbb5767335e4168fe22aeb7a9"
+  },
+  "yagu-1127850-studio": {
+    "productId": "yagu-1127850-studio",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/18",
+    "saleUnit": "Серый, T2",
+    "variantIds": [
+      "yagu-1127850-studio"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html",
+    "imagePaths": {
+      "yagu-1127850-studio": "/media/yagu/1127850-studio-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "dbf8c32c6c3af6224217d3932d93e0edde15e9624646793dd4bf7e0f0635a4f4"
+  },
+  "yagu-1127836-studio": {
+    "productId": "yagu-1127836-studio",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/16",
+    "saleUnit": "Louise, T2",
+    "variantIds": [
+      "yagu-1127836-studio"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html",
+    "imagePaths": {
+      "yagu-1127836-studio": "/media/yagu/1127836-studio-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "1fbb8f3c70a4dc22bbf532bff467268a4f05a10330ea13d4964602262a7b34f3"
+  },
+  "yagu-1127841-studio": {
+    "productId": "yagu-1127841-studio",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/16",
+    "saleUnit": "40 × 40 × 40 см",
+    "variantIds": [
+      "yagu-1127841-studio"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html",
+    "imagePaths": {
+      "yagu-1127841-studio": "/media/yagu/1127841-studio-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "085a1bf1e1808c08a3c7ff1b0b592f3ea021ba55493002ecd3d88abf4a9cf701"
+  },
+  "yagu-9235150-studio": {
+    "productId": "yagu-9235150-studio",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/169",
+    "saleUnit": "Тёмно-серый",
+    "variantIds": [
+      "yagu-9235150-studio"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html",
+    "imagePaths": {
+      "yagu-9235150-studio": "/media/yagu/9235150-studio-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "c406f3b2f172e56e3e985e7d473d042a802678c18f39ff22327f5d4ff9eec2ad"
+  },
+  "yagu-7588782-studio": {
+    "productId": "yagu-7588782-studio",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/175",
+    "saleUnit": "Серый, 60 × 25 × 25 см",
+    "variantIds": [
+      "yagu-7588782-studio"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html",
+    "imagePaths": {
+      "yagu-7588782-studio": "/media/yagu/7588782-studio-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "db5c5d6d2ceac1fff10ebc457d6e188509df41128d28bd715955192f308f6110"
+  },
+  "yagu-1126841-studio": {
+    "productId": "yagu-1126841-studio",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/60",
+    "saleUnit": "Aqua, T1",
+    "variantIds": [
+      "yagu-1126841-studio"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html",
+    "imagePaths": {
+      "yagu-1126841-studio": "/media/yagu/1126841-studio-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "ff8fb6255b068906fae4e71208242e67eab7efa03c0d528d9479c6d004510291"
+  },
+  "yagu-1126845-studio": {
+    "productId": "yagu-1126845-studio",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/60",
+    "saleUnit": "Aqua, T2",
+    "variantIds": [
+      "yagu-1126845-studio"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html",
+    "imagePaths": {
+      "yagu-1126845-studio": "/media/yagu/1126845-studio-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "bc3ec11a930104cdcb040409a4d2429c05e324556976621d4cf577cfd5d870d5"
+  },
+  "yagu-40BW822-studio": {
+    "productId": "yagu-40BW822-studio",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/110",
+    "saleUnit": "Короб 15 × 60 г",
+    "variantIds": [
+      "yagu-40BW822-studio"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html",
+    "imagePaths": {
+      "yagu-40BW822-studio": "/media/yagu/40BW822-studio-v1.webp"
+    },
+    "note": "Текущий кадр сверен с образцом единицы в каталоге Yagu. Для короба Bow Wow витрина явно показывает, что на фото один пакет.",
+    "editorialSha256": "271013b82e36c34ebed46325ff9560912177181e85fb29ab8c5a1475b2852362"
+  },
+  "yagu-40BW230-studio": {
+    "productId": "yagu-40BW230-studio",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/104",
+    "saleUnit": "Короб 15 × 60 г",
+    "variantIds": [
+      "yagu-40BW230-studio"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html",
+    "imagePaths": {
+      "yagu-40BW230-studio": "/media/yagu/40BW230-studio-v1.webp"
+    },
+    "note": "Текущий кадр сверен с образцом единицы в каталоге Yagu. Для короба Bow Wow витрина явно показывает, что на фото один пакет.",
+    "editorialSha256": "e5eaa10052dc9d6f22ed23a8c8dfdfaa137b02c16937346bc4e0a8bd5ec2ba92"
+  },
+  "tc-0e0e3831a6": {
+    "productId": "tc-0e0e3831a6",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://www.catit.com/products/treats/creamy-europe/",
+    "saleUnit": "15 × 10 г",
+    "variantIds": [
+      "tc-0e0e3831a6-reference-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/treats-care/references/tc-0e0e3831a6.jpg",
+    "imagePaths": {
+      "tc-0e0e3831a6-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-0e0e3831a6-v1.webp"
+    },
+    "note": "Продаваемая единица сверена с первичным источником, текущий кадр сопоставлен с точной упаковкой.",
+    "editorialSha256": "2862a116d2a48a059dc570298aca65bfe48488e5a003465e6f6cf91326961e52"
+  },
+  "tc-24dd160a68": {
+    "productId": "tc-24dd160a68",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://www.vitakraft.com/be/fr/produits/cats/liquid-snack-poulet-et-taurine-16424",
+    "saleUnit": "6 × 15 г",
+    "variantIds": [
+      "tc-24dd160a68-reference-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/treats-care/references/tc-24dd160a68.jpg",
+    "imagePaths": {
+      "tc-24dd160a68-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-24dd160a68-v1.webp"
+    },
+    "note": "Продаваемая единица сверена с первичным источником, текущий кадр сопоставлен с точной упаковкой.",
+    "editorialSha256": "2e38905286b66b981ecd59b073c8967fe4adf3babc43c4c769de48ad7f25b0ea"
+  },
+  "tc-0c0460f2f4": {
+    "productId": "tc-0c0460f2f4",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://www.purina.es/gatos/comida-gatos/suplementos/pro-plan-skin-y-coat",
+    "saleUnit": "150 мл",
+    "variantIds": [
+      "tc-0c0460f2f4-reference-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/treats-care/references/tc-0c0460f2f4.jpg",
+    "imagePaths": {
+      "tc-0c0460f2f4-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-0c0460f2f4-v1.webp"
+    },
+    "note": "Продаваемая единица сверена с первичным источником, текущий кадр сопоставлен с точной упаковкой.",
+    "editorialSha256": "82e8e7838ccaa164c127f7f8a870027a19ba65be2625f9a7ea32bedb31c512f4"
+  },
+  "tc-f617e6e32b": {
+    "productId": "tc-f617e6e32b",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://www.vitakraft.com/es/es/productos/cat-yums",
+    "saleUnit": "40 г",
+    "variantIds": [
+      "tc-f617e6e32b-reference-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/treats-care/references/tc-f617e6e32b.jpg",
+    "imagePaths": {
+      "tc-f617e6e32b-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-f617e6e32b-v1.webp"
+    },
+    "note": "Продаваемая единица сверена с первичным источником, текущий кадр сопоставлен с точной упаковкой.",
+    "editorialSha256": "d2bbec27c9c81f2d9687c75a47d94d0e75414c945937c5304091ec2077396f7e"
+  },
+  "tc-157b188bba": {
+    "productId": "tc-157b188bba",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://www.purina.es/gatos/comida-gatos/pro-plan-veterinary-diets-fortiflora",
+    "saleUnit": "30 × 1 г",
+    "variantIds": [
+      "tc-157b188bba-reference-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/treats-care/references/tc-157b188bba.jpg",
+    "imagePaths": {
+      "tc-157b188bba-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-157b188bba-v1.webp"
+    },
+    "note": "Продаваемая единица сверена с первичным источником, текущий кадр сопоставлен с точной упаковкой.",
+    "editorialSha256": "ba45ca9d0ae00ef7c682aaa464912ecaf2d1c049731a84de2c7f57c692a2a804"
+  },
+  "tc-ea417c8cdd": {
+    "productId": "tc-ea417c8cdd",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://es.swedencare.com/products/polvo-perro-gato",
+    "saleUnit": "60 г",
+    "variantIds": [
+      "tc-ea417c8cdd-reference-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/treats-care/references/tc-ea417c8cdd-60g.webp",
+    "imagePaths": {
+      "tc-ea417c8cdd-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-ea417c8cdd-v1.webp"
+    },
+    "note": "Продаваемая единица сверена с первичным источником, текущий кадр сопоставлен с точной упаковкой.",
+    "editorialSha256": "efdb8649a7b910d70a4b2a3be7eea7ebca4b78fe2abe6c5fe5fd8dac4e74d6bb"
+  },
+  "tc-2b64c192f5": {
+    "productId": "tc-2b64c192f5",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://www.purina.es/gatos/comida-gatos/purina-dentalife-gato-con-sabroso-pollo",
+    "saleUnit": "40 г",
+    "variantIds": [
+      "tc-2b64c192f5-reference-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/treats-care/references/tc-2b64c192f5.jpg",
+    "imagePaths": {
+      "tc-2b64c192f5-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-2b64c192f5-v1.webp"
+    },
+    "note": "Продаваемая единица сверена с первичным источником, текущий кадр сопоставлен с точной упаковкой.",
+    "editorialSha256": "8337e649759316ccc2d78efb9561be5504064f41232ef3d3fef32c807bcdc62a"
+  },
+  "tc-b85b72cc24": {
+    "productId": "tc-b85b72cc24",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://www.albet.es/cdnassets/fichas%2F116039%2FFolleto%20gama%20dental%20Beaphar.pdf",
+    "saleUnit": "100 г",
+    "variantIds": [
+      "tc-b85b72cc24-reference-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/treats-care/references/tc-b85b72cc24.jpg",
+    "imagePaths": {
+      "tc-b85b72cc24-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-b85b72cc24-v1.webp"
+    },
+    "note": "Продаваемая единица сверена с первичным источником, текущий кадр сопоставлен с точной упаковкой.",
+    "editorialSha256": "e3d7516ec33aa6b40951daa314d5675c5afb0ae885c9a145f2d5fcbe3064e201"
+  },
+  "yagu-2170014": {
+    "productId": "yagu-2170014",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/167",
+    "saleUnit": "10 л",
+    "variantIds": [
+      "yagu-2170014-catalog-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/yagu/references/2170014.png",
+    "imagePaths": {
+      "yagu-2170014-catalog-pack": "https://img.catmandog.es/assets/yagu/editorial/2170014-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "f78b5972d54918d72bc67e3f0945bafd66f3d22c5e2418deb4454db1931fdf94"
+  },
+  "dog-nutriplus-adult-chicken": {
+    "productId": "dog-nutriplus-adult-chicken",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/97",
+    "saleUnit": "12 кг / 3 кг",
+    "variantIds": [
+      "dog-nutriplus-adult-chicken-4000026",
+      "dog-nutriplus-adult-chicken-4000004"
+    ],
+    "imageIdentityVerified": false,
+    "note": "Описание сверено. Визуальный допуск требует отдельного первичного образца для этой единицы.",
+    "editorialSha256": "79a8e2c896d63f27a87510aa4273ff8eb16642964fa19c9d5682b74a3a1fcac2"
+  },
+  "tc-84ace3f3f7": {
+    "productId": "tc-84ace3f3f7",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/165",
+    "saleUnit": "100 г / 20 г / 50 г",
+    "variantIds": [
+      "tc-84ace3f3f7-yagu-T68669",
+      "tc-84ace3f3f7-reference-pack",
+      "tc-84ace3f3f7-yagu-T68670"
+    ],
+    "imageIdentityVerified": false,
+    "note": "Описание сверено. Визуальный допуск требует отдельного первичного образца для этой единицы.",
+    "editorialSha256": "f6a4a84fbe57730768163e190b6b995b857b8b4302d3789a7feef9bcdafbb305"
+  },
+  "tc-7934eaf44b": {
+    "productId": "tc-7934eaf44b",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://www.albet.es/beaphar-aceite-salmon",
+    "saleUnit": "425 мл",
+    "variantIds": [
+      "tc-7934eaf44b-reference-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/treats-care/references/tc-7934eaf44b.jpg",
+    "imagePaths": {
+      "tc-7934eaf44b-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-7934eaf44b-v1.webp"
+    },
+    "note": "Продаваемая единица сверена с первичным источником, текущий кадр сопоставлен с точной упаковкой.",
+    "editorialSha256": "e8d19f215b9f23f003d2a18f08494a6c53c3df28fc6f54608da0ee036d7d1d82"
+  },
+  "tc-bfbb53d6d1": {
+    "productId": "tc-bfbb53d6d1",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://gimborn.it/en/brands/gimcat/erba/02427317erbagatto-katzengras-150g",
+    "saleUnit": "Лоток для выращивания травы",
+    "variantIds": [
+      "tc-bfbb53d6d1-reference-pack"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/treats-care/references/tc-bfbb53d6d1.jpg",
+    "imagePaths": {
+      "tc-bfbb53d6d1-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-bfbb53d6d1-v1.webp"
+    },
+    "note": "Продаваемая единица сверена с первичным источником, текущий кадр сопоставлен с точной упаковкой.",
+    "editorialSha256": "f3976957c73a5671cefd46892792b29af8c84b1385a40503a9e6f706a45e3463"
+  },
+  "yagu-2170005": {
+    "productId": "yagu-2170005",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/166",
+    "saleUnit": "6 л",
+    "variantIds": [
+      "yagu-2170005-catalog-pack"
+    ],
+    "imageIdentityVerified": false,
+    "note": "Описание сверено. Визуальный допуск требует отдельного первичного образца для этой единицы.",
+    "editorialSha256": "e7868a2b8872eb55c8fdd1202f3950ba458b950ed15f28467936eb20820d080a"
+  },
+  "yagu-7815320": {
+    "productId": "yagu-7815320",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/172",
+    "saleUnit": "Фильтр - количество в упаковке уточнить",
+    "variantIds": [
+      "yagu-7815320-catalog-pack"
+    ],
+    "imageIdentityVerified": false,
+    "note": "Описание сверено. Визуальный допуск требует отдельного первичного образца для этой единицы.",
+    "editorialSha256": "e2164dd1583fc1269db6c68e2b98f20e053a036bb35fb97b1eb7585de328cb1f"
+  },
+  "yagu-7515812": {
+    "productId": "yagu-7515812",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/174",
+    "saleUnit": "30 × 30 × 45 см / Бежевый",
+    "variantIds": [
+      "yagu-7515812-catalog-pack",
+      "yagu-7515813-studio"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/yagu/references/7515812.png",
+    "imagePaths": {
+      "yagu-7515812-catalog-pack": "https://img.catmandog.es/assets/yagu/editorial/7515812-v1.webp",
+      "yagu-7515813-studio": "/media/yagu/7515813-studio-v1.webp"
+    },
+    "note": "Точные коды и размеры сверены с каталогом Yagu. Текущие кадры сопоставлены с фото варианта.",
+    "editorialSha256": "220f472e419770b93ac7d55add536ffe7879aa049698876f03c39db989244cd7"
+  },
+  "yagu-duvo-balcony-net": {
+    "productId": "yagu-duvo-balcony-net",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/172",
+    "saleUnit": "300 × 200 см / 400 × 300 см",
+    "variantIds": [
+      "yagu-7611509",
+      "yagu-7611510"
+    ],
+    "imageIdentityVerified": false,
+    "note": "Описание сверено. Визуальный допуск требует отдельного первичного образца для этой единицы.",
+    "editorialSha256": "a53a02b9a5f9362c6c7d31d738b9ab02667a291d25bafb5cea13eb3b0e358f27"
+  },
+  "yagu-7514968-studio": {
+    "productId": "yagu-7514968-studio",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://www.duvoplus.com/es/productos/peluche-electronico-buho",
+    "saleUnit": "1 сова, цвет ассорти",
+    "variantIds": [
+      "yagu-7514968-studio"
+    ],
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html",
+    "imagePaths": {
+      "yagu-7514968-studio": "/media/yagu/7514968-studio-v1.webp"
+    },
+    "note": "Продаваемая единица сверена с первичным источником, текущий кадр сопоставлен с точной упаковкой.",
+    "editorialSha256": "0b91a13c59942e6539acdb5255900d264a916cacaabffaa56b189242948b8d78"
   }
 }
