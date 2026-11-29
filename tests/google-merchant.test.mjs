@@ -129,3 +129,28 @@ test('stock variant labels in Spanish feed do not retain Russian colors, units o
   for(const label of labels) assert.doesNotMatch(spanishVariantLabel(label), /[А-Яа-яЁё]/u, label);
   assert.equal(spanishVariantLabel('350 г · около 10 штук'),'350 g · aprox. 10 uds.');
 });
+
+test('Russian Merchant feed localizes copy and URLs for the same sellable variants', async () => {
+  const db = dbWith([
+    { ...stocked, category: 'Лакомства', package_weight_kg: '0.056' },
+    { ...stocked, variant_id: 'orijen-original-340g', product_id: 'orijen-original',
+      category: 'Корм', pet: 'cat', food_type: 'dry', label: '340 г', package_weight_kg: '0.34' },
+    { ...stocked, variant_id: 'out-of-stock', stock_quantity: 0 }
+  ]);
+  const spanish = feedResponse();
+  const russian = feedResponse();
+  await serveMerchantFeed({ method: 'GET' }, spanish, '/google-products.xml', db);
+  await serveMerchantFeed({ method: 'GET' }, russian, '/google-products-ru.xml', db);
+  assert.equal(russian.status, 200);
+  assert.match(russian.body, /<title>CatManDog - товары в наличии<\/title>/u);
+  assert.match(russian.body, /<g:content>Сухой корм для кошек Orijen Original Cat - 340 г<\/g:content>/u);
+  assert.match(russian.body, /<g:content>Churu - тунец - 4 тюбика × 14 г<\/g:content>/u);
+  assert.match(russian.body, /<g:structured_description>.*?<g:content>[^<]*[а-яё][^<]*<\/g:content>/iu);
+  assert.equal((russian.body.match(/<item>/gu) || []).length, 2);
+  assert.deepEqual(
+    [...russian.body.matchAll(/<link>(https:\/\/catmandog\.es\/ru\/producto[^<]+)<\/link>/gu)].map(match => match[1].replace('/ru/', '/')),
+    [...spanish.body.matchAll(/<link>(https:\/\/catmandog\.es\/producto[^<]+)<\/link>/gu)].map(match => match[1])
+  );
+  const sharedFields = /<g:(id|gtin|image_link|availability|price|condition|brand|item_group_id|unit_pricing_measure|unit_pricing_base_measure)>[^<]*<\/g:\1>/gu;
+  assert.deepEqual(russian.body.match(sharedFields), spanish.body.match(sharedFields));
+});

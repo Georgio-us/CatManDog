@@ -408,8 +408,22 @@ function merchantUnitPricing(row, product, size) {
   return `<g:unit_pricing_measure>${amount}${unit}</g:unit_pricing_measure><g:unit_pricing_base_measure>${base}</g:unit_pricing_base_measure>`;
 }
 
+function russianMerchantName({ name, description }, row) {
+  if (row.category === 'Корм' && !/корм/iu.test(name)) {
+    const type = row.food_type === 'dry' ? 'Сухой корм' : row.food_type === 'wet' ? 'Влажный корм' : 'Корм';
+    const pet = row.pet === 'dog' ? ' для собак' : row.pet === 'cat' ? ' для кошек' : '';
+    return `${type}${pet} ${name}`;
+  }
+  if (/[а-яё]/iu.test(name)) return name;
+  const kind = description?.match(/^(Сумка-переноска|Рюкзак-переноска)/u)?.[0] ||
+    (/лежанка/iu.test(description) ? 'Лежанка' : '');
+  return kind ? `${kind} ${name}` : name;
+}
+
 export async function serveMerchantFeed(req, res, pathname, db) {
-  if (pathname !== '/google-products.xml' || !['GET', 'HEAD'].includes(req.method)) return false;
+  const language = pathname === '/google-products-ru.xml' ? 'ru' : 'es';
+  if (!['/google-products.xml', '/google-products-ru.xml'].includes(pathname) ||
+      !['GET', 'HEAD'].includes(req.method)) return false;
   if (!db) { res.writeHead(503, { 'Cache-Control': 'no-store' }); res.end(); return true; }
   const rows = (await catalogSnapshot(db)).filter(merchantVariant);
   const items = rows.map(row => {
@@ -422,15 +436,24 @@ export async function serveMerchantFeed(req, res, pathname, db) {
     if (!image) return '';
     const variant = product.variants?.find(item => item.id === row.variant_id);
     const gtin = retailGtin(product, row.variant_id);
-    const size = spanishVariantLabel(row.label || variant?.label);
-    const name = published.name || productName(product);
+    const label = row.label || variant?.label;
+    const spanishSize = spanishVariantLabel(label);
+    const size = language === 'ru' ? localizedText(label, language) || '' : spanishSize;
+    const copy = language === 'ru' ? localizedProductCopy(product, language) : {
+      name: published.name || productName(product), description: productDescription(product, published)
+    };
+    const name = language === 'ru' ? russianMerchantName(copy, row) : copy.name;
     const variantTitle = size.split(' · ').filter(part => !name.endsWith(part)).join(' · ');
     const title = variantTitle ? `${name} - ${variantTitle}` : name;
-    const description = productDescription(product, published);
+    const description = copy.description || name;
+    const link = variantUrl(storefrontHref(published.path, language), row.variant_id);
     const assembled = Boolean(product.giftBoxType);
-    return `<item><g:id>${escapeXml(row.variant_id)}</g:id>${generatedMerchantText('title', title)}${generatedMerchantText('description', description)}<link>${escapeXml(variantUrl(published.path, row.variant_id))}</link><g:image_link>${escapeXml(image)}</g:image_link><g:availability>in_stock</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>${product.brand ? `<g:brand>${escapeXml(product.brand)}</g:brand>` : ''}${product.variants?.length > 1 && size ? `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id><g:size>${escapeXml(size)}</g:size>` : ''}${assembled ? '<g:identifier_exists>no</g:identifier_exists>' : gtin ? `<g:gtin>${gtin}</g:gtin>` : ''}${assembled ? '' : merchantUnitPricing(row, product, size)}</item>`;
+    return `<item><g:id>${escapeXml(row.variant_id)}</g:id>${generatedMerchantText('title', title)}${generatedMerchantText('description', description)}<link>${escapeXml(link)}</link><g:image_link>${escapeXml(image)}</g:image_link><g:availability>in_stock</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>${product.brand ? `<g:brand>${escapeXml(product.brand)}</g:brand>` : ''}${product.variants?.length > 1 && size ? `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id><g:size>${escapeXml(size)}</g:size>` : ''}${assembled ? '<g:identifier_exists>no</g:identifier_exists>' : gtin ? `<g:gtin>${gtin}</g:gtin>` : ''}${assembled ? '' : merchantUnitPricing(row, product, spanishSize)}</item>`;
   }).filter(Boolean);
-  const body = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>CatManDog - productos en stock</title><link>${origin}</link><description>Productos disponibles para compra en CatManDog</description>${items.join('')}</channel></rss>`;
+  const channel = language === 'ru'
+    ? '<title>CatManDog - товары в наличии</title><link>https://catmandog.es/ru/</link><description>Товары, доступные для покупки в CatManDog</description>'
+    : `<title>CatManDog - productos en stock</title><link>${origin}</link><description>Productos disponibles para compra en CatManDog</description>`;
+  const body = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>${channel}${items.join('')}</channel></rss>`;
   res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Content-Length': Buffer.byteLength(body),
     'Cache-Control': 'public, max-age=900', 'X-Content-Type-Options': 'nosniff' });
   res.end(req.method === 'HEAD' ? undefined : body);
