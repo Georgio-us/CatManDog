@@ -450,6 +450,14 @@ export async function importCatalog(db, items = products) {
           [[...retiredProductIds]]);
         await client.query("INSERT INTO catalog_migrations(name) VALUES('retired_products_archived')");
       }
+      const retiredBandanasMigration = 'retire_bandanas_2026_11_29';
+      const retiredBandanas = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [retiredBandanasMigration]);
+      if (!retiredBandanas.rows.length) {
+        await client.query('UPDATE catalog_products SET active=false WHERE id=ANY($1::text[])',
+          [['halloween-bandana', 'birthday-bandana']]);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [retiredBandanasMigration]);
+      }
       await publishSelectedLaunchImages(client);
       // Publish the three exact formats requested after confirmed customer demand.
       // Store retail and purchase amounts in different columns. The veterinary

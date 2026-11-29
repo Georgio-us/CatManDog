@@ -1,4 +1,4 @@
-// IDs removed from the active assortment after the review on 2026-10-16.
+// IDs removed from the active assortment.
 // Historical order items keep their own name and price snapshots.
 export const retiredProductIds = new Set([
   "fountain",
@@ -44,7 +44,9 @@ export const retiredProductIds = new Set([
   "bed-cloud",
   "carrier-capsule",
   "nail-clippers",
-  "grooming-glove"
+  "grooming-glove",
+  "halloween-bandana",
+  "birthday-bandana"
 ]);
 export function applyCatalogPolicy(products) {
   return products.filter(product => !retiredProductIds.has(product.id));

@@ -18,7 +18,7 @@ import { yaguBasketEs } from '../locales/yagu-basket.js';
 import { yaguChewTestEs } from '../locales/yagu-chew-test.js';
 import { customerFacts, orderedVariants } from '../product-content.js';
 import { seoCategories, seoCategoryForPath } from '../seo-categories.js';
-import { seoProducts, seoProductForPath } from '../seo-products.js';
+import { isRetiredProductPath, seoProducts, seoProductForPath } from '../seo-products.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot } from './catalog.js';
 import { merchantGtin } from './merchant-gtin.js';
@@ -348,6 +348,16 @@ export async function serveSeo(req, res, pathname, db = null) {
     return true;
   }
   const { pathname: basePath, language } = storefrontRoute(pathname);
+  if (isRetiredProductPath(basePath)) {
+    const message = { es: 'Este producto ya no está disponible', ru: 'Товар снят с продажи',
+      uk: 'Товар знято з продажу' }[language];
+    const catalogLabel = { es: 'Ver catálogo', ru: 'В каталог', uk: 'До каталогу' }[language];
+    const body = `<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${message} · CatManDog</title><main><h1>${message}</h1><a href="${storefrontHref('/catalogo', language)}">${catalogLabel}</a></main></html>`;
+    res.writeHead(410, { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex',
+      'Cache-Control': 'no-cache' });
+    res.end(req.method === 'HEAD' ? undefined : body);
+    return true;
+  }
   const query = new URL(req.url || pathname, origin).search;
   const legacyJournal = legacyJournalRoute(pathname);
   if (legacyJournal || pathname === '/index.html' || pathname === '/ru' || pathname === '/uk') {

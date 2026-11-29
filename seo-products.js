@@ -1,3 +1,4 @@
+import { retiredProductIds } from './catalog-policy.js';
 import { seoProductSlugs } from './seo-product-slugs.js?v=gift-box-preview-20261128';
 import { stockSeoCopy } from './stock-seo-copy.js?v=open-seo-audit-20261125';
 import { seoWave2Copy } from './seo-wave2-copy.js';
@@ -157,8 +158,14 @@ const editorialOverrides = {
   }
 };
 
+// Retain the old paths so the server can return Gone for retired products.
+const retiredProductPaths = new Set(Object.entries(seoProductSlugs)
+  .filter(([id]) => retiredProductIds.has(id)).map(([, slug]) => `/producto/${slug}`));
+export const isRetiredProductPath = pathname => retiredProductPaths.has(pathname);
+
 // Every public product has a stable URL. Search indexing is released separately.
-export const seoProducts = Object.entries(seoProductSlugs).map(([id, slug]) => ({
+export const seoProducts = Object.entries(seoProductSlugs)
+  .filter(([id]) => !retiredProductIds.has(id)).map(([id, slug]) => ({
   id,
   path: `/producto/${slug}`,
   categoryPath: releasedCategoryById.get(id) || '/catalogo',

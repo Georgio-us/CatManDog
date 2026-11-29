@@ -21,9 +21,6 @@ export const seoWorkScope = row => {
   if (/^(hills-|advance-)/u.test(row.id)) {
     return { workScope: 'отложено', scopeReason: 'Владелец отложил Hill’s и Advance до работы с этими брендами' };
   }
-  if (['halloween-bandana', 'birthday-bandana'].includes(row.id)) {
-    return { workScope: 'отложено', scopeReason: 'Владелец исключил банданы из текущей SEO-проверки' };
-  }
   if (row.id === 'cmd-source-4c1d8462a78eb6de') {
     return { workScope: 'отложено', scopeReason: 'ACANA Pacifica удержана отдельно до уточнения точного SKU' };
   }

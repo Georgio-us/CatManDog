@@ -73,8 +73,7 @@ test('confirmed demand can use retail fallback while B2B veterinary price is abs
 });
 
 test('unverified supplier model and unsourced gift concepts remain blocked', () => {
-  for (const id of ['heybopet-hbzh-icb-19', 'birthday-bandana',
-    'halloween-bandana', 'elf-hat']) {
+  for (const id of ['heybopet-hbzh-icb-19', 'elf-hat']) {
     const row = rowFor(id);
     assert.equal(salePriceDecision(row).accepted, false, id);
     if (row.source_price_cents) assert.equal(priceQuote([{

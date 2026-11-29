@@ -433,3 +433,21 @@ test('previous localized journal links redirect permanently and preserve the que
     assert.equal(await serveSeo({ method: 'GET', url: path + '?utm_source=journal' }, response, path), true);
   }
 });
+
+test('retired bandana URLs are gone in all storefront languages', async () => {
+  for (const slug of ['bandana-pumpkin-mood', 'bandana-birthday-star']) {
+    const path = '/producto/' + slug;
+    assert.equal(seoProducts.some(product => product.path === path), false);
+    for (const prefix of ['', '/ru', '/uk']) {
+      const localizedPath = prefix + path;
+      const response = {
+        writeHead(status, headers) { this.status = status; this.headers = headers; },
+        end(body) { this.body = body; }
+      };
+      assert.equal(await serveSeo({ method: 'GET', url: localizedPath }, response, localizedPath), true);
+      assert.equal(response.status, 410);
+      assert.equal(response.headers['X-Robots-Tag'], 'noindex');
+      assert.match(response.body, new RegExp('href="' + prefix + '/catalogo"'));
+    }
+  }
+});
