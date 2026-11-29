@@ -1,9 +1,12 @@
 import { escapeReviewText as escape, reviewCopy, reviewStar } from './product-reviews.js';
 
-const requestedLanguage = new URL(location.href).searchParams.get('lang');
+const params = new URL(location.href).searchParams;
+const requestedLanguage = params.get('lang');
 const language = Object.hasOwn(reviewCopy, requestedLanguage) ? requestedLanguage : 'es';
 const copy = reviewCopy[language];
-const [token, proof] = location.hash.slice(1).split('.');
+const [legacyToken, legacyProof] = location.hash.slice(1).split('.');
+const token = params.get('invite') || legacyToken;
+const proof = params.has('invite') ? location.hash.slice(1) : legacyProof;
 document.documentElement.lang = language;
 document.title = copy.rate + ' · CatManDog';
 document.querySelector('#review-title').textContent = copy.rate;

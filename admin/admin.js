@@ -1785,7 +1785,7 @@ $('admin-content').addEventListener('click', async event => {
         const result = await api(`/api/admin/orders/${encodeURIComponent(invite.dataset.reviewInvite)}/review-invitation`, 'POST');
         const url = new URL('/review.html', location.origin);
         url.searchParams.set('lang', result.locale);
-        url.hash = result.token;
+        url.searchParams.set('invite', result.token);
         input.value = url.href;
         input.parentElement.hidden = false;
       }
