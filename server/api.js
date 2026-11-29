@@ -40,6 +40,8 @@ import { sendTelegramVisitAlert, telegramReady } from './telegram.js';
 import { recordSiteVisit, deleteSiteVisitor } from './visit-analytics.js';
 import { listCampaignClicks } from './campaign-links.js';
 import { isStaging } from './environment.js';
+import { createReviewInvitation, reviewInvitation, submitProductReview, productReviews,
+  adminProductReviews, moderateProductReview } from './product-reviews.js';
 import { saveObservedCart, deleteObservedCart, listObservedCarts,
   observedCartEvents, validCartId } from './cart-activity.js';
 import { recurringChoice, activateRecurringIntent, createRecurringFromPurchase,
@@ -2042,6 +2044,21 @@ async function adminRoute(db, req, res, path) {
       throw error;
     } finally { client.release(); }
   }
+  const reviewInvite = path.match(/^\/api\/admin\/orders\/([^/]+)\/review-invitation$/);
+  if (reviewInvite && req.method === 'POST') {
+    if (!validUuid(reviewInvite[1])) bad('Некорректный заказ');
+    rateLimit(req, 'product-review-invitation', 35);
+    return json(res, 201, await createReviewInvitation(db, reviewInvite[1]));
+  }
+  if (path === '/api/admin/product-reviews' && req.method === 'GET')
+    return json(res, 200, { reviews: await adminProductReviews(db) });
+  const reviewModeration = path.match(/^\/api\/admin\/product-reviews\/([^/]+)$/);
+  if (reviewModeration && req.method === 'PATCH') {
+    if (!validUuid(reviewModeration[1])) bad('Некорректный отзыв');
+    const body = await readJson(req, 512);
+    await moderateProductReview(db, reviewModeration[1], body?.status);
+    return json(res, 200, { ok: true });
+  }
   if (path === '/api/admin/orders' && req.method === 'GET') {
     return json(res, 200, { orders: await loadAdminOrders(db) });
   }
@@ -2423,6 +2440,20 @@ export async function handleApi(db, req, res, pathname) {
       return json(res, 200, { ok: true, database: 'connected' });
     }
     if (!db) bad('База данных ещё не подключена', 503);
+    if (pathname === '/api/product-reviews' && req.method === 'GET') {
+      const variant = new URL(req.url, 'http://localhost').searchParams.get('variant');
+      if (!variant || variant.length > 200) bad('review_invalid_input');
+      return json(res, 200, await productReviews(db, variant));
+    }
+    if (pathname === '/api/product-reviews/invitation' && req.method === 'POST') {
+      rateLimit(req, 'product-review-read', 50);
+      const body = await readJson(req, 512);
+      return json(res, 200, { items: await reviewInvitation(db, body?.token) });
+    }
+    if (pathname === '/api/product-reviews' && req.method === 'POST') {
+      rateLimit(req, 'product-review-submit', 35);
+      return json(res, 200, await submitProductReview(db, await readJson(req, 12000)));
+    }
     if (pathname === '/api/telemetry/cart' && ['POST','DELETE'].includes(req.method)) {
       rateLimit(req, 'cart-activity', 120, 15);
       const body = await readJson(req, 24576);

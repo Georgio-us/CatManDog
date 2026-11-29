@@ -1,3 +1,5 @@
+import { renderProductReviews } from '../product-reviews.js';
+import { productReviews } from './product-reviews.js';
 import { readFile } from 'node:fs/promises';
 import { journalArticles, journalCopy, renderJournalArticle, renderJournalList } from '../journal-ui.js';
 import { journalLanguages, journalPath, journalRoute, legacyJournalRoute } from '../journal-routes.js';
@@ -283,7 +285,10 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
     const product = publicProduct(published, rows);
     const defaultId = defaultVariantId(product, rows);
     const selected = rows.find(row => row.variant_id === (selectedVariantId || defaultId));
-    if (merchantVariant(selected)) {
+    const reviews = selected ? await productReviews(db, selected.variant_id) : null;
+    if (reviews?.count) data.content += renderProductReviews(reviews, language);
+    const hasMerchantOffer = merchantVariant(selected);
+    if (hasMerchantOffer || reviews?.count) {
       const image = absoluteImage(productImage(product, selected));
       const gtin = retailGtin(product, selected.variant_id);
       const jsonLd = {
@@ -293,11 +298,21 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
         sku: selected.variant_id,
         ...(gtin ? { [`gtin${gtin.length}`]: gtin } : {}),
         ...(product.brand ? { brand: { '@type': 'Brand', name: product.brand } } : {}),
-        offers: { '@type': 'Offer', url: variantUrl(canonical, selected.variant_id),
+        ...(reviews?.count ? {
+          aggregateRating: { '@type': 'AggregateRating', ratingValue: reviews.average, ratingCount: reviews.count },
+          review: reviews.reviews.map(item => ({
+            '@type': 'Review', author: { '@type': 'Person', name: item.name },
+            reviewRating: { '@type': 'Rating', ratingValue: item.rating },
+            ...(item.comment ? { reviewBody: item.comment } : {})
+          }))
+        } : {}),
+        ...(hasMerchantOffer ? { offers: { '@type': 'Offer', url: variantUrl(canonical, selected.variant_id),
           priceCurrency: 'EUR', price: price(selected.sale_price_cents),
-          availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition' }
+          availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition' } } : {})
       };
       offerMarkup = `<script type="application/ld+json">${safeJson(jsonLd)}</script>`;
+    }
+    if (hasMerchantOffer) {
       const label = language === 'es' ? spanishVariantLabel(selected.label) : localizedText(selected.label, language);
       data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${price(selected.sale_price_cents)} € · ${copyByLanguage[language].available}</p>`);
     }

@@ -373,6 +373,23 @@ CREATE TABLE IF NOT EXISTS order_items (
 CREATE INDEX IF NOT EXISTS order_items_order_id_idx ON order_items(order_id);
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS configuration jsonb;
 
+CREATE TABLE IF NOT EXISTS product_review_invitations (
+  token_hash text PRIMARY KEY,
+  order_id uuid NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL DEFAULT (now() + interval '90 days')
+);
+CREATE INDEX IF NOT EXISTS product_review_invitations_order_idx ON product_review_invitations(order_id);
+
+CREATE TABLE IF NOT EXISTS product_reviews (
+  order_item_id uuid PRIMARY KEY REFERENCES order_items(id) ON DELETE CASCADE,
+  rating smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  author_name text NOT NULL CHECK (char_length(author_name) BETWEEN 1 AND 60),
+  comment text NOT NULL CHECK (char_length(comment) <= 1200),
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'published', 'hidden')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS order_items_review_variant_idx ON order_items(variant_id);
+
 CREATE TABLE IF NOT EXISTS gift_box_stock (
   id text PRIMARY KEY,
   capacity integer NOT NULL CHECK (capacity >= 0)

@@ -214,6 +214,9 @@ function orderCard(order) {
       · ${item.sourceMode === 'on_hand' ? 'из нашего склада' : 'оформлен под заказ'}
       · Позиция покупок и оплат ${item.stockPosition > 0 ? '+' : ''}${item.stockPosition} шт${item.orderStockDelta ? `, вклад этого заказа ${item.orderStockDelta} шт` : ''}</span></li>`).join('')}</ul>
     <p class="admin-muted">Доставка для покупателя: ${euros(order.delivery_cents)} · IVA доставки: ${order.deliveryTaxRateBps === null ? 'ставка не указана' : `${order.deliveryTaxRateBps / 100}%`}</p>
+    ${!order.is_test && order.payment_status === 'paid' && order.status === 'delivered'
+      ? `<div class="admin-controls"><button type="button" data-review-invite="${escape(order.id)}">Получить ссылку на отзыв</button>
+      <label hidden>Ссылка покупателю<input class="wide-input" data-review-link readonly aria-label="Ссылка покупателю"></label></div>` : ''}
     <form data-order-id="${escape(order.id)}"><label>Статус<select name="status">${(pickup ? ['received','packing','delivered','cancelled'] : ['received','packing','delivering','delivered','cancelled']).map(status =>
       `<option value="${status}" ${status === order.status ? 'selected' : ''}>${(pickup ? {received:'Получен',packing:'Готов к выдаче',delivered:'Выдан',cancelled:'Отменён'} : {received:'Получен',packing:'Собираем',delivering:'Везём',delivered:'Доставлен',cancelled:'Отменён'})[status]}</option>`).join('')}</select></label>
     <label>Заметка<input name="note" maxlength="300" class="wide-input" placeholder="Необязательно"></label><button>Сохранить статус</button></form></article>`;
@@ -232,7 +235,21 @@ function externalSaleCard(sale) {
     <p>Получено: ${euros(sale.grossCents)}${sale.extraReceivedCents ? ` · Сверх стоимости товаров: ${euros(sale.extraReceivedCents)}` : ''} · Закупка товаров: ${euros(sale.productCostCents)} · Подарки: ${euros(sale.giftCostCents)}${sale.giftCostCents ? ` (${escape(sale.giftDescription || 'подарок не указан')})` : ''} · Упаковка: ${euros(sale.packagingCostCents)} · Разница: <strong>${euros(sale.marginCents)}</strong></p>
     <p class="admin-muted">Документ: ${sale.documentationStatus === 'recorded' ? 'оформлен' : 'ожидает оформления'} · ${escape(sale.note || '')} Склад по этой продаже повторно не списывать.</p></article>`;
 }
-function renderOrders(orders, externalSales = []) {
+function reviewPanel(reviews) {
+  if (!reviews.length) return '';
+  const statusLabels = { pending: 'На проверке', published: 'Опубликован', hidden: 'Скрыт' };
+  return `<section class="admin-card"><h2>Отзывы о товарах</h2>
+    <ul class="admin-items">${reviews.map(review => `<li>
+      <p><strong>${escape(review.product)} · ${escape(review.label)}</strong> · ${escape(review.number)} · ${statusLabels[review.status]}</p>
+      <p>${escape(review.name)} · ${review.rating}/5</p>
+      ${review.comment ? `<p>${escape(review.comment)}</p>` : ''}
+      ${review.status !== 'published' ? `<button type="button" data-review-id="${escape(review.id)}" data-review-status="published">Опубликовать</button>` : ''}
+      ${review.status !== 'hidden' ? `<button type="button" data-review-id="${escape(review.id)}" data-review-status="hidden">Скрыть</button>` : ''}
+    </li>`).join('')}</ul>
+  </section>`;
+}
+
+function renderOrders(orders, externalSales, reviews) {
   const real = orders.filter(order => !order.is_test);
   const tests = orders.filter(order => order.is_test);
   const stripeReceived = real.filter(order => order.payment_status === 'paid')
@@ -247,6 +264,7 @@ function renderOrders(orders, externalSales = []) {
     <section class="admin-section-head"><div><h2>Продажи вне сайта</h2><p class="admin-muted">Фактическая продажа, способ оплаты и расход склада</p></div></section>
     ${externalSales.length ? externalSales.map(externalSaleCard).join('') : '<p class="admin-card">Продаж вне сайта пока нет</p>'}
     <section class="admin-section-head"><div><h2>Заказы сайта · Stripe</h2><p class="admin-muted">Оплаченные и ожидающие обработки заказы магазина</p></div></section>
+    ${reviewPanel(reviews)}
     ${real.length ? real.map(orderCard).join('') : '<p class="admin-card">Заказов покупателей пока нет</p>'}
     ${tests.length ? `<details class="admin-card admin-test-history" ${showTestOrders ? 'open' : ''}><summary>История тестовых заказов · ${tests.length}${disclosureIcon}</summary>
       <p class="admin-muted">Тестовые заказы не входят в выручку и потребность в закупке</p>${tests.map(orderCard).join('')}</details>` : ''}`;
@@ -1514,9 +1532,9 @@ async function load() {
       message(`Физически есть: ${variantRows.filter(item => (item.stock_quantity ?? 0) > 0).length} SKU · Купить для заказов: ${variantRows.filter(item => item.stock_position < 0).length} SKU`);
       return;
     }
-    const [result, external] = await Promise.all([
-      api('/api/admin/orders'), api('/api/admin/external-sales')]);
-    renderOrders(result.orders, external.sales);
+    const [result, external, reviewData] = await Promise.all([
+      api('/api/admin/orders'), api('/api/admin/external-sales'), api('/api/admin/product-reviews')]);
+    renderOrders(result.orders, external.sales, reviewData.reviews);
     message(`Заказов сайта: ${result.orders.filter(order => !order.is_test).length} · Продаж вне сайта: ${external.sales.length}`);
   } catch (error) { message(error.message); }
 }
@@ -1758,6 +1776,38 @@ $('admin-content').addEventListener('change', async event => {
   }
 });
 $('admin-content').addEventListener('click', async event => {
+  const invite = event.target.closest('[data-review-invite]');
+  if (invite) {
+    const input = invite.parentElement.querySelector('[data-review-link]');
+    invite.disabled = true;
+    try {
+      if (!input.value) {
+        const result = await api(`/api/admin/orders/${encodeURIComponent(invite.dataset.reviewInvite)}/review-invitation`, 'POST');
+        const url = new URL('/review.html', location.origin);
+        url.searchParams.set('lang', result.locale);
+        url.hash = result.token;
+        input.value = url.href;
+        input.parentElement.hidden = false;
+      }
+      input.select();
+      await navigator.clipboard.writeText(input.value);
+      message('Ссылка на отзыв скопирована');
+    } catch (error) { message(input.value ? 'Скопируйте выделенную ссылку' : error.message); }
+    finally { invite.disabled = false; }
+    return;
+  }
+  const moderate = event.target.closest('[data-review-id]');
+  if (moderate) {
+    moderate.disabled = true;
+    try {
+      await api(`/api/admin/product-reviews/${encodeURIComponent(moderate.dataset.reviewId)}`, 'PATCH',
+        { status: moderate.dataset.reviewStatus });
+      await load();
+    } catch (error) { message(error.message); }
+    finally { moderate.disabled = false; }
+    return;
+  }
+
   const manualOpen = event.target.closest('[data-manual-open]');
   if (manualOpen) {
     manualMode = manualOpen.dataset.manualOpen;
