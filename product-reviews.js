@@ -1,7 +1,10 @@
 export const reviewCopy = {
   es: {
     title: 'Opiniones sobre el producto', verified: 'Compra verificada', rate: 'Valora tu compra',
-    rating: 'Puntuación', choose: 'Elige una puntuación', name: 'Nombre público o alias',
+    confirm: 'Confirma tu correo', sendLink: 'Enviar enlace', retryLink: 'Enviar otro enlace',
+    emailIntro: 'Te enviaremos un enlace al correo que usaste para el pedido.',
+    emailSent: 'Abre el enlace que enviamos al correo de tu pedido.',
+    rating: 'Puntuación', name: 'Nombre público o alias',
     comment: 'Comentario (opcional)', submit: 'Enviar opinión',
     sent: 'Gracias. Publicaremos la opinión después de revisarla.',
     existing: 'Ya has enviado una opinión sobre este producto',
@@ -12,7 +15,10 @@ export const reviewCopy = {
   },
   ru: {
     title: 'Отзывы о товаре', verified: 'Подтверждённая покупка', rate: 'Оцените свою покупку',
-    rating: 'Оценка', choose: 'Выберите оценку', name: 'Имя или псевдоним для публикации',
+    confirm: 'Подтвердите почту', sendLink: 'Отправить ссылку', retryLink: 'Отправить новую ссылку',
+    emailIntro: 'Мы отправим ссылку на почту, которую вы указали при заказе.',
+    emailSent: 'Откройте ссылку из письма, которое мы отправили на почту заказа.',
+    rating: 'Оценка', name: 'Имя или псевдоним для публикации',
     comment: 'Комментарий (необязательно)', submit: 'Отправить отзыв',
     sent: 'Спасибо. Отзыв появится после проверки.',
     existing: 'Вы уже отправили отзыв об этом товаре',
@@ -23,7 +29,10 @@ export const reviewCopy = {
   },
   uk: {
     title: 'Відгуки про товар', verified: 'Підтверджена покупка', rate: 'Оцініть свою покупку',
-    rating: 'Оцінка', choose: 'Виберіть оцінку', name: 'Ім’я або псевдонім для публікації',
+    confirm: 'Підтвердьте пошту', sendLink: 'Надіслати посилання', retryLink: 'Надіслати нове посилання',
+    emailIntro: 'Ми надішлемо посилання на пошту, яку ви вказали під час замовлення.',
+    emailSent: 'Відкрийте посилання з листа, який ми надіслали на пошту замовлення.',
+    rating: 'Оцінка', name: 'Ім’я або псевдонім для публікації',
     comment: 'Коментар (необов’язково)', submit: 'Надіслати відгук',
     sent: 'Дякуємо. Відгук з’явиться після перевірки.',
     existing: 'Ви вже надіслали відгук про цей товар',
@@ -33,6 +42,8 @@ export const reviewCopy = {
     hint: 'Вибране ім’я, оцінка та коментар можуть з’явитися на сторінці товару.'
   }
 };
+
+export const reviewStar = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.45 1.08 6.27L12 17.16l-5.63 2.96 1.08-6.27L2.9 9.4l6.3-.9L12 2.8Z" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 
 export const escapeReviewText = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -44,7 +55,7 @@ export function renderProductReviews(result, language) {
     { maximumFractionDigits: 1 }).format(result.average);
   return `<section class="product-reviews" aria-label="${copy.title}">
     <h2>${copy.title}</h2>
-    <p class="product-review-score">${average}/5 · ${result.count}</p>
+    <p class="product-review-score">${reviewStar}${average}/5 <span>· ${result.count}</span></p>
     <ul>${result.reviews.map(review => `<li>
       <p><strong>${escapeReviewText(review.name)}</strong> · ${review.rating}/5</p>
       <p class="product-review-verified">${copy.verified}</p>

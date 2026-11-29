@@ -22,6 +22,19 @@ async function sendEmail(to, subject, message, fetcher = fetch, html = null) {
   if (!response.ok) throw new Error(`Почтовый сервис не принял письмо (${response.status || 'ошибка'})`);
 }
 
+export async function sendProductReviewAccess(order, token, proof) {
+  const language = ['es', 'ru', 'uk'].includes(order.locale) ? order.locale : 'es';
+  const copy = {
+    es: ['Valora tu compra en CatManDog', 'Abre este enlace para valorar los productos de tu pedido. El enlace caduca en 24 horas.'],
+    ru: ['Оцените покупку в CatManDog', 'Откройте ссылку, чтобы оценить товары из вашего заказа. Она действует 24 часа.'],
+    uk: ['Оцініть покупку в CatManDog', 'Відкрийте посилання, щоб оцінити товари зі свого замовлення. Воно діє 24 години.']
+  }[language];
+  const url = new URL('/review.html', process.env.PUBLIC_BASE_URL);
+  url.searchParams.set('lang', language);
+  url.hash = token + '.' + proof;
+  await sendEmail(order.email, copy[0], copy[1] + '\n\n' + url.href);
+}
+
 export async function sendOrderConfirmation(order, items, fetcher = fetch) {
   const language = ['ru', 'es', 'uk'].includes(order.locale) ? order.locale : 'ru';
   const euros = cents => `${(Number(cents) / 100).toFixed(2).replace('.', ',')} €`;

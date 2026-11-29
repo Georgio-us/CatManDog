@@ -40,7 +40,7 @@ import { sendTelegramVisitAlert, telegramReady } from './telegram.js';
 import { recordSiteVisit, deleteSiteVisitor } from './visit-analytics.js';
 import { listCampaignClicks } from './campaign-links.js';
 import { isStaging } from './environment.js';
-import { createReviewInvitation, reviewInvitation, submitProductReview, productReviews,
+import { createReviewInvitation, requestReviewProof, reviewInvitation, submitProductReview, productReviews,
   adminProductReviews, moderateProductReview } from './product-reviews.js';
 import { saveObservedCart, deleteObservedCart, listObservedCarts,
   observedCartEvents, validCartId } from './cart-activity.js';
@@ -2445,10 +2445,16 @@ export async function handleApi(db, req, res, pathname) {
       if (!variant || variant.length > 200) bad('review_invalid_input');
       return json(res, 200, await productReviews(db, variant));
     }
+    if (pathname === '/api/product-reviews/confirm' && req.method === 'POST') {
+      rateLimit(req, 'product-review-email', 20);
+      const body = await readJson(req, 512);
+      await requestReviewProof(db, body?.token);
+      return json(res, 200, { sent: true });
+    }
     if (pathname === '/api/product-reviews/invitation' && req.method === 'POST') {
       rateLimit(req, 'product-review-read', 50);
       const body = await readJson(req, 512);
-      return json(res, 200, { items: await reviewInvitation(db, body?.token) });
+      return json(res, 200, { items: await reviewInvitation(db, body?.token, body?.proof) });
     }
     if (pathname === '/api/product-reviews' && req.method === 'POST') {
       rateLimit(req, 'product-review-submit', 35);

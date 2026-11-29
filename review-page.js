@@ -1,77 +1,112 @@
-import { escapeReviewText as escape, reviewCopy } from './product-reviews.js';
+import { escapeReviewText as escape, reviewCopy, reviewStar } from './product-reviews.js';
 
-const language = new URL(location.href).searchParams.get('lang');
-const copy = Object.hasOwn(reviewCopy, language) ? reviewCopy[language] : reviewCopy.es;
-const token = location.hash.slice(1);
-document.documentElement.lang = Object.hasOwn(reviewCopy, language) ? language : 'es';
+const requestedLanguage = new URL(location.href).searchParams.get('lang');
+const language = Object.hasOwn(reviewCopy, requestedLanguage) ? requestedLanguage : 'es';
+const copy = reviewCopy[language];
+const [token, proof] = location.hash.slice(1).split('.');
+document.documentElement.lang = language;
 document.title = copy.rate + ' · CatManDog';
 document.querySelector('#review-title').textContent = copy.rate;
 const home = document.querySelector('#review-home');
-home.textContent = copy.home;
-if (language === 'ru' || language === 'uk') home.href = '/' + language + '/';
+home.setAttribute('aria-label', copy.home);
+if (language !== 'es') home.href = '/' + language + '/';
 const status = document.querySelector('#review-status');
 const hint = document.querySelector('#review-hint');
 const items = document.querySelector('#review-items');
+const validKey = value => /^[a-f0-9]{64}$/.test(value || '');
 
-async function request(path, body) {
+async function request(path, body = {}) {
   const response = await fetch(path, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, ...body })
+    body: JSON.stringify({ token, proof, ...body })
   });
-  if (!response.ok) throw new Error(response.status === 404 ? copy.invalid : copy.error);
+  if (!response.ok) {
+    const error = new Error(response.status === 404 ? copy.invalid : copy.error);
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
 }
 
 function itemMarkup(item) {
-  const title = escape(item.name) + (item.label ? ' · ' + escape(item.label) : '');
-  return `<section class="product-review-form"><h2>${title}</h2>
-    ${item.submitted ? `<p>${copy.existing}</p>` :
+  return `<section class="product-review-form">
+    <header class="review-product-card">
+      ${item.image ? `<div class="review-product-photo"><img src="${escape(item.image)}" alt="" width="104" height="104"></div>` : ''}
+      <div><h2>${escape(item.name)}</h2>${item.label ? `<p>${escape(item.label)}</p>` : ''}
+        <span class="product-review-verified">${copy.verified}</span></div>
+    </header>
+    ${item.submitted ? `<p class="review-confirmation">${copy.existing}</p>` :
       `<form data-review-variant="${escape(item.variantId)}">
-        <label>${copy.rating}
-          <select name="rating" required>
-            <option value="">${copy.choose}</option>
-            ${[5, 4, 3, 2, 1].map(rating => `<option value="${rating}">${rating}/5</option>`).join('')}
-          </select>
-        </label>
-        <label>${copy.name}<input name="name" required maxlength="60" autocomplete="off"></label>
-        <label>${copy.comment}<textarea name="comment" maxlength="1200" rows="4"></textarea></label>
-        <button class="button" type="submit">${copy.submit}</button>
+        <fieldset class="review-rating">
+          <legend>${copy.rating}</legend>
+          <div class="review-stars">${[1, 2, 3, 4, 5].map(rating => `<label class="review-star">
+            <input type="radio" name="rating" value="${rating}" required aria-label="${rating}/5">${reviewStar}</label>`).join('')}</div>
+        </fieldset>
+        <label class="review-field">${copy.name}<input name="name" required maxlength="60" autocomplete="off"></label>
+        <label class="review-field">${copy.comment}<textarea name="comment" maxlength="1200" rows="3"></textarea></label>
+        <button class="review-cta" type="submit">${copy.submit}</button>
         <p role="status"></p>
       </form>`}
   </section>`;
+}
+
+function showEmailStep(message = '') {
+  items.innerHTML = `<section class="review-email-card">
+    <h2>${copy.confirm}</h2>
+    <p>${copy.emailIntro}</p>
+    <button class="review-cta" type="button" id="review-email-button">${message ? copy.retryLink : copy.sendLink}</button>
+    <p role="status" class="review-email-status">${message}</p>
+  </section>`;
+  const button = document.querySelector('#review-email-button');
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    const feedback = items.querySelector('[role="status"]');
+    try {
+      await request('/api/product-reviews/confirm');
+      feedback.textContent = copy.emailSent;
+      button.textContent = copy.retryLink;
+    } catch (error) {
+      feedback.textContent = error.status === 429 ? copy.emailSent : error.message;
+    } finally { button.disabled = false; }
+  });
 }
 
 items.addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.target;
   const button = form.querySelector('button[type="submit"]');
-  const message = form.querySelector('[role="status"]');
+  const feedback = form.querySelector('[role="status"]');
   const data = new FormData(form);
   button.disabled = true;
-  message.textContent = '';
+  feedback.textContent = '';
   try {
     const result = await request('/api/product-reviews', {
       variantId: form.dataset.reviewVariant,
       rating: Number(data.get('rating')), name: data.get('name'), comment: data.get('comment')
     });
     const thanks = document.createElement('p');
+    thanks.className = 'review-confirmation';
     thanks.setAttribute('role', 'status');
     thanks.textContent = result.alreadySubmitted ? copy.existing : copy.sent;
     form.replaceWith(thanks);
   } catch (error) {
-    message.textContent = error.message;
+    feedback.textContent = error.message;
     button.disabled = false;
   }
 });
 
-if (!/^[a-f0-9]{64}$/.test(token)) status.textContent = copy.invalid;
+if (!validKey(token)) status.textContent = copy.invalid;
+else if (!validKey(proof)) showEmailStep();
 else {
   status.textContent = copy.loading;
   try {
-    const result = await request('/api/product-reviews/invitation', {});
+    const result = await request('/api/product-reviews/invitation');
     status.textContent = '';
     hint.textContent = copy.hint;
     hint.hidden = false;
     items.innerHTML = result.items.map(itemMarkup).join('');
-  } catch (error) { status.textContent = error.message; }
+  } catch (error) {
+    status.textContent = '';
+    showEmailStep(escape(error.message));
+  }
 }
