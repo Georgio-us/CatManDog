@@ -1,4 +1,4 @@
-import { escapeReviewText as escape, reviewCopy, reviewStar } from './product-reviews.js';
+import { escapeReviewText as escape, reviewCopy, reviewStar } from './product-reviews.js?v=review-stars-20261129';
 
 const params = new URL(location.href).searchParams;
 const requestedLanguage = params.get('lang');
