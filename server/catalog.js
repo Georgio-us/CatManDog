@@ -1387,6 +1387,19 @@ export async function importCatalog(db, items = products) {
           WHERE product_id=$1 AND description=$4`, params);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [ciaoStewCopyMigration]);
       }
+      const granulaStartCopyMigration = 'leonardo_granula_start_copy_2026_11_29';
+      const granulaStartCopyDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [granulaStartCopyMigration]);
+      if (!granulaStartCopyDone.rowCount) {
+        const id = 'leonardo-granula-start';
+        const copy = catalogEditorialLeonardo[id];
+        const params = [id, copy.description, JSON.stringify(copy.details), copy.previousDescription];
+        await client.query(`UPDATE catalog_products SET description=$2,details=$3::jsonb
+          WHERE id=$1 AND description=$4`, params);
+        await client.query(`UPDATE catalog_variants SET description=$2,details=$3::jsonb,updated_at=now()
+          WHERE product_id=$1 AND description=$4`, params);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [granulaStartCopyMigration]);
+      }
       const yaguDetailsMigration = 'yagu_verified_variant_details_2026_11_28';
       const yaguDetailsDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [yaguDetailsMigration]);
       if (!yaguDetailsDone.rowCount) {

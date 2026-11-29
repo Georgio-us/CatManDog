@@ -1,5 +1,15 @@
 // Recipe-specific copy checked against the manufacturer's product pages.
 export const catalogEditorialLeonardo = {
+  'leonardo-granula-start': {
+    source: 'https://es.leonardo-catfood.com/leonardo-kitten-granula-start',
+    previousDescription: 'Сухой корм для кошек Leonardo Kitten Granula-Start',
+    description: 'LEONARDO Kitten Granula-Start - мелкие гранулы для первого прикорма котят. При переходе от молока к твёрдой пище их можно размочить в воде или заменителе кошачьего молока, а по мере привыкания предложить сухими. В рецептуре 30 % свежего мяса птицы.',
+    details: ['Мелкие гранулы для периода отъёма', 'В начале прикорма можно размочить до мягкой консистенции', '30 % свежего мяса птицы'],
+    esDescription: 'LEONARDO Kitten Granula-Start son croquetas finas para los primeros pasos del destete. Se pueden mezclar con agua o leche maternizada para gatitos hasta formar una papilla y, a medida que se acostumbran, ofrecer secas. La receta contiene un 30 % de carne fresca de ave.',
+    esDetails: ['Croquetas finas para el destete', 'Se pueden remojar al iniciar la alimentación sólida', '30 % de carne fresca de ave'],
+    ukDescription: 'LEONARDO Kitten Granula-Start - дрібні гранули для першого прикорму кошенят. Під час переходу від молока до твердої їжі їх можна розмочити у воді або заміннику котячого молока, а коли кошенята звикнуть - запропонувати сухими. У рецептурі 30 % свіжого м’яса птиці.',
+    ukDetails: ['Дрібні гранули для періоду відлучення', 'На початку прикорму можна розмочити до м’якої консистенції', '30 % свіжого м’яса птиці']
+  },
   'leonardo-light': {
     source: 'https://www.leonardo-catfood.com/leonardo-adult-light-sterilised-0.3-kg',
     previousDescription: 'Сухой корм для кошек Leonardo Adult Light & Sterilised',
