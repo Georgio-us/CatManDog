@@ -843,24 +843,24 @@ export const catalogEditorialRemaining = {
     ]
   },
   "yagu-2170005": {
-    "source": "https://heyzine.com/flip-book/2fca30a7bd.html#page/166",
+    "source": "https://www.sanicat.com/es/producto/aglomerante-active-gold-aceite-de-argan/",
     "previousDescription": "Бентонитовый комкующийся наполнитель линейки Ultra Gold Компактная упаковка для повседневного ухода за кошачьим лотком",
-    "description": "Sanicat Gold - комкующийся бентонитовый наполнитель для кошачьего лотка. Собравшиеся комки удобно удалять совком, оставляя сухую часть наполнителя в лотке.",
+    "description": "Sanicat Active Gold - комкующийся наполнитель из натурального бентонита с ароматом аргана. Влажные комки можно убрать совком, оставив сухую часть наполнителя в лотке.",
     "details": [
       "Бентонитовый наполнитель",
-      "Комкуется для уборки совком",
+      "Аромат аргана",
       "Упаковка 6 л"
     ],
-    "esDescription": "Sanicat Gold es una arena aglomerante de bentonita para gatos. Los grumos se retiran con la pala y el resto de la arena seca se conserva en el arenero.",
+    "esDescription": "Sanicat Active Gold es una arena aglomerante de bentonita natural con aroma a argán. Los grumos húmedos se retiran con una pala y la arena seca se queda en el arenero.",
     "esDetails": [
       "Arena de bentonita",
-      "Forma grumos que se retiran con pala",
+      "Aroma a argán",
       "Envase de 6 L"
     ],
-    "ukDescription": "Sanicat Gold - грудкувальний бентонітовий наповнювач для котячого лотка. Утворені грудки зручно прибирати совком, залишаючи сухий наповнювач у лотку.",
+    "ukDescription": "Sanicat Active Gold - грудкувальний наповнювач із натурального бентоніту з ароматом аргану. Вологі грудки можна прибрати совком, залишивши суху частину наповнювача в лотку.",
     "ukDetails": [
       "Бентонітовий наповнювач",
-      "Грудки можна прибрати совком",
+      "Аромат аргану",
       "Паковання 6 л"
     ]
   },
@@ -953,6 +953,28 @@ export const catalogEditorialRemaining = {
       "Одна плюшева сова",
       "Колір в асортименті",
       "6 × 10 × 13 см"
+    ]
+  },
+  "tc-636d6973f1": {
+    "source": "https://mdveterinaria.com/images/vetoquinol_2017.pdf#page=23",
+    "previousDescription": "Vetoquinol Bezopet - 120 г",
+    "description": "Vetoquinol Bezopet - паста для кошек, которые заглатывают шерсть при вылизывании. Это дополнительный корм: мягкую пасту из тюбика удобно отмерять по инструкции на упаковке.",
+    "details": [
+      "Дополнительный корм для кошек",
+      "Мягкая паста для ухода при заглатывании шерсти",
+      "Один тюбик 120 г"
+    ],
+    "esDescription": "Vetoquinol Bezopet es una pasta para gatos que tragan pelo al acicalarse. Es un alimento complementario en tubo, que se puede medir siguiendo las indicaciones del envase.",
+    "esDetails": [
+      "Alimento complementario para gatos",
+      "Pasta blanda para el cuidado frente a la ingestión de pelo",
+      "Un tubo de 120 g"
+    ],
+    "ukDescription": "Vetoquinol Bezopet - паста для котів, які ковтають шерсть під час вилизування. Це додатковий корм у тюбику, з якого пасту зручно відміряти за інструкцією на пакованні.",
+    "ukDetails": [
+      "Додатковий корм для котів",
+      "М’яка паста для догляду при заковтуванні шерсті",
+      "Один тюбик 120 г"
     ]
   }
 };

@@ -41,6 +41,7 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
   const failures = [];
   const needsReview = [];
   const evidence = [];
+  const sharedImageApproved = /^\d{4}-\d{2}-\d{2}$/u.test(review?.sharedManufacturerImageApprovedAt || '');
   if (knownIssue) failures.push(`Подтверждённое расхождение: ${knownIssue}`);
   if (catalogUnavailable) needsReview.push(catalogUnavailable);
   if (sitemapUnavailable) needsReview.push(sitemapUnavailable);
@@ -100,11 +101,14 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
     if (!catalogUnavailable && JSON.stringify(currentVariants) !== JSON.stringify([...(review.variantIds || [])].sort())) {
       needsReview.push('Состав вариантов изменился после проверки');
     }
-    if (!review.imageIdentityVerified || !/^https:\/\//u.test(review.imageEvidenceUrl || '')) {
+    if ((!review.imageIdentityVerified && !sharedImageApproved) || !/^https:\/\//u.test(review.imageEvidenceUrl || '')) {
       needsReview.push('Нет записи визуальной сверки фото с точным товаром и ссылкой на образец');
     } else if (!catalogUnavailable && variants.some(variant =>
       review.imagePaths?.[variant.variant_id] !== variantImagePath(variant))) {
       needsReview.push('Основное фото изменилось после визуальной сверки');
+    }
+    if (sharedImageApproved) {
+      evidence.push(`Общее фото производителя согласовано владельцем ${review.sharedManufacturerImageApprovedAt}`);
     }
     if (review.note) evidence.push(review.note);
     if (review.sourceUrl) evidence.push(review.sourceUrl);
@@ -117,7 +121,9 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
   if (!product.indexable) evidence.push('Страница пока закрыта от индексации');
   const status = failures.length ? 'ошибка' : needsReview.length ? 'проверить' : 'прошло';
   if (status === 'прошло') {
-    evidence.push('Проверены точный SKU, цена, покупка, текст RU/ES/UK и идентичность фото');
+    evidence.push(sharedImageApproved
+      ? 'Проверены точный SKU, цена, покупка, текст RU/ES/UK и опубликованные фото по согласованному исключению'
+      : 'Проверены точный SKU, цена, покупка, текст RU/ES/UK и идентичность фото');
     if (product.indexable) evidence.push('Живая страница: canonical, sitemap, метаданные и загрузка фото в порядке');
   }
   return { id: product.id, path: product.path, indexable: product.indexable, status,

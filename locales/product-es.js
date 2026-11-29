@@ -107,7 +107,7 @@ const copy = {
   'yagu-7500815': ['Duvo+ - hierba para gatos', 'Kit para cultivar hierba para gatos en una bandeja poco profunda. Una pequeña zona verde para tu gato en casa.'],
   'yagu-2170001': ['Sanicat Classic - arena absorbente', 'Arena mineral absorbente a base de sepiolita. Una opción sencilla para la higiene diaria del arenero.'],
   'yagu-2170004': ['Sanicat Clumping - arena aglomerante', 'Arena de bentonita que forma grumos al humedecerse. Facilita la limpieza con pala y la renovación regular del arenero.'],
-  'yagu-2170005': ['Sanicat Ultra Gold - arena aglomerante', 'Arena aglomerante de bentonita de la línea Ultra Gold. Un formato compacto para el cuidado diario del arenero.'],
+  'yagu-2170005': ['Sanicat Active Gold - arena aglomerante', 'Arena aglomerante de bentonita de la línea Active Gold. Un formato compacto para el cuidado diario del arenero.'],
   'yagu-2170014': ['Sanicat Natura Activa - arena vegetal', 'Arena vegetal aglomerante elaborada con derivados reciclados del maíz. Según el catálogo, se presenta en envase de papel y no lleva perfumes añadidos.'],
   'yagu-9235142': ['Moderna Maryloo - arenero abierto', 'Arenero abierto Maryloo con borde blanco extraíble y base de color gris cálido. Facilita el acceso y la limpieza diaria.'],
   'yagu-9235121': ['Moderna Smart Cat - arenero cerrado', 'Arenero cerrado con tapa blanca, base gris cálido y puerta transparente. Un diseño discreto para el hogar.'],

@@ -1458,6 +1458,34 @@ export async function importCatalog(db, items = products) {
             'Фильтр - количество в упаковке уточнить']);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [ebiFilterPackMigration]);
       }
+      const packCopyMigration = 'sanicat_gold_bezopet_copy_2026_11_29';
+      const packCopyDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [packCopyMigration]);
+      if (!packCopyDone.rowCount) {
+        const id = 'yagu-2170005';
+        const gold = catalogEditorialRemaining[id];
+        const name = ['Sanicat Ultra Gold - комкующийся наполнитель',
+          'Sanicat Active Gold - комкующийся наполнитель'];
+        const oldDescription = 'Sanicat Gold - комкующийся бентонитовый наполнитель для кошачьего лотка. Собравшиеся комки удобно удалять совком, оставляя сухую часть наполнителя в лотке.';
+        const params = [id, gold.description, JSON.stringify(gold.details), oldDescription];
+        await client.query(`UPDATE catalog_products SET description=$2,details=$3::jsonb
+          WHERE id=$1 AND description=$4`, params);
+        await client.query(`UPDATE catalog_variants SET description=$2,details=$3::jsonb,updated_at=now()
+          WHERE product_id=$1 AND description=$4`, params);
+        await client.query(`UPDATE catalog_products SET name=$3,
+          source=source||jsonb_build_object('name',$3::text)
+          WHERE id=$1 AND name=$2`, [id, ...name]);
+        await client.query(`UPDATE catalog_variants SET source=source||jsonb_build_object('name',$3::text),
+          updated_at=now() WHERE product_id=$1 AND source->>'name'=$2`, [id, ...name]);
+        const bezopetId = 'tc-636d6973f1';
+        const bezopet = catalogEditorialRemaining[bezopetId];
+        const paste = [bezopetId, bezopet.description, JSON.stringify(bezopet.details), bezopet.previousDescription];
+        await client.query(`UPDATE catalog_products SET description=$2,details=$3::jsonb
+          WHERE id=$1 AND description=$4`, paste);
+        await client.query(`UPDATE catalog_variants SET description=$2,details=$3::jsonb,updated_at=now()
+          WHERE product_id=$1 AND description=$4`, paste);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [packCopyMigration]);
+      }
       const yaguDetailsMigration = 'yagu_verified_variant_details_2026_11_28';
       const yaguDetailsDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [yaguDetailsMigration]);
       if (!yaguDetailsDone.rowCount) {

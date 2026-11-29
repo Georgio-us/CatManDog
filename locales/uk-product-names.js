@@ -69,7 +69,7 @@ export const ukProductNames = {
   "Duvo+ - трава для кошек": "Duvo+ - трава для котів",
   "Sanicat Classic - впитывающий наполнитель": "Sanicat Classic - поглинальний наповнювач",
   "Sanicat Clumping - комкующийся наполнитель": "Sanicat Clumping - грудкувальний наповнювач",
-  "Sanicat Ultra Gold - комкующийся наполнитель": "Sanicat Ultra Gold - грудкувальний наповнювач",
+  "Sanicat Active Gold - комкующийся наполнитель": "Sanicat Active Gold - грудкувальний наповнювач",
   "Sanicat Natura Activa - растительный наполнитель": "Sanicat Natura Activa - рослинний наповнювач",
   "Moderna Maryloo - открытый лоток": "Moderna Maryloo - відкритий лоток",
   "Moderna Smart Cat - закрытый лоток": "Moderna Smart Cat - закритий лоток",

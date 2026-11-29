@@ -241,7 +241,7 @@ test('database-only ACANA Pacifica has a stable product URL without premature in
 
 test('the verified product release has unique Spanish source content and crawlable category links', async () => {
   const released = seoProducts.filter(product => product.indexable);
-  assert.equal(released.length, 343);
+  assert.equal(released.length, 346);
   const descriptions = new Set();
   const titles = new Set();
   for (const product of released) {
@@ -275,7 +275,7 @@ test('released editorial products serve the same verified Spanish copy as the st
     ...catalogEditorialLeonardoCorrections };
   const releasedEditorial = Object.entries(editorial)
     .filter(([id]) => seoProducts.some(product => product.id === id && product.indexable));
-  assert.equal(releasedEditorial.length, 164);
+  assert.equal(releasedEditorial.length, 165);
   for (const [id, copy] of releasedEditorial) {
     const path = productHref(id);
     const html = await seoDocument(path);

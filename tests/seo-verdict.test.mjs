@@ -56,6 +56,17 @@ test('SEO photo audit checks the selected variant image rather than the shared p
   assert.match(stale.reasons.join(' '), /фото изменилось/);
 });
 
+test('approved shared manufacturer image requires the same audited asset and verified variant', () => {
+  const approved = { ...review, imageIdentityVerified: false,
+    sharedManufacturerImageApprovedAt: '2026-11-29' };
+  assert.equal(seoVerdict({ ...input, review: approved }).status, 'прошло');
+  assert.match(seoVerdict({ ...input, review: approved }).evidence.join(' '), /согласовано владельцем/);
+  assert.equal(seoVerdict({ ...input, review: approved, variants: [{ ...variant, image_path: '/other.webp' }] }).status,
+    'проверить');
+  assert.equal(seoVerdict({ ...input, review: approved, variants: [{ ...variant, price_accepted: false }] }).status,
+    'ошибка');
+});
+
 test('Churu editorial evidence is tied to the current copy', () => {
   const records = JSON.parse(readFileSync(new URL('../seo-review-records.json', import.meta.url), 'utf8'));
   const id = 'cmd-source-694e05cdc1b2582c';

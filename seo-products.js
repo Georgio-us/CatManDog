@@ -7,6 +7,7 @@ import { seoWave2Copy } from './seo-wave2-copy.js';
 // Keep this list explicit: a newly imported product must not become indexable by accident.
 const releasedByCategory = {
   '/catalogo': [
+    'tc-636d6973f1', 'yagu-2170005',
     'dog-nutriplus-wet-lamb', 'dog-yagu-donut-turquoise', 'dog-yagu-harness-blue',
     'dog-mp-sensibowl-slomo', 'dog-duvo-huggi-rabbit', 'yagu-7500815',
     'yagu-7845778', 'yagu-7517046', 'yagu-7514634',
@@ -64,6 +65,7 @@ const releasedByCategory = {
     'cats-atelier-co-w-f60', 'cats-atelier-co-w-f75'
   ],
   '/catalogo/gatos/pienso-seco': [
+    'leonardo-granula-start',
     'rc-sterilised-senior', 'rc-maine-coon', 'rc-british',
     'rc-sterilised', 'leonardo-poultry', 'acana-grasslands', 'orijen-original',
     'rc-kitten', 'leonardo-salmon', 'rc-digestive', 'ownat-classic-kitten',

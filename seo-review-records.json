@@ -1336,14 +1336,18 @@
   "yagu-2170005": {
     "productId": "yagu-2170005",
     "reviewedAt": "2026-11-29",
-    "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/166",
-    "saleUnit": "6 л",
+    "sourceUrl": "https://www.sanicat.com/es/producto/aglomerante-active-gold-aceite-de-argan/",
+    "saleUnit": "Одна упаковка 6 л, Yagu 2170005",
     "variantIds": [
       "yagu-2170005-catalog-pack"
     ],
-    "imageIdentityVerified": false,
-    "note": "Описание сверено. Визуальный допуск требует отдельного первичного образца для этой единицы.",
-    "editorialSha256": "e7868a2b8872eb55c8fdd1202f3950ba458b950ed15f28467936eb20820d080a"
+    "editorialSha256": "979a0df253c154afec8d23341f783e918bc6effeacb26ff330b268316ff2311a",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/yagu/references/2170005.png",
+    "imagePaths": {
+      "yagu-2170005-catalog-pack": "https://img.catmandog.es/assets/yagu/editorial/2170005-v1.webp"
+    },
+    "note": "Yagu, стр. 166, связывает артикул 2170005 с 6 л и изображением Active Gold. Нынешнее название, состав и формат сверены с испанской страницей Sanicat."
   },
   "yagu-7815320": {
     "productId": "yagu-7815320",
@@ -1407,5 +1411,40 @@
     },
     "note": "Продаваемая единица сверена с первичным источником, текущий кадр сопоставлен с точной упаковкой.",
     "editorialSha256": "0b91a13c59942e6539acdb5255900d264a916cacaabffaa56b189242948b8d78"
+  },
+  "leonardo-granula-start": {
+    "productId": "leonardo-granula-start",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://es.leonardo-catfood.com/leonardo-kitten-granula-start",
+    "saleUnit": "1 кг (4002633755049), 5 кг (4002633755056), по одному мешку",
+    "variantIds": [
+      "leonardo-granula-start-1000g",
+      "leonardo-granula-start-5000g"
+    ],
+    "editorialSha256": "8a873469c45b7ac61fa15ed3141cbd713a6203f2732e04ebb96ef05d7c01950c",
+    "imageIdentityVerified": false,
+    "sharedManufacturerImageApprovedAt": "2026-11-29",
+    "imageEvidenceUrl": "https://www.leonardo-catfood.de/leonardo-kitten-granula-start-1-kg",
+    "imagePaths": {
+      "leonardo-granula-start-1000g": "https://img.catmandog.es/assets/food/editorial/leonardo-granula-start-v1.webp",
+      "leonardo-granula-start-5000g": "https://img.catmandog.es/assets/food/editorial/leonardo-variants-2026-11-28/leonardo-granula-start-5000g-studio-20261128.webp"
+    },
+    "note": "Подтверждены оба кода производителя и отдельная цена на checkout для каждого SKU. Производитель использует один образец для нескольких фасовок; допуск согласован только для этой карточки."
+  },
+  "tc-636d6973f1": {
+    "productId": "tc-636d6973f1",
+    "reviewedAt": "2026-11-29",
+    "sourceUrl": "https://mdveterinaria.com/images/vetoquinol_2017.pdf#page=23",
+    "saleUnit": "Один тюбик 120 г, EAN 3605874367432",
+    "variantIds": [
+      "tc-636d6973f1-reference-pack"
+    ],
+    "editorialSha256": "7bdaac450f5a2034f7ce1f6af537f6f0d8ed46a1e9c96fd1c3855c2a6e55c08e",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/treats-care/references/tc-636d6973f1.jpg",
+    "imagePaths": {
+      "tc-636d6973f1-reference-pack": "https://img.catmandog.es/assets/treats-care/editorial/tc-636d6973f1-v1.webp"
+    },
+    "note": "Vetoquinol подтверждает пасту 120 г в испанском справочнике. Код той же упаковки сверён с испанским поставщиком: https://agromascotas.es/vetoquinol/11905-bezopet-120gr-3605874367432.html. Белый тюбик с оранжевой маркировкой совпадает с образцом."
   }
 }

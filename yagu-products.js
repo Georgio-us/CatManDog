@@ -305,7 +305,7 @@ export const yaguProducts = [
   },
   {
     "id": "yagu-2170005",
-    "name": "Sanicat Ultra Gold - комкующийся наполнитель",
+    "name": "Sanicat Active Gold - комкующийся наполнитель",
     "brand": "Sanicat",
     "category": "Наполнитель",
     "pet": "cat",
@@ -332,7 +332,7 @@ export const yaguProducts = [
     ],
     "image": {
       "src": "https://img.catmandog.es/assets/yagu/editorial/2170005-v1.webp",
-      "alt": "Sanicat Ultra Gold - комкующийся наполнитель",
+      "alt": "Sanicat Active Gold - комкующийся наполнитель",
       "generated": true,
       "presentation": "editorial",
       "originalSrc": "https://img.catmandog.es/assets/yagu/references/2170005.png"
@@ -355,7 +355,7 @@ export const yaguProducts = [
     "variants": [
       {
         "id": "yagu-2170005-catalog-pack",
-        "name": "Sanicat Ultra Gold - комкующийся наполнитель",
+        "name": "Sanicat Active Gold - комкующийся наполнитель",
         "brand": "Sanicat",
         "category": "Наполнитель",
         "pet": "cat",
@@ -382,7 +382,7 @@ export const yaguProducts = [
         ],
         "image": {
           "src": "https://img.catmandog.es/assets/yagu/editorial/2170005-v1.webp",
-          "alt": "Sanicat Ultra Gold - комкующийся наполнитель",
+          "alt": "Sanicat Active Gold - комкующийся наполнитель",
           "generated": true,
           "presentation": "editorial",
           "originalSrc": "https://img.catmandog.es/assets/yagu/references/2170005.png"
