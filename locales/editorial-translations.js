@@ -160,6 +160,7 @@ const pairs = [
   ["Beaphar - зубной гель - 100 г", ["Beaphar - gel dental - 100 g", "Beaphar - зубний гель - 100 г"]],
   ["Лоток для выращивания травы", ["Bandeja para cultivar hierba", "Лоток для вирощування трави"]],
   ["1 сова, цвет ассорти", ["1 búho, color surtido", "1 сова, колір в асортименті"]],
+  ["2 фильтра", ["2 filtros", "2 фільтри"]],
   ...Object.entries(catalogEditorialNextNames),
   ...Object.entries(gscWaveProductNames),
   ...royalCaninLabradorTranslations,

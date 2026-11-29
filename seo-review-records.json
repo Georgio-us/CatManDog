@@ -1349,13 +1349,17 @@
     "productId": "yagu-7815320",
     "reviewedAt": "2026-11-29",
     "sourceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/172",
-    "saleUnit": "Фильтр - количество в упаковке уточнить",
+    "saleUnit": "2 угольных фильтра EBI, Yagu 7815320, EAN 4047059415320",
     "variantIds": [
       "yagu-7815320-catalog-pack"
     ],
-    "imageIdentityVerified": false,
-    "note": "Описание сверено. Визуальный допуск требует отдельного первичного образца для этой единицы.",
-    "editorialSha256": "e2164dd1583fc1269db6c68e2b98f20e053a036bb35fb97b1eb7585de328cb1f"
+    "imageIdentityVerified": true,
+    "note": "Фото двух фильтров совпадает с каталогом Yagu. Mismascotas указывает EAN 4047059415320 именно для YA-7815320. Pelckmans подтверждает два фильтра для этого EAN: https://www.pelckmans.net/nl/298798/ebi-filter-carbon-voor-mango-2sts",
+    "editorialSha256": "b549c45cbd06e7829fba98225ca4b1bf56b456e811d0b1408e22b8e42ff97d0c",
+    "imageEvidenceUrl": "https://img.catmandog.es/assets/yagu/references/7815320.png",
+    "imagePaths": {
+      "yagu-7815320-catalog-pack": "https://img.catmandog.es/assets/yagu/editorial/7815320-v1.webp"
+    }
   },
   "yagu-7515812": {
     "productId": "yagu-7515812",

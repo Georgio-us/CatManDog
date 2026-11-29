@@ -1329,18 +1329,18 @@ export const yaguProducts = [
     "purchasePriceStatus": "pending",
     "availabilityStatus": "pending",
     "tag": "Сменный фильтр",
-    "line": "EBI · Фильтр - количество в упаковке уточнить",
-    "weight": "Фильтр - количество в упаковке уточнить",
+    "line": "EBI · 2 фильтра",
+    "weight": "2 фильтра",
     "sizes": [
-      "Фильтр - количество в упаковке уточнить"
+      "2 фильтра"
     ],
     "optionLabel": "Вариант",
-    "label": "Фильтр - количество в упаковке уточнить",
+    "label": "2 фильтра",
     "description": "Угольный фильтр для фонтанов EBI Mango и Cascade Расходная принадлежность для совместимых моделей поилок",
     "details": [
       "Совместимость - EBI Mango и Cascade",
       "Угольный фильтр",
-      "Количество фильтров в упаковке требует подтверждения"
+      "Два фильтра в упаковке"
     ],
     "image": {
       "src": "https://img.catmandog.es/assets/yagu/editorial/7815320-v1.webp",
@@ -1367,6 +1367,7 @@ export const yaguProducts = [
     "variants": [
       {
         "id": "yagu-7815320-catalog-pack",
+        "ean": "4047059415320",
         "name": "EBI Mango / Cascade - сменный фильтр",
         "brand": "EBI",
         "category": "Миски и поилки",
@@ -1379,18 +1380,18 @@ export const yaguProducts = [
         "purchasePriceStatus": "pending",
         "availabilityStatus": "pending",
         "tag": "Сменный фильтр",
-        "line": "EBI · Фильтр - количество в упаковке уточнить",
-        "weight": "Фильтр - количество в упаковке уточнить",
+        "line": "EBI · 2 фильтра",
+        "weight": "2 фильтра",
         "sizes": [
-          "Фильтр - количество в упаковке уточнить"
+          "2 фильтра"
         ],
         "optionLabel": "Вариант",
-        "label": "Фильтр - количество в упаковке уточнить",
+        "label": "2 фильтра",
         "description": "Угольный фильтр для фонтанов EBI Mango и Cascade Расходная принадлежность для совместимых моделей поилок",
         "details": [
           "Совместимость - EBI Mango и Cascade",
           "Угольный фильтр",
-          "Количество фильтров в упаковке требует подтверждения"
+          "Два фильтра в упаковке"
         ],
         "image": {
           "src": "https://img.catmandog.es/assets/yagu/editorial/7815320-v1.webp",

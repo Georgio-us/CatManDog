@@ -1441,6 +1441,23 @@ export async function importCatalog(db, items = products) {
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [remainingCopyMigration]);
       }
+      const ebiFilterPackMigration = 'ebi_mango_cascade_two_filters_2026_11_29';
+      const ebiFilterPackDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [ebiFilterPackMigration]);
+      if (!ebiFilterPackDone.rowCount) {
+        const id = 'yagu-7815320';
+        const copy = catalogEditorialRemaining[id];
+        const details = JSON.stringify(copy.details);
+        await client.query('UPDATE catalog_products SET details=$2::jsonb WHERE id=$1 AND description=$3',
+          [id, details, copy.description]);
+        await client.query(`UPDATE catalog_variants SET label=$2, details=$3::jsonb,
+          source=source||jsonb_build_object('ean',$4::text,'label',$2::text,'weight',$2::text,
+            'sizes',jsonb_build_array($2::text)),updated_at=now()
+          WHERE id=$1 AND product_id=$5 AND label=$6`,
+          ['yagu-7815320-catalog-pack', '2 фильтра', details, '4047059415320', id,
+            'Фильтр - количество в упаковке уточнить']);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [ebiFilterPackMigration]);
+      }
       const yaguDetailsMigration = 'yagu_verified_variant_details_2026_11_28';
       const yaguDetailsDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [yaguDetailsMigration]);
       if (!yaguDetailsDone.rowCount) {

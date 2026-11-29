@@ -17,7 +17,7 @@ const releasedByCategory = {
     'yagu-1126845-studio', 'tc-0c0460f2f4', 'tc-157b188bba',
     'tc-ea417c8cdd', 'tc-b85b72cc24', 'yagu-2170014',
     'tc-7934eaf44b', 'tc-bfbb53d6d1', 'yagu-7515812',
-    'yagu-7514968-studio',
+    'yagu-7514968-studio', 'yagu-7815320',
     'cmd-gift-box-mix', 'cmd-gift-box-churu-12', 'dog-ownat-wetline-chicken',
     'rc-labrador-adult-wet-140g',
     'yagu-7510074-studio', 'yagu-7510082-studio', 'yagu-7514697-studio',

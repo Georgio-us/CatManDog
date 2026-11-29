@@ -871,19 +871,19 @@ export const catalogEditorialRemaining = {
     "details": [
       "Сменный картридж EBI",
       "Угольный фильтрующий материал",
-      "Для фонтанов Mango и Cascade"
+      "Два фильтра в упаковке"
     ],
     "esDescription": "Este filtro de carbón EBI es un recambio para las fuentes Mango y Cascade. Comprueba el modelo de tu fuente antes de pedirlo para que encaje en el portafiltro.",
     "esDetails": [
       "Recambio EBI",
       "Material filtrante de carbón",
-      "Para fuentes Mango y Cascade"
+      "Dos filtros por paquete"
     ],
     "ukDescription": "Вугільний фільтр EBI призначений для поїлок Mango та Cascade. Звірте модель фонтанчика перед замовленням, щоб новий картридж підійшов до тримача.",
     "ukDetails": [
       "Змінний картридж EBI",
       "Вугільний фільтрувальний матеріал",
-      "Для фонтанчиків Mango та Cascade"
+      "Два фільтри в пакованні"
     ]
   },
   "yagu-7515812": {
