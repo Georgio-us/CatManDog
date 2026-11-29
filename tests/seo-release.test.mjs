@@ -180,6 +180,20 @@ test('the public languages have reciprocal canonical pages and stay out of held 
   assert.match(uk, /href="\/uk\/catalogo\/gatos\/premios"/u);
 });
 
+test('held categories use the same robots policy in all storefront languages', async () => {
+  for (const prefix of ['', '/ru', '/uk']) {
+    for (const category of seoCategories) {
+      const pathname = prefix + category.path;
+      const response = { writeHead(status, headers) { assert.equal(status, 200); this.robots = headers['X-Robots-Tag']; },
+        end(body) { this.body = body; } };
+      assert.equal(await serveSeo({ method: 'GET', url: pathname }, response, pathname), true);
+      assert.equal(response.robots, category.indexable ? undefined : 'noindex', pathname);
+      assert.equal(response.body.includes('<meta name="robots" content="noindex,follow">'), !category.indexable, pathname);
+      assert.equal(response.body.includes('hreflang='), Boolean(category.indexable), pathname);
+    }
+  }
+});
+
 test('the first published product remains indexable', async () => {
   const path = '/producto/royal-canin-sterilised-37';
   const html = await seoDocument(path);

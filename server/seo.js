@@ -136,7 +136,7 @@ function localizedLanding(pathname, language, category, pick, ui) {
     const picks = pick && new Set(homeShortcutProducts(catalogProducts, pick.pet).map(product => product.id));
     links = localizedListings(seoProducts.filter(item => item.indexable &&
       (picks ? picks.has(item.id) : item.categoryPath === pathname)), language);
-    if (category?.indexable === false) robots = 'noindex,follow';
+    if (category && !category.indexable) robots = 'noindex,follow';
     if (pathname === '/catalogo') {
       const categories = seoCategories.filter(item => item.indexable).map(item => {
         const [name, text] = storefrontPageCopy(item.path, language);
@@ -378,7 +378,8 @@ export async function serveSeo(req, res, pathname, db = null) {
   const selectedVariantId = new URL(req.url || pathname, origin).searchParams.get('variant');
   const body = await seoDocument(pathname, db, selectedVariantId);
   if (!body) return false;
-  const noindex = seoCategoryForPath(basePath)?.indexable === false ||
+  const category = seoCategoryForPath(basePath);
+  const noindex = (category && !category.indexable) ||
     seoProductForPath(basePath)?.indexable === false || basePath === '/recogida';
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
     'Content-Length': Buffer.byteLength(body), 'Cache-Control': 'no-cache',
