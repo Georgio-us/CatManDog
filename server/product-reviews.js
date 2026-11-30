@@ -49,7 +49,7 @@ export async function requestReviewProof(db, token, send = sendProductReviewAcce
   }
 }
 
-const invitationItems = `SELECT DISTINCT ON (i.variant_id) i.id, i.variant_id, i.name, i.variant_label, o.number,
+const invitationItems = `SELECT DISTINCT ON (i.variant_id) i.id, i.variant_id, i.name, i.variant_label, o.id AS order_id, o.number,
     t.direct_access
   FROM product_review_invitations t
   JOIN orders o ON o.id = t.order_id
@@ -63,6 +63,7 @@ export async function reviewInvitation(db, token, proof) {
   const digest = invitationDigest(token);
   const { rows } = await db.query(`SELECT i.variant_id AS "variantId", i.name,
     i.variant_label AS label, coalesce(${verified}, false) AS submitted,
+    EXISTS (SELECT 1 FROM store_reviews s WHERE s.order_id=i.order_id) AS store_submitted,
     v.image_path AS variant_image, p.image_path AS product_image
     FROM (${invitationItems}) i LEFT JOIN product_reviews r ON r.order_item_id = i.id
     JOIN order_items source ON source.id = i.id
@@ -75,12 +76,58 @@ export async function reviewInvitation(db, token, proof) {
     if (legacy.rowCount) fail('review_email_required', 403);
     fail('review_invalid_link', 404);
   }
-  return rows.map(({ variant_image, product_image, ...item }) => {
+  const items = rows.map(({ variant_image, product_image, store_submitted, ...item }) => {
     const image = [variant_image, product_image].map(value => merchantImageUrl(value)
       ?.replace(/^https:\/\/catmandog\.es(?=\/)/u, ''))
       .find(value => /^(?:\/(?:assets|media)\/|https:\/\/img\.catmandog\.es\/)/u.test(value || ''));
     return { ...item, image: image || '' };
   });
+  return { items, storeSubmitted: rows[0].store_submitted };
+}
+
+const validRating = rating => Number.isInteger(rating) && rating >= 1 && rating <= 5;
+const validName = name => typeof name === 'string' && name.trim().length >= 1 &&
+  name.trim().length <= 60 && !/[\u0000-\u001f\u007f]/u.test(name);
+const validComment = comment => typeof comment === 'string' && comment.trim().length <= 1200 && !comment.includes('\0');
+
+export async function submitOrderReviews(db, body) {
+  const token = invitationDigest(body?.token);
+  const proof = body?.proof ? invitationDigest(body.proof) : null;
+  const { name, store, products } = body;
+  if (!validName(name) || (store !== null && (!validRating(store?.rating) || !validComment(store?.comment))) ||
+      !Array.isArray(products) || products.length > 50 || (!store && !products.length) ||
+      products.some(item => typeof item?.variantId !== 'string' || !item.variantId || item.variantId.length > 200 ||
+        !validRating(item.rating) || !validComment(item.comment)) ||
+      new Set(products.map(item => item.variantId)).size !== products.length) fail('review_invalid_input', 400);
+  const entries = products.map(item => ({ variantid: item.variantId, rating: item.rating, comment: item.comment.trim() }));
+  const { rows: [result] } = await db.query(`WITH items AS (${invitationItems}),
+    requested AS (SELECT * FROM jsonb_to_recordset($3::jsonb) AS p(variantid text, rating smallint, comment text)),
+    allowed AS (SELECT DISTINCT order_id, number FROM items
+      WHERE NOT EXISTS (SELECT 1 FROM requested p WHERE NOT EXISTS (
+        SELECT 1 FROM items i WHERE i.variant_id=p.variantid))
+      AND ($5::smallint IS NOT NULL OR EXISTS (SELECT 1 FROM store_reviews s WHERE s.order_id=items.order_id))),
+    store_insert AS (
+      INSERT INTO store_reviews (order_id, rating, author_name, comment)
+      SELECT order_id, $5, $4, $6 FROM allowed WHERE $5::smallint IS NOT NULL
+      ON CONFLICT (order_id) DO NOTHING RETURNING order_id
+    ), product_insert AS (
+      INSERT INTO product_reviews (order_item_id, rating, author_name, comment, verified_by_email, verified_by_invitation)
+      SELECT i.id, p.rating, $4, p.comment, NOT i.direct_access, i.direct_access
+      FROM requested p JOIN items i ON i.variant_id=p.variantid JOIN allowed a ON a.order_id=i.order_id
+      ON CONFLICT (order_item_id) DO UPDATE SET rating=EXCLUDED.rating, author_name=EXCLUDED.author_name,
+        comment=EXCLUDED.comment, status='pending', created_at=now(),
+        verified_by_email=EXCLUDED.verified_by_email, verified_by_invitation=EXCLUDED.verified_by_invitation
+      WHERE NOT (product_reviews.verified_by_email OR product_reviews.verified_by_invitation) RETURNING order_item_id
+    ) SELECT EXISTS(SELECT 1 FROM allowed) AS allowed,
+      (SELECT number FROM allowed) AS number,
+      EXISTS(SELECT 1 FROM store_insert) AS store_added,
+      (SELECT count(*)::integer FROM product_insert) AS products_added`,
+  [token, proof, JSON.stringify(entries), name.trim(), store?.rating ?? null, store?.comment.trim() ?? '']);
+  if (!result.allowed) fail('review_invalid_link', 404);
+  return { submitted: true, alreadySubmitted: !result.store_added && !result.products_added,
+    ...(result.store_added || result.products_added ? {
+      notification: { number: result.number, storeRating: result.store_added ? store.rating : null, products: result.products_added }
+    } : {}) };
 }
 
 export async function submitProductReview(db, body) {
@@ -88,10 +135,7 @@ export async function submitProductReview(db, body) {
   const proof = body?.proof ? invitationDigest(body.proof) : null;
   const { variantId, rating, name, comment } = body;
   if (typeof variantId !== 'string' || !variantId || variantId.length > 200 ||
-      !Number.isInteger(rating) || rating < 1 || rating > 5 ||
-      typeof name !== 'string' || !name.trim() || name.trim().length > 60 ||
-      typeof comment !== 'string' || comment.trim().length > 1200 ||
-      /[\u0000-\u001f\u007f]/u.test(name) || comment.includes('\0')) fail('review_invalid_input', 400);
+      !validRating(rating) || !validName(name) || !validComment(comment)) fail('review_invalid_input', 400);
 
   const { rows } = await db.query(`WITH items AS (${invitationItems}), inserted AS (
     INSERT INTO product_reviews (order_item_id, rating, author_name, comment, verified_by_email, verified_by_invitation)
@@ -120,6 +164,16 @@ export async function productReviews(db, variantId) {
     reviews: rows.map(({ rating, name, comment }) => ({ rating, name, comment })) };
 }
 
+export async function storeReviews(db) {
+  const { rows } = await db.query(`SELECT r.rating, r.author_name AS name, r.comment,
+    count(*) OVER ()::integer AS count, round(avg(r.rating) OVER (), 1)::float8 AS average
+    FROM store_reviews r JOIN orders o ON o.id=r.order_id
+    WHERE r.status='published' AND ${eligible}
+    ORDER BY r.created_at DESC, r.order_id LIMIT 20`);
+  return { count: rows[0]?.count ?? 0, average: rows[0]?.average ?? null,
+    reviews: rows.map(({ rating, name, comment }) => ({ rating, name, comment })) };
+}
+
 export async function adminProductReviews(db) {
   const { rows } = await db.query(`SELECT r.order_item_id AS id, r.rating, r.author_name AS name,
     r.comment, r.status, i.name AS product, i.variant_label AS label, o.number
@@ -127,6 +181,20 @@ export async function adminProductReviews(db) {
     JOIN orders o ON o.id = i.order_id WHERE ${verified} AND ${eligible}
     ORDER BY (r.status = 'pending') DESC, r.created_at DESC LIMIT 100`);
   return rows;
+}
+
+export async function adminStoreReviews(db) {
+  const { rows } = await db.query(`SELECT r.order_id AS id, r.rating, r.author_name AS name, r.comment,
+    r.status, o.number FROM store_reviews r JOIN orders o ON o.id=r.order_id WHERE ${eligible}
+    ORDER BY (r.status='pending') DESC, r.created_at DESC LIMIT 100`);
+  return rows;
+}
+
+export async function moderateStoreReview(db, id, status) {
+  if (!['published', 'hidden'].includes(status)) fail('review_invalid_input', 400);
+  const { rowCount } = await db.query(`UPDATE store_reviews r SET status=$2 FROM orders o
+    WHERE r.order_id=$1 AND o.id=r.order_id AND ${eligible}`, [id, status]);
+  if (!rowCount) fail('review_not_found', 404);
 }
 
 export async function moderateProductReview(db, id, status) {

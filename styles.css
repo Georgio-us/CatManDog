@@ -5534,6 +5534,9 @@ details .text-link {
 .product-reviews ul{list-style:none;padding:0;margin:1rem 0 0}
 .product-reviews li{border-top:1px solid var(--line);padding:1rem 0}
 .product-reviews li p{margin:0 0 .4rem;overflow-wrap:anywhere}
+.review-summaries{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0}
+.review-summaries:not(:has(button)),.review-summaries>div:empty{display:none}
+.review-summaries button{padding:3px 0;background:none;text-align:left;text-decoration:underline;text-underline-offset:3px;line-height:1.35}
 .product-review-score{display:flex;align-items:center;gap:.45rem;font-weight:800}
 .product-review-score svg{width:1rem;height:1rem;fill:#67771d;stroke:#67771d}
 .product-review-score span{color:#5a5e51;font-weight:600}

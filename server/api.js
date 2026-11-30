@@ -42,7 +42,8 @@ import { listCampaignClicks } from './campaign-links.js';
 import { isStaging } from './environment.js';
 import { checkoutReviewOffer } from './google-customer-reviews.js';
 import { createReviewInvitation, requestReviewProof, reviewInvitation, submitProductReview, productReviews,
-  adminProductReviews, moderateProductReview } from './product-reviews.js';
+  adminProductReviews, moderateProductReview, adminStoreReviews, moderateStoreReview,
+  storeReviews, submitOrderReviews } from './product-reviews.js';
 import { saveObservedCart, deleteObservedCart, listObservedCarts,
   observedCartEvents, validCartId } from './cart-activity.js';
 import { recurringChoice, activateRecurringIntent, createRecurringFromPurchase,
@@ -2051,13 +2052,16 @@ async function adminRoute(db, req, res, path) {
     rateLimit(req, 'product-review-invitation', 35);
     return json(res, 201, await createReviewInvitation(db, reviewInvite[1]));
   }
-  if (path === '/api/admin/product-reviews' && req.method === 'GET')
-    return json(res, 200, { reviews: await adminProductReviews(db) });
-  const reviewModeration = path.match(/^\/api\/admin\/product-reviews\/([^/]+)$/);
+  if (path === '/api/admin/product-reviews' && req.method === 'GET') {
+    const [reviews, store] = await Promise.all([adminProductReviews(db), adminStoreReviews(db)]);
+    return json(res, 200, { reviews, storeReviews: store });
+  }
+  const reviewModeration = path.match(/^\/api\/admin\/(store|product)-reviews\/([^/]+)$/);
   if (reviewModeration && req.method === 'PATCH') {
-    if (!validUuid(reviewModeration[1])) bad('Некорректный отзыв');
+    const [, kind, id] = reviewModeration;
+    if (!validUuid(id)) bad('Некорректный отзыв');
     const body = await readJson(req, 512);
-    await moderateProductReview(db, reviewModeration[1], body?.status);
+    await (kind === 'store' ? moderateStoreReview : moderateProductReview)(db, id, body?.status);
     return json(res, 200, { ok: true });
   }
   if (path === '/api/admin/orders' && req.method === 'GET') {
@@ -2441,6 +2445,8 @@ export async function handleApi(db, req, res, pathname) {
       return json(res, 200, { ok: true, database: 'connected' });
     }
     if (!db) bad('База данных ещё не подключена', 503);
+    if (pathname === '/api/store-reviews' && req.method === 'GET')
+      return json(res, 200, await storeReviews(db));
     if (pathname === '/api/product-reviews' && req.method === 'GET') {
       const variant = new URL(req.url, 'http://localhost').searchParams.get('variant');
       if (!variant || variant.length > 200) bad('review_invalid_input');
@@ -2455,11 +2461,13 @@ export async function handleApi(db, req, res, pathname) {
     if (pathname === '/api/product-reviews/invitation' && req.method === 'POST') {
       rateLimit(req, 'product-review-read', 50);
       const body = await readJson(req, 512);
-      return json(res, 200, { items: await reviewInvitation(db, body?.token, body?.proof) });
+      return json(res, 200, await reviewInvitation(db, body?.token, body?.proof));
     }
-    if (pathname === '/api/product-reviews' && req.method === 'POST') {
+    if (['/api/product-reviews', '/api/order-reviews'].includes(pathname) && req.method === 'POST') {
       rateLimit(req, 'product-review-submit', 35);
-      const { notification, ...result } = await submitProductReview(db, await readJson(req, 12000));
+      const orderReview = pathname === '/api/order-reviews';
+      const body = await readJson(req, orderReview ? 400000 : 12000);
+      const { notification, ...result } = await (orderReview ? submitOrderReviews : submitProductReview)(db, body);
       if (notification && !isStaging()) void sendTelegramReviewAlert(notification)
         .catch(error => console.error('Review notification failed:', error.message));
       return json(res, 200, result);

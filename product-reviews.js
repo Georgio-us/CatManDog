@@ -1,5 +1,10 @@
 export const reviewCopy = {
   es: {
+    storeTitle: 'Opiniones sobre CatManDog', storeQuestion: '¿Qué tal tu compra en CatManDog?',
+    storeHint: 'Cuéntanos cómo fue el pedido, la entrega o la recogida.',
+    productQuestion: 'Valorar los productos (opcional)', productHint: 'Puntúa solo los productos que hayas probado.',
+    storeSubmitted: 'Ya has valorado tu compra en CatManDog', chooseRating: 'Elige al menos una puntuación',
+    missingProductRating: 'Elige una puntuación para el producto que has comentado.',
     title: 'Opiniones sobre el producto', verified: 'Compra verificada', rate: 'Valora tu compra',
     confirm: 'Confirma tu correo', sendLink: 'Enviar enlace', retryLink: 'Enviar otro enlace',
     emailIntro: 'Te enviaremos un enlace al correo que usaste para el pedido.',
@@ -13,9 +18,14 @@ export const reviewCopy = {
     invalid: 'Este enlace de opinión no está disponible o ha caducado.',
     error: 'No hemos podido completar la solicitud. Vuelve a intentarlo.',
     loading: 'Cargando productos de tu pedido', home: 'Volver a CatManDog',
-    hint: 'Tu nombre o alias, puntuación y comentario podrán verse en la ficha del producto.'
+    hint: 'Al publicar tu opinión, mostraremos el nombre o alias que elijas.'
   },
   ru: {
+    storeTitle: 'Отзывы о CatManDog', storeQuestion: 'Как прошла покупка в CatManDog?',
+    storeHint: 'Расскажите, как прошли оформление, доставка или самовывоз.',
+    productQuestion: 'Оценить товары (необязательно)', productHint: 'Оцените товары, которые уже попробовали.',
+    storeSubmitted: 'Вы уже оценили покупку в CatManDog', chooseRating: 'Выберите хотя бы одну оценку',
+    missingProductRating: 'Поставьте оценку товару, к которому написали комментарий.',
     title: 'Отзывы о товаре', verified: 'Подтверждённая покупка', rate: 'Оцените свою покупку',
     confirm: 'Подтвердите почту', sendLink: 'Отправить ссылку', retryLink: 'Отправить новую ссылку',
     emailIntro: 'Мы отправим ссылку на почту, которую вы указали при заказе.',
@@ -29,9 +39,14 @@ export const reviewCopy = {
     invalid: 'Ссылка для отзыва недоступна или устарела.',
     error: 'Не удалось выполнить запрос. Попробуйте ещё раз.',
     loading: 'Загружаем товары из заказа', home: 'Вернуться в CatManDog',
-    hint: 'Выбранное имя, оценка и комментарий могут появиться на карточке товара.'
+    hint: 'При публикации отзыва мы покажем имя или псевдоним, который вы укажете.'
   },
   uk: {
+    storeTitle: 'Відгуки про CatManDog', storeQuestion: 'Як пройшла покупка в CatManDog?',
+    storeHint: 'Розкажіть, як пройшли оформлення, доставка чи самовивіз.',
+    productQuestion: 'Оцінити товари (необов’язково)', productHint: 'Оцініть товари, які вже спробували.',
+    storeSubmitted: 'Ви вже оцінили покупку в CatManDog', chooseRating: 'Виберіть хоча б одну оцінку',
+    missingProductRating: 'Поставте оцінку товару, до якого написали коментар.',
     title: 'Відгуки про товар', verified: 'Підтверджена покупка', rate: 'Оцініть свою покупку',
     confirm: 'Підтвердьте пошту', sendLink: 'Надіслати посилання', retryLink: 'Надіслати нове посилання',
     emailIntro: 'Ми надішлемо посилання на пошту, яку ви вказали під час замовлення.',
@@ -45,7 +60,7 @@ export const reviewCopy = {
     invalid: 'Посилання для відгуку недоступне або застаріло.',
     error: 'Не вдалося виконати запит. Спробуйте ще раз.',
     loading: 'Завантажуємо товари із замовлення', home: 'Повернутися до CatManDog',
-    hint: 'Вибране ім’я, оцінка та коментар можуть з’явитися на сторінці товару.'
+    hint: 'Під час публікації відгуку ми покажемо ім’я або псевдонім, який ви вкажете.'
   }
 };
 
@@ -54,14 +69,19 @@ export const reviewStar = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="
 export const escapeReviewText = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-export function renderProductReviews(result, language) {
-  if (!result.count) return '';
-  const copy = reviewCopy[language] || reviewCopy.es;
+function reviewScore(result, language) {
   const average = new Intl.NumberFormat(language === 'uk' ? 'uk-UA' : language,
     { maximumFractionDigits: 1 }).format(result.average);
-  return `<section class="product-reviews" aria-label="${copy.title}">
-    <h2>${copy.title}</h2>
-    <p class="product-review-score">${reviewStar}${average}/5 <span>· ${result.count}</span></p>
+  return `${reviewStar}${average}/5 <span>· ${result.count}</span>`;
+}
+
+export function renderProductReviews(result, language, kind = 'product') {
+  if (!result.count) return '';
+  const copy = reviewCopy[language] || reviewCopy.es;
+  const title = kind === 'store' ? copy.storeTitle : copy.title;
+  return `<section class="product-reviews" aria-label="${title}">
+    <h2 tabindex="-1">${title}</h2>
+    <p class="product-review-score">${reviewScore(result, language)}</p>
     <ul>${result.reviews.map(review => `<li>
       <p><strong>${escapeReviewText(review.name)}</strong> · ${review.rating}/5</p>
       <p class="product-review-verified">${copy.verified}</p>
@@ -71,10 +91,30 @@ export function renderProductReviews(result, language) {
 }
 
 export async function loadProductReviews(root, language) {
-  const slot = root.querySelector('[data-product-reviews]');
-  if (!slot) return;
-  try {
-    const response = await fetch('/api/product-reviews?variant=' + encodeURIComponent(slot.dataset.productReviews));
-    if (response.ok) slot.innerHTML = renderProductReviews(await response.json(), language);
-  } catch { /* Reviews are supplementary to the product page. */ }
+  const product = root.querySelector('[data-product-reviews]');
+  if (!product) return;
+  const store = root.querySelector('[data-store-reviews]');
+  const copy = reviewCopy[language] || reviewCopy.es;
+  const render = async (slot, url, kind, label) => {
+    if (!slot) return;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) return;
+      const result = await response.json();
+      if (!slot.isConnected || !result.count) return;
+      slot.innerHTML = renderProductReviews(result, language, kind);
+      const summary = root.querySelector(`[data-review-summary="${kind}"]`);
+      if (!summary) return;
+      summary.innerHTML = `<button type="button" class="product-review-score"><span>${label}</span> ${reviewScore(result, language)}</button>`;
+      summary.firstElementChild.addEventListener('click', () => {
+        const heading = slot.querySelector('h2');
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView({ block: 'center' });
+      });
+    } catch { /* Reviews are supplementary to the product page. */ }
+  };
+  await Promise.all([
+    render(product, '/api/product-reviews?variant=' + encodeURIComponent(product.dataset.productReviews), 'product', copy.title),
+    render(store, '/api/store-reviews', 'store', copy.storeTitle)
+  ]);
 }

@@ -101,6 +101,7 @@ export async function loadAdminOrders(db) {
     o.stripe_fee_cents,o.stripe_fee_transaction_id,
     EXISTS (SELECT 1 FROM product_review_invitations t
       WHERE t.order_id=o.id AND t.expires_at > now()) AS review_invited,
+    (SELECT r.status FROM store_reviews r WHERE r.order_id=o.id) AS store_review_status,
     (SELECT count(*)::integer FROM order_items i JOIN product_reviews r ON r.order_item_id=i.id
       WHERE i.order_id=o.id AND (r.verified_by_email OR r.verified_by_invitation)) AS review_count,
     (SELECT count(*)::integer FROM order_items i JOIN product_reviews r ON r.order_item_id=i.id

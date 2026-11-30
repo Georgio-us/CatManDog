@@ -395,6 +395,15 @@ ALTER TABLE product_reviews ADD COLUMN IF NOT EXISTS verified_by_email boolean N
 ALTER TABLE product_reviews ADD COLUMN IF NOT EXISTS verified_by_invitation boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS order_items_review_variant_idx ON order_items(variant_id);
 
+CREATE TABLE IF NOT EXISTS store_reviews (
+  order_id uuid PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE,
+  rating smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  author_name text NOT NULL CHECK (char_length(author_name) BETWEEN 1 AND 60),
+  comment text NOT NULL CHECK (char_length(comment) <= 1200),
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'published', 'hidden')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS gift_box_stock (
   id text PRIMARY KEY,
   capacity integer NOT NULL CHECK (capacity >= 0)

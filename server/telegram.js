@@ -68,7 +68,10 @@ export const sendTelegramOrderAlert = (order, fetcher = fetch, env = process.env
 
 export const sendTelegramReviewAlert = (review, fetcher = fetch, env = process.env) =>
   sendMessage(`Новый отзыв CatManDog · ${oneLine(review.number, 40)}\n` +
-    `${oneLine(review.product)} · ${review.rating}/5\nНа модерации: https://catmandog.es/admin/#reviews`, fetcher, env);
+    (review.product ? `${oneLine(review.product)} · ${review.rating}/5\n` :
+      [review.storeRating && `Оценка магазина: ${review.storeRating}/5`,
+        review.products && `Оценок товаров: ${review.products}`].filter(Boolean).join('\n') + '\n') +
+    'На модерации: https://catmandog.es/admin/#reviews', fetcher, env);
 
 export function visitAlertText({ page, source, campaignId, visitorNumber, visitCount,
   visits_today, visitors_today, instagram_today, telegram_today, search_today, direct_today } = {}) {
