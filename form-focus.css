@@ -1,0 +1,24 @@
+:is(input, select, textarea):not(:where(
+  [type="button"], [type="checkbox"], [type="color"], [type="file"], [type="hidden"],
+  [type="image"], [type="radio"], [type="range"], [type="reset"], [type="submit"],
+  .search-combo-field input
+)):focus,
+.search-combo-field:focus-within,
+.pet-choice summary:focus {
+  border-color: var(--lime);
+  outline: none;
+  box-shadow: none;
+}
+
+@media (forced-colors: active) {
+  :is(input, select, textarea):not(:where(
+    [type="button"], [type="checkbox"], [type="color"], [type="file"], [type="hidden"],
+    [type="image"], [type="radio"], [type="range"], [type="reset"], [type="submit"],
+    .search-combo-field input
+  )):focus,
+  .search-combo-field:focus-within,
+  .pet-choice summary:focus {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

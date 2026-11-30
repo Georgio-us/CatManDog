@@ -126,7 +126,7 @@
 .pet-choice summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 43px; width: 100%; padding: 11px 12px; border: 1px solid #dfdfd8; border-radius: 9px; background: white; font-size: 13px; font-weight: 400; color: var(--ink); cursor: pointer; list-style: none; }
 .pet-choice summary::-webkit-details-marker { display: none; }
 .pet-choice summary:hover, .pet-choice[open] summary { border-color: #a9b58c; background: #fbfcf7; }
-.pet-choice summary:focus-visible, .pet-choice-option:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pet-choice-option:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
 .pet-choice summary svg { width: 17px; height: 17px; transition: transform .18s ease; }
 .pet-choice[open] summary svg { transform: rotate(180deg); }
 .pet-choice-options { position: absolute; z-index: 12; top: calc(100% + 5px); left: 0; right: 0; display: grid; gap: 3px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 16px 36px #20231c24; }

@@ -38,7 +38,7 @@
 .review-star:has(input:checked),.review-star:has(~ .review-star input:checked){background:#e9f6aa;border-color:#a9bf50}
 .review-star:has(input:checked) svg,.review-star:has(~ .review-star input:checked) svg{fill:#4b581f;stroke:#4b581f}
 .review-star:hover{border-color:#607126;background:#eff6cf}
-.review-star:has(input:focus-visible),.review-cta:focus-visible,.review-field :focus-visible{outline:2px solid #4f5d1f;outline-offset:3px}
+.review-star:has(input:focus-visible),.review-cta:focus-visible{outline:2px solid #4f5d1f;outline-offset:3px}
 .review-field{display:grid;gap:.4rem}
 .review-field input,.review-field textarea{width:100%;font:inherit;font-weight:500;color:inherit;background:#fbfbf8;border:1px solid #d3d6c7;border-radius:12px;min-height:46px;padding:.65rem .8rem}
 .review-field textarea{resize:vertical;min-height:90px}
