@@ -1,3 +1,4 @@
+import { validateCheckoutFields, refreshCheckoutFieldError } from './checkout-field-validation.js';
 import { showCheckoutReview } from './google-customer-reviews.js';
 import { loadProductReviews } from './product-reviews.js';
 import { orderedVariants } from './product-content.js?v=pack-weight-20261128';
@@ -1458,7 +1459,7 @@ app.addEventListener('submit', async event => {
   const form = event.target.closest('#pickup-checkout-form');
   if (!form) return;
   event.preventDefault();
-  if (pickupBusy || !form.reportValidity()) return;
+  if (pickupBusy || !validateCheckoutFields(form, locale())) return;
   const values = Object.fromEntries(new FormData(form));
   pickupContact = {name:String(values.name || '').trim(),phone:String(values.phone || '').trim(),
     email:String(values.email || '').trim()};
@@ -1512,6 +1513,7 @@ app.addEventListener('submit', async event => {
 app.addEventListener('submit', event => {
   if (!event.target.matches('[data-checkout-form], [data-service-form]')) return;
   event.preventDefault();
+  if (event.target.matches('[data-checkout-form]') && !validateCheckoutFields(event.target, locale())) return;
   checkout.submit(event.target);
 });
 app.addEventListener('click', event => {
@@ -1572,9 +1574,10 @@ app.addEventListener('change', event => {
     render();
     return;
   }
+  refreshCheckoutFieldError(event.target, locale());
   checkout.change(event.target);
 });
-app.addEventListener('input', event => { account.input(event.target); if (event.target.closest('[data-service-form]')) checkout.invalidateService(); });
+app.addEventListener('input', event => { refreshCheckoutFieldError(event.target, locale()); account.input(event.target); if (event.target.closest('[data-service-form]')) checkout.invalidateService(); });
 app.addEventListener('change', event => { if (event.target.closest('[data-service-form]')) checkout.invalidateService(); });
 app.addEventListener('click', event => {
   const button = event.target.closest('button');
