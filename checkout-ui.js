@@ -1,4 +1,5 @@
 import { checkoutRequiredLabel, checkoutRequiredMark } from './checkout-field-validation.js';
+import { readCheckoutSession, writeCheckoutSession } from './checkout-draft.js';
 import { showCheckoutReview } from './google-customer-reviews.js';
 import { checkoutTotals, availableDeliverySlots, FREE_DELIVERY_FROM, DELIVERY_FEE, validateCheckout } from './checkout-model.js?v=all-spain-20261128';
 import { isFreeLocalDeliveryAddress } from './shipping-policy.js?v=free-local-suissa-20261119';
@@ -13,7 +14,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
   onPaymentStart = () => {}, getCartActivityId = () => null,
   getRecurringChoice = () => null, recurringAccountEmail = () => '', isSignedIn = () => false }) {
   let formValues = { deliveryRegion: 'local' };
-  let profileAccountId = null;
+  let profileAccountId;
   let draftTouched = false;
   let promoError = '';
   let promoSkipped = false;
@@ -28,6 +29,20 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
   let remainingAfterPayment = false;
   let shippingQuote = null;
   let urgentSent = null;
+
+  const draftKey = (accountId = profileAccountId) => accountId
+    ? `catmandog-checkout-draft:${accountId}` : 'catmandog-checkout-draft';
+  const currentPreview = () => preview && preview.signature === cartSignature(getItems()) &&
+    JSON.stringify(preview.values) === JSON.stringify(formValues);
+  function saveDraft() {
+    writeCheckoutSession(draftKey(), { values: formValues, promoSkipped,
+      review: currentPreview() ? { signature: preview.signature, promo: preview.promo, shippingQuote, urgentSent } : null });
+  }
+  function setPreview(values, items) {
+    preview = { values, promo: selectedPromo(), signature: cartSignature(items) };
+    saveDraft();
+    location.hash = '/checkout/preview';
+  }
 
   async function initialize() {
     try {
@@ -60,12 +75,23 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     const profile = getCheckoutProfile();
     const accountId = profile?.accountId || null;
     if (accountId !== profileAccountId) {
+      const transferGuestDraft = profileAccountId === null && accountId && draftTouched;
+      const draft = readCheckoutSession(draftKey(accountId));
       profileAccountId = accountId;
       const { accountId: ignored, ...saved } = profile || {};
-      formValues = accountId
-        ? { deliveryRegion: 'local', ...saved, ...(draftTouched ? formValues : {}) }
-        : { deliveryRegion: 'local' };
-      if (!accountId) draftTouched = false;
+      formValues = transferGuestDraft
+        ? { ...saved, ...formValues }
+        : draft?.values || { deliveryRegion: 'local', ...saved };
+      draftTouched = Boolean(transferGuestDraft || draft?.values);
+      promoSkipped = (transferGuestDraft ? promoSkipped : draft?.promoSkipped) === true;
+      const review = transferGuestDraft ? null : draft?.review;
+      preview = review ? { signature: review.signature, promo: review.promo, values: formValues } : null;
+      shippingQuote = review?.shippingQuote ?? null;
+      urgentSent = review?.urgentSent ?? null;
+      if (transferGuestDraft) {
+        saveDraft();
+        writeCheckoutSession(draftKey(null), null);
+      }
     }
     return Boolean(profile);
   }
@@ -155,8 +181,9 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
   }
 
   function previewPage() {
+    syncProfile();
     const items = getItems();
-    if (!isReady() || !preview || preview.signature !== cartSignature(items)) return `<div class="page checkout-page"><h1>Проверьте корзину ещё раз</h1><p>Состав заказа изменился или данные оформления не сохранились после обновления страницы</p><a class="button" href="#/checkout">К оформлению ${icon('arrow')}</a></div>`;
+    if (!isReady() || !currentPreview()) return `<div class="page checkout-page"><h1>Проверьте корзину ещё раз</h1><p>Состав заказа изменился или данные оформления не сохранились после обновления страницы</p><a class="button" href="#/checkout">К оформлению ${icon('arrow')}</a></div>`;
     const { values, promo } = preview;
     const context = getCheckoutContext();
     if (values.deliveryMode === 'slot' && validateCheckout(values))
@@ -175,7 +202,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
   }
 
   function resultPage(kind, params = new URLSearchParams()) {
-    if (params.has('session_id'))
+    if (kind === 'failed' || params.has('session_id'))
       return liveResultPage(kind, params);
     return `<div class="page checkout-page"><h1>Заказ не найден</h1><p>Вернитесь к оформлению, чтобы проверить товары и данные доставки</p><a class="button" href="#/cart">В корзину ${icon('arrow')}</a></div>`;
   }
@@ -226,12 +253,14 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
   }
 
   function remember(form) {
+    syncProfile();
     const formData = new FormData(form);
     const values = Object.fromEntries(formData.entries());
     values.whatsapp = formData.has('whatsapp');
     values.saveDetails = formData.has('saveDetails');
     formValues = values;
     draftTouched = true;
+    saveDraft();
     return values;
   }
 
@@ -239,7 +268,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
 
   async function startPayment(button) {
     if (!paymentsEnabled || getCheckoutContext().pricesConfirmed === false ||
-        !preview || preview.signature !== cartSignature(getItems())) return;
+        !currentPreview()) return;
     button.disabled = true;
     paymentError = '';
     const items = getItems();
@@ -273,11 +302,10 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
         throw new Error(`Итоговая цена изменилась: ${money(quote.totalCents / 100)}. Обновите корзину перед оплатой`);
       }
       const signature = JSON.stringify([preview.signature, values, promo?.code || '', recurring]);
-      let saved;
-      try { saved = JSON.parse(sessionStorage.getItem('catmandog-payment-attempt') || 'null'); } catch { /* Invalid draft */ }
+      const saved = readCheckoutSession('catmandog-payment-attempt');
       const key = saved?.signature === signature ? saved.key : crypto.randomUUID();
-      sessionStorage.setItem('catmandog-payment-attempt', JSON.stringify({ key, signature,
-        cartSignature: preview.signature }));
+      writeCheckoutSession('catmandog-payment-attempt', { key, signature, cartSignature: preview.signature });
+      saveDraft();
       const payload = { items: lines, promoCode: promo?.code || '', skipSavedPromo: promoSkipped,
         idempotencyKey: key, locale: locale(), cartId: getCartActivityId(), recurring,
         name: values.name, email: values.email, phone: values.phone, whatsapp: values.whatsapp,
@@ -296,7 +324,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
       location.assign(result.url);
     } catch (error) {
       await refreshPromo().catch(() => {});
-      if (preview) preview.promo = selectedPromo();
+      if (preview) { preview.promo = selectedPromo(); saveDraft(); }
       paymentError = error.message;
       button.disabled = false;
       render();
@@ -322,6 +350,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.accepted) throw new Error(result.error || 'Не удалось отправить заявку');
       urgentSent = result.id;
+      saveDraft();
     } catch (error) { paymentError = error.message; button.disabled = false; }
     render();
   }
@@ -339,8 +368,16 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
             remainingAfterPayment = onPaid?.(result.items, result.promoApplied === true,
               { ...result, sessionId }) === true;
             localStorage.setItem(clearedKey, '1');
+            syncProfile();
+            writeCheckoutSession(draftKey(), null);
+            formValues = { deliveryRegion: 'local' };
+            draftTouched = false;
+            preview = null;
+            promoSkipped = false;
+            shippingQuote = null;
+            profileAccountId = undefined;
           }
-          sessionStorage.removeItem('catmandog-payment-attempt');
+          writeCheckoutSession('catmandog-payment-attempt', null);
         } catch { /* Local storage can be unavailable */ }
       }
     } catch { paymentReturn = { sessionId, error: 'Не удалось проверить оплату' }; }
@@ -349,7 +386,15 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
   }
 
   function liveResultPage(kind, params) {
-    if (kind === 'failed') return `<div class="page checkout-page checkout-result"><h1>Вы вернулись с оплаты</h1><p class="checkout-lead">Платёж не подтверждён. Если ссылка больше не работает, свяжитесь с нами по заказу</p>${getItems().length ? `<a class="button" href="#/checkout">Вернуться к оформлению ${icon('arrow')}</a>` : `<a class="button" href="#/support">Связаться с нами ${icon('arrow')}</a>`}</div>`;
+    if (kind === 'failed') {
+      syncProfile();
+      const hasItems = getItems().length > 0;
+      const reviewAvailable = isReady() && currentPreview() && !validateCheckout(preview.values);
+      const message = hasItems
+        ? 'Платёж не подтверждён. Товары остались в корзине. Вы можете вернуться к оформлению'
+        : 'Не удалось определить платёж';
+      return `<div class="page checkout-page checkout-result"><h1>Вы вернулись с оплаты</h1><p class="checkout-lead">${message}</p>${hasItems ? `<a class="button" href="#/checkout${reviewAvailable ? '/preview' : ''}">Вернуться к оформлению ${icon('arrow')}</a>` : `<a class="button" href="#/support">Связаться с нами ${icon('arrow')}</a>`}</div>`;
+    }
     const sessionId = params.get('session_id') || '';
     if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId))
       return `<div class="page checkout-page"><h1>Статус оплаты</h1><p>Не удалось определить платёж</p><a class="button" href="#/account/orders">Мои заказы ${icon('arrow')}</a></div>`;
@@ -399,6 +444,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
       promoError = '';
       preview = null;
       shippingQuote = null;
+      saveDraft();
       render();
       return;
     }
@@ -407,6 +453,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     const values = remember(form);
     try { await applyPromo(String(values.promoCode || '')); promoSkipped = false; formValues.promoCode = selectedPromo()?.code || ''; promoError = ''; }
     catch (error) { promoError = error.message; }
+    saveDraft();
     render();
   }
 
@@ -417,21 +464,24 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
       if (Number(quantity.value) > Number(quantity.max)) quantity.value = quantity.max;
       return;
     }
-    if (target.name === 'urgent') { remember(target.form); urgentSent = null; render(); return; }
+    if (target.name === 'urgent') { remember(target.form); urgentSent = null; saveDraft(); render(); return; }
     if (target.name === 'deliveryRegion') {
       remember(target.form);
       formValues.city = target.value === 'national' ? '' : 'València';
       if (target.value === 'national') formValues.urgent = 'no';
       shippingQuote = null;
+      saveDraft();
       render();
       return;
     }
     if (target.name === 'deliveryDay') {
       remember(target.form);
       formValues.deliverySlot = '';
+      saveDraft();
       render();
       return;
     }
+    if (target.form?.matches?.('[data-checkout-form]')) remember(target.form);
     if (target.name !== 'deliveryMode') return;
     const form = target.closest('form');
     const scheduled = target.value === 'scheduled';
@@ -450,7 +500,10 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
       if (error) { form.querySelector('[data-checkout-error]').textContent = error; return; }
       const items = getItems();
       if (!items.length || !isReady()) { form.querySelector('[data-checkout-error]').textContent = 'Проверьте товары и варианты в корзине'; return; }
+      const checkoutLocation = location.hash;
+      const stillEditing = () => formValues === values && location.hash === checkoutLocation;
       const continueToPreview = () => {
+        if (!stillEditing()) return;
         if (values.saveDetails) void saveCheckoutProfile(values).catch(() => {});
         if (values.deliveryMode === 'national') {
           form.querySelector('[data-checkout-error]').textContent = 'Рассчитываем доставку по Испании';
@@ -464,15 +517,14 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
               if (!response.ok) throw new Error('Не удалось рассчитать доставку');
               const result = await response.json();
               if (!result.available) throw new Error('Для этой корзины доставка по Испании пока недоступна');
+              if (!stillEditing()) return;
               shippingQuote = result;
-              preview = { values, promo: selectedPromo(), signature: cartSignature(items) };
-              location.hash = '/checkout/preview';
+              setPreview(values, items);
             }).catch(error => { form.querySelector('[data-checkout-error]').textContent = error.message; });
           return;
         }
         shippingQuote = null;
-        preview = { values, promo: selectedPromo(), signature: cartSignature(items) };
-        location.hash = '/checkout/preview';
+        setPreview(values, items);
       };
       if (!paymentsEnabled) { continueToPreview(); return; }
       form.querySelector('[data-checkout-error]').textContent = 'Проверяем адрес доставки';
@@ -483,6 +535,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
         .then(async response => {
           const result = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(translate(result.error || 'Не удалось проверить адрес'));
+          if (!stillEditing()) return;
           values.city = result.city;
           formValues.city = result.city;
           form.querySelector('[data-checkout-error]').textContent = '';

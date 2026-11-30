@@ -45,7 +45,7 @@ test('real checkout never fabricates confirmation or payment failure', () => {
     assert.match(ui.resultPage('status'), /Заказ не найден/);
     ui.click({ hasAttribute: name => name === 'data-checkout-state', dataset: { checkoutState: 'failed' } });
     assert.equal(location.hash, '/checkout/preview');
-    assert.match(ui.resultPage('failed'), /Заказ не найден/);
+    assert.match(ui.resultPage('failed'), /Вы вернулись с оплаты/);
   } finally {
     globalThis.FormData = OriginalFormData;
     globalThis.location = originalLocation;

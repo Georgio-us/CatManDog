@@ -247,3 +247,67 @@ test('supplier items use the same preferred delivery flow as the rest of the bas
   assert.match(html, /Нужно срочно/);
   assert.doesNotMatch(html, /Срок согласуем отдельно/);
 });
+
+test('checkout restores local and national reviews across reload and payment cancellation', async () => {
+  const previous = { FormData: globalThis.FormData, location: globalThis.location,
+    sessionStorage: globalThis.sessionStorage, fetch: globalThis.fetch };
+  const storage = new Map();
+  const slot = availableDeliverySlots(new Date())[0];
+  const values = { name: 'Ana', email: 'ana@example.es', phone: '+34 600 000 000',
+    deliveryRegion: 'local', city: 'València', postcode: '46001', street: 'Carrer de la Pau',
+    building: '12', deliveryMode: 'slot', deliverySlot: `${slot.date}|${slot.window}`,
+    note: 'Delivery note', promoCode: 'TEST10' };
+  globalThis.location = { hash: '' };
+  globalThis.sessionStorage = {
+    getItem: key => storage.get(key),
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: key => storage.delete(key)
+  };
+  globalThis.FormData = class {
+    constructor(form) { this.values = form.values; }
+    entries() { return Object.entries(this.values)[Symbol.iterator](); }
+    has(name) { return Object.hasOwn(this.values, name); }
+  };
+  try {
+    const items = [{ productId: 'rc', variantId: 'rc-400g', name: 'Royal Canin',
+      variant: '400 г', qty: 1, price: 10 }];
+    let profile = null;
+    const create = () => createCheckoutUI({
+      escape: String, icon: () => '', money: value => `${value.toFixed(2)} €`, imageBlock: () => '',
+      getItems: () => items, getCheckoutProfile: () => profile, isReady: () => true, render: () => {},
+      getPromo: () => ({ code: 'TEST10', percent: 10 }), applyPromo: () => {}
+    });
+    const form = { values, matches: selector => selector === '[data-checkout-form]',
+      querySelector: () => ({ textContent: '' }) };
+    create().capture(form);
+    assert.match(create().page(), /name="email"[^>]*value="ana@example.es"/);
+    assert.match(create().page(), /name="promoCode"[^>]*value="TEST10"/);
+    create().submit(form);
+    assert.equal(location.hash, '/checkout/preview');
+    const restored = create();
+    assert.match(restored.previewPage(), /Carrer de la Pau, 12, 46001 València/);
+    assert.match(restored.previewPage(), /Delivery note/);
+    assert.match(restored.previewPage(), /TEST10/);
+    assert.match(restored.resultPage('failed'), /href="#\/checkout\/preview"/);
+    items[0].qty = 2;
+    assert.doesNotMatch(restored.resultPage('failed'), /href="#\/checkout\/preview"/);
+    assert.match(restored.page(), /name="email"[^>]*value="ana@example.es"/);
+    profile = { accountId: 'another-account', email: 'another@example.es' };
+    const otherAccount = create();
+    assert.doesNotMatch(otherAccount.page(), /ana@example\.es/);
+    assert.match(otherAccount.page(), /another@example\.es/);
+
+    profile = null;
+    items[0].qty = 1;
+    globalThis.fetch = async path => {
+      assert.equal(path, '/api/checkout/shipping-quote');
+      return Response.json({ available: true, deliveryCents: 999 });
+    };
+    create().submit({ ...form, values: { ...values, deliveryRegion: 'national', deliveryMode: 'national',
+      city: 'Madrid', postcode: '28001' } });
+    await new Promise(resolve => setImmediate(resolve));
+    const national = create().previewPage();
+    assert.match(national, /28001 Madrid/);
+    assert.match(national, /18\.99 €/);
+  } finally { Object.assign(globalThis, previous); }
+});

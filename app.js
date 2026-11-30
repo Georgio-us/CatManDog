@@ -1,4 +1,5 @@
 import { validateCheckoutFields, refreshCheckoutFieldError } from './checkout-field-validation.js';
+import { readCheckoutSession, writeCheckoutSession } from './checkout-draft.js';
 import { showCheckoutReview } from './google-customer-reviews.js';
 import { loadProductReviews } from './product-reviews.js';
 import { orderedVariants } from './product-content.js?v=pack-weight-20261128';
@@ -67,10 +68,17 @@ const money = value => Number.isFinite(value) ? new Intl.NumberFormat(intlLocale
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback;}catch{return fallback;}}
 let cart = normalizeCart(read('catmandog-cart',[]), products);
 let pickupCart = normalizeCart(read('catmandog-pickup-cart',[]), products);
-let pickupContact = read('catmandog-pickup-contact', {});
+const pickupDraftKey = 'catmandog-pickup-draft';
+let pickupContact = readCheckoutSession(pickupDraftKey) || read('catmandog-pickup-contact', {});
 let pickupError = '';
 let pickupBusy = false;
 let pickupPayment = null;
+function rememberPickup(form) {
+  const values = new FormData(form);
+  pickupContact = Object.fromEntries(['name', 'email', 'phone', 'promoCode']
+    .map(name => [name, String(values.get(name) || '')]));
+  writeCheckoutSession(pickupDraftKey, pickupContact);
+}
 function savePickupCart() { try { localStorage.setItem('catmandog-pickup-cart', JSON.stringify(pickupCart)); } catch {} }
 function pickupItems() { return pickupCart.map(item => ({ productId:item.productId, variantId:item.variantId, qty:item.qty })); }
 function pickupCount() { return pickupCart.reduce((total,item) => total + item.qty, 0); }
@@ -1408,13 +1416,10 @@ app.addEventListener('click', async event => {
   if (button.hasAttribute('data-pickup-promo')) {
     const form = button.closest('#pickup-checkout-form');
     if (!form) return;
-    const values = Object.fromEntries(new FormData(form));
-    pickupContact = {name:String(values.name || '').trim(),phone:String(values.phone || '').trim(),
-      email:String(values.email || '').trim()};
-    try { localStorage.setItem('catmandog-pickup-contact',JSON.stringify(pickupContact)); } catch {}
+    rememberPickup(form);
     button.disabled = true;
     try {
-      await account.applyPromo(String(values.promoCode || '').trim());
+      await account.applyPromo(pickupContact.promoCode.trim());
       pickupError = '';
     } catch (error) { pickupError = error.message || (pickupCopy[locale()] || pickupCopy.es).error; }
     location.hash = '/pickup-checkout';
@@ -1442,7 +1447,10 @@ async function checkPickupPayment() {
         savePickupCart();
         if (result.promoApplied) account.couponPaid();
         sessionStorage.setItem(marker,'1');
-        sessionStorage.removeItem('catmandog-pickup-attempt');
+        writeCheckoutSession('catmandog-pickup-attempt', null);
+        writeCheckoutSession(pickupDraftKey, null);
+        pickupContact = {};
+        localStorage.removeItem('catmandog-pickup-contact');
       }
       void account.refreshOrders();
     }
@@ -1460,10 +1468,9 @@ app.addEventListener('submit', async event => {
   if (!form) return;
   event.preventDefault();
   if (pickupBusy || !validateCheckoutFields(form, locale())) return;
-  const values = Object.fromEntries(new FormData(form));
-  pickupContact = {name:String(values.name || '').trim(),phone:String(values.phone || '').trim(),
-    email:String(values.email || '').trim()};
-  try { localStorage.setItem('catmandog-pickup-contact',JSON.stringify(pickupContact)); } catch {}
+  rememberPickup(form);
+  const contact = { name: pickupContact.name.trim(), phone: pickupContact.phone.trim(),
+    email: pickupContact.email.trim() };
   pickupBusy = true;
   pickupError = '';
   render();
@@ -1477,7 +1484,7 @@ app.addEventListener('submit', async event => {
       const response = await fetch(path,{method:'POST',credentials:'same-origin',
         headers:{'Content-Type':'application/json'},body:JSON.stringify({items,
           delivery:{mode:'pickup'},promoCode:promo?.code || '',
-          email:pickupContact.email,phone:pickupContact.phone})});
+          email:contact.email,phone:contact.phone})});
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || copy.error);
       return result;
@@ -1490,14 +1497,13 @@ app.addEventListener('submit', async event => {
     const discountedCents = shownCents - Math.round(shownCents * (Number(promo?.percent) || 0) / 100);
     if (quote.totalCents !== discountedCents || quote.deliveryCents !== 0)
       throw new Error(copy.changed);
-    const signature = JSON.stringify([items,pickupContact,promo?.code || '']);
-    let attempt;
-    try { attempt = JSON.parse(sessionStorage.getItem('catmandog-pickup-attempt') || 'null'); } catch {}
+    const signature = JSON.stringify([items,contact,promo?.code || '']);
+    const attempt = readCheckoutSession('catmandog-pickup-attempt');
     const idempotencyKey = attempt?.signature === signature ? attempt.key : crypto.randomUUID();
-    sessionStorage.setItem('catmandog-pickup-attempt',JSON.stringify({signature,key:idempotencyKey}));
+    writeCheckoutSession('catmandog-pickup-attempt', { signature, key: idempotencyKey });
     const response = await fetch('/api/checkout/start',{method:'POST',credentials:'same-origin',
       headers:{'Content-Type':'application/json'},body:JSON.stringify({items,delivery:{mode:'pickup'},
-        promoCode:promo?.code || '',idempotencyKey,locale:locale(),...pickupContact})});
+        promoCode:promo?.code || '',idempotencyKey,locale:locale(),...contact})});
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !/^https:\/\/checkout\.stripe\.com\//.test(result.url || ''))
       throw new Error(result.error || copy.error);
@@ -1575,10 +1581,27 @@ app.addEventListener('change', event => {
     return;
   }
   refreshCheckoutFieldError(event.target, locale());
+  if (event.target.form?.id === 'pickup-checkout-form') rememberPickup(event.target.form);
   checkout.change(event.target);
 });
-app.addEventListener('input', event => { refreshCheckoutFieldError(event.target, locale()); account.input(event.target); if (event.target.closest('[data-service-form]')) checkout.invalidateService(); });
+function captureCheckoutEdit(target) {
+  const form = target.form;
+  if (form?.matches('[data-checkout-form]')) checkout.capture(form);
+  if (form?.id === 'pickup-checkout-form') rememberPickup(form);
+}
+app.addEventListener('input', event => {
+  captureCheckoutEdit(event.target);
+  refreshCheckoutFieldError(event.target, locale());
+  account.input(event.target);
+  if (event.target.closest('[data-service-form]')) checkout.invalidateService();
+});
 app.addEventListener('change', event => { if (event.target.closest('[data-service-form]')) checkout.invalidateService(); });
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  const path = route().path;
+  if (path === '/pickup-checkout') pickupBusy = false;
+  if (path === '/checkout/preview' || path === '/pickup-checkout') render();
+});
 app.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (button) checkout.click(button);
