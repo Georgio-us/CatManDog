@@ -167,8 +167,13 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     if (!product) return null;
     const labelFor = language === 'es' ? spanishVariantLabel : label => localizedText(label, language);
     const productPath = storefrontHref(pathname, language);
-    const formats = product.variants?.length
-      ? orderedVariants(product).map(variant => `<a href="${escapeHtml(productPath)}?variant=${encodeURIComponent(variant.id)}">${escapeHtml(labelFor(variant.label))}</a>`)
+    // The database is the current SKU list. The boot product can still contain
+    // only the original pack of a family expanded by a later supplier import.
+    const formatVariants = rows.length
+      ? rows.map(row => ({ id: row.variant_id, label: row.label, packageWeightKg: row.package_weight_kg }))
+      : product.variants || [];
+    const formats = formatVariants.length > 1 || product.variants?.length
+      ? orderedVariants({ variants: formatVariants }).map(variant => `<a href="${escapeHtml(productPath)}?variant=${encodeURIComponent(variant.id)}">${escapeHtml(labelFor(variant.label))}</a>`)
       : (product.sizes || []).map(label => escapeHtml(labelFor(label)));
     const copy = language === 'es'
       ? { name: publishedProduct.name || productName(product), description: productDescription(product, publishedProduct) }
@@ -460,7 +465,11 @@ export async function serveMerchantFeed(req, res, pathname, db) {
   const language = merchantFeedLanguages.get(pathname);
   if (!language || !['GET', 'HEAD'].includes(req.method)) return false;
   if (!db) { res.writeHead(503, { 'Cache-Control': 'no-store' }); res.end(); return true; }
-  const rows = (await catalogSnapshot(db)).filter(merchantVariant);
+  const snapshot = await catalogSnapshot(db);
+  const variantCountByProduct = new Map();
+  for (const row of snapshot) variantCountByProduct.set(row.product_id,
+    (variantCountByProduct.get(row.product_id) || 0) + 1);
+  const rows = snapshot.filter(merchantVariant);
   const items = rows.map(row => {
     const published = seoProducts.find(item => item.id === row.product_id && item.indexable);
     if (!published) return '';
@@ -483,7 +492,7 @@ export async function serveMerchantFeed(req, res, pathname, db) {
     const description = copy.description || name;
     const link = variantUrl(storefrontHref(published.path, language), row.variant_id);
     const assembled = Boolean(product.giftBoxType);
-    return `<item><g:id>${escapeXml(row.variant_id)}</g:id>${generatedMerchantText('title', title)}${generatedMerchantText('description', description)}<link>${escapeXml(link)}</link><g:image_link>${escapeXml(image)}</g:image_link><g:availability>in_stock</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>${product.brand ? `<g:brand>${escapeXml(product.brand)}</g:brand>` : ''}${product.variants?.length > 1 && size ? `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id><g:size>${escapeXml(size)}</g:size>` : ''}${assembled ? '<g:identifier_exists>no</g:identifier_exists>' : gtin ? `<g:gtin>${gtin}</g:gtin>` : ''}${assembled ? '' : merchantUnitPricing(row, product, spanishSize)}</item>`;
+    return `<item><g:id>${escapeXml(row.variant_id)}</g:id>${generatedMerchantText('title', title)}${generatedMerchantText('description', description)}<link>${escapeXml(link)}</link><g:image_link>${escapeXml(image)}</g:image_link><g:availability>in_stock</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>${product.brand ? `<g:brand>${escapeXml(product.brand)}</g:brand>` : ''}${variantCountByProduct.get(row.product_id) > 1 && size ? `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id><g:size>${escapeXml(size)}</g:size>` : ''}${assembled ? '<g:identifier_exists>no</g:identifier_exists>' : gtin ? `<g:gtin>${gtin}</g:gtin>` : ''}${assembled ? '' : merchantUnitPricing(row, product, spanishSize)}</item>`;
   }).filter(Boolean);
   const [channelTitle, channelDescription] = merchantFeedCopy[language];
   const channelUrl = language === 'es' ? origin : origin + storefrontHref('/', language);
