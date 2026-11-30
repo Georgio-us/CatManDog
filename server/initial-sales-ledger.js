@@ -170,7 +170,94 @@ async function recordVerifiedAntonStripeFee(client, orderId) {
     [randomUUID(), orderId]);
 }
 
+async function recordVerifiedSlavaStripeFee(client) {
+  const intentId = 'pi_3UhRvTFHvDnlkvf61kLhDOQr';
+  const { rows } = await client.query(`SELECT id,stripe_fee_cents,stripe_payment_intent_id
+    FROM orders WHERE number='CMD-10006' AND payment_status='paid' AND is_test=false
+      AND total_cents=3199 FOR UPDATE`);
+  if (rows.length !== 1) return;
+  const order = rows[0];
+  if (order.stripe_payment_intent_id && order.stripe_payment_intent_id !== intentId)
+    throw new Error('CMD-10006 Stripe payment intent differs from the verified payment');
+  if (order.stripe_fee_cents !== null && order.stripe_fee_cents !== 126)
+    throw new Error('CMD-10006 already has a different Stripe fee');
+  if (order.stripe_fee_cents === 126) return;
+  await client.query(`UPDATE orders SET stripe_fee_cents=126,
+    stripe_payment_intent_id=coalesce(stripe_payment_intent_id,$2),
+    stripe_fee_checked_at=now() WHERE id=$1 AND stripe_fee_cents IS NULL`,
+  [order.id, intentId]);
+  await client.query(`INSERT INTO order_events(id,order_id,type,actor,note)
+    VALUES($1,$2,'stripe_fee_verified','stripe-dashboard-reconciliation',$3)`,
+  [randomUUID(), order.id,
+    'Stripe PaymentIntent pi_3UhRvTFHvDnlkvf61kLhDOQr: charged EUR 31.99, processing fee EUR 1.26, net EUR 30.73; verified in live dashboard 30.11.2026']);
+}
+
+async function recordSlavaPersianGift(client) {
+  const movementKey = 'owner-gift-cmd-10006-persian-adult-pate-85g';
+  const expenseRef = movementKey;
+  const giftCode = 'royal-canin-persian-adult-pate-85g';
+  const variantId = 'royalcanin-676d439a-85g';
+  const orderResult = await client.query(`SELECT id FROM orders WHERE number='CMD-10006'
+    AND payment_status='paid' AND is_test=false AND total_cents=3199 FOR UPDATE`);
+  if (orderResult.rows.length !== 1) return;
+  const orderId = orderResult.rows[0].id;
+  const recorded = await client.query(`SELECT id FROM inventory_movements
+    WHERE idempotency_key=$1`, [movementKey]);
+  const gift = await client.query(`SELECT id,cost_cents FROM order_gift_items
+    WHERE order_id=$1 AND gift_code=$2`, [orderId, giftCode]);
+  if (recorded.rows.length || gift.rows.length) {
+    if (recorded.rows.length === 1 && gift.rows.length === 1 &&
+        Number(gift.rows[0].cost_cents) === 104) return;
+    throw new Error('CMD-10006 Persian gift has incomplete or conflicting records');
+  }
+  const { rows } = await client.query(`SELECT v.id,v.stock_quantity,v.reserved_quantity,
+    c.quantity AS verified_quantity,c.total_cost_cents AS verified_total_cost_cents,
+    c.document_ref,p.name FROM catalog_variants v
+    JOIN catalog_products p ON p.id=v.product_id
+    LEFT JOIN verified_purchase_costs c ON c.variant_id=v.id
+    WHERE v.id=$1 FOR UPDATE OF v`, [variantId]);
+  if (rows.length !== 1 || Number(rows[0].stock_quantity) -
+      Number(rows[0].reserved_quantity) < 1)
+    throw new Error('No free Persian Adult 85g pouch remains for CMD-10006 gift');
+  const variant = rows[0];
+  if (Number(variant.verified_quantity) !== 12 ||
+      Number(variant.verified_total_cost_cents) !== 1242 ||
+      variant.document_ref !== 'RWEB-ES26142436')
+    throw new Error('Persian Adult 85g purchase cost differs from the verified batch');
+  const changed = await client.query(`UPDATE catalog_variants SET stock_quantity=stock_quantity-1,
+    updated_at=now() WHERE id=$1 AND stock_quantity-reserved_quantity>=1
+    RETURNING stock_quantity,reserved_quantity`, [variantId]);
+  if (changed.rows.length !== 1) throw new Error('Persian Adult 85g stock changed');
+  const movementId = randomUUID();
+  await client.query(`INSERT INTO inventory_movements
+    (id,variant_id,order_id,unit_cost_cents,idempotency_key,reason,
+     delta_on_hand,delta_reserved,on_hand_after,reserved_after,note,
+     unit_cost_includes_iva)
+    VALUES($1,$2,$3,104,$4,'marketing_expense',-1,0,$5,$6,$7,true)`,
+  [movementId, variantId, orderId, movementKey,
+    changed.rows[0].stock_quantity, changed.rows[0].reserved_quantity,
+    'Владелец подтвердил подарок к CMD-10006: один пауч Royal Canin Persian Adult паштет 85 г']);
+  await client.query(`INSERT INTO owner_expenses
+    (id,reference,expense_date,item_name,supplier_sku,variant_id,quantity,
+     total_cost_cents,category,recipient,stock_movement_id,note)
+    VALUES($1,$2,'2026-11-30',$3,'2030000',$4,1,104,'welcome_gift','Славик',$5,$6)`,
+  [randomUUID(), expenseRef, variant.name, variantId, movementId,
+    'Один пауч Royal Canin Persian Adult 85 г подарен с заказом CMD-10006; расход учтён в order_gift_items']);
+  await client.query(`INSERT INTO order_gift_items
+    (id,order_id,gift_code,description,cost_cents,expense_reference)
+    VALUES($1,$2,$3,$4,104,$5)`,
+  [randomUUID(), orderId, giftCode, 'Royal Canin Persian Adult паштет 85 г', expenseRef]);
+  await client.query(`INSERT INTO order_events(id,order_id,type,actor,note)
+    VALUES($1,$2,'gift_recorded','owner-confirmed reconciliation',$3)`,
+  [randomUUID(), orderId,
+    'Владелец подтвердил подарок: один пауч Royal Canin Persian Adult паштет 85 г; склад списан на 1 шт, себестоимость 1,04 €']);
+}
+
 export async function seedInitialSalesLedger(client) {
+  await isolatedReconciliation(client, 'slava_stripe_fee', () =>
+    recordVerifiedSlavaStripeFee(client));
+  await isolatedReconciliation(client, 'slava_persian_gift', () =>
+    recordSlavaPersianGift(client));
   await client.query(`UPDATE external_sales SET gift_description='Отдельный тюбик Churu'
     WHERE reference IN ('neighbor-pouches-2026-11-21',
       'lolita-uniko-tofu-6l-2026-11') AND gift_cost_cents=46

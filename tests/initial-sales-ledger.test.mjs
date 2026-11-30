@@ -71,3 +71,48 @@ test('owner confirmed Anton handoff consumes the existing reservation once', asy
   await seedInitialSalesLedger(client);
   assert.equal(movements.length, 3);
 });
+
+test('verified Stripe fee and Persian pouch gift are recorded once against CMD-10006', async () => {
+  let fee = null;
+  let stock = 12;
+  let movement = null;
+  let gift = null;
+  let expense = null;
+  const client = { async query(sql, params = []) {
+    if (sql.includes("FROM orders WHERE number='CMD-10006'"))
+      return { rows: [{ id: 'slava', stripe_fee_cents: fee,
+        stripe_payment_intent_id: 'pi_3UhRvTFHvDnlkvf61kLhDOQr' }] };
+    if (sql.includes('UPDATE orders SET stripe_fee_cents=126')) {
+      fee = 126;
+      return { rows: [{ id: 'slava' }] };
+    }
+    if (sql.includes('SELECT id FROM inventory_movements') && params[0] ===
+        'owner-gift-cmd-10006-persian-adult-pate-85g')
+      return { rows: movement ? [{ id: movement }] : [] };
+    if (sql.includes('SELECT id,cost_cents FROM order_gift_items'))
+      return { rows: gift ? [{ id: gift, cost_cents: 104 }] : [] };
+    if (sql.includes('FROM catalog_variants v') &&
+        params[0] === 'royalcanin-676d439a-85g')
+      return { rows: [{ id: params[0], stock_quantity: stock,
+        reserved_quantity: 0, verified_quantity: 12,
+        verified_total_cost_cents: 1242, document_ref: 'RWEB-ES26142436',
+        name: 'Royal Canin Persian Adult паштет' }] };
+    if (sql.includes('UPDATE catalog_variants SET stock_quantity=stock_quantity-1')) {
+      stock -= 1;
+      return { rows: [{ stock_quantity: stock, reserved_quantity: 0 }] };
+    }
+    if (sql.includes('INSERT INTO inventory_movements') && params[3] ===
+        'owner-gift-cmd-10006-persian-adult-pate-85g') movement = params[0];
+    if (sql.includes('INSERT INTO owner_expenses') && params[1] ===
+        'owner-gift-cmd-10006-persian-adult-pate-85g') expense = params[0];
+    if (sql.includes('INSERT INTO order_gift_items') && params[2] ===
+        'royal-canin-persian-adult-pate-85g') gift = params[0];
+    return { rows: [], rowCount: 1 };
+  } };
+  await seedInitialSalesLedger(client);
+  assert.equal(fee, 126);
+  assert.equal(stock, 11);
+  assert.ok(movement && gift && expense);
+  await seedInitialSalesLedger(client);
+  assert.equal(stock, 11);
+});
