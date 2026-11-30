@@ -49,4 +49,29 @@ test('dashboard does not invent an aggregate margin when costs or sales are miss
   }], [], { site_count: 1, external_count: 0,
     site_gross_cents: 1000, external_gross_cents: 0 });
   assert.equal(result.totals.calculatedSpreadCents, null);
+  assert.equal(result.totals.stripeFeeCents, null);
+});
+
+test('dashboard keeps the known pre-fee difference when Stripe fee is missing', () => {
+  const result = buildSalesDashboard([{
+    id: 'paid', number: 'CMD-10005', payment_status: 'paid', status: 'delivered',
+    is_test: false, total_cents: 3000, merchandiseGrossCents: 3000,
+    purchaseTotalCents: 2400, packagingCostCents: 100, items: []
+  }], [], { site_count: 1, external_count: 0,
+    site_gross_cents: 3000, external_gross_cents: 0 });
+  assert.equal(result.totals.calculatedSpreadCents, 500);
+  assert.equal(result.totals.stripeFeeCents, null);
+  assert.equal(result.totals.cashResultCents, null);
+  assert.equal(result.sales[0].reference, 'CMD-10005');
+});
+
+test('dashboard reports a known Stripe fee even when purchase cost is missing', () => {
+  const result = buildSalesDashboard([{
+    id: 'paid', payment_status: 'paid', status: 'delivered', is_test: false,
+    total_cents: 1000, merchandiseGrossCents: 1000,
+    purchaseTotalCents: null, stripe_fee_cents: 42, items: []
+  }], [], { site_count: 1, external_count: 0,
+    site_gross_cents: 1000, external_gross_cents: 0 });
+  assert.equal(result.totals.stripeFeeCents, 42);
+  assert.equal(result.totals.cashResultCents, null);
 });

@@ -61,7 +61,7 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
   const expectedCount = money(totals.site_count) + money(totals.external_count);
   const costCoverageComplete = sales.length === expectedCount &&
     sales.every(sale => sale.spreadCents !== null);
-  const feeCoverageComplete = costCoverageComplete &&
+  const feeCoverageComplete = sales.length === expectedCount &&
     sales.every(sale => sale.stripeFeeCents !== null);
   return {
     totals: {
@@ -89,7 +89,7 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
         sum + sale.merchandiseCents, 0) : null,
       calculatedSpreadCents: costCoverageComplete ? sales.reduce((sum, sale) =>
         sum + sale.spreadCents, 0) : null,
-      cashResultCents: feeCoverageComplete ? sales.reduce((sum, sale) =>
+      cashResultCents: costCoverageComplete && feeCoverageComplete ? sales.reduce((sum, sale) =>
         sum + sale.spreadCents - sale.stripeFeeCents, 0) : null,
       fulfillmentToConfirm: site.filter(order =>
         ['received', 'packing', 'delivering'].includes(order.status)).length,
