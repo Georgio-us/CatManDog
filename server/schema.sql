@@ -381,6 +381,7 @@ CREATE TABLE IF NOT EXISTS product_review_invitations (
 CREATE INDEX IF NOT EXISTS product_review_invitations_order_idx ON product_review_invitations(order_id);
 ALTER TABLE product_review_invitations ADD COLUMN IF NOT EXISTS proof_hash text;
 ALTER TABLE product_review_invitations ADD COLUMN IF NOT EXISTS proof_sent_at timestamptz;
+ALTER TABLE product_review_invitations ADD COLUMN IF NOT EXISTS direct_access boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS product_reviews (
   order_item_id uuid PRIMARY KEY REFERENCES order_items(id) ON DELETE CASCADE,
@@ -391,6 +392,7 @@ CREATE TABLE IF NOT EXISTS product_reviews (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE product_reviews ADD COLUMN IF NOT EXISTS verified_by_email boolean NOT NULL DEFAULT false;
+ALTER TABLE product_reviews ADD COLUMN IF NOT EXISTS verified_by_invitation boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS order_items_review_variant_idx ON order_items(variant_id);
 
 CREATE TABLE IF NOT EXISTS gift_box_stock (

@@ -36,7 +36,7 @@ import { activatePaperCoupon, normalizeBuyerPhone, resolvePromo,
   savedPaperCoupon } from './promo.js';
 import { churuRepackOptions } from '../churu-retail-formats.js';
 import { salePriceDecision } from './sale-price-policy.js';
-import { sendTelegramVisitAlert, telegramReady } from './telegram.js';
+import { sendTelegramReviewAlert, sendTelegramVisitAlert, telegramReady } from './telegram.js';
 import { recordSiteVisit, deleteSiteVisitor } from './visit-analytics.js';
 import { listCampaignClicks } from './campaign-links.js';
 import { isStaging } from './environment.js';
@@ -2459,7 +2459,10 @@ export async function handleApi(db, req, res, pathname) {
     }
     if (pathname === '/api/product-reviews' && req.method === 'POST') {
       rateLimit(req, 'product-review-submit', 35);
-      return json(res, 200, await submitProductReview(db, await readJson(req, 12000)));
+      const { notification, ...result } = await submitProductReview(db, await readJson(req, 12000));
+      if (notification && !isStaging()) void sendTelegramReviewAlert(notification)
+        .catch(error => console.error('Review notification failed:', error.message));
+      return json(res, 200, result);
     }
     if (pathname === '/api/telemetry/cart' && ['POST','DELETE'].includes(req.method)) {
       rateLimit(req, 'cart-activity', 120, 15);

@@ -66,6 +66,10 @@ async function sendMessage(text, fetcher, env) {
 export const sendTelegramOrderAlert = (order, fetcher = fetch, env = process.env) =>
   sendMessage(orderAlertText(order), fetcher, env);
 
+export const sendTelegramReviewAlert = (review, fetcher = fetch, env = process.env) =>
+  sendMessage(`Новый отзыв CatManDog · ${oneLine(review.number, 40)}\n` +
+    `${oneLine(review.product)} · ${review.rating}/5\nНа модерации: https://catmandog.es/admin/#reviews`, fetcher, env);
+
 export function visitAlertText({ page, source, campaignId, visitorNumber, visitCount,
   visits_today, visitors_today, instagram_today, telegram_today, search_today, direct_today } = {}) {
   const safePage = typeof page === 'string' && page.length <= 120 &&

@@ -1,6 +1,6 @@
 import { markInternalBrowser } from '../analytics-audience.js';
 
-let tab = 'overview';
+let tab = location.hash === '#reviews' ? 'orders' : 'overview';
 let auditRows = [];
 let suppliers = [];
 let brandData = null;
@@ -215,7 +215,8 @@ function orderCard(order) {
       · Позиция покупок и оплат ${item.stockPosition > 0 ? '+' : ''}${item.stockPosition} шт${item.orderStockDelta ? `, вклад этого заказа ${item.orderStockDelta} шт` : ''}</span></li>`).join('')}</ul>
     <p class="admin-muted">Доставка для покупателя: ${euros(order.delivery_cents)} · IVA доставки: ${order.deliveryTaxRateBps === null ? 'ставка не указана' : `${order.deliveryTaxRateBps / 100}%`}</p>
     ${!order.is_test && order.payment_status === 'paid' && order.status === 'delivered'
-      ? `<div class="admin-controls"><button type="button" data-review-invite="${escape(order.id)}">Получить ссылку на отзыв</button>
+      ? `<div class="admin-controls"><button type="button" data-review-invite="${escape(order.id)}">Скопировать ссылку на отзыв</button>
+      <span class="admin-muted" data-review-order-status>${order.review_count ? `Получено отзывов: ${order.review_count} · на модерации: ${order.review_pending_count}` : order.review_invited ? 'Ссылка создана · отзыв ещё не получен' : 'Ссылка на отзыв ещё не создана'}</span>
       <label hidden>Ссылка покупателю<input class="wide-input" data-review-link readonly aria-label="Ссылка покупателю"></label></div>` : ''}
     <form data-order-id="${escape(order.id)}"><label>Статус<select name="status">${(pickup ? ['received','packing','delivered','cancelled'] : ['received','packing','delivering','delivered','cancelled']).map(status =>
       `<option value="${status}" ${status === order.status ? 'selected' : ''}>${(pickup ? {received:'Получен',packing:'Готов к выдаче',delivered:'Выдан',cancelled:'Отменён'} : {received:'Получен',packing:'Собираем',delivering:'Везём',delivered:'Доставлен',cancelled:'Отменён'})[status]}</option>`).join('')}</select></label>
@@ -236,16 +237,16 @@ function externalSaleCard(sale) {
     <p class="admin-muted">Документ: ${sale.documentationStatus === 'recorded' ? 'оформлен' : 'ожидает оформления'} · ${escape(sale.note || '')} Склад по этой продаже повторно не списывать.</p></article>`;
 }
 function reviewPanel(reviews) {
-  if (!reviews.length) return '';
+  const pending = reviews.filter(review => review.status === 'pending').length;
   const statusLabels = { pending: 'На проверке', published: 'Опубликован', hidden: 'Скрыт' };
-  return `<section class="admin-card"><h2>Отзывы о товарах</h2>
-    <ul class="admin-items">${reviews.map(review => `<li>
+  return `<section class="admin-card" id="reviews"><h2>Отзывы о товарах</h2>
+    ${reviews.length ? `<p class="admin-muted">На модерации: ${pending}</p><ul class="admin-items">${reviews.map(review => `<li>
       <p><strong>${escape(review.product)} · ${escape(review.label)}</strong> · ${escape(review.number)} · ${statusLabels[review.status]}</p>
       <p>${escape(review.name)} · ${review.rating}/5</p>
       ${review.comment ? `<p>${escape(review.comment)}</p>` : ''}
       ${review.status !== 'published' ? `<button type="button" data-review-id="${escape(review.id)}" data-review-status="published">Опубликовать</button>` : ''}
       ${review.status !== 'hidden' ? `<button type="button" data-review-id="${escape(review.id)}" data-review-status="hidden">Скрыть</button>` : ''}
-    </li>`).join('')}</ul>
+    </li>`).join('')}</ul>` : '<p class="admin-muted">Полученные отзывы появятся здесь</p>'}
   </section>`;
 }
 
@@ -257,6 +258,7 @@ function renderOrders(orders, externalSales, reviews) {
   const externalReceived = externalSales.filter(sale => sale.paymentStatus === 'paid')
     .reduce((sum, sale) => sum + Number(sale.grossCents || 0), 0);
   $('admin-content').innerHTML = `<section class="admin-section-head"><div><h2>Продажи и оплаты</h2><p class="admin-muted">Заказы сайта и продажи вне сайта показаны отдельно</p></div></section>
+    ${reviewPanel(reviews)}
     <section class="admin-card"><h2>Получено по каналам</h2><div class="audit-overview overview-grid">
       <div><strong>${euros(stripeReceived)}</strong><span>Сайт · Stripe</span></div>
       <div><strong>${euros(externalReceived)}</strong><span>Вне сайта · другие способы</span></div>
@@ -264,7 +266,6 @@ function renderOrders(orders, externalSales, reviews) {
     <section class="admin-section-head"><div><h2>Продажи вне сайта</h2><p class="admin-muted">Фактическая продажа, способ оплаты и расход склада</p></div></section>
     ${externalSales.length ? externalSales.map(externalSaleCard).join('') : '<p class="admin-card">Продаж вне сайта пока нет</p>'}
     <section class="admin-section-head"><div><h2>Заказы сайта · Stripe</h2><p class="admin-muted">Оплаченные и ожидающие обработки заказы магазина</p></div></section>
-    ${reviewPanel(reviews)}
     ${real.length ? real.map(orderCard).join('') : '<p class="admin-card">Заказов покупателей пока нет</p>'}
     ${tests.length ? `<details class="admin-card admin-test-history" ${showTestOrders ? 'open' : ''}><summary>История тестовых заказов · ${tests.length}${disclosureIcon}</summary>
       <p class="admin-muted">Тестовые заказы не входят в выручку и потребность в закупке</p>${tests.map(orderCard).join('')}</details>` : ''}`;
@@ -1785,9 +1786,12 @@ $('admin-content').addEventListener('click', async event => {
         const result = await api(`/api/admin/orders/${encodeURIComponent(invite.dataset.reviewInvite)}/review-invitation`, 'POST');
         const url = new URL('/review.html', location.origin);
         url.searchParams.set('lang', result.locale);
-        url.searchParams.set('invite', result.token);
+        url.hash = result.token;
         input.value = url.href;
         input.parentElement.hidden = false;
+        const status = invite.parentElement.querySelector('[data-review-order-status]');
+        if (status?.textContent === 'Ссылка на отзыв ещё не создана')
+          status.textContent = 'Ссылка создана · отзыв ещё не получен';
       }
       input.select();
       await navigator.clipboard.writeText(input.value);

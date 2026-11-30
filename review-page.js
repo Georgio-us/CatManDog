@@ -1,4 +1,4 @@
-import { escapeReviewText as escape, reviewCopy, reviewStar } from './product-reviews.js?v=review-stars-20261129';
+import { escapeReviewText as escape, reviewCopy, reviewStar } from './product-reviews.js?v=direct-review-20261130';
 
 const params = new URL(location.href).searchParams;
 const requestedLanguage = params.get('lang');
@@ -24,8 +24,9 @@ async function request(path, body = {}) {
     body: JSON.stringify({ token, proof, ...body })
   });
   if (!response.ok) {
+    const result = await response.json().catch(() => null);
     const error = new Error(response.status === 404 ? copy.invalid : copy.error);
-    error.status = response.status;
+    error.code = result?.error;
     throw error;
   }
   return response.json();
@@ -57,26 +58,50 @@ function showEmailStep(message = '') {
   items.innerHTML = `<section class="review-email-card">
     <h2>${copy.confirm}</h2>
     <p>${copy.emailIntro}</p>
-    <button class="review-cta" type="button" id="review-email-button">${message ? copy.retryLink : copy.sendLink}</button>
-    <p role="status" class="review-email-status">${message}</p>
+    <button class="review-cta" type="button" data-review-email>${copy.sendLink}</button>
+    <p role="status" class="review-email-status">${escape(message)}</p>
   </section>`;
-  const button = document.querySelector('#review-email-button');
-  button.addEventListener('click', async () => {
-    button.disabled = true;
-    const feedback = items.querySelector('[role="status"]');
-    try {
-      await request('/api/product-reviews/confirm');
-      feedback.textContent = copy.emailSent;
-      button.textContent = copy.retryLink;
-    } catch (error) {
-      feedback.textContent = error.status === 429 ? copy.emailSent : error.message;
-    } finally { button.disabled = false; }
-  });
 }
 
+function showEmailSent() {
+  items.innerHTML = `<section class="review-email-card">
+    <h2 tabindex="-1">${copy.checkEmail}</h2>
+    <p>${copy.emailSent}</p>
+    <details class="review-email-help">
+      <summary>${copy.emailMissing}</summary>
+      <p>${copy.emailHelp}</p>
+      <button class="review-cta" type="button" data-review-email>${copy.retryLink}</button>
+    </details>
+    <p role="status" class="review-email-status"></p>
+  </section>
+  <dialog class="review-email-card review-email-dialog" aria-labelledby="review-email-title">
+    <h2 id="review-email-title">${copy.checkEmail}</h2>
+    <p>${copy.emailSent}</p>
+    <form method="dialog"><button class="review-cta" type="submit" autofocus>${copy.closeNotice}</button></form>
+  </dialog>`;
+  const dialog = items.querySelector('dialog');
+  dialog.addEventListener('close', () => items.querySelector('section h2')?.focus());
+  dialog.showModal();
+}
+
+items.addEventListener('click', async event => {
+  const button = event.target.closest('[data-review-email]');
+  if (!button) return;
+  button.disabled = true;
+  const feedback = items.querySelector('[role="status"]');
+  try {
+    await request('/api/product-reviews/confirm');
+    showEmailSent();
+  } catch (error) {
+    if (error.code === 'review_email_recently_sent') showEmailSent();
+    else feedback.textContent = error.message;
+  } finally { button.disabled = false; }
+});
+
 items.addEventListener('submit', async event => {
-  event.preventDefault();
   const form = event.target;
+  if (!form.matches('[data-review-variant]')) return;
+  event.preventDefault();
   const button = form.querySelector('button[type="submit"]');
   const feedback = form.querySelector('[role="status"]');
   const data = new FormData(form);
@@ -90,8 +115,10 @@ items.addEventListener('submit', async event => {
     const thanks = document.createElement('p');
     thanks.className = 'review-confirmation';
     thanks.setAttribute('role', 'status');
+    thanks.tabIndex = -1;
     thanks.textContent = result.alreadySubmitted ? copy.existing : copy.sent;
     form.replaceWith(thanks);
+    thanks.focus();
   } catch (error) {
     feedback.textContent = error.message;
     button.disabled = false;
@@ -99,7 +126,6 @@ items.addEventListener('submit', async event => {
 });
 
 if (!validKey(token)) status.textContent = copy.invalid;
-else if (!validKey(proof)) showEmailStep();
 else {
   status.textContent = copy.loading;
   try {
@@ -109,7 +135,9 @@ else {
     hint.hidden = false;
     items.innerHTML = result.items.map(itemMarkup).join('');
   } catch (error) {
-    status.textContent = '';
-    showEmailStep(escape(error.message));
+    if (error.code === 'review_email_required') {
+      status.textContent = '';
+      showEmailStep(validKey(proof) ? copy.invalid : '');
+    } else status.textContent = error.message;
   }
 }

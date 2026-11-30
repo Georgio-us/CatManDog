@@ -99,6 +99,13 @@ export async function loadAdminOrders(db) {
     o.subtotal_cents,o.discount_cents,o.delivery_cents,o.delivery_tax_rate_bps,
     o.total_cents,o.created_at,o.is_test,o.confirmation_sent_at,o.confirmation_error,
     o.stripe_fee_cents,o.stripe_fee_transaction_id,
+    EXISTS (SELECT 1 FROM product_review_invitations t
+      WHERE t.order_id=o.id AND t.expires_at > now()) AS review_invited,
+    (SELECT count(*)::integer FROM order_items i JOIN product_reviews r ON r.order_item_id=i.id
+      WHERE i.order_id=o.id AND (r.verified_by_email OR r.verified_by_invitation)) AS review_count,
+    (SELECT count(*)::integer FROM order_items i JOIN product_reviews r ON r.order_item_id=i.id
+      WHERE i.order_id=o.id AND r.status='pending'
+        AND (r.verified_by_email OR r.verified_by_invitation)) AS review_pending_count,
     coalesce((SELECT sum(p.quantity*p.unit_cost_1e4) FROM sale_packaging_items p
       WHERE p.order_id=o.id),0)::integer AS packaging_cost_1e4,
     coalesce((SELECT json_agg(json_build_object('name',p.material_name,

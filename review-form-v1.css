@@ -46,6 +46,9 @@
 .review-cta:hover{background:#cce85f}
 .review-cta:disabled{opacity:.6;cursor:wait}
 .review-email-card p{color:#54584b;line-height:1.6;margin:.6rem 0 1.25rem}
+.review-email-help summary{width:fit-content;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.review-email-dialog{width:min(420px,calc(100% - 2rem));margin:auto;color:inherit}
+.review-email-dialog::backdrop{background:#20221e66}
 .review-email-card .review-email-status,.product-review-form [role="status"]{margin:.75rem 0 0}
 .review-journey [role="status"]:empty{display:none}
 .review-confirmation{color:#40521f;background:#edf3da;padding:.85rem 1rem;border-radius:12px;font-weight:700}
