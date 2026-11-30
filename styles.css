@@ -1544,6 +1544,16 @@ button:hover:not(:disabled) {
   max-width: 100%;
 }
 
+.variant-options a.size {
+  color: inherit;
+  text-decoration: none;
+}
+
+.variant-options a.size:not(.availability-option) {
+  display: inline-flex;
+  align-items: center;
+}
+
 .variant-current {
   font-size: 14px;
   color: var(--muted);

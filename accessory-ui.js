@@ -60,7 +60,8 @@ function displayedAvailability(variant, saleState) {
 
 export function accessoryDetail(product, helpers) {
   const { crumbs, imageBlock, escape, icon, favorites, goodTogether, money,
-    translate = value => value, variantId, quantity = 1, language = 'ru', configuration = { fabric:'41', wood:'57' }, pickupMode = false } = helpers;
+    translate = value => value, variantId, variantHref = id => `?variant=${encodeURIComponent(id)}`,
+    quantity = 1, language = 'ru', configuration = { fabric:'41', wood:'57' }, pickupMode = false } = helpers;
   const p = resolveVariant(product, variantId);
   if (!p) return '';
   const price = storefrontPrice(p);
@@ -96,9 +97,9 @@ export function accessoryDetail(product, helpers) {
   const optionMarkup = specialAvailability && variants
     ? displayVariants.map(v => {
       const optionState = pickupMode ? (v.pickupAvailable ? 'on_hand' : 'unavailable') : displayedAvailability(v, customerAvailability(v));
-      return `<button type="button" class="size availability-option ${v.id===p.id?'active':''} ${optionState==='unavailable'?'availability-option-unavailable':''}" data-variant="${escape(v.id)}" aria-pressed="${v.id===p.id}"><strong>${escape(translate(v.label))}</strong><small>${escape(pickupMode ? (v.pickupAvailable ? pickupText.ready : pickupText.missing) : t[optionState][0])}</small></button>`;
+      return `<a href="${escape(variantHref(v.id))}" class="size availability-option ${v.id===p.id?'active':''} ${optionState==='unavailable'?'availability-option-unavailable':''}" data-variant="${escape(v.id)}" ${v.id===p.id?'aria-current="true"':''}><strong>${escape(translate(v.label))}</strong><small>${escape(pickupMode ? (v.pickupAvailable ? pickupText.ready : pickupText.missing) : t[optionState][0])}</small></a>`;
     }).join('')
-    : variants ? displayVariants.map(v=>`<button class="size ${v.id===p.id?'active':''}" data-variant="${escape(v.id)}" aria-pressed="${v.id===p.id}">${escape(translate(v.label))}</button>`).join('')
+    : variants ? displayVariants.map(v=>`<a href="${escape(variantHref(v.id))}" class="size ${v.id===p.id?'active':''}" data-variant="${escape(v.id)}" ${v.id===p.id?'aria-current="true"':''}>${escape(translate(v.label))}</a>`).join('')
       : (p.sizes || []).map(s=>`<span class="size active">${escape(s)}</span>`).join('');
   const selectedAvailability = pickupMode
     ? `<div class="availability-selected availability-selected-${p.pickupAvailable ? 'on_hand' : 'unavailable'}" role="status"><strong>${escape(p.pickupAvailable ? pickupText.ready : pickupText.missing)}</strong>${p.pickupAvailable ? `<p>${escape(pickupText.note)}</p>` : ''}</div>`

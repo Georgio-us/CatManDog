@@ -166,8 +166,10 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const product = publicProduct(publishedProduct, rows);
     if (!product) return null;
     const labelFor = language === 'es' ? spanishVariantLabel : label => localizedText(label, language);
-    const formats = (product.variants?.length ? orderedVariants(product).map(variant => variant.label) : product.sizes || [])
-      .map(label => escapeHtml(labelFor(label)));
+    const productPath = storefrontHref(pathname, language);
+    const formats = product.variants?.length
+      ? orderedVariants(product).map(variant => `<a href="${escapeHtml(productPath)}?variant=${encodeURIComponent(variant.id)}">${escapeHtml(labelFor(variant.label))}</a>`)
+      : (product.sizes || []).map(label => escapeHtml(labelFor(label)));
     const copy = language === 'es'
       ? { name: publishedProduct.name || productName(product), description: productDescription(product, publishedProduct) }
       : localizedProductCopy(product, language);

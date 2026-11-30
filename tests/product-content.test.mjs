@@ -27,7 +27,7 @@ test('the released Leonardo server page uses product facts and ordered formats',
   const html = await seoDocument('/producto/leonardo-adult-gf-poultry');
   assert.match(html, /carne fresca de ave \(30 %\)/u);
   assert.match(html, /Ingredientes principales/u);
-  assert.match(html, /300 g, 1,8 kg, 7,5 kg/u);
+  assert.match(html, />300 g<\/a>, <a href="\/producto\/leonardo-adult-gf-poultry\?variant=[^"]+">1,8 kg<\/a>, <a href="\/producto\/leonardo-adult-gf-poultry\?variant=[^"]+">7,5 kg<\/a>/u);
   assert.doesNotMatch(html, /Consulta los formatos y detalles/u);
   assert.doesNotMatch(html, /<meta name="robots" content="noindex/u);
 });
