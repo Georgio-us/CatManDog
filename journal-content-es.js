@@ -1,36 +1,51 @@
 const entries = [
   {
-    id: 'home', section: 'Hogar y seguridad', title: 'Un hogar cómodo para todos',
-    summary: 'Pequeños cambios para que tu casa resulte cómoda para ti y segura para tu mascota',
-    intro: 'Un buen hogar para una mascota rara vez empieza con una gran compra. Suele construirse con recorridos sencillos, lugares tranquilos y la posibilidad de elegir si quiere acercarse o estar sola. Recorre la casa a la altura de un gato o un perro. ¿Puede llegar al agua sin pasar por un pasillo ruidoso? ¿Dónde puede refugiarse si vienen visitas? ¿Qué ventanas quedan a su alcance? Responder a estas preguntas ayuda más que cambiar toda la casa de golpe.',
+    id: 'home',
+    section: 'Hogar y seguridad',
+    title: 'Un gato y un perro en la misma casa',
+    summary: 'Cómo presentar a un gato y un perro, preparar espacios separados, evitar persecuciones y saber si conviven con calma',
+    intro: 'El gato pasa junto a la cama del perro. El perro levanta la cabeza y vuelve a tumbarse. Para dos animales que acaban de conocerse, es un buen resultado: cada uno puede seguir a lo suyo. Para llegar ahí, empieza con espacios separados y encuentros breves en los que el gato pueda alejarse y el perro sea capaz de volver a prestarte atención. El mismo enfoque ayuda si ya viven juntos y el perro persigue al gato o alguno evita una parte de la casa.',
+    dateModified: '2026-12-01',
+    relatedIds: ['play', 'cat-water-intake'],
     sections: [
-      { id: 'routes', title: 'Observa sus recorridos habituales', paragraphs: [
-        'Fíjate en tu mascota durante un día normal. Un gato puede tener su ruta favorita hasta la ventana, un lugar elevado para dormir y un camino corto desde su cama hasta el agua. Un perro necesita llegar sin obstáculos a su zona de descanso y no tumbarse donde todo el mundo tenga que rodearlo o pasar por encima. Si el comedero está junto a la puerta de entrada y la cama al lado de un aparato ruidoso, los objetos pueden ser buenos, pero estar mal colocados.',
-        'No obligues a un animal a usar un lugar solo porque queda bonito. Pon la cama donde ya le gusta descansar y muévela poco a poco si hace falta. Para un gato es especialmente valioso poder subir a un lugar alto o esconderse; para un perro, disponer de un rincón tranquilo donde niños y visitas no lo molesten. Una regla sencilla para toda la familia: cuando la mascota se retira a su sitio, se respeta su descanso.'
+      { id: 'routes', title: 'Prepara vías de salida y sitios de descanso', paragraphs: [
+        'Si estás pensando en incorporar otro animal, pregunta en la protectora o a su anterior familia si ya ha convivido con gatos o perros. Pide ejemplos concretos: si el perro descansaba cerca del gato y qué hacía cuando este corría. Si tu perro ya ha perseguido gatos y cuesta distraerlo, consulta con un profesional antes de presentarlos.',
+        'Reserva al gato un lugar al que el perro no pueda entrar. Durante los primeros días puede ser una habitación tranquila con puerta, su manta, un escondite, un rascador y acceso a comida, agua y arenero. El perro también necesita un lugar donde pueda descansar sin que lo molesten. Conserva los paseos, las comidas y los momentos de descanso habituales. Si el recién llegado es el perro, procura mantener los refugios y rutas que el gato ya utiliza.',
+        'En las habitaciones comunes, fíjate en si el gato puede alejarse cuando el perro se tumba en una puerta o junto al sofá. Un árbol para gatos estable o una balda ofrecen otra salida si es fácil subir y bajar. Para un gato mayor o con movilidad reducida es más útil un refugio accesible detrás de una puerta o barrera que una balda alta. Comprueba también que el perro no pueda saltar ni derribar la barrera y que un gatito no pueda colarse por los huecos.'
       ] },
-      { id: 'resources', title: 'Distribuye los recursos importantes', paragraphs: [
-        'La comida, el agua, el arenero y el descanso no deberían concentrarse en un rincón pequeño. Es mejor colocar el arenero en un lugar tranquilo y accesible, separado de los comederos. También conviene ofrecer agua donde el gato pueda beber sin sobresaltos; a algunos les resulta más cómodo que el recipiente no esté pegado a la pared. Si conviven varios animales, un único rincón puede generar competencia. Más puntos de agua y lugares de descanso les dan opciones.',
-        'No hace falta comprar lo mismo para todas las habitaciones. A veces basta con mover un comedero que ya tienes o despejar el acceso al arenero. Observa no solo si usa un objeto, sino también si puede acercarse con tranquilidad. Un animal puede soportar una incomodidad durante años porque no tiene otra opción. Una buena señal es que llega al agua, la comida y su zona de descanso sin prisas ni necesidad de esquivar a otro animal.'
+      { id: 'scent', title: 'Primero, olores y sonidos con la puerta cerrada', paragraphs: [
+        'Cuando los dos se hayan asentado en sus espacios, coloca en cada zona un objeto con el olor del otro animal. Sirve un paño o una manta que ya haya usado. Déjala lejos del comedero y de su lugar favorito para dormir. Cada animal puede acercarse, olfatear o pasar de largo. Si el gato empieza a evitar la zona donde has puesto el paño, muévelo más lejos y dale tiempo antes de pasar al siguiente paso.'
       ] },
-      { id: 'safety', title: 'Revisa los riesgos fáciles de pasar por alto', paragraphs: [
-        'Las ventanas abiertas y los balcones requieren una revisión específica. Una mosquitera corriente no equivale a una protección segura para un gato: importan la resistencia del material, la fijación en todo el perímetro y la ausencia de huecos. Las ventanas abatibles también son peligrosas porque el animal puede quedar atrapado en la abertura. Hasta que una solución esté instalada y revisada, no dejes ese acceso abierto sin supervisión. Incluso con una red en el balcón, vigila al gato y asegúrate de que puede volver al interior.',
-        'Haz una segunda revisión de los productos de limpieza, los medicamentos, los cables, los hilos y las plantas. Guarda los productos químicos en un armario cerrado, comprueba el acceso a los cables y averigua si cada planta es segura para la especie de tu mascota. Si sospechas que ha ingerido una sustancia peligrosa o parte de un objeto, no esperes a que aparezcan síntomas: contacta con un veterinario. Este artículo no sustituye la atención profesional.'
+      { id: 'safety', title: 'Primeros encuentros a través de una barrera', paragraphs: [
+        'Cuando ambos estén tranquilos a cada lado de la puerta cerrada, deja que se vean brevemente a través de una barrera segura. Empieza a una distancia a la que el gato pueda retirarse y el perro sea capaz de mirarlo y luego volver a mirarte. Premia al perro cuando mire con calma, aparte la vista o se aleje. Termina mientras ambos sigan tranquilos. Siempre puedes repetir más tarde.',
+        'Si el perro se queda rígido, mira fijamente, se inclina hacia delante o intenta perseguir al gato, da por terminado el encuentro y cierra la puerta. Un perro excitado también puede mover la cola, así que observa todo su cuerpo. Si el gato aplana las orejas, bufa, se queda inmóvil en un rincón o busca por dónde escapar, también necesita más espacio. En el siguiente intento aumenta la distancia o vuelve al paso anterior.'
       ] },
-      { id: 'change', title: 'Cambia una cosa cada vez y observa', paragraphs: [
-        'Si cambias a la vez los comederos, la arena y la cama, será difícil saber qué le gusta a tu mascota y qué le causa estrés. Empieza por un cambio sencillo, como mover el agua del pasillo a un lugar tranquilo. Dale unos días para acostumbrarse y observa si bebe con más facilidad. Después podrás pasar al siguiente cambio.',
-        'Si en casa conviven un gato y un perro, puede ayudar que el gato tenga lugares a los que solo él llegue y que el perro disponga de su propio espacio de descanso. No se trata de separarlos estrictamente, sino de permitirles evitar el contacto cuando lo necesiten. La calidad de un hogar se aprecia menos por la cantidad de objetos que por la calma con la que los animales se mueven, comen, descansan y vuelven a ti.'
-      ] }
+      { id: 'together', title: 'Cuándo pueden estar en la misma habitación', paragraphs: [
+        'Pasa a esta fase después de varios encuentros tranquilos a través de la barrera. Para la primera vez, mejor contar con dos personas. Una sujeta la correa del perro y mantiene una distancia suficiente para que no alcance al gato ni con la correa extendida. La otra vigila que el gato tenga la salida despejada. Deja que el gato decida si entra, se aleja o se sube a un sitio alto. Evita cogerlo en brazos para acercarlo al perro.',
+        'Si el perro intenta perseguirlo, guíalo con calma al otro lado de una puerta. Es más fácil actuar antes de que se lance. Si deja de responder a una señal conocida y no aparta la vista, termina la sesión. Cuando no puedas supervisar, mantén a los animales separados hasta que muestren una conducta tranquila y constante en situaciones cotidianas. Si sigue habiendo riesgo de persecución o lesiones, quizá necesiten estar separados a largo plazo.'
+      ] },
+      { id: 'resources', title: 'Cómo compartir la casa en el día a día', paragraphs: [
+        'Dales de comer en lugares distintos y, si hace falta, con las puertas cerradas. Cada uno debe poder llegar a su agua y a su lugar de descanso. Pon el arenero donde el perro no pueda acercarse ni bloquear el paso. Revisa los pasillos estrechos. Un gato puede dejar de usar un cuenco si para llegar tiene que pasar pegado a la cama del perro. Cambiar el cuenco de sitio suele ser más fácil que estar pendiente del paso cada vez.',
+        'Si el perro se pone encima de un juguete, bloquea el comedero o se tensa cuando se acerca el gato, sepáralos y ofrece los juguetes más valiosos y los premios para masticar en zonas distintas. Mantén los juegos del gato y los paseos o ratos de actividad del perro. Así cada uno tiene sus propias actividades y disponen de espacio para hacerlas.'
+      ] },
+      { id: 'change', title: 'Cómo saber si conviven bien y cuándo pedir ayuda', paragraphs: [
+        'Fíjate en lo cotidiano. El gato usa el arenero, come y descansa con normalidad, y el perro puede ver que se mueve y volver a lo que estaba haciendo. A veces descansarán cerca y otras elegirán habitaciones distintas. Deja que se aparten cuando quieran. Observa también qué pasa en situaciones diferentes: un gato que corre tras un juguete puede provocar una reacción distinta en el perro.',
+        'Si el perro ya ha agarrado al gato, lo persigue con frecuencia o te cuesta detener la persecución sin peligro, sepáralos y consulta con un veterinario especializado en conducta. Si el gato se esconde durante mucho tiempo, come menos o cambia sus hábitos de uso del arenero, habla con el veterinario. También puede haber causas médicas, así que explica cuándo empezó el cambio y qué estaba ocurriendo en casa. Si el perro ha mordido al gato o lo ha agarrado y sacudido, llama de inmediato a una clínica veterinaria, aunque la lesión visible parezca pequeña.'
+      ] },
     ],
-    takeaway: { title: 'Qué revisar hoy', items: [
-      '¿Tiene cada mascota un lugar tranquilo donde nadie la moleste?',
-      '¿Puede llegar al agua y al arenero sin obstáculos ni estrés?',
-      '¿Están protegidas las ventanas y el balcón a los que puede acceder?',
-      '¿Están guardados los medicamentos, los productos de limpieza y los objetos pequeños peligrosos?'
+    takeaway: { title: 'Revisa cómo está organizada la casa', items: [
+      'El gato puede retirarse a un lugar al que el perro no llega',
+      'Los cuencos, el arenero y las camas se pueden usar sin cruzarse en un paso estrecho',
+      'En los encuentros, el perro puede apartar la mirada y el gato retirarse',
+      'Hay una forma de separarlos si falta supervisión o existe riesgo de persecución'
     ] },
     sources: [
-      { label: 'International Cat Care - distribución de recursos en casa', url: 'https://icatcare.org/resources/encouraging-your-cat-to-drink_caregiver_guide.pdf' },
-      { label: 'Cats Protection - seguridad en casa y en el balcón', url: 'https://www.cats.org.uk/help-and-advice/caring-for-your-cat/home-and-environment/indoor-cats' },
-      { label: 'ASPCA - sustancias domésticas y mascotas', url: 'https://www.aspca.org/pet-care/aspca-poison-control/poisonous-household-products' }
+      { label: 'Cats Protection - presentaciones y refugios para el gato', url: 'https://www.cats.org.uk/help-and-advice/caring-for-your-cat/cats-and-your-family/dogs-and-other-pets' },
+      { label: 'Dogs Trust - encuentros, comidas separadas y prevención de persecuciones', url: 'https://www.dogstrust.org.uk/dog-advice/life-with-your-dog/at-home/dogs-and-cats-living-together' },
+      { label: 'PDSA - preparación de la casa y fases de la presentación', url: 'https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/all-pets/introducing-cats-and-dogs' },
+      { label: 'Best Friends - lenguaje corporal y distancia', url: 'https://bestfriends.org/pet-care-resources/how-introduce-cats-dogs' },
+      { label: 'Cats Protection - señales de estrés en los gatos', url: 'https://www.cats.org.uk/help-and-advice/cat-behaviour/cat-stress' },
+      { label: 'VCA - cuándo acudir al veterinario después de una mordedura', url: 'https://vcahospitals.com/urgent-care/health-concerns/lacerations-and-abrasions' }
     ]
   },
   {

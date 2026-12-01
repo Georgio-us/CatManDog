@@ -362,6 +362,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista"/>
   </url>
   <url><loc>https://catmandog.es/revista/home</loc>
+    <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/home"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/dom-dlya-pitomtsa"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/dim-dlia-ulublentsia"/>
@@ -424,6 +425,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista"/>
   </url>
   <url><loc>https://catmandog.es/ru/zhurnal/dom-dlya-pitomtsa</loc>
+    <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/home"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/dom-dlya-pitomtsa"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/dim-dlia-ulublentsia"/>
@@ -486,6 +488,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista"/>
   </url>
   <url><loc>https://catmandog.es/uk/zhurnal/dim-dlia-ulublentsia</loc>
+    <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/home"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/dom-dlya-pitomtsa"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/dim-dlia-ulublentsia"/>
