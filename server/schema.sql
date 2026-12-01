@@ -748,6 +748,9 @@ WHERE promo_codes.kind='paper_shared' AND promo_codes.percent_off=10
 INSERT INTO promo_codes(code,kind,percent_off,free_delivery,active,max_uses,used_count,expires_at)
 VALUES('VALENCIA10','paper_shared',10,false,true,50,0,NULL)
 ON CONFLICT(code) DO NOTHING;
+INSERT INTO promo_codes(code,kind,percent_off,free_delivery,active,max_uses,used_count,expires_at)
+VALUES('PETCONNECT','paper_shared',10,false,true,100,0,NULL)
+ON CONFLICT(code) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS customer_promos (
   customer_id uuid NOT NULL REFERENCES customers(id) ON DELETE CASCADE,

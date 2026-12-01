@@ -23,6 +23,11 @@ test('the print URL carries the exact configured shared code', () => {
   assert.ok(handoff.includes(PAPER_COUPON_CODE));
 });
 
+test('PETCONNECT is seeded with ten percent off and 100 uses without resetting usage', () => {
+  const schema = readFileSync(new URL('../server/schema.sql', import.meta.url), 'utf8');
+  assert.match(schema, /VALUES\('PETCONNECT','paper_shared',10,false,true,100,0,NULL\)\nON CONFLICT\(code\) DO NOTHING/u);
+});
+
 function database({ promo = campaign, use = null } = {}) {
   const queries = [];
   return { queries, async query(sql, values) {
