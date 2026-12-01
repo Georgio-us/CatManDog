@@ -32,7 +32,7 @@ const origin = 'https://catmandog.es';
 const shell = new URL('../index.html', import.meta.url);
 const sitemapFile = new URL('../sitemap.xml', import.meta.url);
 const escapeHtml = value => String(value).replace(/[&<>"']/g, character =>
-  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]);
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const escapeXml = escapeHtml;
 function generatedMerchantText(attribute, text) {
   return `<g:structured_${attribute}><g:digital_source_type>trained_algorithmic_media</g:digital_source_type><g:content>${escapeXml(text)}</g:content></g:structured_${attribute}>`;

@@ -520,3 +520,12 @@ test('editorial photo sets use responsive R2 images with localized alt text and 
     assert.equal(captions.size, 3);
   }
 });
+
+test('Ukrainian product SEO preserves apostrophes in metadata and copy', async () => {
+  const path = storefrontHref(productHref('cmd-market-005'), 'uk');
+  const html = await seoDocument(path);
+  assert.match(html, /<title>[^<]*м&#39;яч/u);
+  assert.match(html, /<meta name="description" content="[^"]*м&#39;яч/u);
+  assert.match(html, /<h1>[^<]*м&#39;яч/u);
+  assert.match(html, /<p class="editorial-deck">[^<]*м&#39;яч/u);
+});
