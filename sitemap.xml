@@ -374,6 +374,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/play"/>
   </url>
   <url><loc>https://catmandog.es/revista/travel</loc>
+    <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/travel"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/puteshestvie-s-pitomtsem"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/podorozh-z-ulublentsem"/>
@@ -434,6 +435,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/play"/>
   </url>
   <url><loc>https://catmandog.es/ru/zhurnal/puteshestvie-s-pitomtsem</loc>
+    <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/travel"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/puteshestvie-s-pitomtsem"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/podorozh-z-ulublentsem"/>
@@ -494,6 +496,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/play"/>
   </url>
   <url><loc>https://catmandog.es/uk/zhurnal/podorozh-z-ulublentsem</loc>
+    <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/travel"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/puteshestvie-s-pitomtsem"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/podorozh-z-ulublentsem"/>

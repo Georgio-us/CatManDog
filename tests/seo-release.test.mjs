@@ -469,3 +469,24 @@ test('Royal Canin veterinary diets are removed while retail Care stays published
   assert.equal(seoProductForPath(productHref('rc-urinary')).indexable, true);
   assert.equal(seoProductForPath(productHref('rc-digestive')).indexable, true);
 });
+
+test('the updated travel guide stays on its three established URLs', async () => {
+  const sitemap = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
+  const expected = [
+    ['es', '/revista/travel', 'Viajar con tu mascota'],
+    ['ru', '/ru/zhurnal/puteshestvie-s-pitomtsem', 'Путешествие с питомцем'],
+    ['uk', '/uk/zhurnal/podorozh-z-ulublentsem', 'Подорож з улюбленцем']
+  ];
+  for (const [language, path, title] of expected) {
+    assert.equal(journalPath(language, 'travel'), path);
+    const article = journalArticles(language).find(item => item.id === 'travel');
+    assert.ok([article.intro, ...article.sections.flatMap(section => section.paragraphs)]
+      .join(' ').split(/\s+/u).length >= 700, path);
+    assert.deepEqual(article.sections.map(section => section.id),
+      ['documents', 'before', 'route', 'carriers', 'medication', 'bag', 'day', 'arrival']);
+    const html = await seoDocument(path);
+    assert.ok(html.includes(`<h1>${title}</h1>`), path);
+    assert.match(html, /"dateModified":"2026-12-01"/u);
+    assert.ok(sitemap.includes(`<loc>https://catmandog.es${path}</loc>\n    <lastmod>2026-12-01</lastmod>`), path);
+  }
+});

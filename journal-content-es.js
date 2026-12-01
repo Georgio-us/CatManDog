@@ -67,41 +67,61 @@ const entries = [
     ]
   },
   {
-    id: 'travel', section: 'Paseos y viajes', title: 'Viajar con tu compañero',
-    summary: 'Cómo preparar el primer viaje con calma: transportín, trayecto, paradas y objetos familiares',
-    intro: 'Un viaje empieza mucho antes de salir de casa. Para una persona, un transportín o un coche forman parte de la rutina; para un animal implican sonidos nuevos, movimiento y menos control sobre el entorno. Por eso lo primero es preguntarse si de verdad necesita acompañarte. Para muchos gatos, un desplazamiento innecesario es estresante y quedarse en casa con alguien de confianza puede ser la mejor opción. Si el viaje es necesario, una preparación gradual ayudará: transportín conocido, sujeción segura en el coche y objetos con olor a casa.',
+    id: 'travel',
+    section: 'Paseos y viajes',
+    title: 'Viajar con tu mascota',
+    summary: 'Cómo preparar un viaje con tu perro o gato: documentación, transportín, coche, tren, avión y qué consultar al veterinario si se marea',
+    intro: 'Antes de comprar los billetes, averigua si el trayecto es adecuado para tu mascota, qué documentos necesitarás tanto a la ida como a la vuelta y cómo viajará el animal en cada tramo. Para un gato que lo pasa mal incluso camino de la clínica, quedarse en casa con alguien de confianza puede ser más tranquilo durante unas vacaciones cortas. Si vais a mudaros o a pasar una temporada fuera, empieza a preparar el viaje con tiempo, sobre todo si cruzas una frontera o es su primer vuelo.',
+    dateModified: '2026-12-01',
+    relatedIds: ['choosing-dog-harness', 'cat-water-intake'],
     sections: [
-      { id: 'before', title: 'Presenta primero el transportín', paragraphs: [
-        'No saques el transportín solo cinco minutos antes de salir. Déjalo abierto en casa, en un lugar donde la mascota pueda acercarse, olerlo y alejarse con calma. Pon dentro una manta conocida. A un gato puedes dejarle ocasionalmente un premio cerca o dentro, sin cerrar la puerta ni empujarlo. Cuando entre por sí mismo y permanezca tranquilo, prueba a cerrar la puerta unos segundos y, más adelante, a levantar el transportín. Da cada paso solo cuando el anterior ya le resulte cómodo.',
-        'El transportín debe permitir al gato tumbarse y cambiar de postura, tener ventilación y cerrar de forma segura. Comprueba cierres, asas y base antes de viajar. Para un perro puede servir un transportín u otro sistema de sujeción adecuado, según su tamaño y el vehículo. No pruebes un equipo nuevo por primera vez ya en camino: necesita acostumbrarse antes.'
+      { id: 'documents', title: 'Qué documentos revisar antes de reservar', paragraphs: [
+        'Para un viaje habitual con tu perro o gato desde España a otro país de la UE, comprueba el pasaporte europeo para animales de compañía, el número de microchip y que la vacuna antirrábica esté en vigor. Para que la vacunación sea válida, el veterinario debe identificar al animal con el microchip antes de administrarla. Tras la primera vacuna normalmente hay que esperar al menos 21 días. Si la anterior ya había caducado al poner el refuerzo, hay que contar de nuevo el plazo de espera. Enseña el pasaporte al veterinario y dale la fecha de entrada, sobre todo si viajas con un cachorro o un gatito.',
+        'Consulta también los requisitos de los países de tránsito y los de regreso a España. Algunos destinos exigen a los perros un tratamiento contra el equinococo que debe quedar registrado. Si sales de la UE, comprueba con antelación si para volver se exige una prueba de anticuerpos contra la rabia y qué plazos se aplican. Lleva los documentos originales y guarda una copia que puedas consultar sin conexión.'
       ] },
-      { id: 'route', title: 'Piensa en todo el trayecto, no solo en el destino', paragraphs: [
-        'En un coche, el animal no debe moverse libremente por el habitáculo ni viajar en brazos de un pasajero. Utiliza un sistema de retención adecuado y colócalo donde no moleste al conductor ni se desplace durante la marcha. La DGT española ofrece indicaciones específicas para transportar animales pequeños en transportín. Antes de salir, consulta las recomendaciones actuales según el tamaño de tu mascota y el tipo de vehículo.',
-        'Reserva tiempo para subir al coche sin prisas, hacer paradas y afrontar posibles retrasos. Lleva agua, un recipiente, su comida habitual, correa para el perro, bolsas para recoger y una manta. Para el gato conviene llevar un empapador de recambio para el transportín. Si el viaje es largo, localiza con antelación lugares seguros para parar. Nunca dejes al animal solo en un coche aparcado, aunque pienses volver enseguida: la temperatura interior puede cambiar peligrosamente rápido.'
+      { id: 'before', title: 'Cómo acostumbrar al animal al transportín', paragraphs: [
+        'Deja el transportín abierto en casa con una manta conocida. Dale tiempo para acercarse, entrar y salir por su cuenta. Cuando se quede tranquilo dentro, prueba a cerrar la puerta brevemente. Más adelante, levanta el transportín y da unos pasos con él. Para empezar a practicar en coche, basta con un trayecto corto. Si el animal se agita o se resiste al cerrar la puerta, vuelve al paso anterior.',
+        'Revisa el cierre, la ventilación y la base. El animal necesita espacio para ponerse de pie, darse la vuelta y tumbarse en una postura natural. Mide el transportín por fuera y pésalo con la mascota dentro. Tendrás esas cifras a mano al reservar: los límites del tren y del avión son distintos, y el bolso que utilizas a diario quizá no cumpla las condiciones del vuelo.'
       ] },
-      { id: 'bag', title: 'Prepara una bolsa práctica', paragraphs: [
-        'Puedes dividir las cosas para el viaje en dos grupos. Ten a mano agua, recipiente, toallitas, bolsas, correa y lo que puedas necesitar en una parada. Guarda aparte comida de reserva, manta y documentos. Para un gato lleva un empapador de recambio y una bolsa para el usado; para un perro, su equipo habitual y lo necesario para recoger durante los paseos. Este orden importa más que una lista larga de compras: cuando necesites agua, no tendrás que buscarla en el fondo de una maleta.',
-        'No cambies su alimentación justo antes de viajar ni des por hecho que un premio desconocido lo calmará. Si sigue una dieta veterinaria o toma medicación prescrita, comprueba que tiene suficiente para el trayecto y los primeros días. Guarda el contacto de su veterinario y la dirección de una clínica cerca del destino. Para un viaje largo, consulta cómo organizar las comidas y el agua, especialmente si se ha mareado otras veces.',
-        'Con el calor de València, planifica paradas con sombra y acceso a agua. El animal debe poder beber, pero abrir el transportín de un gato en una gasolinera cualquiera puede ser peligroso. Piensa dónde podrás hacerlo en un espacio cerrado o cómo ofrecer agua sin riesgo de fuga. Para un perro, elige una parada donde pueda caminar con correa lejos del tráfico. Guarda a mano la dirección de destino y el teléfono de tu acompañante por si falla la conexión o el navegador.'
+      { id: 'route', title: 'En coche, sujeción y paradas', paragraphs: [
+        'Coloca al animal de forma que no se desplace libremente por el habitáculo ni interfiera con el conductor. Para un gato o un perro pequeño, elige un transportín para coche y fíjalo en los puntos indicados por el fabricante. La DGT recomienda comprobar que el sistema de sujeción ha superado pruebas de impacto. Para un perro más grande, utiliza un sistema diseñado para el coche, como una jaula de transporte anclada según sus instrucciones o un arnés de seguridad para automóvil. Guarda el arnés de paseo para las paradas.',
+        'Ten a mano agua y un cuenco. Antes de abrir la puerta en una parada, ponle la correa al perro. Si necesitas cambiar el empapador o dejar que el gato salga, abre el transportín únicamente en un lugar cerrado y seguro. Evita dejar al animal solo en un coche aparcado: ni la sombra ni las ventanillas entreabiertas impiden que el interior se caliente demasiado.'
+      ], links: [{ label: 'Cómo elegir un arnés de paseo para las paradas', articleId: 'choosing-dog-harness' }] },
+      { id: 'carriers', title: 'En tren y en avión, qué confirmar con la compañía', paragraphs: [
+        'Las condiciones de Renfe dependen del servicio y la tarifa. En muchos trenes, por ejemplo, admite mascotas de hasta 10 kg en un transportín cerrado de hasta 60 × 35 × 35 cm. Para perros de hasta 40 kg existe una opción con plazas limitadas en trayectos dentro de España. Consulta el tren exacto de ida y vuelta y cómo añadir la mascota al billete.',
+        'Antes de volar, consulta si el animal puede viajar en cabina, el peso máximo con el transportín, sus dimensiones y dónde presentar la documentación. Por ejemplo, Iberia indica un máximo de 8 kg para cabina, incluido el transportín. En las conexiones, comprueba las condiciones de la compañía que opera cada vuelo. Si valoras la bodega, revisa las restricciones por raza y temperatura. Si tu perro o gato tiene el hocico corto, habla con el veterinario sobre el riesgo de problemas respiratorios durante el traslado.'
       ] },
-      { id: 'day', title: 'El día del viaje, mantén una rutina conocida', paragraphs: [
-        'Prepara el equipaje con tiempo para evitar prisas de última hora. Antes de salir, revisa el collar o arnés, la identificación y las puertas del transportín. Lleva al gato en el transportín cerrado hasta una habitación segura del destino; abrirlo en un aparcamiento o junto a la carretera entraña riesgos. Si encaja con su rutina, deja que el perro dé un paseo tranquilo antes de subir al coche.',
-        'En el coche evita la música alta y los movimientos bruscos. No dirijas el aire acondicionado directamente hacia el animal. Si se marea o lo pasa mal viajando, habla antes con un veterinario; no le des medicación por una recomendación de internet. Para salir de España, comprueba además los requisitos actuales de documentación, identificación y vacunación. En tren o avión, revisa las normas de la compañía concreta.'
+      { id: 'medication', title: 'Mareo, ansiedad y tranquilizantes', paragraphs: [
+        'Si tu mascota traga saliva repetidamente, babea o vomita, explica al veterinario cuándo aparecen los síntomas. Puede que tu perro tiemble nada más acercarse al coche aparcado y que las náuseas empiecen una vez en marcha. El mareo y la ansiedad pueden coincidir. Según la causa, el veterinario puede proponer un tratamiento contra las náuseas o valorar medicación para la ansiedad si la adaptación gradual resulta insuficiente.',
+        'Evita los somníferos de uso humano y los medicamentos prescritos para otro animal. Si tu veterinario receta algo, pregunta si conviene probarlo en casa antes de viajar, cómo combinarlo con la medicación habitual y qué hacer si aparece una reacción adversa. La IATA desaconseja usar sedantes y tranquilizantes en el avión tanto en cabina como en bodega. Si el animal lleva muy mal los trayectos sin medicación, habla con el veterinario sobre otras rutas o medios de transporte antes de reservar.'
       ] },
-      { id: 'arrival', title: 'Dale tiempo para adaptarse al llegar', paragraphs: [
-        'Al llegar, prepara primero un rincón pequeño y seguro con agua, su manta y la posibilidad de salir del transportín con calma. No dejes que el gato explore inmediatamente todo el alojamiento, sobre todo si aún no has revisado ventanas, puertas y posibles escondites. Permite que decida cuándo salir. Al perro también le viene bien olfatear primero el entorno cercano sin una multitud de personas saludándolo.',
-        'Observa cómo se encuentra después del trayecto. Cierta cautela es normal, pero un empeoramiento evidente, dificultad para respirar, vómitos repetidos o debilidad intensa requieren atención veterinaria. Un viaje tranquilo no significa que tenga que alegrarse enseguida por estar en un lugar nuevo. Basta con que esté seguro, reconozca algunos objetos y pueda acostumbrarse a su ritmo.'
-      ] }
+      { id: 'bag', title: 'Qué llevar a mano', paragraphs: [
+        'Separa lo que puedas necesitar durante una parada: agua, cuenco, correa, bolsas, toallitas y un empapador de repuesto. Guarda en el equipaje su comida habitual, una manta y sus medicamentos, con margen por si hay retrasos. Si sigue una dieta veterinaria o tiene horarios especiales de alimentación, consúltalos antes de salir. Guarda el teléfono de su veterinario y el de una clínica de urgencias próxima al alojamiento.'
+      ], links: [{ label: 'Cómo saber si tu gato bebe suficiente agua', articleId: 'cat-water-intake' }] },
+      { id: 'day', title: 'El día del viaje, revisa la identificación y los cierres', paragraphs: [
+        'Comprueba el teléfono de la placa del perro y el contacto que figura en el registro del microchip. Durante el embarque, mantén cerrado el transportín. Si en el control de seguridad te piden que saques al gato, consulta de antemano si puedes hacerlo en una sala cerrada. Ante un retraso, busca un lugar tranquilo donde puedas observar al animal y ofrecerle agua sin riesgo de que se escape.'
+      ] },
+      { id: 'arrival', title: 'Las primeras horas al llegar', paragraphs: [
+        'Para el gato, prepara una habitación con las ventanas cerradas, agua, arenero y su manta. Abre el transportín y deja que salga por su cuenta. Con el perro, da primero un paseo corto con correa y ofrécele agua. Si después del viaje notas dificultad para respirar, debilidad intensa o vómitos repetidos, contacta con una clínica veterinaria.'
+      ] },
     ],
-    takeaway: { title: 'Antes de salir de casa', items: [
-      '¿Conoce ya el transportín o sistema de sujeción y está en buen estado?',
-      '¿Llevas agua, su manta y todo lo necesario para el trayecto?',
-      '¿Has comprobado la ruta, las paradas y las normas de transporte?',
-      '¿Tendrá un espacio seguro para adaptarse al llegar?'
+    takeaway: { title: 'Lista de comprobación antes de viajar', items: [
+      'Documentación revisada para todo el itinerario y originales en el equipaje de mano',
+      'Plaza para la mascota confirmada en todos los tramos y transportín medido y pesado',
+      'Mascota acostumbrada al transportín o al sistema de retención del coche',
+      'Agua, comida, empapadores, correa y medicación prescrita a mano',
+      'Dirección del alojamiento y teléfono de urgencias veterinarias guardados'
     ] },
     sources: [
-      { label: 'Cats Protection - elegir y acostumbrar al gato al transportín', url: 'https://www.cats.org.uk/help-and-advice/getting-a-cat/how-to-choose-and-use-a-cat-carrier' },
-      { label: 'DGT - viajar con tu mascota de forma segura', url: 'https://www.dgt.es/muevete-con-seguridad/viaja-seguro/con-tu-mascota/' }
+      { label: 'Your Europe - documentación y requisitos para viajar por la UE', url: 'https://europa.eu/youreurope/citizens/travel/carry/pets-and-other-animals/index_es.htm' },
+      { label: 'International Cat Care - preparar al gato y elegir transportín', url: 'https://icatcare.org/resources/cat-carer-guide-taking-your-cat-to-the-veterinary-clinic-.pdf' },
+      { label: 'DGT - sistemas de retención y seguridad en el coche', url: 'https://www.dgt.es/comunicacion/noticias/20250606-pasajeros-de-cuatro-patas/' },
+      { label: 'Renfe - condiciones para viajar con animales', url: 'https://www.renfe.com/es/es/viajar/informacion-util/mascotas' },
+      { label: 'Iberia - requisitos de cabina y bodega', url: 'https://www.iberia.com/es/viajar-con-iberia/animales/?market=ES' },
+      { label: 'IATA - preparación del vuelo y uso de sedantes', url: 'https://www.iata.org/en/youandiata/travelers/traveling-with-pets' },
+      { label: 'VCA - mareo en gatos', url: 'https://vcahospitals.com/know-your-pet/motion-sickness-in-cats' },
+      { label: 'VCA - ansiedad y mareo en perros', url: 'https://vcahospitals.com/know-your-pet/dog-behavior-and-training---traveling---air-and-car-travel' },
+      { label: 'AVMA - viajar con perros y gatos', url: 'https://avma.org/resources-tools/pet-owners/petcare/traveling-your-pet-faq' }
     ]
   }
 ];
