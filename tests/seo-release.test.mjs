@@ -69,7 +69,7 @@ test('the sitemap contains released public pages and every localized journal rou
     assert.match(html, new RegExp(`<link rel="canonical" href="https://catmandog.es/revista/${article.id}">`, 'u'));
     assert.match(html, /<p class="editorial-intro">[^<]+<\/p>/u);
     assert.match(html, /<meta property="og:type" content="article">/u);
-    assert.match(html, /<meta property="og:image" content="https:\/\/img\.catmandog\.es\/assets\/journal-/u);
+    assert.match(html, /<meta property="og:image" content="https:\/\/img\.catmandog\.es\/assets\/journal\/editorial-v1\/[a-z-]+-1200\.webp">/u);
     assert.match(html, /<h2>Fuentes<\/h2><ul><li><a href="https:\/\//u);
     const relatedLinks = [...html.matchAll(/<li><a href="(\/producto\/[^"]+)">/gu)];
     assert.ok(relatedLinks.length, article.id);
@@ -491,5 +491,32 @@ test('the updated travel guide stays on its three established URLs', async () =>
     assert.ok(html.includes(`<h1>${title}</h1>`), path);
     assert.match(html, /"dateModified":"2026-12-01"/u);
     assert.ok(sitemap.includes(`<loc>https://catmandog.es${path}</loc>\n    <lastmod>2026-12-01</lastmod>`), path);
+  }
+});
+
+
+test('editorial photo sets use responsive R2 images with localized alt text and captions', async () => {
+  const sitemap = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
+  for (const id of ['home', 'play', 'travel']) {
+    const coverAlts = new Set();
+    const figureAlts = new Set();
+    const captions = new Set();
+    for (const language of journalLanguages) {
+      const article = journalArticles(language).find(item => item.id === id);
+      const html = await seoDocument(journalPath(language, id));
+      const [figure] = article.sections.flatMap(section => section.photo ? [section.photo] : []);
+      coverAlts.add(article.cover.alt);
+      figureAlts.add(figure.alt);
+      captions.add(figure.caption);
+      assert.match(html, /<div class="editorial-cover[^"]*"><div class="article-photo"><img [^>]*width="1200" height="800" fetchpriority="high"/u);
+      assert.match(html, /<figure class="editorial-figure"><img [^>]*srcset="[^"]+" sizes="[^"]+" width="960" height="640" loading="lazy"/u);
+      const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/u)[1]);
+      assert.deepEqual(schema.image, [article.cover.src, figure.src]);
+      const row = sitemap.split('<url>').find(entry => entry.startsWith(`<loc>https://catmandog.es${journalPath(language, id)}</loc>`));
+      for (const url of schema.image) assert.ok(row.includes(`<image:loc>${url}</image:loc>`), url);
+    }
+    assert.equal(coverAlts.size, 3);
+    assert.equal(figureAlts.size, 3);
+    assert.equal(captions.size, 3);
   }
 });

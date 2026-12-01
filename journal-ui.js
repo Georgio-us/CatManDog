@@ -3,6 +3,7 @@ import { articles as articlesRu } from './journal-content.js';
 import { articlesEs } from './journal-content-es.js';
 import { articlesUk } from './journal-content-uk.js';
 import { journalCatalogLinks } from './journal-catalog-links.js';
+import { withJournalPhotos } from './journal-photos.js';
 import { newJournalArticles } from './journal-new-articles.js';
 import { journalLanguages, journalPath } from './journal-routes.js';
 import { productHref } from './seo-products.js';
@@ -37,17 +38,9 @@ const shell = {
 };
 
 const original = { es: articlesEs, ru: articlesRu, uk: articlesUk };
-const originalCovers = {
-  home: ['journal-home-v2.webp', 'Un gato y un perro descansan juntos', 'Кошка и собака отдыхают вместе', 'Кішка й собака відпочивають разом'],
-  play: ['journal-play-v2.webp', 'Un gato juega con una caña de plumas', 'Кошка играет с перьевой удочкой', 'Кішка грається вудочкою з пір’ям'],
-  travel: ['journal-travel-v2.webp', 'Un gato está sentado en un transportín abierto', 'Кошка сидит в открытой переноске', 'Кішка сидить у відкритій переносці']
-};
-const articles = Object.fromEntries(journalLanguages.map((language, index) => [
+const articles = Object.fromEntries(journalLanguages.map(language => [
   language,
-  [...newJournalArticles(language), ...original[language].map(article => {
-    const [file, ...alts] = originalCovers[article.id];
-    return { ...article, cover: { src: `https://img.catmandog.es/assets/${file}`, alt: alts[index] } };
-  })]
+  [...newJournalArticles(language), ...original[language].map(article => withJournalPhotos(article, language))]
 ]));
 
 export const journalCopy = language => shell[language];
@@ -58,7 +51,18 @@ const languageNames = { es: 'Español', ru: 'Русский', uk: 'Україн�
 const languages = (language, id) => `<nav class="journal-language-links" aria-label="${shell[language].languages}">${journalLanguages.map(lang =>
   `<a class="text-link" href="${journalPath(lang, id)}" lang="${lang}" hreflang="${lang}" data-storefront-language="${lang}"${lang === language ? ' aria-current="page"' : ''}>${languageNames[lang]}</a>`).join('')}</nav>`;
 const crumbs = (language, article = false) => `<div class="crumbs"><a href="${storefrontHref('/', language)}">${shell[language].start}</a><span aria-hidden="true"> / </span>${article ? `<a href="${journalPath(language)}">${shell[language].journal}</a>` : shell[language].journal}</div>`;
-const picture = (article, eager = false) => `<div class="article-photo"><img src="${escape(article.cover.src)}" alt="${escape(article.cover.alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></div>`;
+function imageMarkup(photo, sizes, eager = false) {
+  const responsive = photo.srcset ? ` srcset="${escape(photo.srcset)}" sizes="${sizes}"` : '';
+  const dimensions = photo.width && photo.height ? ` width="${photo.width}" height="${photo.height}"` : '';
+  const loading = eager ? ' fetchpriority="high"' : ' loading="lazy"';
+  return `<img src="${escape(photo.src)}" alt="${escape(photo.alt)}"${responsive}${dimensions}${loading} decoding="async">`;
+}
+
+function picture(article, eager = false) {
+  const sizes = eager ? '(max-width: 1160px) 94vw, 1120px'
+    : '(max-width: 760px) 94vw, (max-width: 1200px) 36vw, 440px';
+  return `<div class="article-photo">${imageMarkup(article.cover, sizes, eager)}</div>`;
+}
 
 export function journalCard(article, language) {
   return `<a class="article-card" href="${journalPath(language, article.id)}">${picture(article)}
@@ -92,7 +96,7 @@ function renderSection(section, language) {
   return `<section class="editorial-section" id="${escape(section.id)}">
     <h2>${escape(section.title)}</h2>${paragraphs(section.paragraphs)}
     ${(section.subsections ?? []).map(subsection => `<h3>${escape(subsection.title)}</h3>${paragraphs(subsection.paragraphs)}${renderLinks(subsection.links, language)}`).join('')}
-    ${photo ? `<figure class="editorial-figure"><img src="${escape(photo.src)}" alt="${escape(photo.alt)}" width="960" height="640" loading="lazy" decoding="async"><figcaption>${escape(photo.caption)}</figcaption></figure>` : ''}
+    ${photo ? `<figure class="editorial-figure">${imageMarkup({ width: 960, height: 640, ...photo }, '(max-width: 760px) 94vw, (max-width: 1000px) 70vw, 730px')}<figcaption>${escape(photo.caption)}</figcaption></figure>` : ''}
     ${renderLinks(section.links, language)}</section>`;
 }
 

@@ -262,15 +262,18 @@ function journalPage(requestPath) {
   const article = journalArticles(language).find(item => item.id === id);
   const url = origin + requestPath;
   const image = absoluteImage(article.cover.src);
+  const articleImages = [image, ...article.sections.flatMap(section =>
+    section.photo?.src ? [absoluteImage(section.photo.src)] : [])].filter(Boolean);
   return {
-    language, alternates, image, type: 'article',
+    language, alternates, image, imageAlt: article.cover.alt,
+    imageWidth: article.cover.width, imageHeight: article.cover.height, type: 'article',
     title: `${article.title} | CatManDog`,
     description: article.summary,
     content: renderJournalArticle(article, language),
     articleSchema: {
       '@context': 'https://schema.org', '@type': 'BlogPosting',
       mainEntityOfPage: url, url, inLanguage: language,
-      headline: article.title, description: article.summary, image: [image],
+      headline: article.title, description: article.summary, image: articleImages,
       author: { '@type': 'Organization', name: 'CatManDog', url: origin },
       publisher: { '@type': 'Organization', name: 'CatManDog', url: origin },
       ...(article.dateModified ? { dateModified: article.dateModified } :
@@ -333,13 +336,17 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   }
   const articleMarkup = data.articleSchema
     ? `<script type="application/ld+json">${safeJson(data.articleSchema)}</script>` : '';
+  const imageMarkup = data.image ? `<meta property="og:image" content="${escapeHtml(data.image)}">` : '';
+  const imageAltMarkup = data.imageAlt ? `<meta property="og:image:alt" content="${escapeHtml(data.imageAlt)}">` : '';
+  const imageSizeMarkup = data.imageWidth && data.imageHeight
+    ? `<meta property="og:image:width" content="${data.imageWidth}"><meta property="og:image:height" content="${data.imageHeight}">` : '';
   const html = template
     .replace(/<title>[^<]*<\/title>/u, `<title>${escapeHtml(data.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/u,
       `<meta name="description" content="${escapeHtml(data.description)}">`)
     .replace(/<link rel="canonical" href="[^"]*">/u,
       `<link rel="canonical" href="${origin}${canonical}">`)
-    .replace('</head>', `${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${canonical}">${data.image ? `<meta property="og:image" content="${escapeHtml(data.image)}">` : ''}${alternate}${articleMarkup}${offerMarkup}</head>`);
+    .replace('</head>', `${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${canonical}">${imageMarkup}${imageAltMarkup}${imageSizeMarkup}${alternate}${articleMarkup}${offerMarkup}</head>`);
   return data.content ? html.replace(/<main id="app">[\s\S]*?<\/main>/u,
     `<main id="app" data-server-content>${data.content}</main>`) : html;
 }
