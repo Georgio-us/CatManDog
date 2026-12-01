@@ -95,7 +95,7 @@ export function accessoryDetail(product, helpers) {
     ? [...new Set([...(p.details || []), ...(product.details || [])])] : p.details;
   const variants = hasVariants(product) && product.variants.length > 1;
   const displayVariants = orderedVariants(product);
-  const label = product.optionLabel || p.optionLabel || 'Вариант';
+  const label = translate(product.optionLabel || p.optionLabel || 'Вариант');
   const optionMarkup = specialAvailability && variants
     ? displayVariants.map(v => {
       const optionState = pickupMode ? (v.pickupAvailable ? 'on_hand' : 'unavailable') : displayedAvailability(v, customerAvailability(v));

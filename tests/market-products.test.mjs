@@ -43,3 +43,12 @@ test('market products keep the existing on-demand status and delivery terms', ()
   assert.match(spanish, /Entrega en València en 24-48 horas/);
   assert.doesNotMatch(spanish, /mercado mayorista|proveedor|comprobaremos/iu);
 });
+
+test('market variant displays the selected size label in Ukrainian', () => {
+  const product = marketProducts.find(item => item.id === 'cmd-market-hoppyd-bed');
+  const html = accessoryDetail(product, { crumbs: () => '', imageBlock: () => '', escape: String,
+    icon: () => '', favorites: [], goodTogether: () => '', money: String,
+    translate: value => value === 'Размер' ? 'Розмір' : value,
+    variantId: 'cmd-market-026', language: 'uk' });
+  assert.match(html, /class="variant-current">Розмір: 78 × 59 × 21 см/u);
+});
