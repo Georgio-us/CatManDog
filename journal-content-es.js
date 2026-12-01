@@ -77,7 +77,17 @@ const entries = [
     sections: [
       { id: 'documents', title: 'Qué documentos revisar antes de reservar', paragraphs: [
         'Para un viaje habitual con tu perro o gato desde España a otro país de la UE, comprueba el pasaporte europeo para animales de compañía, el número de microchip y que la vacuna antirrábica esté en vigor. Para que la vacunación sea válida, el veterinario debe identificar al animal con el microchip antes de administrarla. Tras la primera vacuna normalmente hay que esperar al menos 21 días. Si la anterior ya había caducado al poner el refuerzo, hay que contar de nuevo el plazo de espera. Enseña el pasaporte al veterinario y dale la fecha de entrada, sobre todo si viajas con un cachorro o un gatito.',
-        'Consulta también los requisitos de los países de tránsito y los de regreso a España. Algunos destinos exigen a los perros un tratamiento contra el equinococo que debe quedar registrado. Si sales de la UE, comprueba con antelación si para volver se exige una prueba de anticuerpos contra la rabia y qué plazos se aplican. Lleva los documentos originales y guarda una copia que puedas consultar sin conexión.'
+        'Consulta los requisitos del destino y de los países de tránsito. Algunos destinos exigen a los perros un tratamiento contra el equinococo que debe quedar registrado. Lleva los documentos originales y guarda una copia que puedas consultar sin conexión.'
+      ] },
+      { id: 'eu-entry', title: 'Entrada en España desde fuera de la UE: plazos de vacunación y análisis', paragraphs: [
+        'Estas condiciones se aplican si viajas con tu propio perro o gato sin fines comerciales. El veterinario comprueba el microchip antes de vacunar contra la rabia. El número del chip y los datos de la vacuna en vigor deben coincidir en la documentación. Si el país o territorio de procedencia figura en la lista vigente de la UE, puede no exigirse el análisis de anticuerpos. Revisa también los países de tránsito, que tienen condiciones específicas.',
+        'Cuando se exige el análisis, deben pasar al menos 30 días entre la primera vacuna y la extracción de sangre. Con una pauta de vacunación válida e ininterrumpida, normalmente no es preciso esperar otros 30 días para extraer la muestra. El análisis se hace en un laboratorio autorizado y el resultado debe ser de al menos 0,5 UI/ml. Para una entrada ordinaria con certificado zoosanitario, entre la extracción de sangre y la expedición del certificado deben pasar al menos 90 días.',
+        'Si el animal reside habitualmente en la UE y regresa tras un viaje, el plazo de 90 días no se aplica cuando el veterinario ha anotado en el pasaporte europeo un resultado favorable antes de la salida de la UE. Si las revacunaciones se hacen dentro del plazo de validez, no hay que repetir un análisis satisfactorio. Enseña al veterinario el pasaporte y el itinerario completo, incluida la vuelta.'
+      ] },
+      { id: 'entry-documents', title: 'Certificado zoosanitario, declaración y control en frontera', paragraphs: [
+        'Para la entrada ordinaria desde un tercer país sin un pasaporte admitido, hace falta un certificado zoosanitario conforme al modelo de la UE. Lo expide un veterinario oficial del país de salida, o un veterinario autorizado con posterior validación de la autoridad competente. Para entrar en España se presenta al menos en castellano. Por regla general, hay 10 días desde la expedición hasta el primer control de entrada en la UE. Si viajas por mar, se añade la duración de la travesía.',
+        'Prepara con el certificado una declaración firmada de desplazamiento no comercial y copias certificadas de los datos de identificación y vacunación. Si se exige el análisis, adjunta el informe del laboratorio. Para regresar de un viaje, el pasaporte europeo en vigor con las anotaciones correspondientes puede sustituir al certificado. Cuando corresponda pasar un control, entra por un Punto de Entrada de Viajeros autorizado en el primer país de la UE. Si entras directamente por España, declara la mascota en el control aduanero habilitado para que comprueben los papeles y lean el microchip.',
+        'Para salir de España hacia un país fuera de la UE, consulta los requisitos del destino. Si exige un certificado veterinario de exportación, tu veterinario puede solicitarlo mediante el sistema español CEXGAN. Comprueba por separado la documentación para el regreso.'
       ] },
       { id: 'before', title: 'Cómo acostumbrar al animal al transportín', paragraphs: [
         'Deja el transportín abierto en casa con una manta conocida. Dale tiempo para acercarse, entrar y salir por su cuenta. Cuando se quede tranquilo dentro, prueba a cerrar la puerta brevemente. Más adelante, levanta el transportín y da unos pasos con él. Para empezar a practicar en coche, basta con un trayecto corto. Si el animal se agita o se resiste al cerrar la puerta, vuelve al paso anterior.',
@@ -106,7 +116,8 @@ const entries = [
       ] },
     ],
     takeaway: { title: 'Lista de comprobación antes de viajar', items: [
-      'Documentación revisada para todo el itinerario y originales en el equipaje de mano',
+      'Microchip y vacuna antirrábica en vigor comprobados en la documentación',
+      'Pasaporte o certificado, declaración, análisis si se exige y punto de entrada comprobados',
       'Plaza para la mascota confirmada en todos los tramos y transportín medido y pesado',
       'Mascota acostumbrada al transportín o al sistema de retención del coche',
       'Agua, comida, empapadores, correa y medicación prescrita a mano',
@@ -114,6 +125,8 @@ const entries = [
     ] },
     sources: [
       { label: 'Your Europe - documentación y requisitos para viajar por la UE', url: 'https://europa.eu/youreurope/citizens/travel/carry/pets-and-other-animals/index_es.htm' },
+      { label: 'Ministerio de Agricultura (MAPA) - entrada, regreso, modelos y puntos de control', url: 'https://www.mapa.gob.es/es/ganaderia/temas/comercio-exterior-ganadero/desplazamiento-animales-compania/viajar-perros-gatos-hurones' },
+      { label: 'Comisión Europea - entrada desde terceros países, plazos y certificado', url: 'https://food.ec.europa.eu/animals/live-animal-movements/dogs-cats-and-ferrets/bringing-pet-eu-non-eu-country_en' },
       { label: 'International Cat Care - preparar al gato y elegir transportín', url: 'https://icatcare.org/resources/cat-carer-guide-taking-your-cat-to-the-veterinary-clinic-.pdf' },
       { label: 'DGT - sistemas de retención y seguridad en el coche', url: 'https://www.dgt.es/comunicacion/noticias/20250606-pasajeros-de-cuatro-patas/' },
       { label: 'Renfe - condiciones para viajar con animales', url: 'https://www.renfe.com/es/es/viajar/informacion-util/mascotas' },

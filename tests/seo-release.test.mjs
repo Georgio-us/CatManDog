@@ -483,7 +483,10 @@ test('the updated travel guide stays on its three established URLs', async () =>
     assert.ok([article.intro, ...article.sections.flatMap(section => section.paragraphs)]
       .join(' ').split(/\s+/u).length >= 700, path);
     assert.deepEqual(article.sections.map(section => section.id),
-      ['documents', 'before', 'route', 'carriers', 'medication', 'bag', 'day', 'arrival']);
+      ['documents', 'eu-entry', 'entry-documents', 'before', 'route', 'carriers', 'medication', 'bag', 'day', 'arrival']);
+    const entryRules = article.sections.find(section => section.id === 'eu-entry').paragraphs.join(' ');
+    assert.match(entryRules, /30.*0,5.*90/u);
+    assert.ok(article.sources.some(source => new URL(source.url).hostname === 'www.mapa.gob.es'));
     const html = await seoDocument(path);
     assert.ok(html.includes(`<h1>${title}</h1>`), path);
     assert.match(html, /"dateModified":"2026-12-01"/u);
