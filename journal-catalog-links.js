@@ -5,7 +5,7 @@ const links = {
   ],
   play: [
     ['/producto/duvo-pelota-premios-gato', { es: 'Pelota dispensadora de premios para gatos', ru: 'Мячик для лакомств для кошек', uk: 'М’ячик для ласощів для котів' }],
-    ['/producto/duvo-pelota-tpr-sonido-perro', { es: 'Pelota sonora para perros', ru: 'Мячик со звуком для собак', uk: 'М’ячик зі звуком для собак' }]
+    ['/producto/duvo-cana-pompom-gato', { es: 'Caña de juego Duvo+ Pompom', ru: 'Игровая удочка Duvo+ Pompom', uk: 'Ігрова вудочка Duvo+ Pompom' }]
   ],
   travel: [
     ['/producto/yagu-mochila-sorolla', { es: 'Mochila de transporte Yagu Sorolla', ru: 'Рюкзак-переноска Yagu Sorolla', uk: 'Рюкзак-переноска Yagu Sorolla' }]

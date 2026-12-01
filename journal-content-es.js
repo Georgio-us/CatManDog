@@ -34,36 +34,50 @@ const entries = [
     ]
   },
   {
-    id: 'play', section: 'Vida juntos', title: 'Jugar también es cuidar',
-    summary: 'Por qué importa jugar juntos y cómo convertir el juego en una parte segura del día',
-    intro: 'El juego no consiste en agotar a la mascota a cualquier precio. Le permite moverse, explorar, tomar decisiones y pasar tiempo contigo. Gatos y perros juegan de manera distinta, y tampoco existe una única forma de jugar dentro de cada especie. Un gato sigue fascinado una pluma; otro prefiere esconderse y dar un salto breve. Un perro disfruta tirando de una cuerda; otro se entretiene mucho más buscando un juguete escondido. Antes de comprar nada, observa qué despierta ya su interés.',
+    id: 'play',
+    section: 'Vida juntos',
+    title: 'Cómo jugar con tu gato en casa',
+    summary: 'Por qué jugar juntos, cómo mover una caña, qué alternativas probar y cómo saber cuándo hacer una pausa',
+    intro: 'Una pelota puede quedarse una semana en el suelo. Hazla rodar junto a una caja y quizá tu gato empiece a seguirla con la mirada y se prepare para saltar. Lo que le ha llamado la atención es el movimiento. Los gatos también juegan solos, pero contigo la pelota o la caña pueden cambiar de ritmo, esconderse y detenerse en el momento justo. Incluso un gato que apenas toca sus juguetes puede animarse si encuentra un juego que le interesa.',
+    dateModified: '2026-12-01',
+    relatedIds: ['home', 'cat-water-intake'],
     sections: [
-      { id: 'cat', title: 'Para el gato importa el desarrollo del juego', paragraphs: [
-        'Una caña con plumas resulta más interesante cuando se mueve como una posible presa: aparece, desaparece tras una esquina, se detiene un momento y vuelve a moverse. No hace falta agitarla continuamente delante de su cara. Dale tiempo para observar, acechar, saltar y atraparla. Si nunca puede coger la presa, el interés puede convertirse en frustración.',
-        'Las sesiones cortas también cuentan. Unos minutos de atención suelen ser más útiles que una larga maratón, sobre todo para un gato mayor o uno que se cansa pronto. Repite lo que funciona, pero cambia el ritmo, el lugar o el juguete. Una caja de cartón puede servir de escondite y una pelota, de excusa para una pequeña persecución. Los juguetes con cuerdas o piezas pequeñas deben usarse bajo supervisión y guardarse después fuera de su alcance.'
+      { id: 'why', title: 'Por qué jugar juntos si el gato ya tiene juguetes', paragraphs: [
+        'El juego permite al gato acechar, acercarse, perseguir y atrapar, como haría al cazar. La caña que mueves puede desaparecer tras una esquina y quedarse quieta justo cuando el gato empieza a prestar atención. Tú puedes observar qué movimiento le interesa y repetirlo. Las guías veterinarias de AAFP e ISFM proponen combinar el juego con las personas, los juguetes que el gato puede usar por su cuenta y la búsqueda de comida.',
+        'A veces parece que el gato no hace nada. Si sigue el juguete con la mirada, orienta las orejas, se agacha o desplaza el peso hacia las patas traseras, ya está pendiente de lo que ocurre. Dale tiempo para decidir cuándo lanzarse. A algunos gatos les basta con un salto corto desde su escondite. No hace falta que recorran toda la habitación para que el juego funcione.',
+        'Si tu gato está acostumbrado a jugar solo, siéntate a un lado y mueve el juguete lejos de ti al principio. Cerca de una persona, algunos gatos se quedan pendientes de la mano y pierden de vista lo que se mueve por el suelo. Haz dos movimientos cortos y espera. Si se relaja y vuelve a mirar el juguete, repite. Así descubrirás a qué ritmo se siente cómodo.'
       ] },
-      { id: 'dog', title: 'Ofrece al perro opciones, no solo carreras', paragraphs: [
-        'Jugar con un perro no tiene por qué consistir en lanzarle una pelota sin parar. Puedes esconder un juguete adecuado en una habitación y animarlo a buscarlo, jugar con una cuerda o alternar tareas sencillas con pausas. A muchos perros les gusta precisamente ese ritmo compartido: propones una acción, esperas su respuesta y observas cuándo conviene parar. Elige el tamaño y la resistencia del juguete pensando en ese perro concreto, no solo en su raza.',
-        'Para jugar a tirar de una cuerda ayudan unas reglas claras: el juego empieza con una invitación, las manos se mantienen lejos de la boca y cualquiera puede hacer una pausa. Si el perro se excita demasiado, baja el ritmo y ofrece una actividad más tranquila. Revisa después de cada uso los juguetes que suenan o tienen cuerdas o piezas desmontables. Retira los que estén dañados antes de que pueda romperlos y tragarse una parte.'
+      { id: 'cat', title: 'Cómo mover la caña para despertar su interés', paragraphs: [
+        'Siéntate a un lado y arrastra el juguete por el suelo a cierta distancia del gato. Deja que se aleje hacia una caja o el borde del sofá, desaparezca un instante y vuelva a salir. Haz una pausa. Cuando el gato se acerque despacio, mueve el juguete un poco y deja que lo atrape. Agitar las plumas delante de su cara puede sobresaltarlo, especialmente si no tiene espacio para calcular el salto.',
+        'Cuando lo atrape, deja que lo sujete con las patas. En cuanto afloje, puedes arrastrar de nuevo el juguete unos centímetros o terminar ahí. Si pierde el interés, cambia solo una cosa la próxima vez, como la altura o la velocidad. A un gato puede bastarle el roce lento sobre una alfombra. A otro le atrae un juguete ligero que planea bajo unos segundos antes de posarse.'
       ] },
-      { id: 'signals', title: 'Presta atención a su respuesta', paragraphs: [
-        'Un buen juego permite al animal participar o marcharse. Si el gato aparta la mirada y deja de seguir el juguete, o el perro pierde el interés o busca esconderse, no lo fuerces a continuar. A veces basta con cambiar el ritmo; otras, es mejor terminar y dejarlo descansar. La edad, la salud y sus costumbres también condicionan la actividad. Si tiene dolor o limitaciones de movimiento, consulta con un veterinario qué juegos le convienen.',
-        'Jugar con las manos puede parecer cómodo, pero a menudo enseña al cachorro a morder a la persona en lugar de al juguete. Es mejor mantener desde el principio un límite claro: pasar tiempo contigo es divertido, pero la presa o el objeto del que tirar es un juguete. Así el juego resulta agradable para la mascota y para toda la familia.'
+      { id: 'games', title: 'Tres juegos sin caña', paragraphs: [
+        'Pelota junto a un escondite. Pon de lado una caja de cartón sin grapas ni asas. Cuando tu gato se coloque dentro o cerca, haz rodar una pelota de tamaño adecuado junto a la entrada. Espera a que decida si sale a por ella. Si el suelo resbala, coloca una alfombra para que pueda impulsarse con más facilidad.',
+        'Encuentra el juguete. Esconde un ratón de juguete conocido detrás de la caja y deja una parte a la vista. Espera a que el gato intente sacarlo con la pata. Cuando el juego le resulte fácil, cambia el escondite. Si le gusta sujetar algo con las patas delanteras y empujarlo con las traseras, prueba un juguete blando de tamaño adecuado y sin piezas desmontables.',
+        'Busca la comida. Pon unos granos de su pienso habitual en un comedero interactivo sencillo o escóndelos en dos sitios accesibles. Deja el primero a la vista para que entienda el juego. Si se marcha, prueba con un reto más fácil la próxima vez. Descuenta la comida de su ración diaria. Supervisa las primeras pruebas con el juguete y comprueba que puede sacar el pienso sin dificultad.'
       ] },
-      { id: 'routine', title: 'Incorpora el juego a la rutina', paragraphs: [
-        'Elige un momento que ya se repita cada día: al volver del trabajo, antes del descanso nocturno o entre paseos. Prepara dos o tres juguetes y ofrécelos por turnos en vez de dejarlos siempre en el suelo. Así conservan el interés durante más tiempo. Al empezar bastan unos minutos y toda tu atención, sin teléfono ni otras tareas a la vez.',
-        'Después de un momento activo, deja que el juego termine poco a poco. Permite que el gato atrape el juguete o que el perro suelte la cuerda y descanse. No es obligatorio acabar con un premio ni con una compra nueva. Lo valioso es el tiempo compartido: tu mascota sabe que durante el día habrá un momento solo para ella.'
-      ] }
+      { id: 'signals', title: 'Qué hacer si no juega o si intenta morder', paragraphs: [
+        'Invítalo a jugar cuando ya esté despierto, en un sitio tranquilo del que pueda marcharse. Si sigue el juguete con la mirada, reduce la velocidad y espera. Si aparta la vista, se va o se esconde del juguete, termina el intento. Si echa las orejas hacia atrás, da latigazos con la cola o pasa del juguete a tus manos, deja de moverlo y dale espacio.',
+        'Si un gatito atrapa tus dedos, retira las manos y da por terminado ese juego. La próxima vez empieza con una caña o una pelota lejos de tu cuerpo. Mover los pies bajo la manta también le enseña a perseguirlos. Si un gato adulto deja de jugar de repente, salta menos, se mueve con rigidez o se molesta cuando lo tocas, comenta estos cambios con su veterinario.'
+      ] },
+      { id: 'routine', title: 'Cada cuánto jugar y qué dejarle para jugar solo', paragraphs: [
+        'Puedes empezar ofreciendo un par de sesiones breves al día, por ejemplo, por la mañana y por la tarde. A veces basta con uno o dos minutos. Si el gato vuelve a buscar el juguete después de una pausa, podéis seguir. Un gatito puede pedir juego más a menudo. Para un gato mayor es más cómodo perseguir el juguete a ras de suelo, sin giros bruscos ni saltos altos. Si conviven varios gatos y uno se queda con todos los juguetes, prueba a jugar con cada uno por separado.',
+        'Para cuando esté solo, deja una pelota de una pieza que no pueda tragarse o un juguete resistente sin partes fáciles de arrancar. Ve alternando los que dejas a su alcance. Guarda las cañas, cintas y cuerdas en un armario cerrado al terminar. Retira los juguetes con costuras abiertas o piezas sueltas. En lugar de un puntero láser, puedes elegir un objeto que el gato sí pueda atrapar.',
+        'Deja un espacio donde pueda girarse y apartarse sin obstáculos. Antes de empezar, retira los cables y los objetos que podría tirar al saltar entre la caja y el sofá.'
+      ] },
     ],
-    takeaway: { title: 'Una comprobación rápida antes de jugar', items: [
-      '¿Tiene el juguete el tamaño y el estado adecuados para tu mascota?',
-      '¿Puede atraparlo o hacer una pausa cuando quiera?',
-      '¿Has guardado después las cuerdas y los juguetes con piezas pequeñas?',
-      '¿Le quedan ganas de volver a jugar mañana?'
+    takeaway: { title: 'Prueba hoy', items: [
+      'Haz rodar un juguete junto a una caja y deja que se detenga',
+      'Espera a que el gato se prepare para lanzarse',
+      'Déjale atrapar el juguete y observa si quiere seguir',
+      'Guarda la caña y revisa el estado del juguete'
     ] },
     sources: [
-      { label: 'Cats Protection - cómo jugar con un gato', url: 'https://www.cats.org.uk/help-and-advice/cat-behaviour/cats-and-play' },
-      { label: 'Blue Cross - juguetes y seguridad para perros', url: 'https://www.bluecross.org.uk/advice/dog/behaviour-and-training/five-best-puppy-and-dog-toys' }
+      { label: 'AAFP e ISFM - necesidades felinas y juego de caza', url: 'https://journals.sagepub.com/doi/full/10.1177/1098612X13477537' },
+      { label: 'Cats Protection - juego compartido y juguetes seguros', url: 'https://www.cats.org.uk/help-and-advice/cat-behaviour/cats-and-play' },
+      { label: 'VCA - comportamiento de juego y mordiscos', url: 'https://vcahospitals.com/bedford-meadows/know-your-pet/play-and-predatory-aggression-in-cats' },
+      { label: 'AAFP - el juego en hogares con varios gatos', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11292941/' },
+      { label: 'AAHA y AAFP - movilidad y comportamiento en gatos mayores', url: 'https://www.aaha.org/resources/2021-aaha-aafp-feline-life-stage-guidelines/behavior-and-environmental-needs-senior-cats/' }
     ]
   },
   {

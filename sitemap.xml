@@ -368,6 +368,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/home"/>
   </url>
   <url><loc>https://catmandog.es/revista/play</loc>
+    <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/play"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/igry-s-pitomtsem"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/ihry-z-ulublentsem"/>
@@ -429,6 +430,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/home"/>
   </url>
   <url><loc>https://catmandog.es/ru/zhurnal/igry-s-pitomtsem</loc>
+    <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/play"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/igry-s-pitomtsem"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/ihry-z-ulublentsem"/>
@@ -490,6 +492,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://catmandog.es/revista/home"/>
   </url>
   <url><loc>https://catmandog.es/uk/zhurnal/ihry-z-ulublentsem</loc>
+    <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://catmandog.es/revista/play"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://catmandog.es/ru/zhurnal/igry-s-pitomtsem"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://catmandog.es/uk/zhurnal/ihry-z-ulublentsem"/>
