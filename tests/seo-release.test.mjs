@@ -69,7 +69,7 @@ test('the sitemap contains released public pages and every localized journal rou
     assert.match(html, new RegExp(`<link rel="canonical" href="https://catmandog.es/revista/${article.id}">`, 'u'));
     assert.match(html, /<p class="editorial-intro">[^<]+<\/p>/u);
     assert.match(html, /<meta property="og:type" content="article">/u);
-    assert.match(html, /<meta property="og:image" content="https:\/\/img\.catmandog\.es\/assets\/journal\/editorial-v1\/[a-z-]+-1200\.webp">/u);
+    assert.match(html, /<meta property="og:image" content="https:\/\/img\.catmandog\.es\/assets\/journal\/editorial-v2\/[a-z-]+-1200\.webp">/u);
     assert.match(html, /<h2>Fuentes<\/h2><ul><li><a href="https:\/\//u);
     const relatedLinks = [...html.matchAll(/<li><a href="(\/producto\/[^"]+)">/gu)];
     assert.ok(relatedLinks.length, article.id);

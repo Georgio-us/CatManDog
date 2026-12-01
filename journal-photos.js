@@ -1,49 +1,49 @@
-const imageRoot = 'https://img.catmandog.es/assets/journal/editorial-v1';
+const imageRoot = 'https://img.catmandog.es/assets/journal/editorial-v2';
 
 const photos = {
   home: {
     cover: {
-      file: 'cat-dog-sharing-room',
-      es: 'Un gato pelirrojo y un perro descansan separados en la misma habitación',
-      ru: 'Рыжая кошка и собака отдыхают на расстоянии друг от друга в одной комнате',
-      uk: 'Рудий кіт і собака відпочивають на відстані одне від одного в одній кімнаті'
+      file: 'cat-dog-calm-living-room',
+      es: 'Un gato descansa en el sofá y un perro marrón en su cama',
+      ru: 'Кошка отдыхает на диване, а коричневая собака лежит на своём коврике',
+      uk: 'Кіт відпочиває на дивані, а коричневий собака лежить на своєму килимку'
     },
     section: {
-      id: 'safety',
-      file: 'cat-dog-safety-gate',
-      es: ['Un gato negro y un perro claro a ambos lados de una barrera de malla', 'La barrera permite que se vean y deja espacio para alejarse'],
-      ru: ['Чёрная кошка и светлая собака по разные стороны сетчатой перегородки', 'Перегородка позволяет животным видеть друг друга и оставляет место, чтобы отойти'],
-      uk: ['Чорний кіт і світлий собака по різні боки сітчастої перегородки', 'Перегородка дає тваринам бачити одна одну й залишає місце, щоб відійти']
+      id: 'resources',
+      file: 'cat-dog-own-rest-spots',
+      es: ['Un gato tricolor en un banco y un perro atigrado en su cama', 'Cada animal puede descansar en su propio lugar'],
+      ru: ['Трёхцветная кошка на скамье и тигровая собака на лежанке', 'У каждого животного есть своё место для отдыха'],
+      uk: ['Триколірна кішка на лаві й тигровий собака на лежанці', 'У кожної тварини є своє місце для відпочинку']
     }
   },
   play: {
     cover: {
-      file: 'cat-wand-play',
-      es: 'Un gato gris sigue con la mirada un ratón de fieltro unido a una caña',
-      ru: 'Серая кошка следит за игрушечной мышкой на удочке',
-      uk: 'Сірий кіт стежить за іграшковою мишкою на вудочці'
+      file: 'cat-pounces-on-wand',
+      es: 'Un gato pelirrojo y blanco atrapa con las patas una pluma de juguete',
+      ru: 'Рыже-белая кошка ловит лапами перо на игровой удочке',
+      uk: 'Рудо-білий кіт ловить лапами пір’я на ігровій вудочці'
     },
     section: {
       id: 'games',
-      file: 'cat-ball-cardboard-box',
-      es: ['Un gato blanco y negro mira una pelota azul desde una caja de cartón', 'Haz rodar la pelota junto a la caja y deja que el gato elija cuándo salir'],
-      ru: ['Чёрно-белая кошка смотрит из картонной коробки на синий мячик', 'Прокатите мячик мимо коробки и дайте кошке самой выбрать момент для броска'],
-      uk: ['Чорно-білий кіт дивиться з картонної коробки на синій м’ячик', 'Прокотіть м’ячик повз коробку й дайте котові самому вибрати момент для стрибка']
+      file: 'cat-bats-a-ball',
+      es: ['Un gato blanco y negro sale de una caja y golpea una pelota con la pata', 'Haz rodar la pelota junto a la caja y deja que el gato elija cuándo salir'],
+      ru: ['Чёрно-белая кошка высовывается из коробки и толкает мячик лапой', 'Прокатите мячик мимо коробки и дайте кошке самой выбрать момент для броска'],
+      uk: ['Чорно-білий кіт визирає з коробки й штовхає м’ячик лапою', 'Прокотіть м’ячик повз коробку й дайте котові самому вибрати момент для стрибка']
     }
   },
   travel: {
     cover: {
-      file: 'cat-carrier-at-home',
-      es: 'Un gato blanco con una mancha naranja mira desde un transportín abierto',
-      ru: 'Белая кошка с рыжим пятном выглядывает из открытой переноски',
-      uk: 'Білий кіт із рудою плямою визирає з відкритої переноски'
+      file: 'dog-ready-for-trip',
+      es: 'Un perro junto a una bolsa de viaje con una correa encima',
+      ru: 'Собака рядом с дорожной сумкой, на которой лежит поводок',
+      uk: 'Собака поруч із дорожньою сумкою, на якій лежить повідець'
     },
     section: {
       id: 'bag',
-      file: 'dog-travel-bag',
-      es: ['Un perro junto a una bolsa de viaje, un cuenco, una botella y una correa', 'Lleva el agua, el cuenco y la correa a mano para las paradas'],
-      ru: ['Собака рядом с дорожной сумкой, миской, бутылкой воды и поводком', 'Держите воду, миску и поводок под рукой, чтобы быстро достать их на остановке'],
-      uk: ['Собака поруч із дорожньою сумкою, мискою, пляшкою води й повідцем', 'Тримайте воду, миску й повідець під рукою, щоб швидко дістати їх на зупинці']
+      file: 'cat-travel-kit',
+      es: ['Un gato gris junto a una manta, un cuenco y una botella de agua', 'Deja el cuenco y el agua a mano para no buscarlos durante el viaje'],
+      ru: ['Серая кошка рядом с дорожным пледом, миской и бутылкой воды', 'Сложите миску и воду вместе, чтобы их было легко достать в дороге'],
+      uk: ['Сірий кіт поруч із дорожнім пледом, мискою та пляшкою води', 'Складіть миску й воду разом, щоб їх було легко дістати в дорозі']
     }
   }
 };
