@@ -10,7 +10,7 @@ import { esDetails } from '../locales/details-es.js';
 import { editorialEs } from '../locales/editorial-translations.js';
 import { churuFormatsEs } from '../locales/churu-formats.js';
 import { catsAtelierEs } from '../locales/cats-atelier.js';
-import { marketEs } from '../locales/market-products.js';
+import { marketApproximateSizeNote, marketEs } from '../locales/market-products.js';
 import { atelierDescription } from '../atelier-description.js';
 import { churuDogEs } from '../locales/churu-dog.js';
 import { yaguExpansionEs } from '../locales/yagu-expansion.js';
@@ -189,6 +189,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
       ? customerFacts(product.details).map(detail => marketEs[detail] || catsAtelierEs[detail] || editorialEs[detail] || esDetails[detail] || yaguToyExpansionEs[detail] || yaguChewTestEs[detail] || yaguBasketEs[detail] || yaguExpansionEs[detail] ||
         (!/[А-Яа-яЁё]/u.test(detail) ? detail : null)).filter(Boolean)
       : customerFacts(copy.details);
+    const sizeNote = product.approximateSize ? marketApproximateSizeNote[language] : null;
     const { name } = copy;
     const categoryPath = publishedProduct.categoryPath;
     const categoryLabel = publishedProduct.indexable
@@ -197,7 +198,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     return {
       title: `${language === 'es' ? publishedProduct.title || name : name} | CatManDog`, name, description,
       robots: publishedProduct.indexable ? null : 'noindex,follow',
-      content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(product.brand || localizedText(product.category || '', language))}</p><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p></header><div class="editorial-body">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>` : ''}<a class="text-link" href="${storefrontHref(categoryPath, language)}">${escapeHtml(categoryLabel)}</a></div></article></div>`
+      content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(product.brand || localizedText(product.category || '', language))}</p><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p></header><div class="editorial-body">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>${sizeNote ? `<p>${escapeHtml(sizeNote)}</p>` : ''}` : ''}<a class="text-link" href="${storefrontHref(categoryPath, language)}">${escapeHtml(categoryLabel)}</a></div></article></div>`
     };
   }
   const pick = seoPickForPath(pathname);

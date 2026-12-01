@@ -1,6 +1,26 @@
 import { marketProducts } from '../market-products.js';
 
 const migration = 'market_products_2026_12_01';
+const copyMigration = 'market_organic_copy_2026_12_01';
+const previousDescriptions = new Map([
+  ['cmd-market-042', 'Небольшой оранжевый ажурный мяч для игры с собакой. Полая форма с прорезями отличается от более крупного оранжевого мяча в подборке.'],
+  ['cmd-market-046', 'Плотно сплетённый красно-белый канатный мяч для игры с собакой. На рыночном ценнике указан диаметр 8 см.']
+]);
+
+export async function publishMarketOrganicCopy(client) {
+  const done = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [copyMigration]);
+  if (done.rowCount) return;
+  for (const [id, previous] of previousDescriptions) {
+    const { description } = marketProducts.find(product => product.id === id);
+    await client.query(`UPDATE catalog_products SET description=$2,
+      source=CASE WHEN source->>'description'=$3 THEN jsonb_set(source,'{description}',to_jsonb($2::text)) ELSE source END
+      WHERE id=$1 AND description=$3`, [id, description, previous]);
+    await client.query(`UPDATE catalog_variants SET description=$2,
+      source=CASE WHEN source->>'description'=$3 THEN jsonb_set(source,'{description}',to_jsonb($2::text)) ELSE source END,
+      updated_at=now() WHERE product_id=$1 AND description=$3`, [id, description, previous]);
+  }
+  await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [copyMigration]);
+}
 
 // The owner approved these retail prices and asked to list market-pickup goods
 // for delivery on demand. No purchase quote or physical stock is inferred.

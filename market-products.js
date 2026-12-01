@@ -37,6 +37,7 @@ const items = [
         "id": "cmd-market-001",
         "sourceCode": "TEST-001",
         "label": "35 × 35 × 50 см",
+        "approximateSize": true,
         "price": 19.99,
         "sizeSourceKind": "standardized"
       }
@@ -157,6 +158,7 @@ const items = [
         "id": "cmd-market-005",
         "sourceCode": "TEST-005",
         "label": "диаметр 8 см",
+        "approximateSize": true,
         "price": 2.95,
         "sizeSourceKind": "retail-analog"
       }
@@ -197,6 +199,7 @@ const items = [
         "id": "cmd-market-006",
         "sourceCode": "TEST-006",
         "label": "диаметр 7 см",
+        "approximateSize": true,
         "price": 2.95,
         "sizeSourceKind": "retail-analog"
       }
@@ -237,6 +240,7 @@ const items = [
         "id": "cmd-market-007",
         "sourceCode": "TEST-007",
         "label": "21 × 21 см",
+        "approximateSize": true,
         "price": 11.95,
         "sizeSourceKind": "photo-shelf"
       }
@@ -277,6 +281,7 @@ const items = [
         "id": "cmd-market-008",
         "sourceCode": "TEST-008",
         "label": "45 × 28 × 28 см",
+        "approximateSize": true,
         "price": 39.75,
         "sizeSourceKind": "retail-analog"
       }
@@ -317,6 +322,7 @@ const items = [
         "id": "cmd-market-009",
         "sourceCode": "TEST-009",
         "label": "ширина ролика 16 см",
+        "approximateSize": true,
         "price": 16.95,
         "sizeSourceKind": "retail-analog"
       }
@@ -357,6 +363,7 @@ const items = [
         "id": "cmd-market-010",
         "sourceCode": "TEST-010",
         "label": "15 × 8 см",
+        "approximateSize": true,
         "price": 3.95,
         "sizeSourceKind": "standardized"
       }
@@ -397,6 +404,7 @@ const items = [
         "id": "cmd-market-011",
         "sourceCode": "TEST-011",
         "label": "17 × 10 см",
+        "approximateSize": true,
         "price": 4.95,
         "sizeSourceKind": "standardized"
       }
@@ -437,6 +445,7 @@ const items = [
         "id": "cmd-market-012",
         "sourceCode": "TEST-012",
         "label": "16 × 12 см",
+        "approximateSize": true,
         "price": 3.95,
         "sizeSourceKind": "standardized"
       }
@@ -477,6 +486,7 @@ const items = [
         "id": "cmd-market-013",
         "sourceCode": "TEST-013",
         "label": "60 × 50 × 18 см",
+        "approximateSize": true,
         "price": 24.95,
         "sizeSourceKind": "photo+standardized"
       }
@@ -597,6 +607,7 @@ const items = [
         "id": "cmd-market-016",
         "sourceCode": "TEST-016",
         "label": "26 × 10,5 см",
+        "approximateSize": true,
         "price": 1.99,
         "sizeSourceKind": "retail-analog"
       }
@@ -637,6 +648,7 @@ const items = [
         "id": "cmd-market-017",
         "sourceCode": "TEST-017",
         "label": "диаметр 8 см",
+        "approximateSize": true,
         "price": 2.95,
         "sizeSourceKind": "photo-shelf"
       }
@@ -757,6 +769,7 @@ const items = [
         "id": "cmd-market-021",
         "sourceCode": "TEST-021",
         "label": "65 × 51 × 19 см",
+        "approximateSize": true,
         "price": 29.95,
         "sizeSourceKind": "photo+owner"
       }
@@ -797,6 +810,7 @@ const items = [
         "id": "cmd-market-022",
         "sourceCode": "TEST-022",
         "label": "45 × 60 см",
+        "approximateSize": true,
         "price": 17.95,
         "sizeSourceKind": "standardized"
       }
@@ -931,6 +945,7 @@ const items = [
         "id": "cmd-market-027",
         "sourceCode": "TEST-027",
         "label": "80 × 60 см",
+        "approximateSize": true,
         "price": 24.95,
         "sizeSourceKind": "photo+owner"
       }
@@ -1028,6 +1043,7 @@ const items = [
         "id": "cmd-market-032",
         "sourceCode": "TEST-032",
         "label": "30 × 30 × 25 см",
+        "approximateSize": true,
         "price": 14.95,
         "sizeSourceKind": "standardized"
       }
@@ -1068,6 +1084,7 @@ const items = [
         "id": "cmd-market-033",
         "sourceCode": "TEST-033",
         "label": "40 × 30 × 40 см",
+        "approximateSize": true,
         "price": 19.95,
         "sizeSourceKind": "standardized"
       }
@@ -1148,6 +1165,7 @@ const items = [
         "id": "cmd-market-035",
         "sourceCode": "TEST-035",
         "label": "50 × 50 × 135 см",
+        "approximateSize": true,
         "price": 89.95,
         "sizeSourceKind": "standardized"
       }
@@ -1228,6 +1246,7 @@ const items = [
         "id": "cmd-market-037",
         "sourceCode": "TEST-037",
         "label": "120 × 50 × 140 см",
+        "approximateSize": true,
         "price": 119.95,
         "sizeSourceKind": "standardized"
       }
@@ -1268,6 +1287,7 @@ const items = [
         "id": "cmd-market-038",
         "sourceCode": "TEST-038",
         "label": "60 × 40 × 145 см",
+        "approximateSize": true,
         "price": 99.95,
         "sizeSourceKind": "standardized"
       }
@@ -1308,6 +1328,7 @@ const items = [
         "id": "cmd-market-039",
         "sourceCode": "TEST-039",
         "label": "50 × 35 × 60 см",
+        "approximateSize": true,
         "price": 69.95,
         "sizeSourceKind": "standardized"
       }
@@ -1348,6 +1369,7 @@ const items = [
         "id": "cmd-market-040",
         "sourceCode": "TEST-040",
         "label": "160 × 60 × 180 см",
+        "approximateSize": true,
         "price": 119.95,
         "sizeSourceKind": "standardized"
       }
@@ -1400,7 +1422,7 @@ const items = [
     "brand": "Angelpet",
     "category": "Игрушки и аксессуары",
     "pet": "dog",
-    "description": "Небольшой оранжевый ажурный мяч для игры с собакой. Полая форма с прорезями отличается от более крупного оранжевого мяча в подборке.",
+    "description": "Компактный оранжевый мяч для игры с собакой. Полый корпус с широкими продолговатыми отверстиями.",
     "details": [
       "Размер: диаметр 6 см"
     ],
@@ -1410,14 +1432,14 @@ const items = [
     "localized": {
       "es": {
         "name": "Pelota calada naranja pequeña",
-        "description": "Pelota calada naranja pequeña para jugar con perros. Su forma hueca con aberturas es distinta de la pelota naranja más grande de la selección.",
+        "description": "Pelota naranja compacta para jugar con perros. Tiene un cuerpo hueco con aberturas anchas y alargadas.",
         "details": [
           "Medidas: diámetro 6 cm"
         ]
       },
       "uk": {
         "name": "Малий помаранчевий ажурний м'яч",
-        "description": "Невеликий помаранчевий ажурний м'яч для гри із собакою. Порожниста форма з прорізами відрізняється від більшого помаранчевого м'яча в добірці.",
+        "description": "Компактний помаранчевий м’яч для гри із собакою. Порожнистий корпус із широкими видовженими отворами.",
         "details": [
           "Розмір: діаметр 6 см"
         ]
@@ -1428,6 +1450,7 @@ const items = [
         "id": "cmd-market-042",
         "sourceCode": "TEST-042",
         "label": "диаметр 6 см",
+        "approximateSize": true,
         "price": 2.49,
         "sizeSourceKind": "retail-analog"
       }
@@ -1468,6 +1491,7 @@ const items = [
         "id": "cmd-market-043",
         "sourceCode": "TEST-043",
         "label": "22 × 14 см",
+        "approximateSize": true,
         "price": 8.95,
         "sizeSourceKind": "standardized"
       }
@@ -1508,6 +1532,7 @@ const items = [
         "id": "cmd-market-044",
         "sourceCode": "TEST-044",
         "label": "29 × 10 × 5 см",
+        "approximateSize": true,
         "price": 8.95,
         "sizeSourceKind": "retail-analog"
       }
@@ -1548,6 +1573,7 @@ const items = [
         "id": "cmd-market-045",
         "sourceCode": "TEST-045",
         "label": "34 × 14 × 12 см",
+        "approximateSize": true,
         "price": 11.95,
         "sizeSourceKind": "retail-analog"
       }
@@ -1560,7 +1586,7 @@ const items = [
     "brand": "Angelpet",
     "category": "Игрушки и аксессуары",
     "pet": "dog",
-    "description": "Плотно сплетённый красно-белый канатный мяч для игры с собакой. На рыночном ценнике указан диаметр 8 см.",
+    "description": "Красно-белый мяч из плотно сплетённого каната для игр с собакой. Диаметр около 8 см.",
     "details": [
       "Размер: диаметр 8 см"
     ],
@@ -1570,14 +1596,14 @@ const items = [
     "localized": {
       "es": {
         "name": "Pelota de cuerda roja y blanca",
-        "description": "Pelota de cuerda roja y blanca densamente trenzada para jugar con perros. La etiqueta del mercado indica 8 cm de diámetro.",
+        "description": "Pelota de cuerda roja y blanca con trenzado compacto para jugar con perros. Diámetro aproximado de 8 cm.",
         "details": [
           "Medidas: diámetro 8 cm"
         ]
       },
       "uk": {
         "name": "Червоно-білий мотузковий м'яч",
-        "description": "Щільно сплетений червоно-білий мотузковий м'яч для гри із собакою. На ринковому ціннику зазначено діаметр 8 см.",
+        "description": "Червоно-білий м’яч зі щільно сплетеної мотузки для гри із собакою. Діаметр близько 8 см.",
         "details": [
           "Розмір: діаметр 8 см"
         ]
@@ -1588,6 +1614,7 @@ const items = [
         "id": "cmd-market-046",
         "sourceCode": "TEST-046",
         "label": "диаметр 8 см",
+        "approximateSize": true,
         "price": 3.19,
         "sizeSourceKind": "photo-shelf"
       }
@@ -1628,6 +1655,7 @@ const items = [
         "id": "cmd-market-047",
         "sourceCode": "TEST-047",
         "label": "60 × 60 см",
+        "approximateSize": true,
         "price": 21.95,
         "sizeSourceKind": "standardized"
       }
@@ -1668,6 +1696,7 @@ const items = [
         "id": "cmd-market-048",
         "sourceCode": "TEST-048",
         "label": "длина 41 см",
+        "approximateSize": true,
         "price": 3.45,
         "sizeSourceKind": "photo-shelf"
       }
@@ -1751,6 +1780,7 @@ const items = [
         "id": "cmd-market-050",
         "sourceCode": "TEST-050",
         "label": "3 рулона",
+        "approximateSize": true,
         "price": 3.45,
         "sizeSourceKind": "photo-shelf"
       }
@@ -1791,6 +1821,7 @@ const items = [
         "id": "cmd-market-051",
         "sourceCode": "TEST-051",
         "label": "длина 40 см",
+        "approximateSize": true,
         "price": 7.95,
         "sizeSourceKind": "standardized"
       }
@@ -1911,6 +1942,7 @@ const items = [
         "id": "cmd-market-056",
         "sourceCode": "TEST-056",
         "label": "30 × 25 × 30 см",
+        "approximateSize": true,
         "price": 24.95,
         "sizeSourceKind": "standardized"
       }
@@ -1951,6 +1983,7 @@ const items = [
         "id": "cmd-market-057",
         "sourceCode": "TEST-057",
         "label": "65 × 51 × 19 см",
+        "approximateSize": true,
         "price": 24.95,
         "sizeSourceKind": "standardized"
       }
@@ -1991,6 +2024,7 @@ const items = [
         "id": "cmd-market-058",
         "sourceCode": "TEST-058",
         "label": "23 × 23 × 8 см",
+        "approximateSize": true,
         "price": 18.95,
         "sizeSourceKind": "standardized"
       }
@@ -2031,6 +2065,7 @@ const items = [
         "id": "cmd-market-059",
         "sourceCode": "TEST-059",
         "label": "20 × 20 × 15 см",
+        "approximateSize": true,
         "price": 23.95,
         "sizeSourceKind": "standardized"
       }
@@ -2071,6 +2106,7 @@ const items = [
         "id": "cmd-market-060",
         "sourceCode": "TEST-060",
         "label": "20 × 8 × 15 см",
+        "approximateSize": true,
         "price": 11.95,
         "sizeSourceKind": "standardized"
       }
@@ -2111,6 +2147,7 @@ const items = [
         "id": "cmd-market-061",
         "sourceCode": "TEST-061",
         "label": "22 × 22 × 8 см",
+        "approximateSize": true,
         "price": 29.95,
         "sizeSourceKind": "standardized"
       }
@@ -2151,6 +2188,7 @@ const items = [
         "id": "cmd-market-062",
         "sourceCode": "TEST-062",
         "label": "130 × 50 × 130 см",
+        "approximateSize": true,
         "price": 79.95,
         "sizeSourceKind": "standardized"
       }
@@ -2191,6 +2229,7 @@ const items = [
         "id": "cmd-market-063",
         "sourceCode": "TEST-063",
         "label": "50 × 30 × 65 см",
+        "approximateSize": true,
         "price": 34.95,
         "sizeSourceKind": "standardized"
       }
@@ -2231,6 +2270,7 @@ const items = [
         "id": "cmd-market-064",
         "sourceCode": "TEST-064",
         "label": "45 × 35 × 70 см",
+        "approximateSize": true,
         "price": 49.95,
         "sizeSourceKind": "standardized"
       }
@@ -2271,6 +2311,7 @@ const items = [
         "id": "cmd-market-065",
         "sourceCode": "TEST-065",
         "label": "45 × 35 × 65 см",
+        "approximateSize": true,
         "price": 44.95,
         "sizeSourceKind": "standardized"
       }
@@ -2285,7 +2326,8 @@ export const marketProducts = items.map(item => {
     pet: item.pet, isReal: true, isNew: true, line: item.brand,
     description: item.description, details: item.details, image,
     sizes: item.variants.map(variant => variant.label), optionLabel: 'Размер',
-    localized: item.localized, marketReference: item.marketReference,
+    localized: item.localized, approximateSize: item.variants.some(variant => variant.approximateSize),
+    marketReference: item.marketReference,
     marketSource: { kind: 'in_person_wholesale_market', ownerConfirmedAt: '2026-12-01' },
     marketDraftCode: item.sourceCode, slug: item.slug
   };

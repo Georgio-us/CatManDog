@@ -52,3 +52,15 @@ test('market variant displays the selected size label in Ukrainian', () => {
     variantId: 'cmd-market-026', language: 'uk' });
   assert.match(html, /class="variant-current">Розмір: 78 × 59 × 21 см/u);
 });
+
+test('market cards explain approximate dimensions without changing orderable sizes', () => {
+  const approximate = marketProducts.filter(product => product.approximateSize);
+  assert.equal(approximate.length, 41);
+  const helpers = { crumbs: () => '', imageBlock: () => '', escape: String,
+    icon: () => '', favorites: [], goodTogether: () => '', money: String, language: 'es' };
+  const ball = marketProducts.find(item => item.id === 'cmd-market-046');
+  const bed = marketProducts.find(item => item.id === 'cmd-market-hoppyd-bed');
+  assert.match(accessoryDetail(ball, helpers), /Medidas aproximadas/u);
+  assert.doesNotMatch(accessoryDetail(bed, helpers), /Medidas aproximadas/u);
+  assert.equal(bed.variants.length, 3);
+});

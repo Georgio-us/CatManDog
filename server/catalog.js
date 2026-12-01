@@ -36,7 +36,7 @@ import { catalogEditorialWave6 } from '../catalog-editorial-wave6.js';
 import { catalogEditorialWave7 } from '../catalog-editorial-wave7.js';
 import { catalogEditorialLeonardoCorrections } from '../catalog-editorial-leonardo-corrections.js';
 import { publishYaguToys } from './yagu-toy-publication.js';
-import { publishMarketProducts } from './market-product-publication.js';
+import { publishMarketOrganicCopy, publishMarketProducts } from './market-product-publication.js';
 import { catsAtelierLegacyCopy, catsAtelierProducts } from '../cats-atelier-products.js';
 import { seedInitialSalesLedger } from './initial-sales-ledger.js';
 import { giftBoxIds, giftBoxRemaining } from './gift-box-stock.js';
@@ -397,7 +397,10 @@ export async function importCatalog(db, items = products) {
       }
     }
     if (items === products) await publishYaguToys(client);
-    if (items === products) await publishMarketProducts(client);
+    if (items === products) {
+      await publishMarketProducts(client);
+      await publishMarketOrganicCopy(client);
+    }
     if (items === products) {
       const localMigration = await client.query("SELECT name FROM catalog_migrations WHERE name='local_only_products_archived'");
       if (!localMigration.rows.length) {

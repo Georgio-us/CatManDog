@@ -7,6 +7,21 @@ import { seoWave2Copy } from './seo-wave2-copy.js';
 // Keep this list explicit: a newly imported product must not become indexable by accident.
 const releasedByCategory = {
   '/catalogo': [
+    // Organic release approved 2026-12-01. Exact supplier identifiers and some sizes are pending.
+    'cmd-market-001', 'cmd-market-003', 'cmd-market-004', 'cmd-market-005',
+    'cmd-market-006', 'cmd-market-007', 'cmd-market-008', 'cmd-market-009',
+    'cmd-market-010', 'cmd-market-011', 'cmd-market-012', 'cmd-market-013',
+    'cmd-market-014', 'cmd-market-015', 'cmd-market-016', 'cmd-market-017',
+    'cmd-market-019', 'cmd-market-020', 'cmd-market-021', 'cmd-market-022',
+    'cmd-market-023', 'cmd-market-hoppyd-bed', 'cmd-market-027', 'cmd-market-yommy-pads',
+    'cmd-market-032', 'cmd-market-033', 'cmd-market-034', 'cmd-market-035',
+    'cmd-market-036', 'cmd-market-037', 'cmd-market-038', 'cmd-market-039',
+    'cmd-market-040', 'cmd-market-041', 'cmd-market-042', 'cmd-market-043',
+    'cmd-market-044', 'cmd-market-045', 'cmd-market-046', 'cmd-market-047',
+    'cmd-market-048', 'cmd-market-049', 'cmd-market-050', 'cmd-market-051',
+    'cmd-market-052', 'cmd-market-053', 'cmd-market-056', 'cmd-market-057',
+    'cmd-market-058', 'cmd-market-059', 'cmd-market-060', 'cmd-market-061',
+    'cmd-market-062', 'cmd-market-063', 'cmd-market-064', 'cmd-market-065',
     'tc-636d6973f1', 'yagu-2170005',
     'dog-nutriplus-wet-lamb', 'dog-yagu-donut-turquoise', 'dog-yagu-harness-blue',
     'dog-mp-sensibowl-slomo', 'dog-duvo-huggi-rabbit', 'yagu-7500815',
