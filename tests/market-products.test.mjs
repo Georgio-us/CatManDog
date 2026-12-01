@@ -6,6 +6,7 @@ import { catalogProducts } from '../data.js';
 import { catalogRows } from '../server/catalog.js';
 import { marketEs, marketUk } from '../locales/market-products.js';
 import { seoProducts } from '../seo-products.js';
+import { accessoryDetail } from '../accessory-ui.js';
 
 test('approved market assortment has sellable prices, exact images and no bowls', () => {
   assert.equal(marketProducts.length, 56);
@@ -28,4 +29,17 @@ test('approved market assortment has sellable prices, exact images and no bowls'
   }
   assert.equal(marketProducts.find(product => product.id === 'cmd-market-007').variants[0].price, 11.95);
   assert.equal(marketProducts.find(product => product.id === 'cmd-market-014').variants[0].price, 29.95);
+});
+
+test('market products keep the existing on-demand status and delivery terms', () => {
+  const source = marketProducts.find(item => item.id === 'cmd-market-053');
+  const product = { ...source, variants: source.variants.map(variant => ({ ...variant,
+    serverSourcingAvailability: 'source_on_demand' })) };
+  const helpers = { crumbs: () => '', imageBlock: () => '', escape: value => String(value),
+    icon: () => '', favorites: [], goodTogether: () => '', money: amount => `${amount} €`,
+    translate: value => value };
+  const spanish = accessoryDetail(product, { ...helpers, language: 'es' });
+  assert.match(spanish, /Por encargo/);
+  assert.match(spanish, /Entrega en València en 24-48 horas/);
+  assert.doesNotMatch(spanish, /mercado mayorista|proveedor|comprobaremos/iu);
 });
