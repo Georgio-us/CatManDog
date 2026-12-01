@@ -10,6 +10,7 @@ import { esDetails } from '../locales/details-es.js';
 import { editorialEs } from '../locales/editorial-translations.js';
 import { churuFormatsEs } from '../locales/churu-formats.js';
 import { catsAtelierEs } from '../locales/cats-atelier.js';
+import { marketEs } from '../locales/market-products.js';
 import { atelierDescription } from '../atelier-description.js';
 import { churuDogEs } from '../locales/churu-dog.js';
 import { yaguExpansionEs } from '../locales/yagu-expansion.js';
@@ -56,7 +57,7 @@ const absoluteImage = image => {
 };
 const price = cents => (cents / 100).toFixed(2);
 const variantUrl = (path, id) => `${origin}${path}?variant=${encodeURIComponent(id)}`;
-export const spanishVariantLabel = label => churuFormatsEs[label] || editorialEs[label] || es[label] || String(label || '')
+export const spanishVariantLabel = label => marketEs[label] || churuFormatsEs[label] || editorialEs[label] || es[label] || String(label || '')
   .replace(/Зелёный чай/giu, 'Té verde')
   .replace(/Для небольших животных/giu, 'Para animales pequeños')
   .replace(/Размер\s+([A-Z0-9]+)/giu, 'Talla $1')
@@ -87,9 +88,9 @@ export const spanishVariantLabel = label => churuFormatsEs[label] || editorialEs
 const categoryLinks = seoCategories.filter(category => category.indexable).map(category =>
   `<a class="article-card" href="${category.path}"><h2>${escapeHtml(category.title)}</h2><p>${escapeHtml(category.intro)}</p></a>`).join('');
 const productDescription = (product, publishedProduct) => publishedProduct.description ||
-  catsAtelierEs[product.description] || editorialEs[product.description] || churuDogEs[product.description] || esProductText[product.description] ||
+  marketEs[product.description] || catsAtelierEs[product.description] || editorialEs[product.description] || churuDogEs[product.description] || esProductText[product.description] ||
   yaguToyExpansionEs[product.description] || yaguChewTestEs[product.description] || yaguBasketEs[product.description] || yaguExpansionEs[product.description] || product.name;
-const productName = product => catsAtelierEs[product.name] || churuFormatsEs[product.name] || editorialEs[product.name] || churuDogEs[product.name] || yaguToyExpansionEs[product.name] || yaguChewTestEs[product.name] || yaguBasketEs[product.name] || yaguExpansionEs[product.name] || esProductText[product.name] || product.name;
+const productName = product => marketEs[product.name] || catsAtelierEs[product.name] || churuFormatsEs[product.name] || editorialEs[product.name] || churuDogEs[product.name] || yaguToyExpansionEs[product.name] || yaguChewTestEs[product.name] || yaguBasketEs[product.name] || yaguExpansionEs[product.name] || esProductText[product.name] || product.name;
 const productLinks = categoryPath => seoProducts
   .filter(item => item.indexable && item.categoryPath === categoryPath)
   .map(item => {
@@ -185,7 +186,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
       (selectedVariantId || defaultVariantId(product, stockRows)));
     const image = productImage(product, selected);
     const facts = language === 'es'
-      ? customerFacts(product.details).map(detail => catsAtelierEs[detail] || editorialEs[detail] || esDetails[detail] || yaguToyExpansionEs[detail] || yaguChewTestEs[detail] || yaguBasketEs[detail] || yaguExpansionEs[detail] ||
+      ? customerFacts(product.details).map(detail => marketEs[detail] || catsAtelierEs[detail] || editorialEs[detail] || esDetails[detail] || yaguToyExpansionEs[detail] || yaguChewTestEs[detail] || yaguBasketEs[detail] || yaguExpansionEs[detail] ||
         (!/[А-Яа-яЁё]/u.test(detail) ? detail : null)).filter(Boolean)
       : customerFacts(copy.details);
     const { name } = copy;

@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { marketProducts } from '../market-products.js';
+import { catalogProducts } from '../data.js';
+import { catalogRows } from '../server/catalog.js';
+import { marketEs, marketUk } from '../locales/market-products.js';
+import { seoProducts } from '../seo-products.js';
+
+test('approved market assortment has sellable prices, exact images and no bowls', () => {
+  assert.equal(marketProducts.length, 56);
+  assert.equal(marketProducts.reduce((total, product) => total + product.variants.length, 0), 60);
+  assert.equal(catalogRows().filter(row => row.product.id.startsWith('cmd-market-')).length, 60);
+  assert.ok(marketProducts.every(product => product.brand !== 'Pet Bowls'));
+  assert.ok(marketProducts.every(product => catalogProducts.some(item => item.id === product.id)));
+  assert.ok(marketProducts.every(product => seoProducts.some(item => item.id === product.id)));
+  for (const product of marketProducts) {
+    assert.ok(product.image.src.startsWith('https://img.catmandog.es/assets/market/2026-12-01/'));
+    assert.equal(product.image.presentation, 'editorial');
+    assert.ok(marketEs[product.name], product.id);
+    assert.ok(marketUk[product.name], product.id);
+    for (const variant of product.variants) {
+      assert.ok(variant.price > 0, variant.id);
+      assert.equal(variant.purchasePriceStatus, 'unknown');
+      assert.equal(variant.availabilityStatus, 'source_on_demand');
+      assert.equal(variant.saleStatus, 'available');
+    }
+  }
+  assert.equal(marketProducts.find(product => product.id === 'cmd-market-007').variants[0].price, 11.95);
+  assert.equal(marketProducts.find(product => product.id === 'cmd-market-014').variants[0].price, 29.95);
+});

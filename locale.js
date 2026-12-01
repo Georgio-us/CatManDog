@@ -20,6 +20,7 @@ import { shellTranslations } from './shell-translations.js?v=language-routes-202
 import { checkoutLaunchEs, checkoutLaunchUk } from './locales/checkout-launch.js?v=language-routes-3-20261120';
 import { recurringEs, recurringUk, recurringPatternsEs, recurringPatternsUk } from './locales/recurring.js';
 import { catsAtelierEs, catsAtelierUk } from './locales/cats-atelier.js?v=atelier-long-copy-20261121';
+import { marketEs, marketUk } from './locales/market-products.js';
 import { couponEs, couponUk } from './locales/coupon.js?v=all-spain-final-20261128';
 
 const storageKey = 'catmandog-language';
@@ -117,8 +118,8 @@ export function translateFor(value, language, strict = false) {
   const whitespace = value.match(/^(\s*)([\s\S]*?)(\s*)$/);
   const source = whitespace?.[2] ?? value;
   let result = language === 'uk'
-    ? couponUk[source] ?? catsAtelierUk[source] ?? recurringUk[source] ?? checkoutLaunchUk[source] ?? editorialUk[source] ?? churuDogUk[source] ?? yaguToyExpansionUk[source] ?? yaguChewTestUk[source] ?? yaguBasketUk[source] ?? yaguExpansionUk[source] ?? deliveryStatusUk[source] ?? uk[source] ?? ukExtra[source] ?? churuFormatsUk[source] ?? ukProductNames[source] ?? ukProductCopy(source) ?? ukDetails[source] ?? (strict ? undefined : esProductText[source] ?? esDetails[source])
-    : couponEs[source] ?? catsAtelierEs[source] ?? recurringEs[source] ?? checkoutLaunchEs[source] ?? editorialEs[source] ?? churuDogEs[source] ?? yaguToyExpansionEs[source] ?? yaguChewTestEs[source] ?? yaguBasketEs[source] ?? yaguExpansionEs[source] ?? deliveryStatusEs[source] ?? es[source] ?? churuFormatsEs[source] ?? esProductText[source] ?? esDetails[source] ?? shellTranslations[source];
+    ? marketUk[source] ?? couponUk[source] ?? catsAtelierUk[source] ?? recurringUk[source] ?? checkoutLaunchUk[source] ?? editorialUk[source] ?? churuDogUk[source] ?? yaguToyExpansionUk[source] ?? yaguChewTestUk[source] ?? yaguBasketUk[source] ?? yaguExpansionUk[source] ?? deliveryStatusUk[source] ?? uk[source] ?? ukExtra[source] ?? churuFormatsUk[source] ?? ukProductNames[source] ?? ukProductCopy(source) ?? ukDetails[source] ?? (strict ? undefined : esProductText[source] ?? esDetails[source])
+    : marketEs[source] ?? couponEs[source] ?? catsAtelierEs[source] ?? recurringEs[source] ?? checkoutLaunchEs[source] ?? editorialEs[source] ?? churuDogEs[source] ?? yaguToyExpansionEs[source] ?? yaguChewTestEs[source] ?? yaguBasketEs[source] ?? yaguExpansionEs[source] ?? deliveryStatusEs[source] ?? es[source] ?? churuFormatsEs[source] ?? esProductText[source] ?? esDetails[source] ?? shellTranslations[source];
   if (result === undefined) {
     const promoLabel = source.match(/^Промокод ([A-Z0-9_-]+)$/u);
     if (promoLabel) result = `${language === 'uk' ? 'Промокод' : 'Código promocional'} ${promoLabel[1]}`;

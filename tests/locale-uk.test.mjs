@@ -4,6 +4,7 @@ import { es } from '../locales/es.js';
 import { uk } from '../locales/uk.js';
 import { ukExtra } from '../locales/uk-extra.js';
 import { ukProductNames } from '../locales/uk-product-names.js';
+import { marketUk } from '../locales/market-products.js';
 import { ukDetails } from '../locales/uk-details.js';
 import { esDetails } from '../locales/details-es.js';
 import { catalogProducts } from '../data.js';
@@ -55,7 +56,7 @@ test('Ukrainian copy covers every storefront key in the Spanish dictionary', () 
 
 test('Catalog names and journal pages have Ukrainian copy', () => {
   const productNames = [...new Set(catalogProducts.map(product => product.name).filter(name => /[А-Яа-яЁё]/u.test(name)))];
-  assert.deepEqual(productNames.filter(name => !(name in ukProductNames)), []);
+  assert.deepEqual(productNames.filter(name => !(name in ukProductNames) && !(name in marketUk)), []);
   assert.deepEqual(articlesUk.map(article => article.id), ['home', 'play', 'travel']);
   for (const article of articlesUk) assert.ok(article.sections.every(section => section.paragraphs.length));
   assert.equal(ukrainian.translate('Выбрать набор: Набор «В гости с подарком»'), 'Вибрати набір: Набір «У гості з подарунком»');

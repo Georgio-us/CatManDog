@@ -1,4 +1,5 @@
 import { catsAtelierProducts } from './cats-atelier-products.js';
+import { marketProducts } from './market-products.js';
 
 // Stable URL slugs for the current public catalog. Keep existing values when product names change.
 export const seoProductSlugs = Object.freeze({
@@ -454,4 +455,5 @@ export const seoProductSlugs = Object.freeze({
   ...Object.fromEntries(catsAtelierProducts.map(product => [
     product.id, `cats-atelier-${product.manufacturerSku.toLowerCase()}`
   ])),
+  ...Object.fromEntries(marketProducts.map(product => [product.id, product.slug])),
 });

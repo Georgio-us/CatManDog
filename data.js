@@ -28,6 +28,7 @@ import { applyChuruRetailFormats } from './churu-retail-formats.js';
 import { churuDogProducts } from './churu-dog-products.js';
 import { confirmedDemandProducts } from './confirmed-demand-products.js';
 import { giftBoxProducts } from './gift-box-products.js';
+import { marketProducts } from './market-products.js';
 import { catsAtelierProducts } from './cats-atelier-products.js?v=atelier-supplier-only-20261128';
 import { newLitterProducts } from './new-litter-products.js?v=litter-studio-20261121';
 import { withSelectedAcanaOrijenFormats } from './acana-orijen-selected-formats.js';
@@ -435,7 +436,7 @@ const merchandisingTags = {
   'heybopet-hb-pwfs-s30s': 'Беспроводная поилка',
   'heybopet-pwf-filters-3': 'Сменные фильтры'
 };
-export const products = applyChuruRetailFormats(applyProvisionalPrices(applyRetailUpdates(applyCatalogPolicy(withSelectedAcanaOrijenFormats([...foodProducts, ...dogProducts, ...confirmedDemandProducts, ...churuDogProducts, ...expandYaguCare(treatsCareProducts), ...expandYaguColourVariants(yaguProducts), ...yaguStorefrontProducts, ...yaguExpansionProducts, ...yaguDogActivityProducts, ...yaguToyExpansionProducts, ...yaguBasketProducts, ...yaguChewTestProducts, ...catalogHeybopetProducts, ...launchHeyboPetProducts, ...catsAtelierProducts, ...newLitterProducts, ...giftBoxProducts, ...demoProducts.map(p => ["Игрушки", "Миски и поилки"].includes(p.category) ? { ...p, catalogHidden: true } : p)])).map(mergeCategory)))).map(product => {
+export const products = applyChuruRetailFormats(applyProvisionalPrices(applyRetailUpdates(applyCatalogPolicy(withSelectedAcanaOrijenFormats([...foodProducts, ...dogProducts, ...confirmedDemandProducts, ...churuDogProducts, ...expandYaguCare(treatsCareProducts), ...expandYaguColourVariants(yaguProducts), ...yaguStorefrontProducts, ...yaguExpansionProducts, ...yaguDogActivityProducts, ...yaguToyExpansionProducts, ...yaguBasketProducts, ...yaguChewTestProducts, ...catalogHeybopetProducts, ...launchHeyboPetProducts, ...catsAtelierProducts, ...newLitterProducts, ...marketProducts, ...giftBoxProducts, ...demoProducts.map(p => ["Игрушки", "Миски и поилки"].includes(p.category) ? { ...p, catalogHidden: true } : p)])).map(mergeCategory)))).map(product => {
   const copy = catalogEditorialContent[product.id];
   const tag = !product.tag && merchandisingTags[product.id];
   const brand = product.brand?.toLowerCase();

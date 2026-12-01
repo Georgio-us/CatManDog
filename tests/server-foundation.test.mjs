@@ -83,6 +83,8 @@ test('full catalog import archives retired rows once and preserves edited produc
         return { rows: [{ stock_quantity: stock.get(params[0]), reserved_quantity: 0 }] };
       }
       if (/INSERT INTO external_sale_items/u.test(sql)) return { rows: [], rowCount: 1 };
+      if (/UPDATE catalog_(?:products|variants) SET\s+[\s\S]*WHERE id=\$1[\s\S]*RETURNING id/u.test(sql))
+        return { rows: [{ id: params[0] }], rowCount: 1 };
       return { rows: [] };
     },
     release() {}

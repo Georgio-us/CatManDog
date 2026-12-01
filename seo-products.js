@@ -1,5 +1,5 @@
 import { retiredProductIds } from './catalog-policy.js';
-import { seoProductSlugs } from './seo-product-slugs.js?v=gift-box-preview-20261128';
+import { seoProductSlugs } from './seo-product-slugs.js?v=market-products-20261201';
 import { stockSeoCopy } from './stock-seo-copy.js?v=open-seo-audit-20261125';
 import { seoWave2Copy } from './seo-wave2-copy.js';
 

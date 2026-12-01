@@ -36,6 +36,7 @@ import { catalogEditorialWave6 } from '../catalog-editorial-wave6.js';
 import { catalogEditorialWave7 } from '../catalog-editorial-wave7.js';
 import { catalogEditorialLeonardoCorrections } from '../catalog-editorial-leonardo-corrections.js';
 import { publishYaguToys } from './yagu-toy-publication.js';
+import { publishMarketProducts } from './market-product-publication.js';
 import { catsAtelierLegacyCopy, catsAtelierProducts } from '../cats-atelier-products.js';
 import { seedInitialSalesLedger } from './initial-sales-ledger.js';
 import { giftBoxIds, giftBoxRemaining } from './gift-box-stock.js';
@@ -396,6 +397,7 @@ export async function importCatalog(db, items = products) {
       }
     }
     if (items === products) await publishYaguToys(client);
+    if (items === products) await publishMarketProducts(client);
     if (items === products) {
       const localMigration = await client.query("SELECT name FROM catalog_migrations WHERE name='local_only_products_archived'");
       if (!localMigration.rows.length) {
@@ -1548,11 +1550,13 @@ export async function catalogSnapshot(db) {
   return rows.map(({ price_source, ...row }) => {
     const supplier = supplierStates.get(row.variant_id);
     const directSource = directSupplierSource(row.variant_id, price_source);
+    const ownerConfirmedMarketRoute = row.product_id?.startsWith('cmd-market-') &&
+      price_source?.marketDraftCode?.startsWith('TEST-') && row.source_orderable;
     const price = salePriceDecision({ ...row, price_source });
     const giftBox = giftBoxIds.includes(row.product_id);
     const sourcingAvailability = giftBox ? (giftRemaining > 0 ? 'source_on_demand' : 'unavailable') : ['unavailable', 'pending'].includes(row.availability)
       ? 'unavailable' : row.availability === 'on_hand' && row.stock_quantity > 0
-      ? 'on_hand' : supplier || directSource ? 'source_on_demand' : 'unavailable';
+      ? 'on_hand' : supplier || directSource || ownerConfirmedMarketRoute ? 'source_on_demand' : 'unavailable';
     return {
       ...row,
       image_path: merchantImageUrl(row.image_path),
