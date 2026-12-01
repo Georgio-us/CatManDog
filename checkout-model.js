@@ -1,6 +1,8 @@
 import { LOCAL_FREE_DELIVERY_FROM_CENTS, LOCAL_DELIVERY_FEE_CENTS, isFreeLocalDeliveryAddress,
   isSupportedSpanishPostcode } from './shipping-policy.js?v=all-spain-20261128';
 
+import { isCheckoutPhone } from './checkout-phone.js';
+
 export const FREE_DELIVERY_FROM = LOCAL_FREE_DELIVERY_FROM_CENTS / 100;
 export const DELIVERY_FEE = LOCAL_DELIVERY_FEE_CENTS / 100;
 
@@ -62,6 +64,7 @@ export function deliveryTiming(now = new Date()) {
 export function validateCheckout(values, now = new Date()) {
   const field = name => String(values[name] || '').trim();
   if (!field('name') || !field('email') || !field('phone')) return 'Укажите имя, email и телефон';
+  if (!isCheckoutPhone(field('phone'))) return 'Введите номер телефона, например +34 600 000 000';
   if (!/^\d{5}$/.test(field('postcode'))) return 'Укажите почтовый индекс из пяти цифр';
   if (field('deliveryRegion') !== 'national' && !field('city'))
     return 'Укажите город доставки';

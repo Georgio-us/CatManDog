@@ -39,7 +39,7 @@ test('real checkout never fabricates confirmation or payment failure', () => {
       matches: selector => selector === '[data-checkout-form]' };
     ui.submit(form);
     assert.equal(location.hash, '/checkout/preview');
-    assert.match(ui.previewPage(), /Приём заказов пока закрыт/);
+    assert.match(ui.previewPage(), /En este momento no aceptamos pedidos/);
     ui.click({ hasAttribute: name => name === 'data-checkout-state', dataset: { checkoutState: 'accepted' } });
     assert.equal(location.hash, '/checkout/preview');
     assert.match(ui.resultPage('status'), /Заказ не найден/);

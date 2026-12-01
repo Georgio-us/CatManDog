@@ -1,4 +1,4 @@
-import { validateCheckoutFields, refreshCheckoutFieldError } from './checkout-field-validation.js';
+import { validateCheckoutFields, refreshCheckoutFieldError } from './checkout-field-validation.js?v=classic-checkout-20261201';
 import { readCheckoutSession, writeCheckoutSession } from './checkout-draft.js';
 import { showCheckoutReview } from './google-customer-reviews.js';
 import { loadProductReviews } from './product-reviews.js';
@@ -19,7 +19,7 @@ import { categories, products, catalogProducts } from './data.js?v=ciao-stew-seo
 import { normalizeGift, giftOffer, cartUnitPrice as legacyCartUnitPrice, giftOptions, giftSummary, giftDetail, applyGiftPreset, giftLanding } from './gifts.js?v=yagu-toys-20261116';
 import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=giftbox-sale-20261128';
 import { giftBoxSelection } from './gift-box-configuration.js';
-import { createCheckoutUI } from './checkout-ui.js?v=all-spain-copy-20261128';
+import { createCheckoutUI } from './checkout-ui.js?v=classic-checkout-20261201';
 import { normalizeRecurringDraft, recurringChoiceFromCart, renderRecurringCart, recurringKey } from './recurring-cart.js?v=quick-basket-20261127';
 import { availabilityRequestPage } from './availability-request-ui.js?v=yagu-toys-20261116';
 import { orderVariantId } from './order-progress.js';
@@ -47,6 +47,8 @@ import { rememberProductOrigin, productOrigin, browserProductReturn, requestProd
 import { variantHref } from './variant-url.js';
 
 const app = document.querySelector('#app');
+const analyticsConsent = document.querySelector('#analytics-consent');
+const toastElement = document.querySelector('#toast');
 const pathname = storefrontRoute(location.pathname).pathname;
 const localizedHref = href => storefrontNavigationHref(href, locale());
 const productHref = id => localizedHref(canonicalProductHref(id));
@@ -1198,6 +1200,9 @@ function render(){
   stopHomeBannerPreview?.();
   stopHomeBannerPreview=undefined;
   const {path}=route();
+  const consentAnchor = path === '/cart' || /^\/checkout(?:\/|$)/.test(path) ? app : toastElement;
+  if (analyticsConsent && consentAnchor && analyticsConsent.nextElementSibling !== consentAnchor)
+    consentAnchor.before(analyticsConsent);
   if(catalogLoading && !(path === '/journal' || path.startsWith('/journal/'))){
     if(path==='/'&&app.querySelector('[data-home-initial]')) return;
     if(!location.hash&&app.hasAttribute('data-server-content')) return;

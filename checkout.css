@@ -50,16 +50,17 @@
 .checkout-window-options .checkout-choice input { margin: 0; }
 .checkout-terms { margin: 0 0 20px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: 13px; line-height: 1.5; }
 .checkout-terms .text-link { color: var(--ink); }
+.checkout-address-details { margin-top: 16px; color: var(--muted); font-size: 13px; }
+.checkout-address-details summary { cursor: pointer; }
 .checkout-address-source { margin: 12px 0 0; color: var(--muted); font-size: 11px; }
 .checkout-address-source a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .checkout-schedule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 5px 0 0 32px; }
 .checkout-schedule[hidden] { display: none; }
 .checkout-promo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
 .checkout-promo .button { margin: 0; }
-.checkout-payment { display: flex; gap: 10px; align-items: center; margin-top: 24px; padding: 17px 18px; background: var(--surface); border-radius: 12px; color: var(--muted); font-size: 13px; }
-.checkout-payment svg { width: 22px; height: 22px; color: var(--ink); flex: none; }
 .checkout-error { color: #a63d35; font-size: 13px; margin: 12px 0; }
 .checkout-error:empty { display: none; }
+.checkout-fields [data-checkout-address-error] { margin: 0; }
 .checkout-required, .checkout-field-error { color: #a12d26; }
 .checkout-field-error { font-size: 13px; font-weight: 500; line-height: 1.35; }
 .checkout-form .checkout-fields input[aria-invalid="true"]:not(:focus) { border-color: #a12d26; }
@@ -110,6 +111,11 @@
 .checkout-state-examples h2 { font-size: 22px; letter-spacing: -.6px; }
 .checkout-state-examples > p { margin: 0; font-size: 13px; max-width: 540px; line-height: 1.5; }
 .checkout-state-examples > h2 + p { color: var(--muted); }
+.checkout-review-payment { display: grid; align-content: start; gap: 20px; min-width: 0; }
+.checkout-review-payment > .checkout-summary { position: static; }
+.checkout-review-payment .checkout-state-examples { gap: 12px; padding: 0; border-top: 0; }
+.checkout-review-payment .checkout-terms { margin: 0; max-width: none; padding: 0; border: 0; background: none; }
+.checkout-review-payment .checkout-state-examples > .button { width: 100%; justify-content: center; font-size: 14px; }
 .checkout-result-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
 .checkout-state-examples .button { font-size: 12px; }
 .checkout-result > .checkout-preview-notice { max-width: 760px; }

@@ -3,6 +3,7 @@ import { catalogSnapshot } from './catalog.js';
 import { giftBoxQuantity, giftBoxRemaining } from './gift-box-stock.js';
 import { priceQuote, validateAddress, validateDelivery } from './pricing.js';
 import { verifyDeliveryAddress } from './address-validation.js';
+import { isCheckoutPhone } from '../checkout-phone.js';
 import { nationalShippingQuote } from './national-shipping.js';
 import { isOutsideSpanishIvaTerritory } from '../shipping-policy.js';
 import { json, readJson, sameOrigin } from './http.js';
@@ -222,6 +223,7 @@ async function createOrder(db, payload, customer, manual = null) {
   const email = normalizedEmail(payload.email);
   const phone = cap(payload.phone, 24);
   if (!name || !validEmail(email) || phone.length < 6) bad('Укажите имя, email и телефон');
+  if (!pickup && !manual && !isCheckoutPhone(payload.phone)) bad('Введите номер телефона, например +34 600 000 000');
   const address = payload.address;
   const addressError = pickup ? null : validateAddress(address, payload.delivery?.mode);
   if (addressError) bad(addressError);
@@ -2705,7 +2707,7 @@ export async function handleApi(db, req, res, pathname) {
       const sessionId = url.searchParams.get('session_id') || '';
       if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) bad('Некорректная сессия оплаты');
       const { rows } = await db.query(`SELECT id,number,payment_status,total_cents,subtotal_cents,
-        discount_cents,delivery_cents,promo_code,recurring_intent FROM orders
+        discount_cents,delivery_cents,promo_code,recurring_intent,delivery_preference FROM orders
         WHERE stripe_checkout_session_id=$1`, [sessionId]);
       if (!rows[0]) bad('Заказ не найден', 404);
       const items = rows[0].payment_status === 'paid'
@@ -2715,7 +2717,11 @@ export async function handleApi(db, req, res, pathname) {
       const recurringSaved = rows[0].payment_status === 'paid' && rows[0].recurring_intent
         ? (await db.query('SELECT 1 FROM recurring_orders WHERE source_order_id=$1', [rows[0].id])).rowCount > 0
         : false;
-      return json(res, 200, { number: rows[0].number, orderId: rows[0].id,
+      const preference = rows[0].delivery_preference;
+      const delivery = preference?.mode === 'slot'
+        ? { mode: 'slot', date: preference.date, window: preference.window }
+        : preference?.mode === 'national' ? { mode: 'national' } : undefined;
+      return json(res, 200, { number: rows[0].number, orderId: rows[0].id, delivery,
         paymentStatus: rows[0].payment_status, totalCents: rows[0].total_cents,
         subtotalCents: rows[0].subtotal_cents, discountCents: rows[0].discount_cents,
         deliveryCents: rows[0].delivery_cents,

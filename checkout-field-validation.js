@@ -1,5 +1,7 @@
 import { isSupportedSpanishPostcode } from './shipping-policy.js?v=all-spain-20261128';
 
+import { isCheckoutPhone } from './checkout-phone.js';
+
 export const checkoutRequiredMark = '<span class="checkout-required" aria-hidden="true">*</span>';
 export const checkoutRequiredLabel = label => `<span>${label} ${checkoutRequiredMark}</span>`;
 
@@ -9,7 +11,7 @@ const messages = {
     city: 'Укажите город', postcode: 'Укажите почтовый индекс', street: 'Укажите улицу',
     building: 'Укажите номер дома', deliverySlot: 'Выберите интервал доставки',
     deadline: 'Укажите, когда нужен заказ', invalidEmail: 'Проверьте формат email, например name@example.com',
-    invalidPhone: 'Введите телефон длиной от 6 до 24 символов',
+    invalidPhone: 'Введите номер телефона, например +34 600 000 000',
     invalidPostcode: 'Введите почтовый индекс из пяти цифр',
     localPostcode: 'Укажите индекс провинции Валенсия', nationalPostcode: 'Укажите действительный почтовый индекс Испании'
   },
@@ -18,7 +20,7 @@ const messages = {
     city: 'Indica la localidad', postcode: 'Indica el código postal', street: 'Indica la calle',
     building: 'Indica el número', deliverySlot: 'Selecciona una franja de entrega',
     deadline: 'Indica para cuándo necesitas el pedido', invalidEmail: 'Comprueba el formato del correo, por ejemplo name@example.com',
-    invalidPhone: 'Introduce un teléfono de entre 6 y 24 caracteres',
+    invalidPhone: 'Introduce un número de teléfono, por ejemplo +34 600 000 000',
     invalidPostcode: 'Introduce un código postal de cinco cifras',
     localPostcode: 'Indica un código postal de la provincia de Valencia', nationalPostcode: 'Indica un código postal válido de España'
   },
@@ -27,11 +29,13 @@ const messages = {
     city: 'Вкажіть місто', postcode: 'Вкажіть поштовий індекс', street: 'Вкажіть вулицю',
     building: 'Вкажіть номер будинку', deliverySlot: 'Виберіть інтервал доставки',
     deadline: 'Вкажіть, коли потрібне замовлення', invalidEmail: 'Перевірте формат email, наприклад name@example.com',
-    invalidPhone: 'Введіть телефон довжиною від 6 до 24 символів',
+    invalidPhone: 'Введіть номер телефону, наприклад +34 600 000 000',
     invalidPostcode: 'Введіть поштовий індекс із п’яти цифр',
     localPostcode: 'Вкажіть індекс провінції Валенсія', nationalPostcode: 'Вкажіть дійсний поштовий індекс Іспанії'
   }
 };
+
+export const checkoutPhoneError = language => (messages[language] || messages.es).invalidPhone;
 
 function fieldError(form, field, copy) {
   if (field.type === 'radio') return field.validity.valueMissing ? copy[field.name] : '';
@@ -39,7 +43,8 @@ function fieldError(form, field, copy) {
   if (!value) return copy[field.name];
   if (field.name === 'email' && (field.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value)))
     return copy.invalidEmail;
-  if (field.name === 'phone' && (value.length < field.minLength || value.length > field.maxLength))
+  if (field.name === 'phone' && (form.matches('[data-checkout-form]')
+    ? !isCheckoutPhone(value) : value.length < field.minLength || value.length > field.maxLength))
     return copy.invalidPhone;
   if (field.name === 'postcode') {
     if (!/^\d{5}$/u.test(value)) return copy.invalidPostcode;

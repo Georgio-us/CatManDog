@@ -633,6 +633,19 @@ button:hover:not(:disabled) {
   .analytics-consent { display: block; max-height: calc(100dvh - 24px); overflow-y: auto; }
   .analytics-consent-actions { margin-top: 20px; }
   .analytics-consent-actions button { flex: 1; }
+  .analytics-consent:not([hidden]):has(+ #app) {
+    position: static;
+    transform: none;
+    width: auto;
+    max-height: none;
+    margin: 12px var(--gutter) 0;
+    padding: 16px;
+    box-shadow: none;
+  }
+  .analytics-consent:has(+ #app) h2 { font-size: 17px; }
+  .analytics-consent:has(+ #app) p { font-size: 13px; }
+  .analytics-consent:has(+ #app) .analytics-consent-actions { margin-top: 12px; }
+  .analytics-consent:has(+ #app) .analytics-consent-actions button { min-width: 0; padding-inline: 8px; }
 }
 
 .page {

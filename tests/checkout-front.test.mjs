@@ -2,7 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { checkoutTotals, deliveryTiming, availableDeliverySlots, validateCheckout } from '../checkout-model.js';
+import { isCheckoutPhone } from '../checkout-phone.js';
 import { createCheckoutUI } from '../checkout-ui.js';
+
+test('checkout rejects a phone made of letters while accepting common phone formats', () => {
+  for (const phone of ['abcdef', 'abc34600000000', '60000', '++34600000000', '1234567890123456']) {
+    assert.equal(isCheckoutPhone(phone), false, phone);
+    assert.match(validateCheckout({ name: 'Ana', email: 'ana@example.es', phone }), /Введите номер телефона/);
+  }
+  for (const phone of ['600 000 000', '+34 600 000 000', '0034 600 000 000', '(600) 000-000', '+380 50 123 4567'])
+    assert.equal(isCheckoutPhone(phone), true, phone);
+});
 
 test('delivery fee follows the discounted total and free delivery coupon', () => {
   assert.equal(checkoutTotals([{ price: 48.99, qty: 1 }]).delivery, 3.99);
@@ -80,8 +90,10 @@ test('Valencia cart reaches delivery review without creating an order while paym
     assert.match(review, /Royal Canin Sterilised 37/);
     assert.match(review, /400 г/);
     assert.match(review, /9\.12 €/);
-    assert.match(review, /Приём заказов пока закрыт/);
+    assert.match(review, /En este momento no aceptamos pedidos/);
     assert.match(review, /disabled>Перейти к оплате/);
+    assert.doesNotMatch(review, /Заказ пока не создан/);
+    assert.ok(review.indexOf('9.12 €') < review.indexOf('Перейти к оплате'));
     assert.equal(checkoutStarted, false);
   } finally {
     Object.assign(globalThis, previous);
@@ -102,7 +114,7 @@ test('national checkout shows the approved customer delivery bands', () => {
     ui.change({ name:'deliveryRegion', value:'national', form:{} });
     const html = ui.page();
     assert.match(html, /Resto de España, incluidas las islas, Ceuta y Melilla/);
-    assert.match(html, /До 49 € - 9,99 €, от 49 € - 3,99 €, от 99 € - бесплатно/);
+    assert.match(html, /9,99 € hasta 49 €, 3,99 € desde 49 €, gratis desde 99 €/);
     assert.doesNotMatch(html, /тариф по весу|условная коробка|без IVA/);
   } finally {
     globalThis.FormData = previousFormData;
@@ -229,7 +241,7 @@ test('live checkout presents the exact variant without creating a fictitious ord
   assert.match(html, /name="city" value="València"/);
   assert.match(html, /Доставка по Валенсии/);
   assert.match(html, /Бесплатно/);
-  assert.match(html, /Приём заказов|Оплата станет доступна/);
+  assert.doesNotMatch(html, /после подключения (?:Stripe|сервера|отправки уведомлений)/);
   assert.doesNotMatch(html, /прототип|демонстрационный заказ/i);
   assert.match(ui.resultPage('accepted'), /Заказ не найден/);
   assert.match(ui.servicePage('return'), /не отправляется и не сохраняется/);
