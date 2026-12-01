@@ -61,6 +61,10 @@ test('market cards explain approximate dimensions without changing orderable siz
   const ball = marketProducts.find(item => item.id === 'cmd-market-046');
   const bed = marketProducts.find(item => item.id === 'cmd-market-hoppyd-bed');
   assert.match(accessoryDetail(ball, helpers), /Medidas aproximadas/u);
+  for (const product of marketProducts.filter(item => item.variants.length === 1)) {
+    const html = accessoryDetail(product, helpers);
+    assert.ok(html.includes(`<span class="size active">${product.variants[0].label}</span>`), product.id);
+  }
   assert.doesNotMatch(accessoryDetail(bed, helpers), /Medidas aproximadas/u);
   assert.equal(bed.variants.length, 3);
 });

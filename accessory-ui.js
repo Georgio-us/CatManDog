@@ -81,8 +81,8 @@ export function accessoryDetail(product, helpers) {
   const deliveryKind = productDeliveryKind(product, p);
   const timing = deliveryTiming(deliveryKind, language);
   const sizeNote = product.approximateSize ? marketApproximateSizeNote[language] || marketApproximateSizeNote.ru : null;
-  const marketOnDemand = product.marketSource?.kind === 'in_person_wholesale_market' &&
-    displayState === 'source_on_demand';
+  const marketProduct = product.marketSource?.kind === 'in_person_wholesale_market';
+  const marketOnDemand = marketProduct && displayState === 'source_on_demand';
   const allowed = canBuy(p) && state !== 'pending' && state !== 'unavailable';
   const requestable = !pickupMode && p.saleStatus === 'unavailable';
   const displayPrice = price === null ? 'Цена уточняется' : money(price);
@@ -104,7 +104,8 @@ export function accessoryDetail(product, helpers) {
       return `<a href="${escape(variantHref(v.id))}" class="size availability-option ${v.id===p.id?'active':''} ${optionState==='unavailable'?'availability-option-unavailable':''}" data-variant="${escape(v.id)}" ${v.id===p.id?'aria-current="true"':''}><strong>${escape(translate(v.label))}</strong><small>${escape(pickupMode ? (v.pickupAvailable ? pickupText.ready : pickupText.missing) : t[optionState][0])}</small></a>`;
     }).join('')
     : variants ? displayVariants.map(v=>`<a href="${escape(variantHref(v.id))}" class="size ${v.id===p.id?'active':''}" data-variant="${escape(v.id)}" ${v.id===p.id?'aria-current="true"':''}>${escape(translate(v.label))}</a>`).join('')
-      : (p.sizes || []).map(s=>`<span class="size active">${escape(s)}</span>`).join('');
+      : marketProduct && p.label ? `<span class="size active">${escape(translate(p.label))}</span>`
+        : (p.sizes || []).map(s=>`<span class="size active">${escape(s)}</span>`).join('');
   const selectedAvailability = pickupMode
     ? `<div class="availability-selected availability-selected-${p.pickupAvailable ? 'on_hand' : 'unavailable'}" role="status"><strong>${escape(p.pickupAvailable ? pickupText.ready : pickupText.missing)}</strong>${p.pickupAvailable ? `<p>${escape(pickupText.note)}</p>` : ''}</div>`
     : specialAvailability

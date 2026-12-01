@@ -6,7 +6,7 @@ import { orderedVariants } from './product-content.js?v=pack-weight-20261128';
 import { createUsefulUI } from './useful.js?v=yagu-toys-20261116';
 import { createAccountUI } from './account.js?v=delivery-regions-20261122';
 import { hasVariants, snapshots, resolveVariant, confirmedPrice, storefrontPrice, canBuy, catalogPrice, normalizeCart, cartSku, sameCartSku } from './variants.js?v=giftbox-sale-20261128';
-import { accessoryDetail, customerDetails } from './accessory-ui.js?v=market-organic-20261201';
+import { accessoryDetail, customerDetails } from './accessory-ui.js?v=market-single-size-20261201';
 import { atelierDescriptionMarkup } from './atelier-description.js';
 import { deliveryPage } from './delivery-page.js?v=all-spain-20261128';
 import { productDeliveryKind, deliveryTiming, importChargesNotice } from './delivery-timing.js?v=all-spain-20261128';
