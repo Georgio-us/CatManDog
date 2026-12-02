@@ -1,3 +1,4 @@
+import { homeSeoCopy } from '../home-seo-copy.js';
 import { catalogEditorialContent } from '../catalog-editorial-content.js';
 import { atelierDescription } from '../atelier-description.js';
 import { translateFor } from '../locale.js';
@@ -30,12 +31,15 @@ const homeShellSources = {
   'Consejos para el hogar, el juego y los viajes con tu compañero': ['Советы о доме, играх и поездках с питомцем', 'Поради про дім, ігри й подорожі з улюбленцем']
 };
 
-export function localizedShell(template, language, homeCopy) {
+export function localizedShell(template, language, isHome) {
   if (language === 'es') return template;
   const shellEntries = Object.entries(shellTranslations).map(([ru, es]) => [es, localizedText(ru, language)]);
   shellEntries.push(...Object.entries(homeShellSources).map(([key, values]) => [key, values[language === 'ru' ? 0 : 1]]));
-  if (homeCopy) shellEntries.push(['Una buena vida', homeCopy[0]], ['con mascotas', homeCopy[1]],
-    ['Todo para una vida feliz con gatos, perros y sus personas', homeCopy[2]]);
+  if (isHome) {
+    const { headline, summary, imageAlt } = homeSeoCopy[language];
+    shellEntries.push([homeSeoCopy.es.headline[0], headline[0]], [homeSeoCopy.es.headline[1], headline[1]],
+      [homeSeoCopy.es.summary, summary], [homeSeoCopy.es.imageAlt, imageAlt]);
+  }
   return shellEntries.sort(([a], [b]) => b.length - a.length).reduce((html, [from, to]) =>
     html.replaceAll(from, to), template)
     .replace('<html lang="es">', `<html lang="${language}">`)

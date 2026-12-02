@@ -25,6 +25,7 @@ import { catalogSnapshot } from './catalog.js';
 import { merchantGtin } from './merchant-gtin.js';
 import { es } from '../locales/es.js';
 import { storefrontHref, storefrontRoute } from '../storefront-language-routes.js';
+import { homeSeoCopy } from '../home-seo-copy.js';
 import { storefrontPageCopy } from '../storefront-language-copy.js';
 import { languageAlternates, localizedProductCopy, localizedShell, localizedText } from './storefront-language.js';
 
@@ -133,9 +134,6 @@ function localizedListings(items, language) {
 function localizedLanding(pathname, language, category, pick, ui) {
   const input = storefrontPageCopy(pathname, language);
   if (!input) return null;
-  if (pathname === '/') {
-    return { title: `${input[0]} ${input[1]} | CatManDog`, description: input[3], homeCopy: input };
-  }
   const [title, description] = input;
   let links = '';
   let robots;
@@ -161,6 +159,11 @@ function localizedLanding(pathname, language, category, pick, ui) {
 }
 
 async function pageData(pathname, rows, selectedVariantId, language) {
+  if (pathname === '/') {
+    const { title, description, imageAlt } = homeSeoCopy[language];
+    return { title, description, imageAlt, image: `${origin}/storefront-media/hero-studio-white-desktop.webp`,
+      imageWidth: 1536, imageHeight: 1024 };
+  }
   const ui = copyByLanguage[language];
   const publishedProduct = seoProductForPath(pathname);
   if (publishedProduct) {
@@ -290,15 +293,14 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const rows = db && published ? (await catalogSnapshot(db)).filter(row => row.product_id === published.id) : [];
   const journal = journalPage(requestPath);
   const data = journal ?? await pageData(pathname, rows, selectedVariantId, language);
-  // The default home page is served from the same original shell as the client.
-  if (!data && pathname !== '/') return null;
+  if (!data) return null;
   const canonical = journal ? requestPath : storefrontHref(pathname, language);
-  const alternate = data?.alternates
+  const alternate = data.alternates
     ? Object.entries(data.alternates).map(([lang, url]) =>
       `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(url)}">`).join('')
-    : !data?.robots ? languageAlternates(pathname, origin) : '';
-  const template = localizedShell(await readFile(shell, 'utf8'), language, data?.homeCopy);
-  if (!data) return template.replace('</head>', alternate + '</head>');
+    : !data.robots ? languageAlternates(pathname, origin) : '';
+  const isHome = pathname === '/';
+  const template = localizedShell(await readFile(shell, 'utf8'), language, isHome);
   let offerMarkup = '';
   if (db && published?.indexable) {
     const product = publicProduct(published, rows);
@@ -336,6 +338,17 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
       data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${price(selected.sale_price_cents)} € · ${copyByLanguage[language].available}</p>`);
     }
   }
+  const siteNameMarkup = isHome ? '<meta property="og:site_name" content="CatManDog">' : '';
+  const websiteMarkup = isHome && language === 'es'
+    ? `<script type="application/ld+json">${safeJson({
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: 'CatManDog',
+          publisher: { '@id': `${origin}/#organization` } },
+        { '@type': 'OnlineStore', '@id': `${origin}/#organization`, url: `${origin}/`, name: 'CatManDog',
+          logo: `${origin}/storefront-media/catmandog-logo-512.png` }
+      ]
+    })}</script>` : '';
   const articleMarkup = data.articleSchema
     ? `<script type="application/ld+json">${safeJson(data.articleSchema)}</script>` : '';
   const imageMarkup = data.image ? `<meta property="og:image" content="${escapeHtml(data.image)}">` : '';
@@ -348,7 +361,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
       `<meta name="description" content="${escapeHtml(data.description)}">`)
     .replace(/<link rel="canonical" href="[^"]*">/u,
       `<link rel="canonical" href="${origin}${canonical}">`)
-    .replace('</head>', `${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${canonical}">${imageMarkup}${imageAltMarkup}${imageSizeMarkup}${alternate}${articleMarkup}${offerMarkup}</head>`);
+    .replace('</head>', `${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${canonical}">${siteNameMarkup}${imageMarkup}${imageAltMarkup}${imageSizeMarkup}${alternate}${websiteMarkup}${articleMarkup}${offerMarkup}</head>`);
   return data.content ? html.replace(/<main id="app">[\s\S]*?<\/main>/u,
     `<main id="app" data-server-content>${data.content}</main>`) : html;
 }

@@ -32,6 +32,40 @@ import { catalogEditorialLeonardoCorrections } from '../catalog-editorial-leonar
 import { editorialEs, editorialUk } from '../locales/editorial-translations.js';
 import { accessoryDetail } from '../accessory-ui.js';
 
+test('homepages publish distinct localized search metadata and keep their visible headlines', async () => {
+  const versions = [
+    ['/', 'es', 'CatManDog - Tienda de mascotas en Valencia', 'Comida, premios, arena', 'Una buena vida', 'con mascotas'],
+    ['/ru/', 'ru', 'CatManDog - Зоомагазин в Валенсии', 'Корм, лакомства, наполнители', 'Хорошая жизнь', 'с хвостиком'],
+    ['/uk/', 'uk', 'CatManDog - Зоомагазин у Валенсії', 'Корм, ласощі, наповнювачі', 'Щасливе життя', 'з хвостиком']
+  ];
+  for (const [path, lang, title, description, first, second] of versions) {
+    const html = await seoDocument(path);
+    assert.ok(html.includes(`<html lang="${lang}">`), path);
+    assert.deepEqual([...html.matchAll(/<title>([^<]*)<\/title>/gu)].map(match => match[1]), [title], path);
+    assert.equal([...html.matchAll(/<meta name="description"/gu)].length, 1, path);
+    assert.ok(html.includes(`<meta name="description" content="${description}`), path);
+    assert.ok(html.includes(`<h1 class="hero-title"><span>${first}</span><span>${second}</span></h1>`), path);
+    assert.ok(html.includes(`<link rel="canonical" href="https://catmandog.es${path}">`), path);
+    assert.ok(html.includes(`<meta property="og:title" content="${title}">`), path);
+    assert.match(html, /property="og:site_name" content="CatManDog"/u);
+    assert.match(html, /property="og:image" content="https:\/\/catmandog.es\/storefront-media\/hero-studio-white-desktop.webp"/u);
+    assert.match(html, /rel="icon" href="\/storefront-media\/catmandog-favicon-96.png"/u);
+    for (const [alternatePath, alternateLang] of [...versions, ['/', 'x-default']]) {
+      assert.ok(html.includes(`hreflang="${alternateLang}" href="https://catmandog.es${alternatePath}"`), path);
+    }
+    const schema = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/u);
+    if (lang === 'es') {
+      const [website, store] = JSON.parse(schema[1])['@graph'];
+      assert.equal(website['@type'], 'WebSite');
+      assert.equal(website.publisher['@id'], store['@id']);
+      assert.equal(store['@type'], 'OnlineStore');
+      assert.equal(store.logo, 'https://catmandog.es/storefront-media/catmandog-logo-512.png');
+    } else {
+      assert.equal(schema, null);
+    }
+  }
+});
+
 test('the initial storefront shell and legal language groups advertise the correct language', async () => {
   const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(home, /<html lang="es">/u);
