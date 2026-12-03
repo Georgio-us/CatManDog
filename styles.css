@@ -1017,6 +1017,13 @@ button:hover:not(:disabled) {
   font-size: 14px;
 }
 
+.catalog-food-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
 .catalog-toolbar {
   display: flex;
   gap: 12px;

@@ -4,15 +4,15 @@ export const seoCategories = [
     path: '/catalogo/gatos/pienso-seco', pet: 'cat', group: 'dry-food',
     indexable: true,
     title: 'Pienso seco para gatos',
-    description: 'Explora el pienso seco para gatos en CatManDog: formatos, marcas y opciones para distintas etapas de vida',
-    intro: 'Compara formatos y características de los alimentos secos para gatos antes de elegir el que mejor encaje con tu compañero'
+    description: 'Compara pienso seco para gatitos, gatos adultos y esterilizados por receta y tamaño de bolsa. Pide online con entrega en Valencia y toda España.',
+    intro: 'Empieza por la edad de tu gato y revisa para quién está indicada cada receta. En las fichas puedes comparar ingredientes, tamaños de bolsa y precios.'
   },
   {
     path: '/catalogo/gatos/comida-humeda', pet: 'cat', group: 'wet-food',
     indexable: true,
     title: 'Comida húmeda para gatos',
-    description: 'Descubre comida húmeda para gatos y compara recetas, formatos y necesidades en CatManDog',
-    intro: 'Encuentra distintas recetas y formatos de comida húmeda para gatos y revisa cada opción con calma'
+    description: 'Encuentra patés, trozos en salsa y recetas en gelatina para gatos. Compara formatos y pide online con entrega en Valencia y toda España.',
+    intro: 'Elige entre patés, trozos en salsa y recetas en gelatina. Consulta el peso de cada porción y si el alimento es completo o complementario.'
   },
   {
     path: '/catalogo/gatos/premios', pet: 'cat', group: 'treats',
@@ -37,8 +37,8 @@ export const seoCategories = [
     path: '/catalogo/perros/pienso-seco', pet: 'dog', group: 'dry-food',
     indexable: true,
     title: 'Pienso seco para perros',
-    description: 'Compara pienso seco para perros por formato, marca y necesidades en CatManDog',
-    intro: 'Explora alimentos secos para perros y compara formatos y necesidades antes de elegir'
+    description: 'Compara pienso seco para cachorros y perros adultos de distintos tamaños. Consulta pesos, recetas y precios con entrega en Valencia y toda España.',
+    intro: 'Empieza por la edad y el tamaño de tu perro. Abre cada ficha para comparar la receta y los tamaños de bolsa.'
   },
   {
     path: '/catalogo/perros/premios', pet: 'dog', group: 'treats',
