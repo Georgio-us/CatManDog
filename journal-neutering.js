@@ -10,6 +10,21 @@ const sources = [
   ['VCA - защита разреза и сроки снятия швов', 'VCA - protección de la incisión y retirada de puntos', 'https://vcahospitals.com/know-your-pet/care-of-surgical-incisions-in-cats']
 ];
 
+export const neuteringSeo = {
+  es: {
+    title: 'Esterilización de gatos: cuándo hacerlo y cuidados posteriores',
+    description: 'Qué hablar con el veterinario antes de esterilizar a tu gato o gata, cómo cuidarlo en casa tras la operación y cuándo llamar a la clínica.'
+  },
+  ru: {
+    title: 'Стерилизация кошек и кастрация котов: когда делать и как ухаживать',
+    description: 'Что обсудить с ветеринаром перед операцией, как ухаживать за кошкой или котом дома после неё и в каких случаях звонить в клинику.'
+  },
+  uk: {
+    title: 'Стерилізація кішок і кастрація котів: коли робити й як доглядати',
+    description: 'Що обговорити з ветеринаром перед операцією, як доглядати за кішкою чи котом удома після неї та коли телефонувати в клініку.'
+  }
+};
+
 const copy = {
   ru: {
     section: 'Здоровье',

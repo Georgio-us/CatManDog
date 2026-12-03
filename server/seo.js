@@ -198,8 +198,9 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const categoryLabel = publishedProduct.indexable
       ? (language === 'es' ? seoCategoryForPath(categoryPath)?.title : storefrontPageCopy(categoryPath, language)?.[0]) || ui.catalog
       : ui.catalog;
+    const seoTitle = language === 'es' ? publishedProduct.title : publishedProduct.localizedTitles?.[language];
     return {
-      title: `${language === 'es' ? publishedProduct.title || name : name} | CatManDog`, name, description,
+      title: `${seoTitle || name} | CatManDog`, name, description,
       robots: publishedProduct.indexable ? null : 'noindex,follow',
       content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(product.brand || localizedText(product.category || '', language))}</p><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p></header><div class="editorial-body">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>${sizeNote ? `<p>${escapeHtml(sizeNote)}</p>` : ''}` : ''}<a class="text-link" href="${storefrontHref(categoryPath, language)}">${escapeHtml(categoryLabel)}</a></div></article></div>`
     };
@@ -272,8 +273,8 @@ function journalPage(requestPath) {
   return {
     language, alternates, image, imageAlt: article.cover.alt,
     imageWidth: article.cover.width, imageHeight: article.cover.height, type: 'article',
-    title: `${article.title} | CatManDog`,
-    description: article.summary,
+    title: `${article.seo?.title || article.title} | CatManDog`,
+    description: article.seo?.description || article.summary,
     content: renderJournalArticle(article, language),
     articleSchema: {
       '@context': 'https://schema.org', '@type': 'BlogPosting',

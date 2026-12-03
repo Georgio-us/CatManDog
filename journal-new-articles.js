@@ -3,7 +3,7 @@ import { catFoodPreview } from './journal-cat-food.js';
 import { catHydrationPreview } from './journal-cat-hydration.js';
 import { dogHarnessPreview } from './journal-dog-harness.js';
 import { fleaTickPreview } from './journal-flea-tick.js';
-import { neuteringPreview } from './journal-neutering.js';
+import { neuteringPreview, neuteringSeo } from './journal-neutering.js';
 
 const id = 'sphynx-food-label';
 const media = '/media/journal';
@@ -249,7 +249,7 @@ export function newJournalArticles(language) {
     fleaTickPreview(sourceLanguage),
     catHydrationPreview(sourceLanguage),
     catFoodPreview(sourceLanguage),
-    neuteringPreview(sourceLanguage),
+    { ...neuteringPreview(sourceLanguage), seo: neuteringSeo[language] },
     sphynxPreview
   ]
     .map(entry => withReadingTime(language === 'uk' ? ukrainianArticle(entry) : entry, language));

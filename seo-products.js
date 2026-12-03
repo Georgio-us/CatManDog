@@ -183,6 +183,24 @@ const releasedCategoryById = new Map(Object.entries(releasedByCategory)
   .flatMap(([categoryPath, ids]) => ids.map(id => [id, categoryPath])));
 
 const editorialOverrides = {
+  'orijen-regional-red': {
+    localizedTitles: { ru: 'ORIJEN Regional Red для кошек', uk: 'ORIJEN Regional Red для котів' }
+  },
+  'cmd-source-6d56f8fb416a81c4': {
+    localizedTitles: { ru: 'ORIJEN Regional Red для собак', uk: 'ORIJEN Regional Red для собак' }
+  },
+  'yagu-7515988': {
+    localizedTitles: {
+      ru: 'Duvo+ - коврик для вылизывания, сиреневый',
+      uk: 'Duvo+ - килимок для вилизування, бузковий'
+    }
+  },
+  'yagu-7515987-studio': {
+    localizedTitles: {
+      ru: 'Duvo+ - коврик для вылизывания, серый',
+      uk: 'Duvo+ - килимок для вилизування, сірий'
+    }
+  },
   'rc-sterilised': {
     title: 'Royal Canin Sterilised 37 - pienso seco para gatos',
     description: 'Pienso seco Royal Canin Sterilised 37 para gatos esterilizados de 1 a 7 años. Su contenido moderado de grasa y su equilibrio de minerales se adaptan a esta etapa; disponible en varias bolsas.'
