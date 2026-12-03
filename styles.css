@@ -4654,12 +4654,12 @@ details .text-link {
 
   .home-categories .categories {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 4px;
   }
   .home-categories .category {
-    font-size: clamp(13px, 3.4vw, 15px);
+    font-size: clamp(12.5px, 3.2vw, 15px);
     font-weight: 600;
     line-height: 1.35;
-    overflow-wrap: anywhere;
   }
   .button.hero-catalog-cta {
     align-self: center;
@@ -4671,6 +4671,9 @@ details .text-link {
   .header { padding-inline: 8px; }
   .header > .brand { width: 92px; }
   .header-actions #search-toggle { width: 30px; }
+}
+
+@media (max-width: 389px) {
   .home-categories .categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
