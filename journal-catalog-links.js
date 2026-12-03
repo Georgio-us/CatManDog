@@ -5,6 +5,7 @@ const links = {
   ],
   play: [
     ['/producto/duvo-pelota-premios-gato', { es: 'Pelota dispensadora de premios para gatos', ru: 'Мячик для лакомств для кошек', uk: 'М’ячик для ласощів для котів' }],
+    ['/catalogo/gatos/premios', { es: 'Premios para gatos', ru: 'Лакомства для кошек', uk: 'Ласощі для котів' }],
     ['/producto/duvo-cana-pompom-gato', { es: 'Caña de juego Duvo+ Pompom', ru: 'Игровая удочка Duvo+ Pompom', uk: 'Ігрова вудочка Duvo+ Pompom' }]
   ],
   travel: [
@@ -15,8 +16,8 @@ const links = {
 const headings = { es: 'En el catálogo', ru: 'В каталоге', uk: 'У каталозі' };
 
 export function journalCatalogLinks(id, language, escape, publicHref = url => url) {
-  const products = links[id];
-  if (!products) return '';
-  const items = products.map(([url, labels]) => `<li><a href="${escape(publicHref(url, language))}">${escape(labels[language])}</a></li>`).join('');
+  const entries = links[id];
+  if (!entries) return '';
+  const items = entries.map(([url, labels]) => `<li><a href="${escape(publicHref(url, language))}">${escape(labels[language])}</a></li>`).join('');
   return `<section class="editorial-section"><h2>${headings[language]}</h2><ul>${items}</ul></section>`;
 }

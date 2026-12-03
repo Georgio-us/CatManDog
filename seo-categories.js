@@ -18,8 +18,8 @@ export const seoCategories = [
     path: '/catalogo/gatos/premios', pet: 'cat', group: 'treats',
     indexable: true,
     title: 'Premios para gatos',
-    description: 'Explora los premios cremosos Churu para gatos y gatitos: pollo, atún y combinaciones con queso o vieira',
-    intro: 'Compara los ingredientes de cada sabor Churu y elige entre un tubo, un paquete de cuatro o una caja de 48'
+    description: 'Compara premios cremosos, bocaditos y snacks liofilizados para gatos. Encuentra Churu, Catit Creamy, Kit Cat y más.',
+    intro: 'Elige premios cremosos para dar con la mano, bocaditos para sesiones de juego o snacks liofilizados. Compara los ingredientes y el tamaño de cada envase'
   },
   {
     path: '/catalogo/gatos/arena', pet: 'cat', group: 'litter',
