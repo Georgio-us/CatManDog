@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { seoDocument, serveMerchantFeed, spanishVariantLabel } from '../server/seo.js';
+import { seoDocument, serveMerchantFeed, serveSeo, spanishVariantLabel } from '../server/seo.js';
 import { seoProductForId } from '../seo-products.js';
 import { stockSeoCopy } from '../stock-seo-copy.js';
 import { catalogSnapshot } from '../server/catalog.js';
@@ -223,4 +223,31 @@ test('physical stock does not override sale status or become a Merchant field', 
   await serveMerchantFeed({method: 'GET'}, response, '/google-products.xml', dbWith([stocked]));
   assert.match(response.body, /<g:availability>in_stock<\/g:availability>/u);
   assert.doesNotMatch(response.body, /pickup_available/u);
+});
+
+test('unavailable SKU remains a storefront page but leaves indexing and Merchant', async () => {
+  const product = seoProductForId(stocked.product_id);
+  const stopped = { ...stocked, sale_status: 'unavailable' };
+  const sibling = { ...stocked, variant_id: 'purchasable-sibling' };
+  for (const prefix of ['', '/ru', '/uk']) {
+    const path = prefix + product.path;
+    const variantUrl = path + '?variant=' + stopped.variant_id;
+    const response = feedResponse();
+    await serveSeo({ method: 'GET', url: variantUrl }, response, path, dbWith([stopped, sibling]));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers['X-Robots-Tag'], 'noindex');
+    assert.match(response.body, /<meta name="robots" content="noindex,follow">/u);
+    assert.doesNotMatch(response.body, /schema.org\/InStock/u);
+    const family = feedResponse();
+    await serveSeo({ method: 'GET', url: path }, family, path, dbWith([stopped, sibling]));
+    assert.equal(family.headers['X-Robots-Tag'], undefined);
+  }
+  for (const liveRows of [[stopped], [stopped, sibling]]) {
+    const sitemap = feedResponse();
+    await serveSeo({ method: 'GET', url: '/sitemap.xml' }, sitemap, '/sitemap.xml', dbWith(liveRows));
+    for (const prefix of ['', '/ru', '/uk']) {
+      assert.equal(sitemap.body.includes('<loc>https://catmandog.es' + prefix + product.path + '</loc>'), liveRows.length > 1);
+    }
+    assert.ok(sitemap.body.includes('<loc>https://catmandog.es/catalogo'));
+  }
 });

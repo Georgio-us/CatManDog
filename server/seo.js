@@ -41,6 +41,7 @@ function generatedMerchantText(attribute, text) {
 const safeJson = value => JSON.stringify(value).replace(/</gu, '\\u003c');
 const pricedOrderableVariant = row => row?.orderable && row?.price_accepted &&
   Number.isInteger(row.sale_price_cents) && row.sale_price_cents > 0;
+const searchSaleVariant = row => row?.sale_status !== 'unavailable' && pricedOrderableVariant(row);
 const merchantVariant = row => row?.merchant_availability === 'in_stock';
 // Keep the product page's existing default format; Merchant links select the exact SKU.
 const preferredStorefrontVariant = row => (row?.pickup_available ||
@@ -108,7 +109,9 @@ const defaultVariantId = (product, rows) => {
   const preferred = product?.defaultVariantId || product?.variants?.[0]?.defaultVariantId ||
     product?.variants?.[0]?.id;
   if (rows.some(row => row.variant_id === preferred && preferredStorefrontVariant(row))) return preferred;
-  return rows.find(preferredStorefrontVariant)?.variant_id || preferred;
+  return rows.find(preferredStorefrontVariant)?.variant_id ||
+    rows.find(row => row.variant_id === preferred && searchSaleVariant(row))?.variant_id ||
+    rows.find(searchSaleVariant)?.variant_id || preferred;
 };
 
 const deliveryAvailabilityCopy = { es: 'Disponible para entrega', ru: 'Доступно с доставкой', uk: 'Доступно з доставкою' };
@@ -299,6 +302,11 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const journal = journalPage(requestPath);
   const data = journal ?? await pageData(pathname, rows, selectedVariantId, language);
   if (!data) return null;
+  if (db && published) {
+    const eligible = selectedVariantId ? rows.some(row => row.variant_id === selectedVariantId && searchSaleVariant(row))
+      : rows.some(searchSaleVariant);
+    if (!eligible) data.robots = 'noindex,follow';
+  }
   const canonical = journal ? requestPath : storefrontHref(pathname, language);
   const alternate = data.alternates
     ? Object.entries(data.alternates).map(([lang, url]) =>
@@ -307,7 +315,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const isHome = pathname === '/';
   const template = localizedShell(await readFile(shell, 'utf8'), language, isHome);
   let offerMarkup = '';
-  if (db && published?.indexable) {
+  if (db && published?.indexable && !data.robots) {
     const product = publicProduct(published, rows);
     const defaultId = defaultVariantId(product, rows);
     const selected = rows.find(row => row.variant_id === (selectedVariantId || defaultId));
@@ -374,7 +382,14 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
 export async function serveSeo(req, res, pathname, db = null) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return false;
   if (pathname === '/sitemap.xml') {
-    const sitemap = await readFile(sitemapFile, 'utf8');
+    let sitemap = await readFile(sitemapFile, 'utf8');
+    if (db) {
+      const sellable = new Set((await catalogSnapshot(db)).filter(searchSaleVariant).map(row => row.product_id));
+      sitemap = sitemap.replace(/<url>\s*<loc>https:\/\/catmandog\.es([^<]*)<\/loc>[\s\S]*?<\/url>\s*/gu, (entry, path) => {
+        const product = seoProductForPath(path);
+        return product && !sellable.has(product.id) ? '' : entry;
+      });
+    }
     const variants = [...sitemap.matchAll(/<loc>https:\/\/catmandog\.es(\/[^<]*)<\/loc>/gu)]
       .filter(([, path]) => !journalRoute(path))
       .flatMap(([, path]) => ['ru', 'uk'].map(language => {
@@ -429,9 +444,7 @@ export async function serveSeo(req, res, pathname, db = null) {
   const selectedVariantId = new URL(req.url || pathname, origin).searchParams.get('variant');
   const body = await seoDocument(pathname, db, selectedVariantId);
   if (!body) return false;
-  const category = seoCategoryForPath(basePath);
-  const noindex = (category && !category.indexable) ||
-    seoProductForPath(basePath)?.indexable === false || basePath === '/recogida';
+  const noindex = body.includes('<meta name="robots" content="noindex,follow">');
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
     'Content-Length': Buffer.byteLength(body), 'Cache-Control': 'no-cache',
     'X-Content-Type-Options': 'nosniff',
