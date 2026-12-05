@@ -339,6 +339,9 @@ function variantCard(variant) {
     <p class="admin-muted">Фактическая стоимость партии: ${verified ? `${euros(verified.total_cost_cents)} за ${verified.quantity} шт · ${escape(verified.document_ref)}` : 'Не связана с SKU'}${verified?.nominal_cost_cents === 1 ? ' · бонус: условная закупочная цена 0,01 €' : ''}</p>
     <div class="stock-balance"><strong class="${position < 0 ? 'stock-shortage' : ''}">${position < 0 ? `Купить для заказов: ${-position} шт` : `Можно продать со склада: ${position} шт`}</strong>
       <span>Физически есть: ${variant.stock_quantity ?? 0} шт · Оплачено, ещё не выдано: ${activePaid} шт</span></div>
+    <div class="stock-balance" aria-label="Доступность по каналам">
+      <span>Доставка (Google Merchant): ${variant.merchant_availability === 'in_stock' ? 'Доставляем · in_stock' : 'Не передаём в фид'}</span>
+      <span>Самовывоз: ${variant.pickup_available ? 'Есть свободный физический остаток' : 'Недоступен'}</span></div>
     <details data-stock-id="${escape(variant.variant_id)}"><summary>Поступление и история склада</summary><div class="stock-content">Загружаю</div></details>
     <details class="stock-settings"><summary>Настройки SKU · для агентов</summary><form data-variant-id="${escape(variant.variant_id)}"><label>Цена продажи, €<input type="number" name="priceEuros" min="0.01" step="0.01" value="${variant.price_override_cents === null || variant.price_override_cents === undefined ? '' : (variant.price_override_cents / 100).toFixed(2)}" placeholder="Исходная: ${variant.source_price_cents === null || variant.source_price_cents === undefined ? '-' : (variant.source_price_cents / 100).toFixed(2)}"></label>
     <label>Закупочная цена, €<input type="number" name="purchasePriceEuros" min="0" step="0.01" value="${variant.purchase_price_cents === null || variant.purchase_price_cents === undefined ? '' : (variant.purchase_price_cents / 100).toFixed(2)}"></label>

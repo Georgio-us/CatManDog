@@ -1567,6 +1567,10 @@ export async function catalogSnapshot(db) {
     const sourcingAvailability = giftBox ? (giftRemaining > 0 ? 'source_on_demand' : 'unavailable') : ['unavailable', 'pending'].includes(row.availability)
       ? 'unavailable' : row.availability === 'on_hand' && row.stock_quantity > 0
       ? 'on_hand' : supplier || directSource || ownerConfirmedMarketRoute ? 'source_on_demand' : 'unavailable';
+    const orderable = row.sale_status !== 'unavailable' && price.accepted && (!giftBox || giftRemaining > 0);
+    const sellableNow = orderable && row.sale_status !== 'preorder' &&
+      Number.isInteger(price.priceCents) && price.priceCents > 0;
+    const merchantAvailability = merchantDeliveryAvailable && sellableNow ? 'in_stock' : null;
     return {
       ...row,
       image_path: merchantImageUrl(row.image_path),
@@ -1574,12 +1578,12 @@ export async function catalogSnapshot(db) {
       sale_price_cents: price.priceCents, price_accepted: price.accepted,
       price_basis: price.basis, price_review: price.review,
       sourcing_availability: sourcingAvailability,
-      pickup_available: physicalPickupAvailable,
-      merchant_delivery_available: merchantDeliveryAvailable,
+      pickup_available: physicalPickupAvailable && sellableNow,
+      merchant_availability: merchantAvailability,
       selected_supplier_units: supplier?.selectedUnits || 0,
       supplier_source_count: supplier?.sourceCount || (directSource ? 1 : 0),
       direct_supplier_verified_at: directSource?.checkedAt || null,
-      orderable: row.sale_status !== 'unavailable' && price.accepted && (!giftBox || giftRemaining > 0)
+      orderable
     };
   });
 }

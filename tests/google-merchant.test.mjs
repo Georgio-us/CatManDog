@@ -190,9 +190,9 @@ test('approved delivery is shown in all feeds and on the exact landing page with
   const db = dbWith([accepted, draft, soldOut, preorder]);
   const rows = await catalogSnapshot(db);
   assert.equal(rows[0].pickup_available, false);
-  assert.equal(rows[0].merchant_delivery_available, true);
+  assert.equal(rows[0].merchant_availability, 'in_stock');
   assert.equal(rows[1].orderable, true);
-  assert.equal(rows[1].merchant_delivery_available, false);
+  assert.equal(rows[1].merchant_availability, null);
   for (const suffix of ['', '-ru', '-uk']) {
     const response = feedResponse();
     await serveMerchantFeed({method: 'GET'}, response, `/google-products${suffix}.xml`, db);
@@ -204,4 +204,23 @@ test('approved delivery is shown in all feeds and on the exact landing page with
   const json = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/u)[1]);
   assert.equal(json.offers.availability, 'https://schema.org/InStock');
   assert.match(html, /Disponible para entrega/u);
+});
+
+test('physical stock does not override sale status or become a Merchant field', async () => {
+  const preorderWithStock = { ...stocked, sale_status: 'preorder' };
+  const stoppedWithStock = { ...stocked, sale_status: 'unavailable' };
+  const fullyReserved = { ...stocked, reserved_quantity: stocked.stock_quantity };
+  for (const variant of [preorderWithStock, stoppedWithStock, fullyReserved]) {
+    const db = dbWith([variant]);
+    const [row] = await catalogSnapshot(db);
+    assert.equal(row.pickup_available, false);
+    assert.equal(row.merchant_availability, null);
+    const response = feedResponse();
+    await serveMerchantFeed({method: 'GET'}, response, '/google-products.xml', db);
+    assert.doesNotMatch(response.body, /<item>|<g:availability>/u);
+  }
+  const response = feedResponse();
+  await serveMerchantFeed({method: 'GET'}, response, '/google-products.xml', dbWith([stocked]));
+  assert.match(response.body, /<g:availability>in_stock<\/g:availability>/u);
+  assert.doesNotMatch(response.body, /pickup_available/u);
 });

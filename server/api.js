@@ -2505,7 +2505,7 @@ export async function handleApi(db, req, res, pathname) {
         purchase_price_cents, sale_price_cents, stock_quantity, reserved_quantity, committed_quantity,
         reorder_point, target_stock,
         tax_rate_bps, selected_supplier_units, supplier_source_count, sourcing_availability,
-        price_basis,price_review,pickup_available,
+        price_basis,price_review,pickup_available,merchant_availability,
         ...entry }) => ({ ...entry,
         priceCents: entry.price_accepted ? sale_price_cents : null,
         referencePriceCents: entry.price_accepted ? null : source_price_cents,
