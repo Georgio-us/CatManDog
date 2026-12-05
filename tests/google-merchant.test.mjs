@@ -253,3 +253,17 @@ test('unavailable SKU remains a storefront page but leaves indexing and Merchant
     assert.ok(sitemap.body.includes('<loc>https://catmandog.es/catalogo'));
   }
 });
+
+test('selling the last physical unit turns off pickup without losing Merchant delivery', async () => {
+  const sold = { ...stocked, availability: 'source_on_demand', stock_quantity: 0 };
+  for (const [variant, pickup] of [[{ ...stocked, stock_quantity: 1 }, true], [sold, false]]) {
+    const db = dbWith([variant]);
+    const [row] = await catalogSnapshot(db);
+    assert.equal(row.delivery_available, true);
+    assert.equal(row.pickup_available, pickup);
+    assert.equal(row.merchant_availability, 'in_stock');
+    const feed = feedResponse();
+    await serveMerchantFeed({method: 'GET'}, feed, '/google-products.xml', db);
+    assert.match(feed.body, /<g:availability>in_stock<\/g:availability>/u);
+  }
+});
