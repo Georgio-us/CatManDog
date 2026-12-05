@@ -38,7 +38,7 @@ test('server HTML and Merchant use the live SKU family when the boot product has
   const rows = [
     { ...base, variant_id: 'acana-adult-dog-11-4kg', label: '11,4 кг', stock_quantity: 2 },
     { ...base, variant_id: 'cmd-source-sku-b9eb52eae7a1fdfa', label: '2 кг', stock_quantity: 1 },
-    { ...base, variant_id: 'cmd-source-sku-056ca5c0a341fff1', label: '6 кг', stock_quantity: 0 }
+    { ...base, variant_id: 'cmd-source-sku-056ca5c0a341fff1', label: '6 кг', stock_quantity: 0, sale_status: 'unavailable' }
   ];
   const db = { query: async sql => ({ rows: sql.includes('FROM catalog_variants v JOIN catalog_products p') ? rows : [] }) };
   for (const prefix of ['', '/ru', '/uk']) {

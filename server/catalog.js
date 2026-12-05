@@ -1521,23 +1521,22 @@ export async function importCatalog(db, items = products) {
         [bed.id, bed.label, 'Бежевый · T2 · 65 × 65 см']);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [yaguInvoiceHeightMigration]);
       }
-      // Move only the known unaccepted December candidates to the existing sale switch.
-      // Later intake can reopen them in the admin; this does not run on every deploy.
-      const saleIntakeMigration = 'merchant_unaccepted_sale_hold_2026_12_05';
-      const intakeMigrated = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [saleIntakeMigration]);
-      if (!intakeMigrated.rowCount) {
+      // Undo only the status changes made by the earlier intake-hold migration.
+      // Owner changes after that transaction and rows never changed by it are untouched.
+      const independentSaleMigration = 'merchant_feed_independent_from_sale_2026_12_05';
+      const separationDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [independentSaleMigration]);
+      if (!separationDone.rowCount) {
         const pendingDecemberSkus = [
           'yagu-7517046-catalog-pack', 'yagu-7514634-catalog-pack', 'dog-duvo-huggi-rabbit-7516407',
           'yagu-1128224', 'yagu-1128188', 'yagu-1128244', 'yagu-1127850-studio', 'yagu-1128044-studio',
           'dog-yagu-donut-turquoise-1127723', 'yagu-1127836-studio', 'yagu-1128027',
           'yagu-7515812-catalog-pack', 'yagu-9235036-catalog-pack', 'yagu-1128085', 'yagu-1127841-studio'
         ];
-        await client.query(`UPDATE catalog_variants v SET sale_status='unavailable',updated_at=now()
-          WHERE v.id=ANY($1::text[]) AND v.active=true AND v.sale_status='available'
-            AND v.availability IN ('pending','source_on_demand') AND coalesce(v.stock_quantity,0)=0
-            AND NOT EXISTS (SELECT 1 FROM supplier_offers so WHERE so.variant_id=v.id AND so.preferred=true)`,
+        await client.query(`UPDATE catalog_variants v SET sale_status='available',updated_at=now()
+          FROM catalog_migrations m WHERE m.name='merchant_unaccepted_sale_hold_2026_12_05'
+            AND v.updated_at=m.applied_at AND v.sale_status='unavailable' AND v.id=ANY($1::text[])`,
           [pendingDecemberSkus]);
-        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [saleIntakeMigration]);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [independentSaleMigration]);
       }
       await seedInitialSalesLedger(client);
     }
@@ -1579,16 +1578,14 @@ export async function catalogSnapshot(db) {
     const physicalPickupAvailable = !giftBox && row.availability === 'on_hand' &&
       Number(row.stock_quantity) - Number(row.reserved_quantity || 0) -
       Number(row.committed_quantity || 0) > 0;
-    const merchantDeliveryAvailable = physicalPickupAvailable ||
-      (giftBox && giftRemaining > 0) ||
-      (row.sale_status === 'available' && merchantDeliverySkuApproved(row.variant_id));
     const sourcingAvailability = giftBox ? (giftRemaining > 0 ? 'source_on_demand' : 'unavailable') : ['unavailable', 'pending'].includes(row.availability)
       ? 'unavailable' : row.availability === 'on_hand' && row.stock_quantity > 0
       ? 'on_hand' : supplier || directSource || ownerConfirmedMarketRoute ? 'source_on_demand' : 'unavailable';
     const orderable = row.sale_status !== 'unavailable' && price.accepted && (!giftBox || giftRemaining > 0);
     const sellableNow = orderable && row.sale_status !== 'preorder' &&
       Number.isInteger(price.priceCents) && price.priceCents > 0;
-    const merchantAvailability = merchantDeliveryAvailable && sellableNow ? 'in_stock' : null;
+    const merchantApproved = merchantDeliverySkuApproved(row.variant_id);
+    const merchantAvailability = merchantApproved && sellableNow ? 'in_stock' : null;
     return {
       ...row,
       image_path: merchantImageUrl(row.image_path),
@@ -1597,6 +1594,8 @@ export async function catalogSnapshot(db) {
       price_basis: price.basis, price_review: price.review,
       sourcing_availability: sourcingAvailability,
       pickup_available: physicalPickupAvailable && sellableNow,
+      delivery_available: sellableNow,
+      merchant_approved: merchantApproved,
       merchant_availability: merchantAvailability,
       selected_supplier_units: supplier?.selectedUnits || 0,
       supplier_source_count: supplier?.sourceCount || (directSource ? 1 : 0),

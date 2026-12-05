@@ -19,11 +19,12 @@ const feedResponse = () => ({ headers: null, body: null,
   writeHead(status, headers) { this.status = status; this.headers = headers; },
   end(body) { this.body = body; } });
 
-test('Merchant feed publishes only released and priced variants with stock or approved delivery', async () => {
+test('Merchant feed publishes only manually selected and deliverable variants with accepted prices', async () => {
   const response = feedResponse();
   await serveMerchantFeed({ method: 'GET' }, response, '/google-products.xml', dbWith([
     stocked,
     { ...stocked, variant_id: 'out-of-stock', stock_quantity: 0 },
+    { ...stocked, variant_id: 'unapproved-but-in-stock' },
     { ...stocked, variant_id: 'unpriced', price_confirmed: false, price_override_cents: null, source_price_cents: null },
     { ...stocked, variant_id: 'unreleased', product_id: 'not-released' }
   ]));
@@ -68,7 +69,7 @@ test('product structured data matches the selected in-stock variant', async () =
   assert.equal(json.offers.price, '3.29');
   assert.equal(json.offers.url, `https://catmandog.es${path}?variant=${stocked.variant_id}`);
   assert.match(html, /3\.29 € · Disponible/u);
-  const unavailable = await seoDocument(path, dbWith([{ ...stocked, stock_quantity: 0 }]), stocked.variant_id);
+  const unavailable = await seoDocument(path, dbWith([{ ...stocked, stock_quantity: 0, sale_status: 'unavailable' }]), stocked.variant_id);
   assert.doesNotMatch(unavailable, /application\/ld\+json/u);
 });
 
@@ -78,22 +79,22 @@ test('database-only ACANA product has a crawlable Spanish page and exact variant
   const base = { ...stocked, product_id: productId, name: 'ACANA Adult Small Breed',
     brand: 'ACANA', image_path: 'https://img.catmandog.es/assets/acana-parent.webp' };
   const rows = [
-    { ...base, variant_id: 'acana-small-2kg', label: '2 кг', stock_quantity: 0 },
-    { ...base, variant_id: 'acana-small-6kg', label: '6 кг', stock_quantity: 1,
-      variant_image_path: 'https://img.catmandog.es/assets/acana-small-6kg.webp' }
+    { ...base, variant_id: 'cmd-source-sku-cbceb0e350f22bc6', label: '2 кг', sale_status: 'unavailable', stock_quantity: 0 },
+    { ...base, variant_id: 'acana-puppy-small-breed-6kg', label: '6 кг', stock_quantity: 1,
+      variant_image_path: 'https://img.catmandog.es/assets/acana-puppy-small-breed-6kg.webp' }
   ];
-  const html = await seoDocument(path, dbWith(rows), 'acana-small-6kg');
+  const html = await seoDocument(path, dbWith(rows), 'acana-puppy-small-breed-6kg');
   assert.match(html, /<h1>ACANA Adult Small Breed<\/h1>/u);
-  assert.match(html, /<img src="https:\/\/img\.catmandog\.es\/assets\/acana-small-6kg\.webp"/u);
+  assert.match(html, /<img src="https:\/\/img\.catmandog\.es\/assets\/acana-puppy-small-breed-6kg\.webp"/u);
   assert.doesNotMatch(html, /<meta name="robots" content="noindex/u);
   const json = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/u)[1]);
-  assert.equal(json.sku, 'acana-small-6kg');
-  assert.deepEqual(json.image, ['https://img.catmandog.es/assets/acana-small-6kg.webp']);
+  assert.equal(json.sku, 'acana-puppy-small-breed-6kg');
+  assert.deepEqual(json.image, ['https://img.catmandog.es/assets/acana-puppy-small-breed-6kg.webp']);
   const feed = feedResponse();
   await serveMerchantFeed({ method: 'GET' }, feed, '/google-products.xml', dbWith(rows));
   assert.equal((feed.body.match(/<item>/gu) || []).length, 1);
-  assert.match(feed.body, /<link>https:\/\/catmandog\.es\/producto\/acana-adult-small-breed\?variant=acana-small-6kg<\/link>/u);
-  assert.match(feed.body, /<g:image_link>https:\/\/img\.catmandog\.es\/assets\/acana-small-6kg\.webp<\/g:image_link>/u);
+  assert.match(feed.body, /<link>https:\/\/catmandog\.es\/producto\/acana-adult-small-breed\?variant=acana-puppy-small-breed-6kg<\/link>/u);
+  assert.match(feed.body, /<g:image_link>https:\/\/img\.catmandog\.es\/assets\/acana-puppy-small-breed-6kg\.webp<\/g:image_link>/u);
 });
 
 test('Merchant GTIN is tied to the exact variant, including database-only products', async () => {
@@ -106,10 +107,10 @@ test('Merchant GTIN is tied to the exact variant, including database-only produc
     { ...base, variant_id: 'test-unverified-format', label: '2 кг' }
   ]));
   const items = [...response.body.matchAll(/<item>(.*?)<\/item>/gu)].map(match => match[1]);
-  assert.equal(items.length, 3);
+  assert.equal(items.length, 2);
   assert.match(items[0], /<g:gtin>064992525606<\/g:gtin>/u);
   assert.match(items[1], /<g:gtin>064992525118<\/g:gtin>/u);
-  assert.doesNotMatch(items[2], /<g:gtin>/u);
+  assert.doesNotMatch(response.body, /test-unverified-format/u);
 });
 
 test('newly released stock pages have substantive Spanish names and descriptions', () => {
@@ -214,10 +215,11 @@ test('physical stock does not override sale status or become a Merchant field', 
     const db = dbWith([variant]);
     const [row] = await catalogSnapshot(db);
     assert.equal(row.pickup_available, false);
-    assert.equal(row.merchant_availability, null);
+    assert.equal(row.merchant_availability, variant === fullyReserved ? 'in_stock' : null);
     const response = feedResponse();
     await serveMerchantFeed({method: 'GET'}, response, '/google-products.xml', db);
-    assert.doesNotMatch(response.body, /<item>|<g:availability>/u);
+    if (variant === fullyReserved) assert.match(response.body, /<g:availability>in_stock/u);
+    else assert.doesNotMatch(response.body, /<item>|<g:availability>/u);
   }
   const response = feedResponse();
   await serveMerchantFeed({method: 'GET'}, response, '/google-products.xml', dbWith([stocked]));
