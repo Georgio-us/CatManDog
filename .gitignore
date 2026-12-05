@@ -26,3 +26,6 @@ node_modules/
 !.env.example
 
 .storefront-build/
+
+# Private CatManDog hub and supplier intake evidence
+/docs/private/

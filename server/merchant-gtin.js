@@ -1,3 +1,5 @@
+import { merchantDeliveryRetailGtin } from './merchant-delivery-assortment.js';
+
 // Verified retail units keyed by storefront SKU. Supplier case GTINs belong
 // here only when the case itself is the unit offered to the customer.
 const verifiedRetailGtins = new Map([
@@ -61,7 +63,10 @@ const verifiedRetailGtins = new Map([
 ]);
 
 export function merchantGtin(variantId, catalogEan) {
-  const gtin = verifiedRetailGtins.get(variantId) ?? String(catalogEan ?? '').trim();
+  const reviewedDeliveryGtin = merchantDeliveryRetailGtin(variantId);
+  const gtin = reviewedDeliveryGtin === undefined
+    ? verifiedRetailGtins.get(variantId) ?? String(catalogEan ?? '').trim()
+    : reviewedDeliveryGtin ?? '';
   if (!/^(?:\d{8}|\d{12,14})$/u.test(gtin) || /^0+$/u.test(gtin)) return '';
   const sum = [...gtin].reverse().reduce(
     (total, digit, index) => total + Number(digit) * (index % 2 === 0 ? 1 : 3), 0);

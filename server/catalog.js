@@ -1,3 +1,4 @@
+import { merchantDeliverySkuApproved } from './merchant-delivery-assortment.js';
 import { randomUUID } from 'node:crypto';
 import { merchantImageUrl } from './merchant-image-urls.js';
 import { products } from '../data.js';
@@ -1557,6 +1558,12 @@ export async function catalogSnapshot(db) {
       price_source?.marketDraftCode?.startsWith('TEST-') && row.source_orderable;
     const price = salePriceDecision({ ...row, price_source });
     const giftBox = giftBoxIds.includes(row.product_id);
+    const physicalPickupAvailable = !giftBox && row.availability === 'on_hand' &&
+      Number(row.stock_quantity) - Number(row.reserved_quantity || 0) -
+      Number(row.committed_quantity || 0) > 0;
+    const merchantDeliveryAvailable = physicalPickupAvailable ||
+      (giftBox && giftRemaining > 0) ||
+      (row.sale_status === 'available' && merchantDeliverySkuApproved(row.variant_id));
     const sourcingAvailability = giftBox ? (giftRemaining > 0 ? 'source_on_demand' : 'unavailable') : ['unavailable', 'pending'].includes(row.availability)
       ? 'unavailable' : row.availability === 'on_hand' && row.stock_quantity > 0
       ? 'on_hand' : supplier || directSource || ownerConfirmedMarketRoute ? 'source_on_demand' : 'unavailable';
@@ -1567,9 +1574,8 @@ export async function catalogSnapshot(db) {
       sale_price_cents: price.priceCents, price_accepted: price.accepted,
       price_basis: price.basis, price_review: price.review,
       sourcing_availability: sourcingAvailability,
-      pickup_available: !giftBox && row.availability === 'on_hand' &&
-        Number(row.stock_quantity) - Number(row.reserved_quantity || 0) -
-        Number(row.committed_quantity || 0) > 0,
+      pickup_available: physicalPickupAvailable,
+      merchant_delivery_available: merchantDeliveryAvailable,
       selected_supplier_units: supplier?.selectedUnits || 0,
       supplier_source_count: supplier?.sourceCount || (directSource ? 1 : 0),
       direct_supplier_verified_at: directSource?.checkedAt || null,

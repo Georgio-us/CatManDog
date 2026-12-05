@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { seoDocument, serveMerchantFeed, spanishVariantLabel } from '../server/seo.js';
 import { seoProductForId } from '../seo-products.js';
 import { stockSeoCopy } from '../stock-seo-copy.js';
+import { catalogSnapshot } from '../server/catalog.js';
 
 const stocked = {
   variant_id: 'tc-4e50c58957-reference-pack', product_id: 'tc-4e50c58957',
@@ -18,7 +19,7 @@ const feedResponse = () => ({ headers: null, body: null,
   writeHead(status, headers) { this.status = status; this.headers = headers; },
   end(body) { this.body = body; } });
 
-test('Merchant feed publishes only released, priced, physically available variants', async () => {
+test('Merchant feed publishes only released and priced variants with stock or approved delivery', async () => {
   const response = feedResponse();
   await serveMerchantFeed({ method: 'GET' }, response, '/google-products.xml', dbWith([
     stocked,
@@ -142,7 +143,7 @@ test('Russian Merchant feed localizes copy and URLs for the same sellable varian
   await serveMerchantFeed({ method: 'GET' }, spanish, '/google-products.xml', db);
   await serveMerchantFeed({ method: 'GET' }, russian, '/google-products-ru.xml', db);
   assert.equal(russian.status, 200);
-  assert.match(russian.body, /<title>CatManDog - товары в наличии<\/title>/u);
+  assert.match(russian.body, /<title>CatManDog - товары для заказа онлайн<\/title>/u);
   assert.match(russian.body, /<g:content>Сухой корм для кошек Orijen Original Cat - 340 г<\/g:content>/u);
   assert.match(russian.body, /<g:content>Churu - тунец - 4 тюбика × 14 г<\/g:content>/u);
   assert.match(russian.body, /<g:structured_description>.*?<g:content>[^<]*[а-яё][^<]*<\/g:content>/iu);
@@ -166,7 +167,7 @@ test('Ukrainian Merchant feed keeps submitted facts and localizes product copy a
   await serveMerchantFeed({ method: 'GET' }, spanish, '/google-products.xml', db);
   await serveMerchantFeed({ method: 'GET' }, ukrainian, '/google-products-uk.xml', db);
   assert.equal(ukrainian.status, 200);
-  assert.match(ukrainian.body, /<title>CatManDog - товари в наявності<\/title>/u);
+  assert.match(ukrainian.body, /<title>CatManDog - товари для замовлення онлайн<\/title>/u);
   assert.match(ukrainian.body, /<g:content>Сухий корм для котів Orijen Original Cat - 340 г<\/g:content>/u);
   assert.match(ukrainian.body, /<g:content>Churu - тунець - 4 тюбики × 14 г<\/g:content>/u);
   assert.match(ukrainian.body, /<g:structured_description>.*?<g:content>[^<]*[іїєґ]/iu);
@@ -176,4 +177,31 @@ test('Ukrainian Merchant feed keeps submitted facts and localizes product copy a
   );
   const sharedFields = /<g:(id|gtin|image_link|availability|price|condition|brand|item_group_id|unit_pricing_measure|unit_pricing_base_measure)>[^<]*<\/g:\1>/gu;
   assert.deepEqual(ukrainian.body.match(sharedFields), spanish.body.match(sharedFields));
+});
+
+
+test('approved delivery is shown in all feeds and on the exact landing page without granting pickup', async () => {
+  const productId = 'leonardo-wet-pulled-beef';
+  const accepted = { ...stocked, product_id: productId, variant_id: 'leonardo-wet-pulled-beef-70g',
+    availability: 'source_on_demand', stock_quantity: 0, label: '70 г', brand: 'Leonardo' };
+  const draft = { ...accepted, product_id: 'yagu-beti', variant_id: 'yagu-1128224' };
+  const soldOut = { ...accepted, variant_id: 'leonardo-wet-pulled-chicken-70g', sale_status: 'unavailable' };
+  const preorder = { ...accepted, variant_id: 'leonardo-wet-pulled-lamb-70g', sale_status: 'preorder' };
+  const db = dbWith([accepted, draft, soldOut, preorder]);
+  const rows = await catalogSnapshot(db);
+  assert.equal(rows[0].pickup_available, false);
+  assert.equal(rows[0].merchant_delivery_available, true);
+  assert.equal(rows[1].orderable, true);
+  assert.equal(rows[1].merchant_delivery_available, false);
+  for (const suffix of ['', '-ru', '-uk']) {
+    const response = feedResponse();
+    await serveMerchantFeed({method: 'GET'}, response, `/google-products${suffix}.xml`, db);
+    assert.deepEqual([...response.body.matchAll(/<g:id>([^<]+)<\/g:id>/gu)].map(match => match[1]), [accepted.variant_id]);
+    assert.match(response.body, /<g:gtin>4002633756503<\/g:gtin>/u);
+    assert.match(response.body, /<g:availability>in_stock<\/g:availability>/u);
+  }
+  const html = await seoDocument(seoProductForId(productId).path, db, accepted.variant_id);
+  const json = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/u)[1]);
+  assert.equal(json.offers.availability, 'https://schema.org/InStock');
+  assert.match(html, /Disponible para entrega/u);
 });

@@ -39,9 +39,12 @@ function generatedMerchantText(attribute, text) {
   return `<g:structured_${attribute}><g:digital_source_type>trained_algorithmic_media</g:digital_source_type><g:content>${escapeXml(text)}</g:content></g:structured_${attribute}>`;
 }
 const safeJson = value => JSON.stringify(value).replace(/</gu, '\\u003c');
-const merchantVariant = row => (row?.pickup_available || row?.product_id?.startsWith('cmd-gift-box-')) &&
-  row?.orderable && row?.price_accepted &&
+const pricedOrderableVariant = row => row?.orderable && row?.price_accepted &&
   Number.isInteger(row.sale_price_cents) && row.sale_price_cents > 0;
+const merchantVariant = row => row?.merchant_delivery_available && pricedOrderableVariant(row);
+// Keep the product page's existing default format; Merchant links select the exact SKU.
+const preferredStorefrontVariant = row => (row?.pickup_available ||
+  row?.product_id?.startsWith('cmd-gift-box-')) && pricedOrderableVariant(row);
 const retailGtin = (product, variantId) => {
   if (product.giftBoxType) return '';
   const variant = product.variants?.find(item => item.id === variantId);
@@ -104,10 +107,11 @@ const productLinks = categoryPath => seoProducts
 const defaultVariantId = (product, rows) => {
   const preferred = product?.defaultVariantId || product?.variants?.[0]?.defaultVariantId ||
     product?.variants?.[0]?.id;
-  if (rows.some(row => row.variant_id === preferred && merchantVariant(row))) return preferred;
-  return rows.find(merchantVariant)?.variant_id || preferred;
+  if (rows.some(row => row.variant_id === preferred && preferredStorefrontVariant(row))) return preferred;
+  return rows.find(preferredStorefrontVariant)?.variant_id || preferred;
 };
 
+const deliveryAvailabilityCopy = { es: 'Disponible para entrega', ru: 'Доступно с доставкой', uk: 'Доступно з доставкою' };
 const copyByLanguage = {
   ru: { details: 'О товаре', formats: 'Доступные форматы', catalog: 'Весь каталог',
     listed: 'Товары', available: 'В наличии' },
@@ -336,7 +340,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
     }
     if (hasMerchantOffer) {
       const label = language === 'es' ? spanishVariantLabel(selected.label) : localizedText(selected.label, language);
-      data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${price(selected.sale_price_cents)} € · ${copyByLanguage[language].available}</p>`);
+      data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${price(selected.sale_price_cents)} € · ${(!selected.pickup_available && !product.giftBoxType) ? deliveryAvailabilityCopy[language] : copyByLanguage[language].available}</p>`);
     }
   }
   const siteNameMarkup = isHome ? '<meta property="og:site_name" content="CatManDog">' : '';
@@ -463,9 +467,9 @@ const merchantFeedLanguages = new Map([
 ]);
 
 const merchantFeedCopy = {
-  es: ['productos en stock', 'Productos disponibles para compra en CatManDog'],
-  ru: ['товары в наличии', 'Товары, доступные для покупки в CatManDog'],
-  uk: ['товари в наявності', 'Товари, доступні для покупки в CatManDog']
+  es: ['productos disponibles online', 'Productos disponibles para compra en CatManDog'],
+  ru: ['товары для заказа онлайн', 'Товары, доступные для покупки в CatManDog'],
+  uk: ['товари для замовлення онлайн', 'Товари, доступні для покупки в CatManDog']
 };
 
 const merchantNameCopy = {
