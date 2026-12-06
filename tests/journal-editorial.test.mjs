@@ -94,3 +94,47 @@ test('all hydration localizations render the full article and its interactive bl
     assert.doesNotMatch(html, /\[БЛОК:|data-journal-print/u);
   }
 });
+
+test('all cat food translations preserve the full article structure and localized links', () => {
+  const shape = article => article.sections.map(section => [
+    section.id,
+    section.blocks.map(([kind, value]) => [kind, Array.isArray(value) ? value.length : 1])
+  ]);
+  const titles = {
+    es: 'Cómo elegir el alimento de tu gato y cuándo hace falta cambiarlo',
+    ru: 'Как выбрать корм для кошки и когда его действительно нужно менять',
+    uk: 'Як обрати корм для кішки й коли його справді варто змінити'
+  };
+  const labels = {
+    es: ['Qué comprobar antes de hacer el pedido', 'Fuentes'],
+    ru: ['Что проверить перед заказом', 'Источники'],
+    uk: ['Що перевірити перед замовленням', 'Джерела']
+  };
+  const baseline = shape(journalArticles('ru').find(item => item.id === 'choosing-cat-food'));
+  for (const language of journalLanguages) {
+    const article = journalArticles(language).find(item => item.id === 'choosing-cat-food');
+    const html = renderJournalArticle(article, language);
+    const [checklist, sources] = labels[language];
+    const account = language === 'es' ? '/#/account' : '/' + language + '/#/account';
+    assert.deepEqual(shape(article), baseline);
+    assert.ok(article.wordCount > 1200, language);
+    assert.ok(html.includes('<h1>' + titles[language] + '</h1>'));
+    assert.match(html, /<table class="journal-table">.*<tbody>(?:<tr>.*?<\/tr>){3}<\/tbody>/u);
+    for (const id of ['sphynx-food-label', 'cat-water-intake', 'cat-neutering']) {
+      assert.ok(html.includes('data-journal-next="article" href="' + journalPath(language, id) + '"'));
+    }
+    const orderedModules = [
+      'data-journal-list="food-order"><legend>' + checklist,
+      'data-journal-profile href="' + account + '"',
+      'data-journal-feedback="choosing-cat-food"',
+      '<h2>' + sources + '</h2>'
+    ];
+    let position = -1;
+    for (const module of orderedModules) {
+      const next = html.indexOf(module);
+      assert.ok(next > position, module);
+      position = next;
+    }
+    assert.doesNotMatch(html, /\[БЛОК:|data-journal-print/u);
+  }
+});

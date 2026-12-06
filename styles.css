@@ -5593,6 +5593,16 @@ details .text-link {
 .journal-shop-item a strong { min-block-size: 2lh; }
 .journal-shop-item a span { font-size: .9rem; }
 .journal-shop-item [data-journal-price] { min-block-size: 1lh; }
+[data-journal-article="choosing-cat-food"] .journal-shop-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+[data-journal-article="choosing-cat-food"] .journal-shop-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+}
+[data-journal-article="choosing-cat-food"] .journal-shop-item a { grid-column: 1 / -1; align-self: start; }
+[data-journal-article="choosing-cat-food"] .journal-shop-item a span { min-block-size: 1lh; }
+[data-journal-article="choosing-cat-food"] .journal-shop-item [data-journal-price] { white-space: nowrap; }
 .journal-shop-item .journal-action { margin-top: auto; }
 .journal-shop-purchase { display: contents; }
 

@@ -6,7 +6,7 @@ import { articlesEs } from './journal-content-es.js';
 import { articlesUk } from './journal-content-uk.js';
 import { journalCatalogLinks } from './journal-catalog-links.js';
 import { withJournalPhotos } from './journal-photos.js';
-import { newJournalArticles } from './journal-new-articles.js';
+import { editorialBlockText, newJournalArticles } from './journal-new-articles.js';
 import { journalLanguages, journalPath } from './journal-routes.js';
 import { productHref } from './seo-products.js';
 import { renderSterilizationTools, sterilizationCopy } from './journal-sterilization-tools.js';
@@ -22,21 +22,21 @@ const shell = {
     description: 'Consejos sobre alimentación, salud, cuidados y paseos para quienes viven con gatos y perros',
     all: 'Todos los artículos', themes: 'Temas de la revista', read: 'Leer artículo', contents: 'En este artículo',
     sources: 'Fuentes', share: 'Compartir artículo', copy: 'Copiar enlace', related: 'Sigue leyendo',
-    languages: 'Idiomas del artículo'
+    languages: 'Idiomas del artículo', foodChecklist: 'Qué comprobar antes de hacer el pedido'
   },
   ru: {
     title: 'Журнал о питомцах', start: 'Главная', journal: 'Журнал',
     description: 'Практические советы о питании, здоровье, уходе и прогулках с кошками и собаками',
     all: 'Все материалы', themes: 'Темы журнала', read: 'Читать статью', contents: 'В этой статье',
     sources: 'Источники', share: 'Поделиться статьёй', copy: 'Скопировать ссылку', related: 'Читайте дальше',
-    languages: 'Языки статьи'
+    languages: 'Языки статьи', foodChecklist: 'Что проверить перед заказом'
   },
   uk: {
     title: 'Журнал про улюбленців', start: 'Головна', journal: 'Журнал',
     description: 'Практичні поради про харчування, здоров’я, догляд і прогулянки з котами та собаками',
     all: 'Усі матеріали', themes: 'Теми журналу', read: 'Читати статтю', contents: 'У цій статті',
     sources: 'Джерела', share: 'Поділитися статтею', copy: 'Скопіювати посилання', related: 'Читайте також',
-    languages: 'Мови статті'
+    languages: 'Мови статті', foodChecklist: 'Що перевірити перед замовленням'
   }
 };
 
@@ -86,7 +86,7 @@ function journalReadingMinutes(article, language) {
     article.title, article.summary, article.intro,
     ...article.sections.flatMap(section => [
       section.title, ...(section.paragraphs ?? []),
-      ...(section.blocks ?? []).flatMap(([kind, value]) => kind === 'tool' || kind === 'products' ? [] : value).flat().map(value => value.replace(/<br>/gu, ' ')),
+      ...(section.blocks ?? []).flatMap(editorialBlockText).map(value => value.replace(/<br>/gu, ' ')),
       ...(section.subsections ?? []).flatMap(subsection => [
         subsection.title, ...subsection.paragraphs,
         ...(subsection.products ?? []).flatMap(product => [product.name, product.size])
@@ -139,7 +139,14 @@ function renderLinks(links, language) {
   }).join('');
 }
 
+const foodArticleLinks = {
+  es: ['Cómo elegir alimento para un gato esfinge', 'Por qué mi gato bebe poca agua', 'Qué vigilar en las primeras horas tras la esterilización', 'perfil de tu mascota en CatManDog'],
+  ru: ['Как подобрать корм сфинксу', 'Почему кошка мало пьёт', 'Что важно в первые часы после стерилизации', 'Кабинете питомца CatManDog'],
+  uk: ['Як обрати корм для сфінкса', 'Чому кішка мало п’є', 'Що важливо в перші години після стерилізації', 'Кабінеті улюбленця CatManDog']
+};
+
 function renderEditorialInline(text, language) {
+  const [sphynx, water, neutering, profile] = foodArticleLinks[language];
   const links = {
     'Ветеринарные клиники Валенсии': ['/#/useful/clinics', ''],
     'Как выбрать корм для кошки и когда его менять': [journalPath(language, 'choosing-cat-food'), ' data-journal-next="article"'],
@@ -148,7 +155,11 @@ function renderEditorialInline(text, language) {
     'Perfil de tu mascota en CatManDog': ['/#/account', ' data-journal-profile'],
     'Кабінеті улюбленця CatManDog': ['/#/account', ' data-journal-profile'],
     'Кабинет питомца CatManDog': ['/#/account', ' data-journal-profile'],
-    'Кабинете питомца CatManDog': ['/#/account', ' data-journal-profile']
+    'Кабинете питомца CatManDog': ['/#/account', ' data-journal-profile'],
+    [sphynx]: [journalPath(language, 'sphynx-food-label'), ' data-journal-next="article"'],
+    [water]: [journalPath(language, 'cat-water-intake'), ' data-journal-next="article"'],
+    [neutering]: [journalPath(language, 'cat-neutering'), ' data-journal-next="article"'],
+    [profile]: ['/#/account', ' data-journal-profile']
   };
   return text.split(/(\*\*[^]*?\*\*|\*[^*]+\*|<br>|\[[^\]]+\])/gu).map(part => {
     if (part.startsWith('**')) return '<strong>' + renderEditorialInline(part.slice(2, -2), language) + '</strong>';
@@ -181,6 +192,9 @@ function renderEditorialBlock([kind, content], language) {
         '</tbody></table></div>';
     }
     case 'products': return renderJournalProducts(content, language, escape);
+    case 'links': return renderLinks(content, language);
+    case 'food-checklist': return '<aside class="journal-panel">' +
+      renderJournalChecklist('food-order', shell[language].foodChecklist, content, escape, false, inline) + '</aside>';
     case 'tool': return renderSterilizationTools(content, language, escape);
     case 'checklist': {
       const [intro, ...items] = content;
@@ -230,8 +244,8 @@ export function renderJournalArticle(article, language) {
         <h2>${copy.contents}</h2><ol>${article.sections.map(section => `<li><button type="button" data-article-jump="${escape(section.id)}">${escape(section.title)}</button></li>`).join('')}</ol>
       </nav><div class="editorial-body">
         ${article.intro ? `<p class="editorial-intro">${escape(article.intro)}</p>` : ''}${article.sections.map(section => renderSection(section, language, interactive)).join('')}
-        ${id === 'choosing-cat-food' || hydrationChecklist ? `<aside class="journal-panel">${renderJournalChecklist(hydrationChecklist ? 'water-at-home' : 'food-order', article.takeaway.title, article.takeaway.items, escape)}</aside>`
-          : interactive ? '' : `<aside class="editorial-takeaway"><h2>${escape(article.takeaway.title)}</h2><ul>${article.takeaway.items.map(item => `<li>${escape(item)}</li>`).join('')}</ul></aside>`}
+        ${hydrationChecklist ? `<aside class="journal-panel">${renderJournalChecklist('water-at-home', article.takeaway.title, article.takeaway.items, escape)}</aside>`
+          : interactive || !article.takeaway ? '' : `<aside class="editorial-takeaway"><h2>${escape(article.takeaway.title)}</h2><ul>${article.takeaway.items.map(item => `<li>${escape(item)}</li>`).join('')}</ul></aside>`}
         ${interactive ? '' : journalCatalogLinks(id, language, escape, storefrontHref)}
         ${article.profile ? `<aside class="journal-panel"><p>${renderEditorialInline(article.profile, language)}</p></aside>` : ''}
         ${renderJournalFeedback(id, language, escape)}

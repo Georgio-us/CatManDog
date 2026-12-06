@@ -205,6 +205,12 @@ const previews = {
   }
 };
 
+export function editorialBlockText([kind, content]) {
+  if (kind === 'products') return content.flatMap(product => [product.name, product.size]);
+  if (kind === 'links') return content.map(link => link.label);
+  return kind === 'tool' ? [] : [content].flat(2);
+}
+
 function withReadingTime(article, language) {
   const wordCount = [
     article.title,
@@ -213,6 +219,7 @@ function withReadingTime(article, language) {
     ...article.sections.flatMap(section => [
       section.title,
       ...(section.paragraphs ?? []),
+      ...(section.blocks ?? []).flatMap(editorialBlockText),
       ...(section.subsections ?? []).flatMap(subsection => [subsection.title, ...subsection.paragraphs])
     ]),
     ...(article.takeaway?.items ?? [])

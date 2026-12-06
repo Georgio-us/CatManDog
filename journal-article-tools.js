@@ -14,8 +14,8 @@ export function renderJournalProducts(products, language, escape) {
   }).join('') + '</div>';
 }
 
-export function renderJournalChecklist(id, title, items, escape, hideLegend = false) {
+export function renderJournalChecklist(id, title, items, escape, hideLegend = false, renderItem = escape) {
   return '<fieldset class="journal-checklist" data-journal-list="' + escape(id) + '"><legend' + (hideLegend ? ' class="visually-hidden"' : '') + '>' + escape(title) + '</legend>' +
     items.map((item, index) => '<label><input type="checkbox" data-journal-check="' + index +
-      '"><span>' + escape(item) + '</span></label>').join('') + '</fieldset>';
+      '"><span>' + renderItem(item) + '</span></label>').join('') + '</fieldset>';
 }
