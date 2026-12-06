@@ -1,5 +1,5 @@
 import { storefrontHref } from './storefront-language-routes.js';
-import { renderJournalChecklist, renderJournalProducts } from './journal-article-tools.js';
+import { renderJournalCalendar, renderJournalChecklist, renderJournalProducts } from './journal-article-tools.js';
 
 export const sterilizationCopy = {
   es: {
@@ -70,8 +70,9 @@ export function renderSterilizationTools(placement, language, escape, checklist,
     return '<aside id="journal-prep" class="journal-panel">' +
       (intro ? '<h3>' + escape(title) + '</h3><p>' + escape(intro) + '</p>' : '') +
       renderJournalChecklist('1', title, checklist ?? c.checklist, escape, Boolean(intro)) +
-      '<form data-journal-calendar><label>' + c.date + '<input type="date" name="date" required></label>' +
-      '<button type="submit" class="journal-action secondary">' + c.reminder + '</button></form></aside>';
+      renderJournalCalendar({
+        dateLabel: c.date, buttonLabel: c.reminder, eventTitle: c.date, filename: 'catmandog-vet-visit.ics', eventType: 'recheck'
+      }, escape) + '</aside>';
   }
   if (placement === 'recovery') return '<figure class="editorial-figure"><img src="/media/journal/cat-drinking-water.webp" alt="' + escape(c.homePhoto) +
     '" width="960" height="640" loading="lazy"><figcaption>' + c.homePhoto + '</figcaption></figure>' +

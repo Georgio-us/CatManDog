@@ -19,3 +19,10 @@ export function renderJournalChecklist(id, title, items, escape, hideLegend = fa
     items.map((item, index) => '<label><input type="checkbox" data-journal-check="' + index +
       '"><span>' + renderItem(item) + '</span></label>').join('') + '</fieldset>';
 }
+
+export function renderJournalCalendar({ dateLabel, buttonLabel, eventTitle, filename, eventType }, escape) {
+  return '<form data-journal-calendar data-calendar-title="' + escape(eventTitle) + '" data-calendar-file="' +
+    escape(filename) + '" data-calendar-event="' + escape(eventType) + '"><label>' +
+    escape(dateLabel) + '<input type="date" name="date" required></label>' +
+    '<button type="submit" class="journal-action secondary">' + escape(buttonLabel) + '</button></form>';
+}

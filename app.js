@@ -1,6 +1,6 @@
 import { mountJournalArticleTools } from './journal-article-client.js';
 import { mountJournalFeedback, trackJournalAction } from './journal-feedback-client.js';
-import { mountSterilizationTools } from './journal-sterilization-client.js';
+import { mountJournalCalendar } from './journal-calendar-client.js';
 import { homeSeoCopy } from './home-seo-copy.js';
 import { validateCheckoutFields, refreshCheckoutFieldError } from './checkout-field-validation.js?v=classic-checkout-20261201';
 import { readCheckoutSession, writeCheckoutSession } from './checkout-draft.js';
@@ -1231,8 +1231,11 @@ function render(){
   journalArticle?.parentElement.addEventListener('click', event => {
     const action = event.target.closest('[data-journal-next]')?.dataset.journalNext;
     if (action) trackJournalAction(journalArticle.dataset.journalArticle, 'journal_next_step', action);
+    if (journalArticle.dataset.journalArticle === 'cat-neutering' && event.target.closest('[data-journal-profile]')) {
+      trackJournalAction('cat-neutering', 'journal_profile_open', 'profile');
+    }
   });
-  mountSterilizationTools(app, locale());
+  mountJournalCalendar(journalArticle);
   mountJournalArticleTools(journalArticle, (id, variantId) => {
     if (catalogLoading || catalogUnavailable) return null;
     const product = products.find(item => item.id === id);

@@ -254,12 +254,12 @@ export function newJournalArticles(language) {
 
   return [
     dogHarnessPreview(sourceLanguage),
-    fleaTickPreview(sourceLanguage),
+    fleaTickPreview(language),
     catHydrationArticle(language),
     catFoodPreview(language),
     catRecoveryArticle(language),
     neuteringPreview(language),
     sphynxPreview
   ]
-    .map(entry => withReadingTime(language === 'uk' && !['cat-neutering', 'choosing-cat-food', 'cat-water-intake', 'cat-neutering-recovery'].includes(entry.id) ? ukrainianArticle(entry) : entry, language));
+    .map(entry => withReadingTime(language === 'uk' && !['cat-neutering', 'choosing-cat-food', 'cat-water-intake', 'cat-neutering-recovery', 'flea-tick-valencia'].includes(entry.id) ? ukrainianArticle(entry) : entry, language));
 }

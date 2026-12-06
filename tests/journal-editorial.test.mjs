@@ -170,3 +170,22 @@ test('the recovery guide keeps the full content, exact catalogue variants and ch
     assert.doesNotMatch(html, /\[БЛОК:|data-journal-print/u);
   }
 });
+
+test('the established parasite guide has a full local checklist and treatment calendar in all languages', () => {
+  for (const language of journalLanguages) {
+    const article = journalArticles(language).find(({ id }) => id === 'flea-tick-valencia');
+    const html = renderJournalArticle(article, language);
+    assert.deepEqual(article.sections.map(({ id }) => id), ['local-risk', 'formats', 'safe-prevention', 'ticks', 'home-cleaning']);
+    const table = article.sections[1].blocks.find(([kind]) => kind === 'table')[1];
+    assert.deepEqual(table.map(row => row.length), [4, 4, 4, 4, 4]);
+    assert.match(html, /data-journal-list="parasite-protection"/u);
+    assert.match(html, /data-calendar-file="catmandog-parasite-treatment\.ics"/u);
+    assert.match(html, /data-calendar-event="parasite-treatment"/u);
+    assert.equal([...html.matchAll(/data-journal-check="/gu)].length, 5);
+    assert.match(html, /data-journal-profile href="(?:\/ru|\/uk)?\/#\/account"/u);
+    assert.match(html, /data-journal-feedback="flea-tick-valencia"/u);
+    assert.ok(html.includes('data-journal-next="article" href="' + journalPath(language, 'cat-neutering') + '"'));
+    assert.ok(html.includes('data-journal-next="article" href="' + journalPath(language, 'choosing-dog-harness') + '"'));
+    assert.doesNotMatch(html, /data-add-variant|ВСТАВИТЬ|data-journal-print/u);
+  }
+});

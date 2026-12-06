@@ -1,4 +1,4 @@
-import { renderJournalChecklist, renderJournalProducts } from './journal-article-tools.js';
+import { renderJournalCalendar, renderJournalChecklist, renderJournalProducts } from './journal-article-tools.js';
 import { renderJournalFeedback } from './journal-feedback-ui.js';
 import { storefrontHref } from './storefront-language-routes.js';
 import { articles as articlesRu } from './journal-content.js';
@@ -172,10 +172,10 @@ function renderEditorialInline(text, language) {
   }).join('');
 }
 
-function renderEditorialBlock([kind, content], language) {
+function renderEditorialBlock([kind, content, anchor], language) {
   const inline = text => renderEditorialInline(text, language);
   switch (kind) {
-    case 'heading': return '<h3>' + inline(content) + '</h3>';
+    case 'heading': return '<h3' + (anchor ? ' id="' + escape(anchor) + '"' : '') + '>' + inline(content) + '</h3>';
     case 'paragraph': return '<p>' + inline(content) + '</p>';
     case 'quote': return '<blockquote><p>' + inline(content) + '</p></blockquote>';
     case 'bullets':
@@ -185,7 +185,7 @@ function renderEditorialBlock([kind, content], language) {
     }
     case 'table': {
       const [header, ...rows] = content;
-      return '<div class="journal-table-wrap"><table class="journal-table"><thead><tr>' +
+      return '<div class="journal-table-wrap" tabindex="0"><table class="journal-table"><thead><tr>' +
         header.map(cell => '<th scope="col">' + inline(cell) + '</th>').join('') +
         '</tr></thead><tbody>' + rows.map(([label, ...cells]) => '<tr><th scope="row">' + inline(label) + '</th>' +
           cells.map(cell => '<td>' + inline(cell) + '</td>').join('') + '</tr>').join('') +
@@ -246,7 +246,8 @@ export function renderJournalArticle(article, language) {
         <h2>${copy.contents}</h2><ol>${article.sections.map(section => `<li><button type="button" data-article-jump="${escape(section.id)}">${escape(section.title)}</button></li>`).join('')}</ol>
       </nav><div class="editorial-body">
         ${article.intro ? `<p class="editorial-intro">${escape(article.intro)}</p>` : ''}${article.sections.map(section => renderSection(section, language, interactive)).join('')}
-        ${checklistId ? `<aside class="journal-panel">${renderJournalChecklist(checklistId, article.takeaway.title, article.takeaway.items, escape)}</aside>`
+        ${checklistId ? `<aside class="journal-panel">${renderJournalChecklist(checklistId, article.takeaway.title, article.takeaway.items, escape)}
+          ${article.calendar ? renderJournalCalendar(article.calendar, escape) : ''}</aside>`
           : interactive || !article.takeaway ? '' : `<aside class="editorial-takeaway"><h2>${escape(article.takeaway.title)}</h2><ul>${article.takeaway.items.map(item => `<li>${escape(item)}</li>`).join('')}</ul></aside>`}
         ${interactive ? '' : journalCatalogLinks(id, language, escape, storefrontHref)}
         ${article.profile ? `<aside class="journal-panel"><p>${renderEditorialInline(article.profile, language)}</p></aside>` : ''}
