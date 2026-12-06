@@ -5592,6 +5592,59 @@ details .text-link {
 .journal-shop-item a img { border-radius: .4rem; object-fit: cover; }
 .journal-shop-item a span { font-size: .9rem; }
 .journal-shop-item .journal-action { margin-top: auto; }
+.journal-shop-purchase { display: contents; }
+
+.journal-carrier { container: journal-carrier / inline-size; }
+.journal-carrier .journal-shop-grid { margin-bottom: 0; }
+.journal-carrier .journal-shop-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem 1rem;
+}
+.journal-carrier [data-journal-product] {
+  --carrier-photo-size: clamp(4rem, 17cqi, 6rem);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  align-content: center;
+  gap: .2rem .85rem;
+  min-width: 0;
+}
+.journal-carrier [data-journal-product]:has(img) {
+  grid-template-columns: var(--carrier-photo-size) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  min-height: var(--carrier-photo-size);
+}
+.journal-carrier [data-journal-product] img {
+  grid-row: span 2;
+  width: var(--carrier-photo-size);
+  height: var(--carrier-photo-size);
+  object-fit: contain;
+}
+.journal-carrier [data-journal-product] strong {
+  align-self: end;
+  min-block-size: 2lh;
+  line-height: 1.3;
+}
+.journal-carrier [data-journal-product] span { min-block-size: 1lh; }
+.journal-carrier .journal-shop-purchase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem .85rem;
+}
+.journal-carrier [data-journal-price] { font-weight: 700; white-space: nowrap; }
+.journal-carrier .journal-action { margin-top: 0; }
+@container journal-carrier (max-width: 34rem) {
+  .journal-carrier .journal-shop-item { grid-template-columns: minmax(0, 1fr); padding: .7rem; }
+  .journal-carrier .journal-shop-purchase {
+    min-block-size: 44px;
+    padding-top: .55rem;
+    border-top: 1px solid #dfe3d3;
+  }
+}
+
 .journal-panel form { margin-top: .8rem; }
 .journal-panel form label { display: grid; gap: .35rem; margin: 0 0 .65rem; }
 .journal-panel form input, .journal-panel textarea { min-height: 44px; min-width: 0; padding: .45rem; border: 1px solid #aeb391; border-radius: .4rem; font: inherit; }

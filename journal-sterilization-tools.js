@@ -62,7 +62,7 @@ export function renderSterilizationTools(placement, language, escape, checklist)
     c.compare + '</caption><thead><tr>' + c.table[0].map(cell => '<th scope="col">' + cell + '</th>').join('') +
     '</tr></thead><tbody>' + c.table.slice(1).map(row => '<tr><th scope="row">' + row[0] + '</th><td>' +
       row[1] + '</td><td>' + row[2] + '</td></tr>').join('') + '</tbody></table></div>';
-  if (placement === 'carrier') return '<aside class="journal-panel"><h3>' + c.supplies + '</h3>' +
+  if (placement === 'carrier') return '<aside class="journal-panel journal-carrier"><h3>' + c.supplies + '</h3>' +
     renderJournalProducts([{ productId: 'cmd-market-008', variantId: 'cmd-market-008', name: c.product, size: '45 × 28 × 28 cm' }],
       language, escape) + '</aside>';
   if (placement === 'preparation') return '<aside id="journal-prep" class="journal-panel">' +

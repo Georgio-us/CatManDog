@@ -8,9 +8,9 @@ export function renderJournalProducts(products, language, escape) {
     const href = storefrontHref(productHref(productId) + '?variant=' + encodeURIComponent(variantId), language);
     return '<div class="journal-shop-item" data-journal-sku="' + escape(variantId) +
       '"><a data-journal-product data-journal-next="product" href="' + escape(href) + '"><strong>' + escape(name) +
-      '</strong><span>' + escape(size) + '</span></a><span data-journal-price></span>' +
+      '</strong><span>' + escape(size) + '</span></a><div class="journal-shop-purchase"><span data-journal-price></span>' +
       '<button type="button" class="journal-action" data-add-variant="' + escape(variantId) +
-      '" data-product-id="' + escape(productId) + '" hidden>' + addLabel[language] + '</button></div>';
+      '" data-product-id="' + escape(productId) + '" hidden>' + addLabel[language] + '</button></div></div>';
   }).join('') + '</div>';
 }
 
