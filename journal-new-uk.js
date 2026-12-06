@@ -189,7 +189,6 @@ const linkLabels = {
   travel: 'Як підготуватися до подорожі з улюбленцем',
   '/#/useful/clinics': 'Ветеринарні клініки Валенсії',
   'sphynx-food-label': 'Як обрати корм для сфінкса',
-  'yagu-1128077-studio': 'Переноска Yagu Gulliver Frida',
   'dog-yagu-harness-blue': 'Розміри Yagu Confort Acolchado Azul',
   'yagu-1126841-studio': 'Шлея Yagu Petral Reflectante Aqua T1',
   'heybopet-hb-pwfs-s30s': 'Біла бездротова поїлка Heybo Pet 3 л з датчиком руху',

@@ -67,8 +67,7 @@ const copy = {
         id: 'preparation',
         title: 'Что уточнить накануне',
         paragraphs: ['Попросите записать, до какого времени можно давать еду и воду и что делать с обычными лекарствами. Сроки меняются в зависимости от возраста, здоровья и плана анестезии. Если питомец успел поесть или вы уже дали лекарство, сообщите об этом при приёме. Возьмите ветеринарный паспорт и расскажите о хронических болезнях, прошлых реакциях на наркоз и недавних симптомах.',
-          'Заранее подготовьте закрывающуюся переноску с чистой впитывающей подстилкой. Перед выпиской уточните, когда можно дать воду и еду, как давать назначенное обезболивающее, какая защита нужна и куда звонить ночью. Запишите дату контрольного осмотра и узнайте, нужно ли возвращаться для снятия швов.'],
-        links: [{ label: 'Переноска Yagu Gulliver Frida', productId: 'yagu-1128077-studio' }]
+          'Заранее подготовьте закрывающуюся переноску с чистой впитывающей подстилкой. Перед выпиской уточните, когда можно дать воду и еду, как давать назначенное обезболивающее, какая защита нужна и куда звонить ночью. Запишите дату контрольного осмотра и узнайте, нужно ли возвращаться для снятия швов.']
       },
       {
         id: 'recovery',
@@ -143,8 +142,7 @@ const copy = {
         id: 'preparation',
         title: 'Qué preguntar antes de salir de casa',
         paragraphs: ['Pide instrucciones por escrito sobre la última comida, el agua y su medicación habitual. Los horarios dependen de la edad, la salud y el plan anestésico. Si ha comido fuera del plazo indicado o ya le has dado un medicamento, avisa al llegar. Lleva la cartilla veterinaria y cuenta si tiene enfermedades crónicas, si ha reaccionado mal a una anestesia o si ha tenido síntomas recientes.',
-          'Prepara un transportín que cierre bien, con un empapador limpio. Antes del alta, pregunta cuándo ofrecer agua y comida, cómo dar el analgésico recetado, qué protección necesita la herida y a qué número llamar fuera de horario. Apunta la fecha de revisión y confirma si tendrás que volver para quitar los puntos.'],
-        links: [{ label: 'Transportín Yagu Gulliver Frida', productId: 'yagu-1128077-studio' }]
+          'Prepara un transportín que cierre bien, con un empapador limpio. Antes del alta, pregunta cuándo ofrecer agua y comida, cómo dar el analgésico recetado, qué protección necesita la herida y a qué número llamar fuera de horario. Apunta la fecha de revisión y confirma si tendrás que volver para quitar los puntos.']
       },
       {
         id: 'recovery',

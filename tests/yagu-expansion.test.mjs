@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { products } from '../data.js';
 import { catalogRows } from '../server/catalog.js';
+import { newJournalArticles } from '../journal-new-articles.js';
+import { translateFor } from '../locale.js';
 
 const skus = ['7515987','7514968','M0295','7516254','7516245','7514697','40BW822',
   '1128038','1128044','1127850','1128077','1127836','7571307','7571313','1127841',
@@ -38,4 +40,20 @@ test('sale unit and provisional retail price stay explicit', () => {
   assert.equal(bySku.get('7516254').price, 3.49);
   assert.equal(bySku.get('7516245').price, 3.49);
   assert.equal(bySku.get('1126841').price, 10.08);
+});
+
+test('Gulliver Frida is named as a dog bed and is absent from the neutering article', () => {
+  const bed = products.find(product => product.id === 'yagu-1128077-studio');
+  assert.equal(bed.pet, 'dog');
+  assert.equal(bed.category, 'Игрушки и аксессуары');
+  const [variant] = bed.variants;
+  assert.equal(variant.label, '55 × 46 × 19 см');
+  const expectedType = { ru: 'лежанка для собак', es: 'cama para perros', uk: 'лежанка для собак' };
+  for (const [language, type] of Object.entries(expectedType)) {
+    assert.equal(translateFor(bed.name, language, true), `Yagu Gulliver Frida - ${type}`);
+    const article = newJournalArticles(language).find(entry => entry.id === 'cat-neutering');
+    assert.ok(article);
+    assert.doesNotMatch(JSON.stringify(article.sections), /Gulliver Frida|yagu-1128077-studio/i);
+  }
+  assert.equal(translateFor(variant.label, 'es', true), '55 × 46 × 19 cm');
 });

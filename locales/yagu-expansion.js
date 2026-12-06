@@ -75,7 +75,8 @@ const pair = {
   'Серая лежанка для собаки с мягким бортиком': ['Cama gris para perros con borde acolchado', 'Сіра лежанка для собаки з м’яким бортиком'],
   'Серый, T2': ['Gris, T2', 'Сірий, T2'],
   'Лежанка для собаки в приглушённых оливковых и коричневых тонах': ['Cama para perros en tonos caqui y marrón suaves', 'Лежанка для собаки в приглушених оливкових і коричневих тонах'],
-  'Каки и коричневый, T2': ['Caqui y marrón, T2', 'Хакі й коричневий, T2'],
+  'Yagu Gulliver Frida - лежанка для собак': ['Yagu Gulliver Frida - cama para perros', 'Yagu Gulliver Frida - лежанка для собак'],
+  '55 × 46 × 19 см': ['55 × 46 × 19 cm', '55 × 46 × 19 см'],
   'Текстильная лежанка для собаки с мягким бортиком': ['Cama textil para perros con borde acolchado', 'Текстильна лежанка для собаки з м’яким бортиком'],
   'Duvo+ Lona Toro - игрушка для собак': ['Duvo+ Lona Toro - juguete para perros', 'Duvo+ Lona Toro - іграшка для собак'],
   'Duvo+ Lona Búho - игрушка для собак': ['Duvo+ Lona Búho - juguete para perros', 'Duvo+ Lona Búho - іграшка для собак'],
@@ -121,6 +122,6 @@ const productNames = [
   'Duvo+ Lona Toro - игрушка для собак', 'Duvo+ Lona Búho - игрушка для собак',
   'Moderna Top Cat - закрытый лоток', 'D&D Home Lana - игровой тоннель',
   'Yagu Petral Reflectante - шлейка', 'Yagu Ramal Reflectante - поводок',
-  'Bow Wow Beef Bites - лакомства для собак'
+  'Bow Wow Beef Bites - лакомства для собак', 'Yagu Gulliver Frida - лежанка для собак'
 ];
 export const yaguExpansionUkNames = Object.fromEntries(productNames.map(name => [name, yaguExpansionUk[name]]));

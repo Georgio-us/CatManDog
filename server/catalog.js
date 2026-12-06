@@ -1521,6 +1521,22 @@ export async function importCatalog(db, items = products) {
         [bed.id, bed.label, 'Бежевый · T2 · 65 × 65 см']);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [yaguInvoiceHeightMigration]);
       }
+      const gulliverFridaMigration = 'yagu_1128077_bed_copy_2026_12_06';
+      const gulliverFridaDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [gulliverFridaMigration]);
+      if (!gulliverFridaDone.rows.length) {
+        const bed = products.find(product => product.id === 'yagu-1128077-studio');
+        const [variant] = bed.variants;
+        await client.query(`UPDATE catalog_products SET name=$2,
+          source=source||jsonb_build_object('name',$2::text,'optionLabel',$3::text,'sizes',jsonb_build_array($4::text))
+          WHERE id=$1 AND name=$5`,
+        [bed.id, bed.name, bed.optionLabel, variant.label, 'Yagu Gulliver Frida']);
+        await client.query(`UPDATE catalog_variants SET label=$2,updated_at=now(),
+          source=source||jsonb_build_object('label',$2::text,'sizes',jsonb_build_array($2::text),
+            'name',$3::text,'optionLabel',$4::text)
+          WHERE id=$1 AND product_id=$1 AND label=$5`,
+        [bed.id, variant.label, bed.name, bed.optionLabel, 'Каки и коричневый, T2']);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [gulliverFridaMigration]);
+      }
       // Undo only the status changes made by the earlier intake-hold migration.
       // Owner changes after that transaction and rows never changed by it are untouched.
       const independentSaleMigration = 'merchant_feed_independent_from_sale_2026_12_05';
