@@ -65,9 +65,43 @@ function picture(article, eager = false) {
   return `<div class="article-photo">${imageMarkup(article.cover, sizes, eager)}</div>`;
 }
 
+export function sterilizationReadingStats(article, language) {
+  const copy = sterilizationCopy[language];
+  const text = [
+    article.title, article.summary, article.intro, copy.photo,
+    ...article.sections.flatMap(section => [
+      section.title, ...(section.paragraphs ?? []),
+      ...(section.subsections ?? []).flatMap(subsection => [subsection.title, ...subsection.paragraphs]),
+      ...(section.photo?.caption ? [section.photo.caption] : [])
+    ]),
+    copy.local, copy.pricing, copy.glossary, copy.phrase,
+    copy.compare, ...copy.table.flat(), copy.compareBody,
+    copy.prepare, copy.discharge, ...copy.lists.flat(), copy.supplies, copy.supplyText,
+    copy.homeTitle, copy.homeBody, copy.homePhoto, copy.alertTitle, copy.alertBody,
+    copy.food, copy.foodBody, copy.profileTitle, copy.profileText
+  ].join(' ').normalize('NFC').replace(/\s+/gu, ' ').trim();
+  const words = [...new Intl.Segmenter(language, { granularity: 'word' }).segment(text)]
+    .filter(segment => segment.isWordLike).length;
+  return { characters: [...text].length, words, minutes: Math.max(1, Math.round(words / 200)) };
+}
+
+function sterilizationReadingLabels(article, language) {
+  const { characters, minutes } = sterilizationReadingStats(article, language);
+  const number = new Intl.NumberFormat(language).format(characters);
+  const plural = new Intl.PluralRules(language).select(characters);
+  const characterForms = {
+    es: { one: 'carácter con espacios', other: 'caracteres con espacios' },
+    ru: { one: 'символ с пробелами', few: 'символа с пробелами', other: 'символов с пробелами' },
+    uk: { one: 'символ із пробілами', few: 'символи з пробілами', other: 'символів із пробілами' }
+  }[language];
+  const minuteLabel = { es: 'min de lectura', ru: 'мин чтения', uk: 'хв читання' }[language];
+  return { length: number + ' ' + (characterForms[plural] ?? characterForms.other), time: '≈ ' + minutes + ' ' + minuteLabel };
+}
+
 export function journalCard(article, language) {
+  const time = article.id === 'cat-neutering' ? sterilizationReadingLabels(article, language).time : article.time;
   return `<a class="article-card" href="${journalPath(language, article.id)}">${picture(article)}
-    <div class="article-meta"><span>${escape(article.section)}</span><span>${escape(article.time)}</span></div>
+    <div class="article-meta"><span>${escape(article.section)}</span><span>${escape(time)}</span></div>
     <h3>${escape(article.title)}</h3><p>${escape(article.summary)}</p><span class="article-card-cue">${shell[language].read} ${arrow}</span></a>`;
 }
 
@@ -106,6 +140,7 @@ export function renderJournalArticle(article, language) {
   const { id } = article;
   const interactive = id === 'cat-neutering';
   const tools = sterilizationCopy[language];
+  const reading = interactive ? sterilizationReadingLabels(article, language) : null;
   const byId = articles[language];
   const related = article.relatedIds
     ? article.relatedIds.map(relatedId => byId.find(item => item.id === relatedId)).filter(Boolean)
@@ -116,7 +151,7 @@ export function renderJournalArticle(article, language) {
     <article class="editorial-article"${interactive ? ' data-journal-sterilization' : ''}>
       <header class="editorial-header"><div class="editorial-kicker"><span>${escape(article.section)}</span>${interactive ? '<span>' + tools.city + '</span>' : '<span>' + escape(article.time) + '</span>'}</div>
         <h1>${escape(article.title)}</h1><p class="editorial-deck">${escape(article.summary)}</p>
-        <p class="editorial-byline">${interactive ? tools.byline + ' · <time datetime="2026-12-06">' + tools.updated + '</time>' : 'CatManDog <span>·</span> ' + article.wordCount + ' ' + wordLabel}</p>${languages(language, id)}
+        <p class="editorial-byline">${interactive ? tools.byline + ' · <time datetime="2026-12-06">' + tools.updated + '</time>' + ' · ' + escape(reading.length) + ' · ' + escape(reading.time) : 'CatManDog <span>·</span> ' + article.wordCount + ' ' + wordLabel}</p>${languages(language, id)}
         ${interactive ? renderSterilizationTools('hero', language, escape) : ''}
       </header>
       <div class="editorial-cover${article.relatedIds ? ' editorial-photo-cover' : ''}">${picture(article, true)}</div>
