@@ -189,3 +189,22 @@ test('the established parasite guide has a full local checklist and treatment ca
     assert.doesNotMatch(html, /data-add-variant|ВСТАВИТЬ|data-journal-print/u);
   }
 });
+
+test('all harness guide translations link to the right Yagu models and have a six-step checklist', () => {
+  for (const language of journalLanguages) {
+    const article = journalArticles(language).find(({ id }) => id === 'choosing-dog-harness');
+    const html = renderJournalArticle(article, language);
+    assert.deepEqual(article.sections.map(({ id }) => id), ['measure', 'design', 'walking-fit', 'backing-out', 'getting-used', 'catalog-options']);
+    assert.equal(article.sections[1].blocks.find(([kind]) => kind === 'table')[1].length, 6);
+    assert.match(html, /data-journal-list="harness-fit"/u);
+    assert.equal([...html.matchAll(/data-journal-check="/gu)].length, 6);
+    assert.match(html, /<progress value="0" max="6"><\/progress>/u);
+    assert.match(html, /data-journal-check-reset disabled/u);
+    assert.match(html, /\/producto\/yagu-arnes-confort-acolchado-azul"/u);
+    assert.match(html, /\/producto\/yagu-petral-reflectante-shleika\?variant=yagu-1126841-studio"/u);
+    assert.ok(html.includes('data-journal-next="article" href="' + journalPath(language, 'travel') + '"'));
+    assert.ok(html.includes('data-journal-next="article" href="' + journalPath(language, 'flea-tick-valencia') + '"'));
+    assert.match(html, /measuring-dog-chest\.webp/u);
+    assert.doesNotMatch(html, /data-journal-print|data-add-variant/u);
+  }
+});

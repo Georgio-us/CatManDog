@@ -31,9 +31,26 @@ export function mountJournalArticleTools(article, getProduct) {
     const key = 'catmandog-journal-' + articleId + '-checklist-' + group.dataset.journalList;
     const values = get(key) ?? '';
     boxes.forEach((box, idx) => { box.checked = values[idx] === '1'; });
+    const summary = group.nextElementSibling?.matches('[data-journal-checklist-progress]') ? group.nextElementSibling : null;
+    const updateProgress = checked => {
+      if (!summary) return;
+      summary.querySelector('progress').value = checked;
+      summary.querySelector('[data-journal-checked-count]').textContent = summary.dataset.countLabel
+        .replace('{checked}', String(checked)).replace('{total}', String(boxes.length));
+      summary.querySelector('[data-journal-check-reset]').disabled = checked === 0;
+    };
+    updateProgress(boxes.filter(box => box.checked).length);
     group.addEventListener('change', () => {
       put(key, boxes.map(box => box.checked ? '1' : '0').join(''));
-      if (boxes.every(box => box.checked)) trackJournalAction(articleId, 'journal_checklist_complete', group.dataset.journalList);
+      const checked = boxes.filter(box => box.checked).length;
+      updateProgress(checked);
+      if (checked === boxes.length) trackJournalAction(articleId, 'journal_checklist_complete', group.dataset.journalList);
+    });
+    summary?.querySelector('[data-journal-check-reset]').addEventListener('click', () => {
+      boxes.forEach(box => { box.checked = false; });
+      put(key, '');
+      updateProgress(0);
+      boxes[0]?.focus();
     });
   }
 }

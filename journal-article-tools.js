@@ -26,3 +26,12 @@ export function renderJournalCalendar({ dateLabel, buttonLabel, eventTitle, file
     escape(dateLabel) + '<input type="date" name="date" required></label>' +
     '<button type="submit" class="journal-action secondary">' + escape(buttonLabel) + '</button></form>';
 }
+
+export function renderJournalChecklistProgress(count, copy, escape) {
+  const initial = copy.label.replace('{checked}', '0').replace('{total}', String(count));
+  return '<div class="journal-checklist-progress" data-journal-checklist-progress data-count-label="' + escape(copy.label) +
+    '"><label><span data-journal-checked-count aria-live="polite">' + escape(initial) +
+    '</span><progress value="0" max="' + count + '"></progress></label>' +
+    '<button type="button" class="journal-action secondary" data-journal-check-reset disabled>' + escape(copy.reset) +
+    '</button></div>';
+}

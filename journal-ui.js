@@ -1,4 +1,4 @@
-import { renderJournalCalendar, renderJournalChecklist, renderJournalProducts } from './journal-article-tools.js';
+import { renderJournalCalendar, renderJournalChecklist, renderJournalChecklistProgress, renderJournalProducts } from './journal-article-tools.js';
 import { renderJournalFeedback } from './journal-feedback-ui.js';
 import { storefrontHref } from './storefront-language-routes.js';
 import { articles as articlesRu } from './journal-content.js';
@@ -205,16 +205,17 @@ function renderEditorialBlock([kind, content, anchor], language) {
 }
 
 function renderSection(section, language, interactive) {
+  const photo = section.photo;
+  const figure = photo ? `<figure class="editorial-figure">${imageMarkup({ width: 960, height: 640, ...photo }, '(max-width: 760px) 94vw, (max-width: 1000px) 70vw, 730px')}<figcaption>${escape(photo.caption)}</figcaption></figure>` : '';
   if (section.blocks) {
     return '<section class="editorial-section" id="' + escape(section.id) + '"><h2>' +
       escape(section.title) + '</h2>' + section.blocks.map(block => renderEditorialBlock(block, language)).join('') +
-      renderLinks(section.links, language) + '</section>';
+      figure + renderLinks(section.links, language) + '</section>';
   }
-  const photo = section.photo;
   return `<section class="editorial-section" id="${escape(section.id)}">
     <h2>${escape(section.title)}</h2>${paragraphs(section.paragraphs)}
     ${(section.subsections ?? []).map((subsection, index) => `<h3>${escape(subsection.title)}</h3>${paragraphs(subsection.paragraphs)}${subsection.products ? renderJournalProducts(subsection.products, language, escape) : ''}${renderLinks(subsection.links, language)}${interactive && section.id === 'preparation' && index === 0 ? renderSterilizationTools('carrier', language, escape) : ''}`).join('')}
-    ${photo ? `<figure class="editorial-figure">${imageMarkup({ width: 960, height: 640, ...photo }, '(max-width: 760px) 94vw, (max-width: 1000px) 70vw, 730px')}<figcaption>${escape(photo.caption)}</figcaption></figure>` : ''}
+    ${figure}
     ${renderLinks(section.links, language)}${interactive ? renderSterilizationTools(section.id, language, escape) : ''}</section>`;
 }
 
@@ -247,6 +248,7 @@ export function renderJournalArticle(article, language) {
       </nav><div class="editorial-body">
         ${article.intro ? `<p class="editorial-intro">${escape(article.intro)}</p>` : ''}${article.sections.map(section => renderSection(section, language, interactive)).join('')}
         ${checklistId ? `<aside class="journal-panel">${renderJournalChecklist(checklistId, article.takeaway.title, article.takeaway.items, escape)}
+          ${article.checklistProgress ? renderJournalChecklistProgress(article.takeaway.items.length, article.checklistProgress, escape) : ''}
           ${article.calendar ? renderJournalCalendar(article.calendar, escape) : ''}</aside>`
           : interactive || !article.takeaway ? '' : `<aside class="editorial-takeaway"><h2>${escape(article.takeaway.title)}</h2><ul>${article.takeaway.items.map(item => `<li>${escape(item)}</li>`).join('')}</ul></aside>`}
         ${interactive ? '' : journalCatalogLinks(id, language, escape, storefrontHref)}

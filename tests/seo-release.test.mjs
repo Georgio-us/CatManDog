@@ -151,7 +151,7 @@ test('every journal locale has an indexable canonical, full copy and reciprocal 
       assert.equal(data.url, origin + path);
       assert.ok(data.image[0].startsWith('https://'), path);
       assert.ok(article.sections.every(section => html.includes(`id="${section.id}"`)), path);
-      if (id === 'flea-tick-valencia') {
+      if (['flea-tick-valencia', 'choosing-dog-harness'].includes(id)) {
         assert.equal(data.datePublished, '2026-11-28');
         assert.equal(data.dateModified, '2026-12-06');
         assert.match(row, /<lastmod>2026-12-06<\/lastmod>/u);

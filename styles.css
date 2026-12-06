@@ -5581,9 +5581,19 @@ details .text-link {
 .journal-checklist legend { font-weight: 700; margin-bottom: .35rem; padding: 0; }
 .journal-checklist label { display: flex; gap: .7rem; align-items: center; min-height: 44px; border-bottom: 1px solid #dfe3d3; cursor: pointer; }
 .journal-checklist input { flex: 0 0 auto; width: 1.2rem; height: 1.2rem; accent-color: #657921; }
+.journal-checklist-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .75rem 1rem;
+}
+.journal-checklist-progress label { display: grid; flex: 1 1 12rem; gap: .35rem; }
+.journal-checklist-progress progress { width: 100%; height: 1rem; accent-color: #657921; }
+
 .journal-table-wrap { overflow-x: auto; margin-block: 1.35rem; }
 .journal-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: clamp(.85rem, 2.4vw, 1rem); }
-[data-journal-article="flea-tick-valencia"] .journal-table { min-inline-size: 34rem; }
+[data-journal-article="flea-tick-valencia"] .journal-table,
+[data-journal-article="choosing-dog-harness"] .journal-table { min-inline-size: 34rem; }
 .journal-table caption { text-align: left; font-weight: 700; padding-bottom: .6rem; }
 .journal-table th, .journal-table td { text-align: left; vertical-align: top; padding: .55rem .45rem; border-block-end: 1px solid #dfe3d3; overflow-wrap: anywhere; }
 .journal-table thead th { background: #f5f6ef; }

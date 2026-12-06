@@ -253,7 +253,7 @@ export function newJournalArticles(language) {
   };
 
   return [
-    dogHarnessPreview(sourceLanguage),
+    dogHarnessPreview(language),
     fleaTickPreview(language),
     catHydrationArticle(language),
     catFoodPreview(language),
@@ -261,5 +261,5 @@ export function newJournalArticles(language) {
     neuteringPreview(language),
     sphynxPreview
   ]
-    .map(entry => withReadingTime(language === 'uk' && !['cat-neutering', 'choosing-cat-food', 'cat-water-intake', 'cat-neutering-recovery', 'flea-tick-valencia'].includes(entry.id) ? ukrainianArticle(entry) : entry, language));
+    .map(entry => withReadingTime(language === 'uk' && !['cat-neutering', 'choosing-cat-food', 'cat-water-intake', 'cat-neutering-recovery', 'flea-tick-valencia', 'choosing-dog-harness'].includes(entry.id) ? ukrainianArticle(entry) : entry, language));
 }
