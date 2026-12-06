@@ -105,7 +105,7 @@ test('the sitemap contains released public pages and every localized journal rou
     assert.match(html, /<meta property="og:type" content="article">/u);
     assert.match(html, /<meta property="og:image" content="https:\/\/img\.catmandog\.es\/assets\/journal\/editorial-v2\/[a-z-]+-1200\.webp">/u);
     assert.match(html, /<h2>Fuentes<\/h2><ul><li><a href="https:\/\//u);
-    const relatedLinks = [...html.matchAll(/<li><a href="(\/producto\/[^"]+)">/gu)];
+    const relatedLinks = [...html.matchAll(/<li><a data-journal-next="catalog" href="(\/producto\/[^"]+)">/gu)];
     assert.ok(relatedLinks.length, article.id);
     for (const [, path] of relatedLinks) assert.equal(seoProductForPath(path)?.indexable, true, path);
     assert.doesNotMatch(html, /<meta name="robots" content="noindex/u);
@@ -151,7 +151,7 @@ test('every journal locale has an indexable canonical, full copy and reciprocal 
       assert.equal(data.url, origin + path);
       assert.ok(data.image[0].startsWith('https://'), path);
       assert.ok(article.sections.every(section => html.includes(`id="${section.id}"`)), path);
-      if (lang === 'ru' && id === 'flea-tick-valencia') assert.match(html, /801 слово/u);
+      if (lang === 'ru' && id === 'flea-tick-valencia') assert.match(html, /≈ 4 мин чтения/u);
     }
   }
 });

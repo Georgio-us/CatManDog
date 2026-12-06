@@ -1,3 +1,4 @@
+import { journalIds } from '../journal-routes.js';
 import { journalFeedbackSummary, saveJournalFeedback, journalFeedbackInbox } from './journal-feedback.js';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import { catalogSnapshot } from './catalog.js';
@@ -2450,11 +2451,13 @@ export async function handleApi(db, req, res, pathname) {
       return json(res, 200, { ok: true, database: 'connected' });
     }
     if (!db) bad('База данных ещё не подключена', 503);
-    if (pathname === '/api/journal-feedback/cat-neutering') {
-      if (req.method === 'GET') return json(res, 200, await journalFeedbackSummary(db));
+    if (pathname.startsWith('/api/journal-feedback/')) {
+      const articleId = pathname.slice('/api/journal-feedback/'.length);
+      if (!journalIds.includes(articleId)) return json(res, 404, { error: 'not_found' });
+      if (req.method === 'GET') return json(res, 200, await journalFeedbackSummary(db, articleId));
       if (req.method === 'POST') {
         rateLimit(req, 'journal-feedback', 15, 60);
-        const summary = await saveJournalFeedback(db, await readJson(req, 4096));
+        const summary = await saveJournalFeedback(db, articleId, await readJson(req, 4096));
         if (!summary) bad('journal_feedback_invalid');
         return json(res, 200, summary);
       }

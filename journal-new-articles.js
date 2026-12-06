@@ -3,7 +3,7 @@ import { catFoodPreview } from './journal-cat-food.js';
 import { catHydrationPreview } from './journal-cat-hydration.js';
 import { dogHarnessPreview } from './journal-dog-harness.js';
 import { fleaTickPreview } from './journal-flea-tick.js';
-import { neuteringPreview, neuteringSeo } from './journal-neutering.js';
+import { neuteringPreview } from './journal-neutering.js';
 
 const id = 'sphynx-food-label';
 const media = '/media/journal';
@@ -215,7 +215,7 @@ function withReadingTime(article, language) {
       ...(section.paragraphs ?? []),
       ...(section.subsections ?? []).flatMap(subsection => [subsection.title, ...subsection.paragraphs])
     ]),
-    ...article.takeaway.items
+    ...(article.takeaway?.items ?? [])
   ].join(' ').split(/\s+/u).length;
   const minutes = Math.ceil(wordCount / 160);
   const minuteForms = language === 'uk'
@@ -249,8 +249,8 @@ export function newJournalArticles(language) {
     fleaTickPreview(sourceLanguage),
     catHydrationPreview(sourceLanguage),
     catFoodPreview(sourceLanguage),
-    { ...neuteringPreview(sourceLanguage), dateModified: '2026-12-06', seo: neuteringSeo[language] },
+    neuteringPreview(language),
     sphynxPreview
   ]
-    .map(entry => withReadingTime(language === 'uk' ? ukrainianArticle(entry) : entry, language));
+    .map(entry => withReadingTime(language === 'uk' && entry.id !== 'cat-neutering' ? ukrainianArticle(entry) : entry, language));
 }

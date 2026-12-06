@@ -1,3 +1,4 @@
+import { mountJournalFeedback, trackJournalAction } from './journal-feedback-client.js';
 import { mountSterilizationTools } from './journal-sterilization-client.js';
 import { homeSeoCopy } from './home-seo-copy.js';
 import { validateCheckoutFields, refreshCheckoutFieldError } from './checkout-field-validation.js?v=classic-checkout-20261201';
@@ -1224,6 +1225,12 @@ function render(){
   }
   app.removeAttribute('data-server-content');
   let html;if(path==='/pet'||path==='/join'||path.startsWith('/account')||path==='/coupon')html=account.page(path,route().params);else if(path.startsWith('/useful'))html=useful.page(path,route().params);else if(path==='/')html=home();else if(path==='/catalog')html=catalog();else if(path==='/pickup')html=pickupPage();else if(path==='/pickup-cart')html=pickupBasketPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),cancelled:route().params.has('payment')});else if(path==='/pickup-checkout')html=pickupCheckoutPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),contact:pickupContact,error:pickupError,busy:pickupBusy});else if(path==='/pickup-confirmation')html=pickupConfirmationPage({language:locale(),state:pickupPayment,icon});else if(path==='/gifts')html=giftLanding(giftHelpers);else if(path==='/gift-boxes')html=giftBoxLanding(products,{escape,money,language:locale(),productHref});else if(path==='/active-home')html=activeHomeLanding(giftHelpers);else if(path.startsWith('/picks/'))html=homeShortcutLanding(catalogProducts,path.split('/')[2],{...giftHelpers,language:locale()})||notFound();else if(path.startsWith('/product/'))html=detail(path.split('/')[2]);else if(path==='/availability-request')html=availabilityPage();else if(path==='/cart')html=cartPage();else if(path==='/checkout')html=checkout.page();else if(path==='/checkout/preview')html=checkout.previewPage();else if(path==='/checkout/confirmation')html=checkout.resultPage('accepted',route().params);else if(path==='/checkout/payment-error')html=checkout.resultPage('failed',route().params);else if(path==='/checkout/status')html=checkout.resultPage('status',route().params);else if(path==='/support')html=checkout.servicePage('support',route().params);else if(path==='/returns')html=checkout.servicePage('return',route().params);else if(path==='/favorites')html=favoritePage();else if(path==='/journal')html=journal();else if(path.startsWith('/journal/'))html=article(path.split('/')[2]);else if(path==='/about')html=about();else if(path.startsWith('/info/'))html=info(path.split('/')[2]);else html=notFound();app.innerHTML=html;
+  mountJournalFeedback(app, locale());
+  const journalArticle = app.querySelector('[data-journal-article]');
+  journalArticle?.parentElement.addEventListener('click', event => {
+    const action = event.target.closest('[data-journal-next]')?.dataset.journalNext;
+    if (action) trackJournalAction(journalArticle.dataset.journalArticle, 'journal_next_step', action);
+  });
   mountSterilizationTools(app, locale(), (id, variantId) => {
     if (catalogLoading || catalogUnavailable) return null;
     const product = products.find(item => item.id === id);

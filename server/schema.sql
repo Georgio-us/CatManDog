@@ -830,3 +830,6 @@ CREATE TABLE IF NOT EXISTS journal_feedback (
   note text NOT NULL DEFAULT '' CHECK (length(note) <= 500),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE journal_feedback ADD COLUMN IF NOT EXISTS article_id text NOT NULL DEFAULT 'cat-neutering';
+CREATE INDEX IF NOT EXISTS journal_feedback_article_idx ON journal_feedback(article_id);

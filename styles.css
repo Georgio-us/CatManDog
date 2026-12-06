@@ -5596,11 +5596,3 @@ details .text-link {
 .journal-panel form label { display: grid; gap: .35rem; margin: 0 0 .65rem; }
 .journal-panel form input, .journal-panel textarea { min-height: 44px; min-width: 0; padding: .45rem; border: 1px solid #aeb391; border-radius: .4rem; font: inherit; }
 [data-journal-response]:empty { display: none; }
-@media print {
-  .journal-print-mode * { visibility: hidden; }
-  .journal-print-mode .journal-printable, .journal-print-mode .journal-printable * { visibility: visible; }
-  .journal-print-mode .journal-printable { position: absolute; inset: 0; color: #000; background: #fff; }
-  .journal-print-mode .journal-printable button { display: none; }
-}
-
-.journal-care-alert { background: #fff3e9; border-inline-start: 4px solid #aa5a2e; }

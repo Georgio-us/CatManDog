@@ -1,3 +1,4 @@
+import { journalIds } from './journal-routes.js';
 import { INTERNAL_BROWSER_KEY, isInternalBrowser } from './analytics-audience.js';
 
 const CONSENT_KEY = 'catmandog-analytics-consent-v1';
@@ -266,10 +267,11 @@ export function installAnalytics(language) {
     if (!enabled) return;
     const values = {
       journal_checklist_complete: ['0', '1'], journal_profile_open: ['profile'],
-      journal_calendar_download: ['recheck'], journal_feedback: ['yes', 'no', 'question']
+      journal_calendar_download: ['recheck'], journal_feedback: ['yes', 'no', 'question'],
+      journal_next_step: ['catalog', 'product', 'article']
     };
-    if (!Object.hasOwn(values, detail?.name) || !values[detail.name].includes(detail.value)) return;
-    window.gtag('event', detail.name, { article_id: 'cat-neutering', journal_action: detail.value });
+    if (!journalIds.includes(detail?.articleId) || !Object.hasOwn(values, detail?.name) || !values[detail.name].includes(detail.value)) return;
+    window.gtag('event', detail.name, { article_id: detail.articleId, journal_action: detail.value });
   });
   window.addEventListener('catmandog:account-analytics', ({ detail }) => {
     if (!enabled || !['sign_up', 'login'].includes(detail?.event)) return;

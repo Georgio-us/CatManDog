@@ -262,10 +262,12 @@ function renderOrders(orders, externalSales, reviews, storeReviews, journalFeedb
     .reduce((sum, sale) => sum + Number(sale.grossCents || 0), 0);
   $('admin-content').innerHTML = `<section class="admin-section-head"><div><h2>Продажи и оплаты</h2><p class="admin-muted">Заказы сайта и продажи вне сайта показаны отдельно</p></div></section>
     <div id="reviews">${reviewList(storeReviews, 'store')}${reviewList(reviews, 'product')}</div>
-    ${journalFeedback ? `<details class="admin-card"><summary>Обратная связь по статье о стерилизации · ${journalFeedback.total}</summary>
-      <p>Помогла разобраться: ${journalFeedback.yes} из ${journalFeedback.total}</p>
+    ${journalFeedback ? `<details class="admin-card"><summary>Обратная связь по журналу</summary>
+      ${journalFeedback.articles.length ? `<ul>${journalFeedback.articles.map(item =>
+        `<li><strong>${escape(item.article_id)}</strong> · Помогла разобраться: ${item.yes} из ${item.total}</li>`).join('')}</ul>`
+        : '<p class="admin-muted">Голосов пока нет</p>'}
       ${journalFeedback.comments.length ? `<ul>${journalFeedback.comments.map(item =>
-        `<li><strong>${escape(item.language.toUpperCase())}</strong> · ${escape(item.note)}</li>`).join('')}</ul>`
+        `<li><strong>${escape(item.article_id)} · ${escape(item.language.toUpperCase())}</strong> · ${escape(item.note)}</li>`).join('')}</ul>`
         : '<p class="admin-muted">Текстовые ответы появятся здесь</p>'}</details>` : ''}
 
     <section class="admin-card"><h2>Получено по каналам</h2><div class="audit-overview overview-grid">

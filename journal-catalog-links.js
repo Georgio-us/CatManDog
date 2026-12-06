@@ -22,6 +22,6 @@ const headings = { es: 'En el catálogo', ru: 'В каталоге', uk: 'У к�
 export function journalCatalogLinks(id, language, escape, publicHref = url => url) {
   const entries = links[id];
   if (!entries) return '';
-  const items = entries.map(([url, labels]) => `<li><a href="${escape(publicHref(url, language))}">${escape(labels[language])}</a></li>`).join('');
+  const items = entries.map(([url, labels]) => `<li><a data-journal-next="catalog" href="${escape(publicHref(url, language))}">${escape(labels[language])}</a></li>`).join('');
   return `<section class="editorial-section"><h2>${headings[language]}</h2><ul>${items}</ul></section>`;
 }
