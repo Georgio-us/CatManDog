@@ -24,7 +24,7 @@ export function mountJournalArticleTools(article, getProduct) {
       img.height = 80;
       card.querySelector('[data-journal-product]').prepend(img);
     }
-    button.hidden = false;
+    button.hidden = !item.orderable;
   }
   for (const group of article.querySelectorAll('[data-journal-list]')) {
     const boxes = Array.from(group.querySelectorAll('input'));

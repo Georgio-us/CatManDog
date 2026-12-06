@@ -1,6 +1,6 @@
 import { ukrainianArticle } from './journal-new-uk.js';
 import { catFoodPreview } from './journal-cat-food.js';
-import { catHydrationPreview } from './journal-cat-hydration.js';
+import { catHydrationArticle } from './journal-cat-hydration.js';
 import { dogHarnessPreview } from './journal-dog-harness.js';
 import { fleaTickPreview } from './journal-flea-tick.js';
 import { neuteringPreview } from './journal-neutering.js';
@@ -247,10 +247,10 @@ export function newJournalArticles(language) {
   return [
     dogHarnessPreview(sourceLanguage),
     fleaTickPreview(sourceLanguage),
-    catHydrationPreview(sourceLanguage),
+    catHydrationArticle(language),
     catFoodPreview(language),
     neuteringPreview(language),
     sphynxPreview
   ]
-    .map(entry => withReadingTime(language === 'uk' && !['cat-neutering', 'choosing-cat-food'].includes(entry.id) ? ukrainianArticle(entry) : entry, language));
+    .map(entry => withReadingTime(language === 'uk' && !['cat-neutering', 'choosing-cat-food', 'cat-water-intake'].includes(entry.id) ? ukrainianArticle(entry) : entry, language));
 }

@@ -86,14 +86,14 @@ function journalReadingMinutes(article, language) {
     article.title, article.summary, article.intro,
     ...article.sections.flatMap(section => [
       section.title, ...(section.paragraphs ?? []),
-      ...(section.blocks ?? []).flatMap(([kind, value]) => kind === 'tool' ? [] : value).flat().map(value => value.replace(/<br>/gu, ' ')),
+      ...(section.blocks ?? []).flatMap(([kind, value]) => kind === 'tool' || kind === 'products' ? [] : value).flat().map(value => value.replace(/<br>/gu, ' ')),
       ...(section.subsections ?? []).flatMap(subsection => [
         subsection.title, ...subsection.paragraphs,
         ...(subsection.products ?? []).flatMap(product => [product.name, product.size])
       ]),
       ...(section.photo?.caption ? [section.photo.caption] : [])
     ]),
-    article.takeaway?.title, ...(article.takeaway?.items ?? []),
+    article.profile, article.takeaway?.title, ...(article.takeaway?.items ?? []),
     ...(article.id === 'cat-neutering' && !hasEditorialBlocks ? [
       language === 'es' ? '' : copy.phrase, copy.photo,
       copy.compare, ...copy.table.flat(), copy.discharge, ...copy.checklist,
@@ -143,6 +143,11 @@ function renderEditorialInline(text, language) {
   const links = {
     'Ветеринарные клиники Валенсии': ['/#/useful/clinics', ''],
     'Как выбрать корм для кошки и когда его менять': [journalPath(language, 'choosing-cat-food'), ' data-journal-next="article"'],
+    'Cómo elegir comida para tu gato y cuándo cambiarla': [journalPath(language, 'choosing-cat-food'), ' data-journal-next="article"'],
+    'Як обрати корм для кішки й коли його змінювати': [journalPath(language, 'choosing-cat-food'), ' data-journal-next="article"'],
+    'Perfil de tu mascota en CatManDog': ['/#/account', ' data-journal-profile'],
+    'Кабінеті улюбленця CatManDog': ['/#/account', ' data-journal-profile'],
+    'Кабинет питомца CatManDog': ['/#/account', ' data-journal-profile'],
     'Кабинете питомца CatManDog': ['/#/account', ' data-journal-profile']
   };
   return text.split(/(\*\*[^]*?\*\*|\*[^*]+\*|<br>|\[[^\]]+\])/gu).map(part => {
@@ -175,6 +180,7 @@ function renderEditorialBlock([kind, content], language) {
           cells.map(cell => '<td>' + inline(cell) + '</td>').join('') + '</tr>').join('') +
         '</tbody></table></div>';
     }
+    case 'products': return renderJournalProducts(content, language, escape);
     case 'tool': return renderSterilizationTools(content, language, escape);
     case 'checklist': {
       const [intro, ...items] = content;
@@ -201,6 +207,7 @@ export function renderJournalArticle(article, language) {
   const copy = shell[language];
   const { id } = article;
   const interactive = id === 'cat-neutering';
+  const hydrationChecklist = id === 'cat-water-intake';
   const tools = sterilizationCopy[language];
   const lastUpdated = article.dateModified && new Intl.DateTimeFormat(language, {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
@@ -222,10 +229,11 @@ export function renderJournalArticle(article, language) {
       <div class="editorial-layout"><nav class="editorial-sidebar" aria-label="${copy.contents}">
         <h2>${copy.contents}</h2><ol>${article.sections.map(section => `<li><button type="button" data-article-jump="${escape(section.id)}">${escape(section.title)}</button></li>`).join('')}</ol>
       </nav><div class="editorial-body">
-        <p class="editorial-intro">${escape(article.intro)}</p>${article.sections.map(section => renderSection(section, language, interactive)).join('')}
-        ${id === 'choosing-cat-food' ? `<aside class="journal-panel">${renderJournalChecklist('food-order', article.takeaway.title, article.takeaway.items, escape)}</aside>`
+        ${article.intro ? `<p class="editorial-intro">${escape(article.intro)}</p>` : ''}${article.sections.map(section => renderSection(section, language, interactive)).join('')}
+        ${id === 'choosing-cat-food' || hydrationChecklist ? `<aside class="journal-panel">${renderJournalChecklist(hydrationChecklist ? 'water-at-home' : 'food-order', article.takeaway.title, article.takeaway.items, escape)}</aside>`
           : interactive ? '' : `<aside class="editorial-takeaway"><h2>${escape(article.takeaway.title)}</h2><ul>${article.takeaway.items.map(item => `<li>${escape(item)}</li>`).join('')}</ul></aside>`}
         ${interactive ? '' : journalCatalogLinks(id, language, escape, storefrontHref)}
+        ${article.profile ? `<aside class="journal-panel"><p>${renderEditorialInline(article.profile, language)}</p></aside>` : ''}
         ${renderJournalFeedback(id, language, escape)}
         <div class="editorial-sources"><h2>${copy.sources}</h2><ul>${article.sources.map(source => `<li><a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${escape(source.label)} ${arrow}</a></li>`).join('')}</ul></div>
         <div class="editorial-share"><span>${copy.share}</span><div>${shareButton('telegram', 'Telegram', arrow)}${shareButton('whatsapp', 'WhatsApp', arrow)}${shareButton('copy', copy.copy, copyIcon)}</div></div>

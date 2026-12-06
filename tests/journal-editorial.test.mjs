@@ -69,3 +69,28 @@ test('cat food article offers the verified sizes and a localized order checklist
     assert.doesNotMatch(html, /Royal Canin Kitten Sterilised|ORIJEN Fit|data-journal-print/u);
   }
 });
+
+test('all hydration localizations render the full article and its interactive blocks', () => {
+  const sectionIds = ['daily-water', 'observe', 'bowls', 'food-water', 'mistakes'];
+  const skuIds = ['heybopet-hb-pwfs-s30s-white', 'leonardo-wet-pure-chicken-85g', 'rc-kitten-jelly-85g', 'rc-wet-85g'];
+  const representativeCopy = {
+    es: ['Cómo comprobar en 10 segundos', 'He añadido comida húmeda completa'],
+    ru: ['Как за 10 секунд проверить', 'Добавил(а) в рацион полнорационный влажный корм'],
+    uk: ['Як за 10 секунд перевірити', 'Додав(-ла) до раціону повнораціонний вологий корм']
+  };
+  for (const language of journalLanguages) {
+    const article = journalArticles(language).find(({ id }) => id === 'cat-water-intake');
+    const html = renderJournalArticle(article, language);
+    assert.deepEqual(article.sections.map(({ id }) => id), sectionIds);
+    assert.deepEqual([...html.matchAll(/data-journal-sku="([^"]+)"/gu)].map(match => match[1]), skuIds);
+    const table = article.sections.find(({ id }) => id === 'food-water').blocks.find(([kind]) => kind === 'table')[1];
+    assert.deepEqual(table.map(row => row.length), [3, 3, 3, 3]);
+    assert.match(html, /data-journal-list="water-at-home"/u);
+    assert.equal([...html.matchAll(/data-journal-check="/gu)].length, 5);
+    assert.ok(html.includes('data-journal-next="article" href="' + journalPath(language, 'choosing-cat-food') + '"'));
+    assert.match(html, /data-journal-profile href="(?:\/ru|\/uk)?\/#\/account"/u);
+    assert.match(html, /data-journal-feedback="cat-water-intake"/u);
+    for (const text of representativeCopy[language]) assert.ok(html.includes(text));
+    assert.doesNotMatch(html, /\[БЛОК:|data-journal-print/u);
+  }
+});

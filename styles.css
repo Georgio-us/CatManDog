@@ -5590,7 +5590,9 @@ details .text-link {
 .journal-shop-item { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; padding: .9rem; background: #fff; border-radius: .65rem; }
 .journal-shop-item a { display: grid; gap: .22rem; }
 .journal-shop-item a img { border-radius: .4rem; object-fit: cover; }
+.journal-shop-item a strong { min-block-size: 2lh; }
 .journal-shop-item a span { font-size: .9rem; }
+.journal-shop-item [data-journal-price] { min-block-size: 1lh; }
 .journal-shop-item .journal-action { margin-top: auto; }
 .journal-shop-purchase { display: contents; }
 

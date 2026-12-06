@@ -9,7 +9,7 @@ import { loadProductReviews } from './product-reviews.js';
 import { orderedVariants } from './product-content.js?v=pack-weight-20261128';
 import { createUsefulUI } from './useful.js?v=yagu-toys-20261116';
 import { createAccountUI } from './account.js?v=delivery-regions-20261122';
-import { hasVariants, snapshots, resolveVariant, confirmedPrice, storefrontPrice, canBuy, catalogPrice, normalizeCart, cartSku, sameCartSku } from './variants.js?v=giftbox-sale-20261128';
+import { hasVariants, snapshots, resolveVariant, storefrontPrice, canBuy, catalogPrice, normalizeCart, cartSku, sameCartSku } from './variants.js?v=giftbox-sale-20261128';
 import { accessoryDetail, customerDetails } from './accessory-ui.js?v=market-single-size-20261201';
 import { atelierDescriptionMarkup } from './atelier-description.js';
 import { deliveryPage } from './delivery-page.js?v=all-spain-20261128';
@@ -1237,9 +1237,14 @@ function render(){
     if (catalogLoading || catalogUnavailable) return null;
     const product = products.find(item => item.id === id);
     const variant = product && resolveVariant(product, variantId);
-    if (variant?.id !== variantId || !canBuy(variant)) return null;
+    if (variant?.id !== variantId) return null;
+    const price = storefrontPrice(variant);
     const source = variant.image || product.image;
-    return { price: money(confirmedPrice(variant)), image: typeof source === 'string' ? source : source?.src };
+    return {
+      price: price === null ? translate('Цена уточняется') : money(price),
+      image: typeof source === 'string' ? source : source?.src,
+      orderable: canBuy(variant)
+    };
   });
   if(path.startsWith('/product/'))void loadProductReviews(app,locale());if(path==='/availability-request')app.querySelector('.availability-request-dialog')?.focus({preventScroll:true});document.title=`${(path.startsWith('/account') && account.store.activePet() ? 'Кабинет ' + account.store.activePet().name : null) || ({'/useful':'Полезное','/useful/clinics':'Ветклиники Валенсии','/useful/travel':'В дорогу вместе','/account':'Кабинет с хвостиком','/coupon':'Купон на 10%','/join':'Знакомство с питомцем','/pet':'Профиль питомца','/':'Хорошая жизнь с хвостиком','/catalog':'Каталог','/pickup':'Доступно к самовывозу','/pickup-cart':'Корзина самовывоза','/pickup-checkout':'Оформление самовывоза','/pickup-confirmation':'Заказ самовывоза','/gifts':'Подарочные наборы','/gift-boxes':'Подарочные домики CatManDog','/active-home':'Дом для активного кота','/picks/cat':'Подборка для кошек','/picks/dog':'Подборка для собак','/cart':'Корзина','/checkout':'Оформление заказа','/checkout/preview':'Проверка заказа','/checkout/confirmation':'Подтверждение заказа','/checkout/payment-error':'Ошибка оплаты','/checkout/status':'Статус заказа','/support':'Помощь с заказом','/returns':'Возврат','/availability-request':'Сообщить о поступлении','/journal':'Журнал','/favorites':'Избранное','/about':'О нас'})[path]||'Для хорошей жизни'} · CatManDog`;if(path.startsWith('/product/')){const id=path.split('/')[2];const product=products.find(item=>item.id===id||item.variants?.some(variant=>variant.id===id));if(product)document.title=`${product.localized?.[locale()]?.name||product.name} · CatManDog`;}document.title = locale()==='ru' ? document.title : translate(document.title.split(' · CatManDog')[0])+' · CatManDog';
   if(path==='/journal'||path.startsWith('/journal/')){
