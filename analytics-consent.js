@@ -262,6 +262,15 @@ export function installAnalytics(language) {
         : {})
     });
   });
+  window.addEventListener('catmandog:journal-analytics', ({ detail }) => {
+    if (!enabled) return;
+    const values = {
+      journal_checklist_complete: ['0', '1'], journal_profile_open: ['profile'],
+      journal_calendar_download: ['recheck'], journal_feedback: ['yes', 'no', 'question']
+    };
+    if (!Object.hasOwn(values, detail?.name) || !values[detail.name].includes(detail.value)) return;
+    window.gtag('event', detail.name, { article_id: 'cat-neutering', journal_action: detail.value });
+  });
   window.addEventListener('catmandog:account-analytics', ({ detail }) => {
     if (!enabled || !['sign_up', 'login'].includes(detail?.event)) return;
     if (!['email', 'google'].includes(detail?.method)) return;

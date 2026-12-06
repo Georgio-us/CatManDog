@@ -1,3 +1,4 @@
+import { journalFeedbackSummary, saveJournalFeedback, journalFeedbackInbox } from './journal-feedback.js';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import { catalogSnapshot } from './catalog.js';
 import { giftBoxQuantity, giftBoxRemaining } from './gift-box-stock.js';
@@ -711,6 +712,8 @@ async function adminRoute(db, req, res, path) {
       name: operator?.name || customer?.name || '', email: operator?.email || customer?.email },
     fullAdmin ? { 'Set-Cookie': staffVisitCookie(staffToken(req), secure(req)) } : {});
   if (!fullAdmin && !path.startsWith('/api/admin/service-requests')) bad('Доступ закрыт', 403);
+  if (path === '/api/admin/journal-feedback' && req.method === 'GET')
+    return json(res, 200, await journalFeedbackInbox(db));
   if (path === '/api/admin/campaign-links' && req.method === 'GET')
     return json(res, 200, { links: await listCampaignClicks(db) });
   if (path === '/api/admin/supplier-deliveries' && req.method === 'GET')
@@ -2447,6 +2450,15 @@ export async function handleApi(db, req, res, pathname) {
       return json(res, 200, { ok: true, database: 'connected' });
     }
     if (!db) bad('База данных ещё не подключена', 503);
+    if (pathname === '/api/journal-feedback/cat-neutering') {
+      if (req.method === 'GET') return json(res, 200, await journalFeedbackSummary(db));
+      if (req.method === 'POST') {
+        rateLimit(req, 'journal-feedback', 15, 60);
+        const summary = await saveJournalFeedback(db, await readJson(req, 4096));
+        if (!summary) bad('journal_feedback_invalid');
+        return json(res, 200, summary);
+      }
+    }
     if (pathname === '/api/store-reviews' && req.method === 'GET')
       return json(res, 200, await storeReviews(db));
     if (pathname === '/api/product-reviews' && req.method === 'GET') {

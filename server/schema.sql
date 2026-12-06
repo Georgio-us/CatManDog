@@ -822,3 +822,11 @@ CREATE INDEX IF NOT EXISTS observed_cart_events_cart_idx
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS cart_session_id uuid
   REFERENCES observed_carts(id) ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS orders_cart_session_idx ON orders(cart_session_id);
+
+CREATE TABLE IF NOT EXISTS journal_feedback (
+  reader_key text PRIMARY KEY,
+  language text NOT NULL CHECK (language IN ('es','ru','uk')),
+  vote boolean,
+  note text NOT NULL DEFAULT '' CHECK (length(note) <= 500),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);

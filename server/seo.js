@@ -289,8 +289,9 @@ function journalPage(requestPath) {
       headline: article.title, description: article.summary, image: articleImages,
       author: { '@type': 'Organization', name: 'CatManDog', url: origin },
       publisher: { '@type': 'Organization', name: 'CatManDog', url: origin },
-      ...(article.dateModified ? { dateModified: article.dateModified } :
-        article.relatedIds ? { datePublished: '2026-11-28' } : {})
+      ...(article.id === 'cat-neutering' ? { datePublished: '2026-11-28', dateModified: article.dateModified } :
+        article.dateModified ? { dateModified: article.dateModified } :
+          article.relatedIds ? { datePublished: '2026-11-28' } : {})
     }
   };
 }

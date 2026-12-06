@@ -253,7 +253,7 @@ function reviewList(reviews, kind) {
   </section>`;
 }
 
-function renderOrders(orders, externalSales, reviews, storeReviews) {
+function renderOrders(orders, externalSales, reviews, storeReviews, journalFeedback) {
   const real = orders.filter(order => !order.is_test);
   const tests = orders.filter(order => order.is_test);
   const stripeReceived = real.filter(order => order.payment_status === 'paid')
@@ -262,6 +262,12 @@ function renderOrders(orders, externalSales, reviews, storeReviews) {
     .reduce((sum, sale) => sum + Number(sale.grossCents || 0), 0);
   $('admin-content').innerHTML = `<section class="admin-section-head"><div><h2>Продажи и оплаты</h2><p class="admin-muted">Заказы сайта и продажи вне сайта показаны отдельно</p></div></section>
     <div id="reviews">${reviewList(storeReviews, 'store')}${reviewList(reviews, 'product')}</div>
+    ${journalFeedback ? `<details class="admin-card"><summary>Обратная связь по статье о стерилизации · ${journalFeedback.total}</summary>
+      <p>Помогла разобраться: ${journalFeedback.yes} из ${journalFeedback.total}</p>
+      ${journalFeedback.comments.length ? `<ul>${journalFeedback.comments.map(item =>
+        `<li><strong>${escape(item.language.toUpperCase())}</strong> · ${escape(item.note)}</li>`).join('')}</ul>`
+        : '<p class="admin-muted">Текстовые ответы появятся здесь</p>'}</details>` : ''}
+
     <section class="admin-card"><h2>Получено по каналам</h2><div class="audit-overview overview-grid">
       <div><strong>${euros(stripeReceived)}</strong><span>Сайт · Stripe</span></div>
       <div><strong>${euros(externalReceived)}</strong><span>Вне сайта · другие способы</span></div>
@@ -1549,9 +1555,10 @@ async function load() {
       message(`Физически есть: ${variantRows.filter(item => (item.stock_quantity ?? 0) > 0).length} SKU · Купить для заказов: ${variantRows.filter(item => item.stock_position < 0).length} SKU`);
       return;
     }
-    const [result, external, reviewData] = await Promise.all([
-      api('/api/admin/orders'), api('/api/admin/external-sales'), api('/api/admin/product-reviews')]);
-    renderOrders(result.orders, external.sales, reviewData.reviews, reviewData.storeReviews || []);
+    const [result, external, reviewData, journalFeedback] = await Promise.all([
+      api('/api/admin/orders'), api('/api/admin/external-sales'), api('/api/admin/product-reviews'),
+      api('/api/admin/journal-feedback').catch(() => null)]);
+    renderOrders(result.orders, external.sales, reviewData.reviews, reviewData.storeReviews || [], journalFeedback);
     message(`Заказов сайта: ${result.orders.filter(order => !order.is_test).length} · Продаж вне сайта: ${external.sales.length}`);
   } catch (error) { message(error.message); }
 }

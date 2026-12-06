@@ -249,7 +249,7 @@ export function newJournalArticles(language) {
     fleaTickPreview(sourceLanguage),
     catHydrationPreview(sourceLanguage),
     catFoodPreview(sourceLanguage),
-    { ...neuteringPreview(sourceLanguage), seo: neuteringSeo[language] },
+    { ...neuteringPreview(sourceLanguage), dateModified: '2026-12-06', seo: neuteringSeo[language] },
     sphynxPreview
   ]
     .map(entry => withReadingTime(language === 'uk' ? ukrainianArticle(entry) : entry, language));

@@ -7,6 +7,7 @@ import { withJournalPhotos } from './journal-photos.js';
 import { newJournalArticles } from './journal-new-articles.js';
 import { journalLanguages, journalPath } from './journal-routes.js';
 import { productHref } from './seo-products.js';
+import { renderSterilizationTools, sterilizationCopy } from './journal-sterilization-tools.js';
 
 const escape = value => String(value).replace(/[&<>"']/gu, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -91,18 +92,20 @@ function renderLinks(links, language) {
   }).join('');
 }
 
-function renderSection(section, language) {
+function renderSection(section, language, interactive) {
   const photo = section.photo;
   return `<section class="editorial-section" id="${escape(section.id)}">
-    <h2>${escape(section.title)}</h2>${paragraphs(section.paragraphs)}
+    <h2>${escape(section.title)}</h2>${interactive && section.id === 'recovery' ? renderSterilizationTools('recovery-start', language, escape) : ''}${paragraphs(section.paragraphs)}
     ${(section.subsections ?? []).map(subsection => `<h3>${escape(subsection.title)}</h3>${paragraphs(subsection.paragraphs)}${renderLinks(subsection.links, language)}`).join('')}
     ${photo ? `<figure class="editorial-figure">${imageMarkup({ width: 960, height: 640, ...photo }, '(max-width: 760px) 94vw, (max-width: 1000px) 70vw, 730px')}<figcaption>${escape(photo.caption)}</figcaption></figure>` : ''}
-    ${renderLinks(section.links, language)}</section>`;
+    ${renderLinks(section.links, language)}${interactive ? renderSterilizationTools(section.id, language, escape) : ''}</section>`;
 }
 
 export function renderJournalArticle(article, language) {
   const copy = shell[language];
   const { id } = article;
+  const interactive = id === 'cat-neutering';
+  const tools = sterilizationCopy[language];
   const byId = articles[language];
   const related = article.relatedIds
     ? article.relatedIds.map(relatedId => byId.find(item => item.id === relatedId)).filter(Boolean)
@@ -110,18 +113,20 @@ export function renderJournalArticle(article, language) {
   const wordLabel = copy.words[new Intl.PluralRules(language).select(article.wordCount)] ?? copy.words.other;
   const shareButton = (service, label, symbol) => `<button type="button" data-article-share="${service}" data-article-id="${escape(id)}">${label} ${symbol}</button>`;
   return `<div class="page" data-no-translate>${crumbs(language, true)}
-    <article class="editorial-article">
-      <header class="editorial-header"><div class="editorial-kicker"><span>${escape(article.section)}</span><span>${escape(article.time)}</span></div>
+    <article class="editorial-article"${interactive ? ' data-journal-sterilization' : ''}>
+      <header class="editorial-header"><div class="editorial-kicker"><span>${escape(article.section)}</span>${interactive ? '<span>' + tools.city + '</span>' : '<span>' + escape(article.time) + '</span>'}</div>
         <h1>${escape(article.title)}</h1><p class="editorial-deck">${escape(article.summary)}</p>
-        <p class="editorial-byline">CatManDog <span>·</span> ${article.wordCount} ${wordLabel}</p>${languages(language, id)}
+        <p class="editorial-byline">${interactive ? tools.byline + ' · <time datetime="2026-12-06">' + tools.updated + '</time>' : 'CatManDog <span>·</span> ' + article.wordCount + ' ' + wordLabel}</p>${languages(language, id)}
+        ${interactive ? renderSterilizationTools('hero', language, escape) : ''}
       </header>
       <div class="editorial-cover${article.relatedIds ? ' editorial-photo-cover' : ''}">${picture(article, true)}</div>
+      ${interactive ? '<p class="journal-cover-caption">' + tools.photo + '</p>' : ''}
       <div class="editorial-layout"><nav class="editorial-sidebar" aria-label="${copy.contents}">
         <h2>${copy.contents}</h2><ol>${article.sections.map(section => `<li><button type="button" data-article-jump="${escape(section.id)}">${escape(section.title)}</button></li>`).join('')}</ol>
       </nav><div class="editorial-body">
-        <p class="editorial-intro">${escape(article.intro)}</p>${article.sections.map(section => renderSection(section, language)).join('')}
-        <aside class="editorial-takeaway"><h2>${escape(article.takeaway.title)}</h2><ul>${article.takeaway.items.map(item => `<li>${escape(item)}</li>`).join('')}</ul></aside>
-        ${journalCatalogLinks(id, language, escape, storefrontHref)}
+        <p class="editorial-intro">${escape(article.intro)}</p>${article.sections.map(section => renderSection(section, language, interactive)).join('')}
+        ${interactive ? '' : `<aside class="editorial-takeaway"><h2>${escape(article.takeaway.title)}</h2><ul>${article.takeaway.items.map(item => `<li>${escape(item)}</li>`).join('')}</ul></aside>`}
+        ${interactive ? renderSterilizationTools('feedback', language, escape) : journalCatalogLinks(id, language, escape, storefrontHref)}
         <div class="editorial-sources"><h2>${copy.sources}</h2><ul>${article.sources.map(source => `<li><a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${escape(source.label)} ${arrow}</a></li>`).join('')}</ul></div>
         <div class="editorial-share"><span>${copy.share}</span><div>${shareButton('telegram', 'Telegram', arrow)}${shareButton('whatsapp', 'WhatsApp', arrow)}${shareButton('copy', copy.copy, copyIcon)}</div></div>
         <a class="text-link editorial-back" href="${journalPath(language)}">${arrow} ${copy.all}</a>

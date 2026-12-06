@@ -3,7 +3,7 @@ const sources = [
   ['AVMA - возраст для плановой операции', 'AVMA - edad orientativa para la intervención', 'https://ebusiness.avma.org/files/productdownloads/mcm-client-brochures-spay-neuter-2022.pdf'],
   ['BOE - Закон Испании 7/2023, статья 26', 'BOE - Ley 7/2023, artículo 26', 'https://www.boe.es/eli/es/l/2023/03/28/7/con#a26'],
   ['VCA - течка у кошек', 'VCA - el celo en las gatas', 'https://vcahospitals.com/vitality/know-your-pet/estrus-cycles-in-cats'],
-  ['VCA - стерилизация кошек', 'VCA - esterilización de gatas', 'https://vcahospitals.com/know-your-pet/spaying-in-'],
+  ['VCA - стерилизация кошек', 'VCA - esterilización de gatas', 'https://vcahospitals.com/lakeline/know-your-pet/spaying-in-cats'],
   ['VCA - кастрация котов и поведение', 'VCA - castración del gato macho y comportamiento', 'https://vcahospitals.com/know-your-pet/cat-behavior-and-training-cat-neutering-and-behavior'],
   ['AAHA - подготовка к анестезии', 'AAHA - preparación para la anestesia', 'https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/'],
   ['VCA - уход после операции', 'VCA - cuidados al volver a casa', 'https://vcahospitals.com/know-your-pet/surgical-discharge-instructions-for-cats'],
