@@ -1,3 +1,5 @@
+import { campaignLink } from './campaign-links.js';
+
 const dayStart = "(date_trunc('day', now() AT TIME ZONE 'Europe/Madrid') AT TIME ZONE 'Europe/Madrid')";
 
 const count = value => Number(value) || 0;
@@ -7,6 +9,7 @@ const campaignNames = new Map([
   ['tg-vlc-02-w1', 'Женский чат'],
   ['tg-vlc-03-w1', 'Украинцы на Suïssa'],
   ['tg-vlc-04-w1', 'Валенсия Форум'],
+  ['tg-vlc-05-w1', 'Pet Connect'],
   ['tg-es-01-w1', 'Українці в Іспанії | Міста']
 ]);
 
@@ -64,16 +67,17 @@ export async function salesStatsText(db) {
 }
 
 export async function linksStatsText(db) {
+  const campaigns = [...campaignNames.keys()];
   const [{ rows }, { rows: landings }] = await Promise.all([
     db.query(`SELECT campaign_id,destination,
     count(*)::integer AS total,
     count(*) FILTER (WHERE created_at >= ${dayStart})::integer AS today
-    FROM campaign_link_clicks WHERE campaign_id IN ('tg-vlc-01-w1','tg-vlc-02-w1','tg-vlc-03-w1','tg-vlc-04-w1','tg-es-01-w1')
-    GROUP BY campaign_id,destination`),
+    FROM campaign_link_clicks WHERE campaign_id = ANY($1::text[])
+    GROUP BY campaign_id,destination`, [campaigns]),
     db.query(`SELECT campaign_id,count(*)::integer AS total,
       count(*) FILTER (WHERE created_at >= ${dayStart})::integer AS today
-      FROM site_visit_events WHERE campaign_id IN ('tg-vlc-01-w1','tg-vlc-02-w1','tg-vlc-03-w1','tg-vlc-04-w1','tg-es-01-w1')
-      GROUP BY campaign_id`)
+      FROM site_visit_events WHERE campaign_id = ANY($1::text[])
+      GROUP BY campaign_id`, [campaigns])
   ]);
   const values = new Map(rows.map(row => [`${row.campaign_id}:${row.destination}`, row]));
   const siteVisits = new Map(landings.map(row => [row.campaign_id, row]));
@@ -81,10 +85,9 @@ export async function linksStatsText(db) {
     const row = values.get(`${campaign}:${destination}`);
     return `${label}: ${count(row?.today)} сегодня · ${count(row?.total)} всего`;
   };
-  const campaigns = ['tg-vlc-01-w1', 'tg-vlc-02-w1', 'tg-vlc-03-w1', 'tg-vlc-04-w1', 'tg-es-01-w1'];
   return `🔗 Ссылки Telegram (клики по редиректу)\n` +
     campaigns.map(id => `${telegramCampaignLabel(id)}\n${line(id,'site','Сайт')}\n` +
-      `${line(id,'instagram','Instagram')}\n` +
+      `${campaignLink(`/go/${id}-instagram`) ? `${line(id,'instagram','Instagram')}\n` : ''}` +
       `Визиты с согласием: ${count(siteVisits.get(id)?.today)} сегодня`).join('\n') +
     `\nКлики не равны уникальным посетителям или покупкам`;
 }

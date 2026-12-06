@@ -16,6 +16,10 @@ const destinations = new Map([...campaigns.flatMap(([campaign, medium]) => [
     url: 'https://www.instagram.com/catmandog.es/'
   }]
 ]),
+  ['/go/tg-vlc-05-w1-site', {
+    id: 'tg-vlc-05-w1', destination: 'site',
+    url: '/?utm_source=telegram&utm_medium=paid_social&utm_campaign=tg-vlc-05-w1'
+  }],
   ['/go/tiktok-profile-site', {
     id: 'tiktok-profile', destination: 'site',
     url: '/?utm_source=tiktok&utm_medium=organic_social&utm_campaign=tiktok-profile'

@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { campaignLink, serveCampaignLink, listCampaignClicks } from '../server/campaign-links.js';
+import { visitCampaign } from '../server/visit-analytics.js';
+import { visitAlertText } from '../server/telegram.js';
+import { linksStatsText } from '../server/telegram-stats.js';
 
 function response() {
   return { status: null, headers: null, ended: false,
@@ -98,4 +101,32 @@ test('owner report returns counts from the campaign link table', async () => {
     return { rows: [{ campaign_id: 'tg-vlc-01-w1', destination: 'site', clicks: 3 }] };
   } };
   assert.equal((await listCampaignClicks(db))[0].clicks, 3);
+});
+
+test('Pet Connect site link is counted and named in Telegram visit alerts and reports', async () => {
+  const id = 'tg-vlc-05-w1';
+  const writes = [];
+  const db = { async query(sql, params) {
+    if (sql.startsWith('INSERT')) {
+      writes.push(params);
+      return { rows: [] };
+    }
+    assert.ok(params[0].includes(id));
+    return { rows: [{ campaign_id: id, destination: 'site', today: 1, total: 1 }] };
+  } };
+  const result = response();
+  await serveCampaignLink(db, { method: 'GET', headers: { 'user-agent': 'Safari' } },
+    result, `/go/${id}-site`);
+  assert.equal(result.status, 302);
+  assert.deepEqual(writes, [[id, 'site']]);
+  assert.equal(campaignLink(`/go/${id}-instagram`), null);
+  const { searchParams } = new URL(result.headers.Location, 'https://catmandog.es');
+  assert.equal(searchParams.get('utm_medium'), 'paid_social');
+  const campaignId = visitCampaign({
+    platform: searchParams.get('utm_source'), campaignId: searchParams.get('utm_campaign')
+  });
+  assert.equal(campaignId, id);
+  assert.match(visitAlertText({ source: 'telegram', campaignId }), /Ссылка: Pet Connect · tg-vlc-05-w1/);
+  assert.match(await linksStatsText(db),
+    /Pet Connect · tg-vlc-05-w1\nСайт: 1 сегодня · 1 всего\nВизиты с согласием: 1 сегодня/);
 });
