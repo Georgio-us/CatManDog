@@ -1,4 +1,6 @@
 const firstFeast = { productId: 'acana-first-feast', variantId: 'acana-first-feast-1800g', name: 'ACANA First Feast', grams: 1800 };
+const orijenKitten = { productId: 'orijen-kitten', variantId: 'orijen-kitten-1800g', name: 'ORIJEN Kitten', grams: 1800 };
+const kittenJelly = { productId: 'rc-kitten-jelly', variantId: 'rc-kitten-jelly-85g', name: 'Royal Canin Kitten', grams: 85 };
 const indoor = { productId: 'acana-indoor', variantId: 'acana-indoor-1800g', name: 'ACANA Indoor Entrée', grams: 1800 };
 const light = { productId: 'leonardo-light', variantId: 'leonardo-light-1800g', name: 'LEONARDO Adult Light & Sterilised', grams: 1800 };
 const wet = { productId: 'leonardo-wet-pure-chicken', variantId: 'leonardo-wet-pure-chicken-85g', name: 'LEONARDO Finest Selection Pure Chicken', grams: 85 };
@@ -11,6 +13,8 @@ const sources = [
   ['https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/anorexia', 'Cornell Feline Health Center', 'Потеря аппетита', 'Pérdida de apetito', 'Втрата апетиту'],
   ['https://vcahospitals.com/charles-towne/know-your-pet/dental-pain-in-cats', 'VCA', 'Признаки боли во рту', 'Señales de dolor en la boca', 'Ознаки болю в роті'],
   ['https://emea.acana.com/es-ES/para-gatos/eu-aca-first-feast-cat.html', 'ACANA', 'Этикетка First Feast', 'Ficha de First Feast', 'Етикетка First Feast'],
+  ['https://emea.orijenpetfoods.com/es-ES/cats/cat-food/eu-ori-ns-ori-kitten.html', 'ORIJEN', 'Этикетка Kitten', 'Ficha de Kitten', 'Етикетка Kitten'],
+  ['https://www.royalcanin.com/es/cats/products/retail-products/kitten--chunks-in-jelly-4150', 'Royal Canin', 'Этикетка Kitten в желе', 'Ficha de Kitten en gelatina', 'Етикетка Kitten у желе'],
   ['https://emea.acana.com/es-ES/para-gatos/eu-aca-indoor-entree-cat.html', 'ACANA', 'Этикетка Indoor Entrée', 'Ficha de Indoor Entrée', 'Етикетка Indoor Entrée'],
   ['https://es.leonardo-catfood.com/leonardo-adult-light-sterilised-1-8-kg', 'LEONARDO', 'Этикетка Adult Light & Sterilised', 'Ficha de Adult Light & Sterilised', 'Етикетка Adult Light & Sterilised'],
   ['https://es.leonardo-catfood.com/leonardo-finest-selection-puro-en-pollo-16-x-85-g-es', 'LEONARDO', 'Этикетка Pure Chicken', 'Ficha de Puro en Pollo', 'Етикетка Pure Chicken']
@@ -45,8 +49,14 @@ const copy = {
         id: 'examples', title: 'Какой корм положить в корзину',
         subsections: [
           { title: 'Котёнок ещё растёт', paragraphs: [
-            'ACANA First Feast - сухой корм для роста. Его можно рассмотреть и для котёнка после ранней стерилизации. У него сохраняются потребности роста, поэтому взрослые рецепты из следующего блока пока отложите. Если этот вкус уже знаком, 1,8 кг удобнее для регулярного кормления. Для первой пробы у той же рецептуры есть пачка 340 г с заказом на сайте.'
-          ], products: [firstFeast], links: [{ productId: firstFeast.productId, variantId: 'acana-first-feast-340g', label: 'First Feast 340 г на пробу' }] },
+            'ACANA First Feast и ORIJEN Kitten рассчитаны на рост. Если котёнка уже стерилизовали, на пачке всё равно ищите пометку для котят. Для привычного рациона у обеих марок есть 1,8 кг. На пробу берите один рецепт по 340 г. First Feast обойдётся дешевле и доступен под заказ, а для маленького ORIJEN можно проверить самовывоз в карточке.'
+          ], products: [firstFeast, orijenKitten], links: [
+            { productId: firstFeast.productId, variantId: 'acana-first-feast-340g', label: 'First Feast 340 г на пробу' },
+            { productId: orijenKitten.productId, variantId: 'orijen-kitten-340g', label: 'ORIJEN Kitten 340 г на пробу' }
+          ] },
+          { title: 'Котёнку нужен влажный корм', paragraphs: [
+            'Royal Canin Kitten в желе - полнорационный влажный корм для котят от 4 до 12 месяцев. У нас можно взять один пауч 85 г и попробовать текстуру. Если сочетаете его с сухим кормом для котят, учтите калории пауча в общей порции.'
+          ], products: [{ ...kittenJelly, name: 'Royal Canin Kitten в желе' }] },
           { title: 'Взрослая кошка живёт дома', paragraphs: [
             'Если ищете повседневный сухой рацион для взрослой домашней кошки, начните с ACANA Indoor Entrée 1,8 кг. Если взрослый кот после стерилизации прибавляет в весе, сначала взвесьте его обычную дневную порцию вместе с лакомствами. Когда нужен менее калорийный рецепт, можно рассмотреть LEONARDO Adult Light & Sterilised 1,8 кг и сверить норму на пачке.',
             'В таблице LEONARDO для взрослой стерилизованной или домашней кошки с идеальным весом 4 кг указано 50 г в день. Это отправная точка для этой рецептуры. Взвесьте порцию, которая реально попадает в миску за сутки. Если кормят двое, отмерьте её в один контейнер на семью, чтобы каждый брал из него.'
@@ -102,8 +112,14 @@ const copy = {
         id: 'examples', title: 'Qué puedes elegir en CatManDog',
         subsections: [
           { title: 'Un gatito que sigue creciendo', paragraphs: [
-            'ACANA First Feast es un pienso para el crecimiento. También puedes valorarlo para un gatito esterilizado que aún está creciendo. Deja las recetas de adulto para cuando termine esa etapa. Si ya conoce el sabor, 1,8 kg es un formato práctico para el día a día. Para una primera prueba puedes pedir 340 g de la misma receta.'
-          ], products: [firstFeast], links: [{ productId: firstFeast.productId, variantId: 'acana-first-feast-340g', label: 'Probar First Feast en 340 g' }] },
+            'ACANA First Feast y ORIJEN Kitten son piensos para el crecimiento. Si tu gatito ya está esterilizado, sigue buscando la indicación para gatitos. Las dos recetas tienen bolsa de 1,8 kg para el día a día. Para probar, elige una sola de 340 g. First Feast cuesta menos y está disponible bajo pedido. Si prefieres recogerla, consulta la disponibilidad de la bolsa pequeña de ORIJEN.'
+          ], products: [firstFeast, orijenKitten], links: [
+            { productId: firstFeast.productId, variantId: 'acana-first-feast-340g', label: 'Probar First Feast en 340 g' },
+            { productId: orijenKitten.productId, variantId: 'orijen-kitten-340g', label: 'Probar ORIJEN Kitten en 340 g' }
+          ] },
+          { title: 'Comida húmeda para un gatito', paragraphs: [
+            'Royal Canin Kitten en gelatina es un alimento húmedo completo para gatitos de 4 a 12 meses. Puedes llevarte un solo sobre de 85 g y probar la textura. Si lo combinas con pienso para gatitos, cuenta las calorías del sobre dentro de su ración.'
+          ], products: [{ ...kittenJelly, name: 'Royal Canin Kitten en gelatina' }] },
           { title: 'Un gato adulto que vive en casa', paragraphs: [
             'Si buscas un pienso diario para un adulto de interior, puedes empezar por ACANA Indoor Entrée de 1,8 kg. Si tu gato adulto ha ganado peso tras la esterilización, pesa primero todo lo que toma en un día, incluidos los premios. Si necesita una receta menos energética, compara la ración de LEONARDO Adult Light & Sterilised de 1,8 kg.',
             'La tabla de LEONARDO indica 50 g diarios para un gato adulto castrado o de interior cuyo peso ideal es de 4 kg. Tómalo como referencia para esa receta. Si dos personas le dan de comer, podéis pesar la ración del día y dejarla en un solo recipiente para que nadie sirva dos veces sin saberlo.'
@@ -159,8 +175,14 @@ const copy = {
         id: 'examples', title: 'Що можна обрати в CatManDog',
         subsections: [
           { title: 'Кошеня ще росте', paragraphs: [
-            'ACANA First Feast - сухий корм для росту. Його можна розглянути й для кошеняти після ранньої стерилізації. Потреби росту зберігаються, тож дорослі рецептури зачекають. Якщо смак уже знайомий, зручно взяти 1,8 кг для щоденного годування. Для першої проби можна замовити 340 г тієї ж рецептури.'
-          ], products: [firstFeast], links: [{ productId: firstFeast.productId, variantId: 'acana-first-feast-340g', label: 'Спробувати First Feast у пачці 340 г' }] },
+            'ACANA First Feast та ORIJEN Kitten призначені для росту. Якщо кошеня вже стерилізували, усе одно шукайте позначку для кошенят. Для звичного раціону в обох є пачки 1,8 кг. Для проби оберіть одну рецептуру по 340 г. First Feast коштує дешевше й доступний під замовлення. Для самовивозу перевірте наявність маленької пачки ORIJEN.'
+          ], products: [firstFeast, orijenKitten], links: [
+            { productId: firstFeast.productId, variantId: 'acana-first-feast-340g', label: 'Спробувати First Feast у пачці 340 г' },
+            { productId: orijenKitten.productId, variantId: 'orijen-kitten-340g', label: 'Спробувати ORIJEN Kitten у пачці 340 г' }
+          ] },
+          { title: 'Кошеняті потрібен вологий корм', paragraphs: [
+            'Royal Canin Kitten у желе - повнораціонний вологий корм для кошенят від 4 до 12 місяців. Можна взяти один пауч 85 г і перевірити, чи подобається текстура. Якщо поєднуєте його із сухим кормом для кошенят, врахуйте калорії пауча в добовій порції.'
+          ], products: [{ ...kittenJelly, name: 'Royal Canin Kitten у желе' }] },
           { title: 'Доросла кішка живе вдома', paragraphs: [
             'Для щоденного годування дорослої домашньої кішки можна розглянути ACANA Indoor Entrée 1,8 кг. Якщо після стерилізації дорослий кіт набирає вагу, спочатку зважте все, що він отримує за день, разом із ласощами. Якщо потрібна менш калорійна рецептура, порівняйте порцію LEONARDO Adult Light & Sterilised 1,8 кг.',
             'У таблиці LEONARDO для дорослої стерилізованої або домашньої кішки з ідеальною вагою 4 кг вказано 50 г на день. Це орієнтир саме для цієї рецептури. Якщо кішку годують двоє, зважте добову порцію в одну ємність і беріть звідти, щоб уникнути подвійної вечері.'
