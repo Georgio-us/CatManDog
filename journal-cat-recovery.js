@@ -62,9 +62,9 @@ const links = {
 const copy = { ru: catRecoveryRussian, es: catRecoverySpanish, uk: catRecoveryUkrainian };
 const category = { ru: 'Здоровье', es: 'Salud', uk: 'Здоров’я' };
 const coverAlt = {
-  ru: 'Полосатая кошка отдыхает дома в послеоперационной попоне',
-  es: 'Gata atigrada descansando en casa con un body posoperatorio',
-  uk: 'Смугаста кішка відпочиває вдома в післяопераційній попоні'
+  ru: 'Полосатая кошка в серой послеоперационной попоне наклонилась к миске с кормом',
+  es: 'Gata atigrada con un body posoperatorio gris inclinada hacia un cuenco de comida',
+  uk: 'Смугаста кішка в сірій післяопераційній попоні нахилилася до миски з кормом'
 };
 
 export function catRecoveryArticle(language) {
@@ -79,7 +79,7 @@ export function catRecoveryArticle(language) {
     id: 'cat-neutering-recovery',
     section: category[language],
     datePublished: '2026-12-06',
-    cover: { src: '/media/journal/cat-recovery.webp', alt: coverAlt[language] },
+    cover: { src: '/media/journal/cat-home-aftercare.webp', alt: coverAlt[language], width: 1440, height: 960 },
     relatedIds: ['cat-neutering', 'choosing-cat-food', 'cat-water-intake'],
     checklistId: 'recovery-at-home',
     sections: article.sections.map((section, index) => ({
