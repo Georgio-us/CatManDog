@@ -6,6 +6,7 @@ const slugs = {
   play: ['play', 'igry-s-pitomtsem', 'ihry-z-ulublentsem'],
   travel: ['travel', 'puteshestvie-s-pitomtsem', 'podorozh-z-ulublentsem'],
   'sphynx-food-label': ['comida-para-gato-esfinge', 'korm-dlya-sfinksa', 'korm-dlia-sfinksa'],
+  'cat-neutering-recovery': ['cuidados-despues-esterilizacion-gatos', 'uhod-za-koshkoy-posle-sterilizatsii', 'dohliad-za-kishkoiu-pislia-sterylizatsii'],
   'cat-neutering': ['esterilizacion-gatos', 'sterilizatsiya-i-kastratsiya-koshek', 'sterylizatsiia-ta-kastratsiia-kotiv'],
   'choosing-cat-food': ['como-elegir-comida-para-gatos', 'kak-vybrat-korm-dlya-koshki', 'iak-obraty-korm-dlia-kishky'],
   'cat-water-intake': ['por-que-mi-gato-bebe-poca-agua', 'pochemu-koshka-malo-pyot', 'chomu-kishka-malo-pie'],

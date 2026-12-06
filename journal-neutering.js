@@ -155,6 +155,12 @@ export const neuteringSeo = {
     description: 'Коли записати кішку чи кота, як порівняти кошториси клінік Валенсії та що записати під час виписки.' }
 };
 
+const recoveryLabels = {
+  ru: 'Уход и питание после стерилизации: первые 14 дней дома',
+  es: 'Cuidados y alimentación tras la esterilización: los primeros 14 días',
+  uk: 'Догляд і харчування після стерилізації: перші 14 днів удома'
+};
+
 export function neuteringPreview(language) {
   const article = copy[language];
   return {
@@ -163,7 +169,11 @@ export function neuteringPreview(language) {
     dateModified: '2026-12-06',
     seo: neuteringSeo[language],
     cover: { src: '/media/journal/cat-recovery.webp', alt: article.coverAlt },
-    relatedIds: ['choosing-cat-food'],
+    relatedIds: ['cat-neutering-recovery', 'choosing-cat-food'],
+    sections: article.sections.map(section => section.id === 'recovery' ? {
+      ...section,
+      links: [{ articleId: 'cat-neutering-recovery', label: recoveryLabels[language] }, ...(section.links ?? [])]
+    } : section),
     sources: language === 'ru' ? neuteringRussian.sources : references.map(([organization, url, labels]) => ({
       url, label: organization + ' - ' + labels[['ru', 'es', 'uk'].indexOf(language)]
     }))

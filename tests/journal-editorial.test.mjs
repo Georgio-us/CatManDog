@@ -138,3 +138,35 @@ test('all cat food translations preserve the full article structure and localize
     assert.doesNotMatch(html, /\[БЛОК:|data-journal-print/u);
   }
 });
+
+test('the recovery guide keeps the full content, exact catalogue variants and checklist in all three languages', () => {
+  const productIds = ['rc-kitten-400g', 'royalcanin-04439e9c-85g', 'leonardo-light-1800g', 'leonardo-wet-pure-chicken-85g'];
+  const emergencyCopy = {
+    ru: 'сразу езжайте в дежурную клинику',
+    es: 'acude de inmediato a urgencias veterinarias',
+    uk: 'негайно їдьте в чергову клініку'
+  };
+  for (const language of journalLanguages) {
+    const article = journalArticles(language).find(({ id }) => id === 'cat-neutering-recovery');
+    const html = renderJournalArticle(article, language);
+    assert.deepEqual(article.sections.map(({ id }) => id), ['recovery-calendar', 'incision', 'feeding', 'catalog-choices', 'weight']);
+    const table = article.sections[0].blocks.find(([kind]) => kind === 'table')[1];
+    assert.deepEqual(table.map(row => row.length), [3, 3, 3, 3, 3]);
+    const fullCopy = article.sections.flatMap(section => section.blocks)
+      .filter(([kind]) => kind !== 'links' && kind !== 'products')
+      .map(([, value]) => value).flat(2).join(' ');
+    assert.ok(fullCopy.split(/\s+/u).length > 1200, language);
+    assert.ok(html.includes(emergencyCopy[language]), language);
+    assert.deepEqual([...html.matchAll(/data-journal-sku="([^"]+)"/gu)].map(match => match[1]), productIds);
+    assert.match(html, /churu-kitten-kuritsa\?variant=tc-713f42fb9a-stick/u);
+    assert.match(html, /data-journal-list="recovery-at-home"/u);
+    assert.equal([...html.matchAll(/data-journal-check="/gu)].length, 5);
+    assert.match(html, /data-journal-profile href="(?:\/ru|\/uk)?\/#\/account"/u);
+    assert.match(html, /data-journal-feedback="cat-neutering-recovery"/u);
+    assert.ok(html.includes('data-journal-next="article" href="' + journalPath(language, 'cat-neutering') + '"'));
+    const neutering = journalArticles(language).find(({ id }) => id === 'cat-neutering');
+    assert.ok(renderJournalArticle(neutering, language).includes('data-journal-next="article" href="' +
+      journalPath(language, 'cat-neutering-recovery') + '"'));
+    assert.doesNotMatch(html, /\[БЛОК:|data-journal-print/u);
+  }
+});

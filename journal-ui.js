@@ -207,7 +207,8 @@ function renderEditorialBlock([kind, content], language) {
 function renderSection(section, language, interactive) {
   if (section.blocks) {
     return '<section class="editorial-section" id="' + escape(section.id) + '"><h2>' +
-      escape(section.title) + '</h2>' + section.blocks.map(block => renderEditorialBlock(block, language)).join('') + '</section>';
+      escape(section.title) + '</h2>' + section.blocks.map(block => renderEditorialBlock(block, language)).join('') +
+      renderLinks(section.links, language) + '</section>';
   }
   const photo = section.photo;
   return `<section class="editorial-section" id="${escape(section.id)}">
@@ -221,11 +222,12 @@ export function renderJournalArticle(article, language) {
   const copy = shell[language];
   const { id } = article;
   const interactive = id === 'cat-neutering';
-  const hydrationChecklist = id === 'cat-water-intake';
+  const checklistId = article.checklistId ?? (id === 'cat-water-intake' ? 'water-at-home' : null);
   const tools = sterilizationCopy[language];
-  const lastUpdated = article.dateModified && new Intl.DateTimeFormat(language, {
+  const articleDate = article.dateModified ?? article.datePublished;
+  const lastUpdated = articleDate && new Intl.DateTimeFormat(language, {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
-  }).format(new Date(article.dateModified));
+  }).format(new Date(articleDate));
   const reading = journalReadingTime(article, language);
   const byId = articles[language];
   const related = (article.relatedIds ?? relatedArticleIds[id] ?? [])
@@ -235,7 +237,7 @@ export function renderJournalArticle(article, language) {
     <article class="editorial-article" data-journal-article="${escape(id)}"${interactive ? ' data-journal-sterilization' : ''}>
       <header class="editorial-header"><div class="editorial-kicker"><span>${escape(article.section)}</span>${interactive ? '<span>' + tools.city + '</span>' : ''}</div>
         <h1>${escape(article.title)}</h1><p class="editorial-deck">${escape(article.summary)}</p>
-        <p class="editorial-byline">${tools.byline}${lastUpdated ? ' · <time datetime="' + escape(article.dateModified) + '">' + escape(lastUpdated) + '</time>' : ''} · ${escape(reading)}</p>${languages(language, id)}
+        <p class="editorial-byline">${tools.byline}${lastUpdated ? ' · <time datetime="' + escape(articleDate) + '">' + escape(lastUpdated) + '</time>' : ''} · ${escape(reading)}</p>${languages(language, id)}
         ${interactive ? renderSterilizationTools('hero', language, escape) : ''}
       </header>
       <div class="editorial-cover${article.relatedIds ? ' editorial-photo-cover' : ''}">${picture(article, true)}</div>
@@ -244,7 +246,7 @@ export function renderJournalArticle(article, language) {
         <h2>${copy.contents}</h2><ol>${article.sections.map(section => `<li><button type="button" data-article-jump="${escape(section.id)}">${escape(section.title)}</button></li>`).join('')}</ol>
       </nav><div class="editorial-body">
         ${article.intro ? `<p class="editorial-intro">${escape(article.intro)}</p>` : ''}${article.sections.map(section => renderSection(section, language, interactive)).join('')}
-        ${hydrationChecklist ? `<aside class="journal-panel">${renderJournalChecklist('water-at-home', article.takeaway.title, article.takeaway.items, escape)}</aside>`
+        ${checklistId ? `<aside class="journal-panel">${renderJournalChecklist(checklistId, article.takeaway.title, article.takeaway.items, escape)}</aside>`
           : interactive || !article.takeaway ? '' : `<aside class="editorial-takeaway"><h2>${escape(article.takeaway.title)}</h2><ul>${article.takeaway.items.map(item => `<li>${escape(item)}</li>`).join('')}</ul></aside>`}
         ${interactive ? '' : journalCatalogLinks(id, language, escape, storefrontHref)}
         ${article.profile ? `<aside class="journal-panel"><p>${renderEditorialInline(article.profile, language)}</p></aside>` : ''}
