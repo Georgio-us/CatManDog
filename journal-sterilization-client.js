@@ -1,13 +1,6 @@
 import { trackJournalAction } from './journal-feedback-client.js';
 import { sterilizationCopy } from './journal-sterilization-tools.js';
 
-const prefix = 'catmandog-journal-cat-neutering-';
-const get = key => {
-  try { return localStorage.getItem(prefix + key); } catch { return null; }
-};
-const put = (key, value) => {
-  try { localStorage.setItem(prefix + key, value); } catch {}
-};
 function event(name, value) {
   trackJournalAction('cat-neutering', name, value);
 }
@@ -29,36 +22,10 @@ function downloadCalendar(date, label) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
-export function mountSterilizationTools(root, language, getProduct) {
+export function mountSterilizationTools(root, language) {
   const article = root.querySelector('[data-journal-sterilization]');
   if (!article) return;
   const copy = sterilizationCopy[language];
-  for (const card of article.querySelectorAll('[data-journal-sku]')) {
-    const button = card.querySelector('[data-add-variant]');
-    const item = getProduct(button.dataset.productId, button.dataset.addVariant);
-    if (!item) continue;
-    card.querySelector('[data-journal-price]').textContent = item.price;
-    if (item.image) {
-      const img = document.createElement('img');
-      img.src = item.image;
-      img.alt = '';
-      img.loading = 'lazy';
-      img.width = 80;
-      img.height = 80;
-      card.querySelector('[data-journal-product]').prepend(img);
-    }
-    button.hidden = false;
-  }
-  for (const group of article.querySelectorAll('[data-journal-list]')) {
-    const boxes = Array.from(group.querySelectorAll('input'));
-    const key = 'checklist-' + group.dataset.journalList;
-    const values = get(key) ?? '';
-    boxes.forEach((box, idx) => { box.checked = values[idx] === '1'; });
-    group.addEventListener('change', () => {
-      put(key, boxes.map(box => box.checked ? '1' : '0').join(''));
-      if (boxes.every(box => box.checked)) event('journal_checklist_complete', group.dataset.journalList);
-    });
-  }
   article.querySelector('[data-journal-profile]').addEventListener('click', () => event('journal_profile_open', 'profile'));
   article.querySelector('[data-journal-calendar]').addEventListener('submit', ev => {
     ev.preventDefault();

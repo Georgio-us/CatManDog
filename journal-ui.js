@@ -1,3 +1,4 @@
+import { renderJournalChecklist, renderJournalProducts } from './journal-article-tools.js';
 import { renderJournalFeedback } from './journal-feedback-ui.js';
 import { storefrontHref } from './storefront-language-routes.js';
 import { articles as articlesRu } from './journal-content.js';
@@ -83,7 +84,10 @@ function journalReadingMinutes(article, language) {
     article.title, article.summary, article.intro,
     ...article.sections.flatMap(section => [
       section.title, ...(section.paragraphs ?? []),
-      ...(section.subsections ?? []).flatMap(subsection => [subsection.title, ...subsection.paragraphs]),
+      ...(section.subsections ?? []).flatMap(subsection => [
+        subsection.title, ...subsection.paragraphs,
+        ...(subsection.products ?? []).flatMap(product => [product.name, product.size])
+      ]),
       ...(section.photo?.caption ? [section.photo.caption] : [])
     ]),
     article.takeaway?.title, ...(article.takeaway?.items ?? []),
@@ -128,7 +132,7 @@ function renderLinks(links, language) {
       path = productHref(link.productId);
       if (link.variantId) path += `?variant=${encodeURIComponent(link.variantId)}`;
     }
-    return `<p class="editorial-context-link"><a class="text-link" href="${escape(storefrontHref(path, language))}"${link.articleId ? ' data-journal-next="article"' : ''}>${escape(link.label)} ${arrow}</a></p>`;
+    return `<p class="editorial-context-link"><a class="text-link" href="${escape(storefrontHref(path, language))}"${link.articleId ? ' data-journal-next="article"' : link.productId ? ' data-journal-next="product"' : ''}>${escape(link.label)} ${arrow}</a></p>`;
   }).join('');
 }
 
@@ -136,7 +140,7 @@ function renderSection(section, language, interactive) {
   const photo = section.photo;
   return `<section class="editorial-section" id="${escape(section.id)}">
     <h2>${escape(section.title)}</h2>${paragraphs(section.paragraphs)}
-    ${(section.subsections ?? []).map((subsection, index) => `<h3>${escape(subsection.title)}</h3>${paragraphs(subsection.paragraphs)}${renderLinks(subsection.links, language)}${interactive && section.id === 'preparation' && index === 0 ? renderSterilizationTools('carrier', language, escape) : ''}`).join('')}
+    ${(section.subsections ?? []).map((subsection, index) => `<h3>${escape(subsection.title)}</h3>${paragraphs(subsection.paragraphs)}${subsection.products ? renderJournalProducts(subsection.products, language, escape) : ''}${renderLinks(subsection.links, language)}${interactive && section.id === 'preparation' && index === 0 ? renderSterilizationTools('carrier', language, escape) : ''}`).join('')}
     ${photo ? `<figure class="editorial-figure">${imageMarkup({ width: 960, height: 640, ...photo }, '(max-width: 760px) 94vw, (max-width: 1000px) 70vw, 730px')}<figcaption>${escape(photo.caption)}</figcaption></figure>` : ''}
     ${renderLinks(section.links, language)}${interactive ? renderSterilizationTools(section.id, language, escape) : ''}</section>`;
 }
@@ -146,6 +150,9 @@ export function renderJournalArticle(article, language) {
   const { id } = article;
   const interactive = id === 'cat-neutering';
   const tools = sterilizationCopy[language];
+  const lastUpdated = article.dateModified && new Intl.DateTimeFormat(language, {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+  }).format(new Date(article.dateModified));
   const reading = journalReadingTime(article, language);
   const byId = articles[language];
   const related = (article.relatedIds ?? relatedArticleIds[id] ?? [])
@@ -155,7 +162,7 @@ export function renderJournalArticle(article, language) {
     <article class="editorial-article" data-journal-article="${escape(id)}"${interactive ? ' data-journal-sterilization' : ''}>
       <header class="editorial-header"><div class="editorial-kicker"><span>${escape(article.section)}</span>${interactive ? '<span>' + tools.city + '</span>' : ''}</div>
         <h1>${escape(article.title)}</h1><p class="editorial-deck">${escape(article.summary)}</p>
-        <p class="editorial-byline">${tools.byline}${interactive ? ' · <time datetime="' + escape(article.dateModified) + '">' + tools.updated + '</time>' : ''} · ${escape(reading)}</p>${languages(language, id)}
+        <p class="editorial-byline">${tools.byline}${lastUpdated ? ' · <time datetime="' + escape(article.dateModified) + '">' + escape(lastUpdated) + '</time>' : ''} · ${escape(reading)}</p>${languages(language, id)}
         ${interactive ? renderSterilizationTools('hero', language, escape) : ''}
       </header>
       <div class="editorial-cover${article.relatedIds ? ' editorial-photo-cover' : ''}">${picture(article, true)}</div>
@@ -164,7 +171,8 @@ export function renderJournalArticle(article, language) {
         <h2>${copy.contents}</h2><ol>${article.sections.map(section => `<li><button type="button" data-article-jump="${escape(section.id)}">${escape(section.title)}</button></li>`).join('')}</ol>
       </nav><div class="editorial-body">
         <p class="editorial-intro">${escape(article.intro)}</p>${article.sections.map(section => renderSection(section, language, interactive)).join('')}
-        ${interactive ? '' : `<aside class="editorial-takeaway"><h2>${escape(article.takeaway.title)}</h2><ul>${article.takeaway.items.map(item => `<li>${escape(item)}</li>`).join('')}</ul></aside>`}
+        ${id === 'choosing-cat-food' ? `<aside class="journal-panel">${renderJournalChecklist('food-order', article.takeaway.title, article.takeaway.items, escape)}</aside>`
+          : interactive ? '' : `<aside class="editorial-takeaway"><h2>${escape(article.takeaway.title)}</h2><ul>${article.takeaway.items.map(item => `<li>${escape(item)}</li>`).join('')}</ul></aside>`}
         ${interactive ? '' : journalCatalogLinks(id, language, escape, storefrontHref)}
         ${renderJournalFeedback(id, language, escape)}
         <div class="editorial-sources"><h2>${copy.sources}</h2><ul>${article.sources.map(source => `<li><a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${escape(source.label)} ${arrow}</a></li>`).join('')}</ul></div>

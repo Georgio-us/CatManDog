@@ -1,0 +1,21 @@
+import { productHref } from './seo-products.js';
+import { storefrontHref } from './storefront-language-routes.js';
+
+const addLabel = { es: 'Añadir al carrito', ru: 'В корзину', uk: 'До кошика' };
+
+export function renderJournalProducts(products, language, escape) {
+  return '<div class="journal-shop-grid">' + products.map(({ productId, variantId, name, size }) => {
+    const href = storefrontHref(productHref(productId) + '?variant=' + encodeURIComponent(variantId), language);
+    return '<div class="journal-shop-item" data-journal-sku="' + escape(variantId) +
+      '"><a data-journal-product data-journal-next="product" href="' + escape(href) + '"><strong>' + escape(name) +
+      '</strong><span>' + escape(size) + '</span></a><span data-journal-price></span>' +
+      '<button type="button" class="journal-action" data-add-variant="' + escape(variantId) +
+      '" data-product-id="' + escape(productId) + '" hidden>' + addLabel[language] + '</button></div>';
+  }).join('') + '</div>';
+}
+
+export function renderJournalChecklist(id, title, items, escape) {
+  return '<fieldset class="journal-checklist" data-journal-list="' + escape(id) + '"><legend>' + escape(title) + '</legend>' +
+    items.map((item, index) => '<label><input type="checkbox" data-journal-check="' + index +
+      '"><span>' + escape(item) + '</span></label>').join('') + '</fieldset>';
+}

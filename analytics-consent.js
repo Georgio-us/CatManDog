@@ -266,7 +266,7 @@ export function installAnalytics(language) {
   window.addEventListener('catmandog:journal-analytics', ({ detail }) => {
     if (!enabled) return;
     const values = {
-      journal_checklist_complete: ['0', '1'], journal_profile_open: ['profile'],
+      journal_checklist_complete: ['0', '1', 'food-order'], journal_profile_open: ['profile'],
       journal_calendar_download: ['recheck'], journal_feedback: ['yes', 'no', 'question'],
       journal_next_step: ['catalog', 'product', 'article']
     };

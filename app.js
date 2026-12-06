@@ -1,3 +1,4 @@
+import { mountJournalArticleTools } from './journal-article-client.js';
 import { mountJournalFeedback, trackJournalAction } from './journal-feedback-client.js';
 import { mountSterilizationTools } from './journal-sterilization-client.js';
 import { homeSeoCopy } from './home-seo-copy.js';
@@ -1231,7 +1232,8 @@ function render(){
     const action = event.target.closest('[data-journal-next]')?.dataset.journalNext;
     if (action) trackJournalAction(journalArticle.dataset.journalArticle, 'journal_next_step', action);
   });
-  mountSterilizationTools(app, locale(), (id, variantId) => {
+  mountSterilizationTools(app, locale());
+  mountJournalArticleTools(journalArticle, (id, variantId) => {
     if (catalogLoading || catalogUnavailable) return null;
     const product = products.find(item => item.id === id);
     const variant = product && resolveVariant(product, variantId);
@@ -1266,7 +1268,7 @@ function add(id,size,qty=1,config,variantId){
   lastCartAddition={item:next,beforeQty,afterQty:item?.qty||next.qty};
   persist();
   if (!p.gift) announceCommerce('add_to_cart', [analyticsItem(p, selected, qty)],
-    route().path === '/journal/cat-neutering' ? { item_list_id: 'journal-cat-neutering' } : {});
+    route().path.startsWith('/journal/') ? { item_list_id: 'journal-' + route().path.split('/')[2] } : {});
   notify(offer?.preorder?'Новогодний предзаказ добавлен в корзину':'Товар добавлен в корзину',{cartAction:true});
 }
 function undoCartAddition(){

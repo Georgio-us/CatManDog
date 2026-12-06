@@ -1,188 +1,216 @@
+const firstFeast = { productId: 'acana-first-feast', variantId: 'acana-first-feast-1800g', name: 'ACANA First Feast', grams: 1800 };
+const indoor = { productId: 'acana-indoor', variantId: 'acana-indoor-1800g', name: 'ACANA Indoor Entrée', grams: 1800 };
+const light = { productId: 'leonardo-light', variantId: 'leonardo-light-1800g', name: 'LEONARDO Adult Light & Sterilised', grams: 1800 };
+const wet = { productId: 'leonardo-wet-pure-chicken', variantId: 'leonardo-wet-pure-chicken-85g', name: 'LEONARDO Finest Selection Pure Chicken', grams: 85 };
 const sources = [
-  ['WSAVA - выбор корма и оценка этикетки', 'WSAVA - cómo elegir un alimento y leer la etiqueta', 'https://wsava.org/wp-content/uploads/2021/04/Selecting-a-pet-food-for-your-pet-updated-2021_WSAVA-Global-Nutrition-Toolkit.pdf'],
-  ['FEDIAF - нормы питательных веществ', 'FEDIAF - niveles recomendados de nutrientes', 'https://europeanpetfood.org/self-regulation/nutritional-guidelines/'],
-  ['AAHA - питание, порции и упитанность', 'AAHA - nutrición, raciones y condición corporal', 'https://www.aaha.org/wp-content/uploads/2021/06/new-2021-aaha-nutrition-and-weight-management-guidelines-with-ref.pdf'],
-  ['Royal Canin - Persian Adult', 'Royal Canin - Persian Adult', 'https://www.royalcanin.com/es/cats/products/retail-products/persian-adult-2552'],
-  ['Royal Canin - Maine Coon Adult', 'Royal Canin - Maine Coon Adult', 'https://www.royalcanin.com/es/cats/products/retail-products/maine-coon-adult-2550'],
-  ['Royal Canin - Sphynx Adult', 'Royal Canin - Sphynx Adult', 'https://www.royalcanin.com/es/cats/products/retail-products/sphynx-adult-2556'],
-  ['Royal Canin - Kitten Sterilised', 'Royal Canin - Kitten Sterilised', 'https://www.royalcanin.com/es/cats/products/retail-products/kitten-sterilised-2562'],
-  ['Royal Canin - Sterilised 37', 'Royal Canin - Sterilised 37', 'https://www.royalcanin.com/es/cats/products/retail-products/--2537'],
-  ['LEONARDO - Finest Selection Pure Chicken', 'LEONARDO - Finest Selection Pure Chicken', 'https://es.leonardo-catfood.com/leonardo-finest-selection-puro-en-pollo-16-x-85-g-es'],
-  ['VCA - выбор текстуры и формата', 'VCA - texturas y formatos de alimento', 'https://vcahospitals.com/know-your-pet/dry-canned-or-semi-moist-food-choices-for-cats'],
-  ['VCA - постепенный переход на другой корм', 'VCA - transición gradual a otro alimento', 'https://vcahospitals.com/resources/adult/everything-you-need-to-know-about-switching-your-pet-to-adult-wellness-food'],
-  ['VCA - признаки боли в зубах', 'VCA - señales de dolor dental', 'https://vcahospitals.com/roberts/know-your-pet/dental-pain-in-cats'],
-  ['VOHC - продукты с подтверждённым действием на налёт или камень', 'VOHC - productos aceptados para placa o sarro', 'https://vohc.org/accepted-products/'],
-  ['Cornell - потеря аппетита у кошек', 'Cornell - pérdida de apetito en gatos', 'https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/anorexia']
+  ['https://wsava.org/global-guidelines/global-nutrition-guidelines/', 'WSAVA', 'Как оценить корм и этикетку', 'Cómo evaluar un alimento y su etiqueta', 'Як оцінити корм і прочитати етикетку'],
+  ['https://europeanpetfood.org/self-regulation/nutritional-guidelines/', 'FEDIAF', 'Нормы для полнорационных и дополнительных кормов', 'Guías para alimentos completos y complementarios', 'Норми для повнораціонних і додаткових кормів'],
+  ['https://vcahospitals.com/pediatric/kitten/nutrition/when-to-switch-kitten-to-adult-food', 'VCA', 'Переход с корма для котят на взрослый', 'Paso del alimento de gatito al de adulto', 'Перехід з корму для кошенят на дорослий'],
+  ['https://vcahospitals.com/pediatric/kitten/nutrition/how-to-choose-the-right-kitten-food', 'VCA', 'Поэтапная смена корма', 'Cambio gradual de alimento', 'Поступова зміна корму'],
+  ['https://www.aaha.org/resources/2021-aaha-nutrition-and-weight-management-guidelines/', 'AAHA', 'Оценка рациона и контроль веса', 'Evaluación de la dieta y control del peso', 'Оцінка раціону й контроль ваги'],
+  ['https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/anorexia', 'Cornell Feline Health Center', 'Потеря аппетита', 'Pérdida de apetito', 'Втрата апетиту'],
+  ['https://vcahospitals.com/charles-towne/know-your-pet/dental-pain-in-cats', 'VCA', 'Признаки боли во рту', 'Señales de dolor en la boca', 'Ознаки болю в роті'],
+  ['https://emea.acana.com/es-ES/para-gatos/eu-aca-first-feast-cat.html', 'ACANA', 'Этикетка First Feast', 'Ficha de First Feast', 'Етикетка First Feast'],
+  ['https://emea.acana.com/es-ES/para-gatos/eu-aca-indoor-entree-cat.html', 'ACANA', 'Этикетка Indoor Entrée', 'Ficha de Indoor Entrée', 'Етикетка Indoor Entrée'],
+  ['https://es.leonardo-catfood.com/leonardo-adult-light-sterilised-1-8-kg', 'LEONARDO', 'Этикетка Adult Light & Sterilised', 'Ficha de Adult Light & Sterilised', 'Етикетка Adult Light & Sterilised'],
+  ['https://es.leonardo-catfood.com/leonardo-finest-selection-puro-en-pollo-16-x-85-g-es', 'LEONARDO', 'Этикетка Pure Chicken', 'Ficha de Puro en Pollo', 'Етикетка Pure Chicken']
 ];
 
 const copy = {
   ru: {
     section: 'Питание',
     title: 'Как выбрать корм для кошки и когда его менять',
-    summary: 'Что дают породные рецептуры, как выбирать гранулы и когда менять вкус или состав рациона',
-    intro: 'Перс спокойно ест обычный корм для взрослых кошек, а крупный мейн-кун выбирает мелкие гранулы. Оба варианта возможны. Название породы на пачке помогает понять, зачем производитель сделал корм таким, но выбрать рацион проще, если сначала посмотреть на возраст, здоровье и то, как конкретный кот ест из своей миски.',
+    summary: 'Как читать испанскую этикетку, выбрать корм по возрасту, сочетать сухой и влажный и спокойно перейти на новый рацион',
+    intro: 'Представьте, что привычного корма в магазине нет. На соседних пачках написано Indoor, Sterilised и Sin cereales. Начните с возраста кошки и оборота упаковки. Если там указано, что корм полнорационный и подходит для её возраста, можно сравнивать порцию, текстуру и цену. Дальше разберём, когда у покупки действительно есть смысл.',
     coverAlt: 'Персидская кошка ест сухой корм из неглубокой миски на кухне',
     sections: [
       {
-        id: 'start',
-        title: 'С чего начать выбор',
+        id: 'start', title: 'Что искать на испанской упаковке',
         paragraphs: [
-          'Проверьте, что корм полнорационный и предназначен для нужного возраста. На испанской упаковке ищите alimento completo или pienso completo. Котёнку нужен корм для роста, здоровому взрослому коту подходит полнорационный корм для взрослых. Если ветеринар назначил диету, например при заболевании почек или для проверки пищевой реакции, согласуйте с ним замену, новые вкусы и лакомства. Породная линейка относится к повседневному кормлению.',
-          'После стерилизации взрослому коту может требоваться меньше энергии. Если вес растёт, посмотрите, сколько калорий он получает вместе с паучами и лакомствами, и обсудите порцию с ветеринаром. Линейка для стерилизованных может быть удобной, если её калорийность и размер порции вам подходят. У котёнка после операции сохраняются потребности роста. Например, Royal Canin Kitten Sterilised рассчитан на котят от 6 до 12 месяцев, а Sterilised 37 предназначен для взрослых.'
+          'Alimento completo или pienso completo означает, что корм рассчитан на ежедневное питание кошки указанного возраста. Para gatitos ищите для котят, para gatos adultos - для взрослых. Alimento complementario означает дополнительный корм. Даже если внутри красиво выглядит филе тунца в бульоне, такой продукт подходит как часть рациона, а основу нужно набрать из полнорационного корма.',
+          'Дальше посмотрите на таблицу кормления и энергетическую ценность. На упаковке её могут указать в ккал на килограмм или на 100 г. Если сравниваете две пачки по цене, полезно прикинуть, на сколько дней хватит каждой при нужной порции. Например, при 50 г в день мешка 1,8 кг хватит на 36 дней. Это пример расчёта. Порцию для вашей кошки берите из таблицы конкретного продукта и корректируйте по её весу и упитанности.',
+          'Список ингредиентов пригодится, когда нужно узнать, какие источники белка есть в рецепте. Первая строка сама по себе мало говорит о полноценности корма. Свежие ингредиенты весят больше за счёт воды, а сухой и влажный корм нельзя напрямую сравнивать по проценту белка на пачке. Надпись sin cereales сообщает, что в рецепте нет злаков. О том, подходит ли он конкретной кошке, больше скажут возраст, калорийность и то, как она ест и переносит корм.'
+        ]
+      },
+      {
+        id: 'format', title: 'Сухой, влажный или оба',
+        paragraphs: [
+          'Сухой корм удобно отмерять кухонными весами. Влажный дают порциями, и с ним кошка получает больше воды с едой. У обоих форматов может быть отметка alimento completo. Для открытого пауча смотрите срок на упаковке. У LEONARDO Pure Chicken производитель указывает до 24 часов в холодильнике.',
+          'Если даёте оба вида, считайте общую порцию за день. Допустим, в сухом корме 380 ккал на 100 г, а в порции влажного 70 ккал. Прибавив эту порцию, из привычного количества сухого уберите примерно 18 г. Цифры здесь условные. Для своей миски используйте калорийность обоих кормов и учитывайте лакомства.',
+          'Форма гранулы имеет значение, когда кошка с трудом подбирает её из миски. Если ей удобно есть привычный корм и вес стабилен, название породы на упаковке само по себе ничего менять не требует.'
         ],
-        links: [
-          { label: 'Royal Canin Kitten Sterilised', productId: 'rc-kitten' },
-          { label: 'Royal Canin Sterilised 37', productId: 'rc-sterilised' }
-        ]
+        links: [{ articleId: 'sphynx-food-label', label: 'Как подобрать корм сфинксу' }, { articleId: 'cat-water-intake', label: 'Почему кошка мало пьёт' }]
       },
       {
-        id: 'nutrients',
-        title: 'Что смотреть в составе и на этикетке',
-        paragraphs: [
-          'У рациона несколько задач. Белки дают аминокислоты, а таурин кошка тоже должна получать с пищей. Жиры дают энергию и нужные жирные кислоты, например арахидоновую. Кальций и фосфор важны в определённом соотношении, особенно во время роста. Витамин A, цинк и йод нужны в достаточном количестве. Для повседневного выбора практичнее искать полнорационность и подходящую калорийность, чем пытаться оценить баланс по одному ингредиенту.',
-          'На пачке бывают указаны растительные добавки, например экстракт розмарина или полифенолы из растений. У отдельного компонента может быть своя роль в конкретной рецептуре. Само слово «фитонутриенты» ничего не говорит о том, сколько в порции таурина, кальция или энергии. Если сравниваете влажный корм с сухим, учитывайте воду: белок в процентах на пачке удобнее сопоставлять на сухое вещество или на одинаковое количество калорий. Если важного показателя на этикетке нет, запросите его у производителя.'
-        ]
-      },
-      {
-        id: 'breed-recipes',
-        title: 'Что меняется в породных рецептурах',
+        id: 'examples', title: 'Какой корм положить в корзину',
         subsections: [
-          {
-            title: 'Персидская кошка',
-            paragraphs: ['Royal Canin Persian Adult выпускают с миндалевидной гранулой. По описанию производителя, её форма облегчает захват при короткой морде. В составе также есть смесь волокон, включая псиллиум, и жирные кислоты. Если перс легко подбирает привычные гранулы, ест достаточно и держит здоровый вес, оставлять обычный полнорационный рацион вполне разумно. Если коту трудно захватывать корм, можно попробовать другую форму или полнорационный влажный паштет.'],
-            links: [{ label: 'Royal Canin Persian Adult', productId: 'rc-persian' }]
-          },
-          {
-            title: 'Мейн-кун',
-            paragraphs: ['Royal Canin Maine Coon Adult рассчитан на взрослых котов от 15 месяцев. В этой формуле производитель использует крупную кубическую гранулу и заявляет, что она рассчитана на более крупную челюсть. Можно попробовать её, если коту удобнее захватывать и разгрызать такую форму. Размер тела сам по себе не подсказывает, какая гранула окажется удобной.'],
-            links: [{ label: 'Royal Canin Maine Coon Adult', productId: 'rc-maine-coon' }]
-          },
-          {
-            title: 'Сфинкс',
-            paragraphs: ['У Royal Canin Sphynx Adult отличие касается и питательности: производитель указывает 23% жира и описывает продукт как высококалорийный. Если сфинкс хорошо себя чувствует на обычном корме и сохраняет здоровую упитанность, более калорийная формула ему может не понадобиться. Решение зависит от порции, активности и динамики веса.'],
-            links: [{ label: 'Как выбрать корм для сфинкса', articleId: 'sphynx-food-label' }]
-          }
+          { title: 'Котёнок ещё растёт', paragraphs: [
+            'ACANA First Feast - сухой корм для роста. Его можно рассмотреть и для котёнка после ранней стерилизации. У него сохраняются потребности роста, поэтому взрослые рецепты из следующего блока пока отложите. Если этот вкус уже знаком, 1,8 кг удобнее для регулярного кормления. Для первой пробы у той же рецептуры есть пачка 340 г с заказом на сайте.'
+          ], products: [firstFeast], links: [{ productId: firstFeast.productId, variantId: 'acana-first-feast-340g', label: 'First Feast 340 г на пробу' }] },
+          { title: 'Взрослая кошка живёт дома', paragraphs: [
+            'Если ищете повседневный сухой рацион для взрослой домашней кошки, начните с ACANA Indoor Entrée 1,8 кг. Если взрослый кот после стерилизации прибавляет в весе, сначала взвесьте его обычную дневную порцию вместе с лакомствами. Когда нужен менее калорийный рецепт, можно рассмотреть LEONARDO Adult Light & Sterilised 1,8 кг и сверить норму на пачке.',
+            'В таблице LEONARDO для взрослой стерилизованной или домашней кошки с идеальным весом 4 кг указано 50 г в день. Это отправная точка для этой рецептуры. Взвесьте порцию, которая реально попадает в миску за сутки. Если кормят двое, отмерьте её в один контейнер на семью, чтобы каждый брал из него.'
+          ], products: [indoor, light] },
+          { title: 'Добавляете влажный корм взрослой кошке', paragraphs: [
+            'LEONARDO Finest Selection Pure Chicken продаётся у нас по одному паучу 85 г. Это полнорационный влажный корм для взрослых кошек. Один пауч удобен, чтобы проверить, нравится ли кошке текстура. Если вводите его в привычный рацион, замените им часть сухого по калориям.'
+          ], products: [wet] }
         ]
       },
       {
-        id: 'texture',
-        title: 'Как понять, удобны ли гранулы',
+        id: 'when-to-change', title: 'Когда пора менять корм',
         paragraphs: [
-          'Понаблюдайте, как кот берёт корм: легко ли подбирает его, часто ли роняет и доедает ли порцию. Некоторые кошки проглатывают часть гранул целиком. Ради звука хруста увеличивать размер не нужно. Если кот вдруг стал ронять корм, жуёт одной стороной, пускает слюни или отказывается от привычных сухих гранул, запишитесь на осмотр. Причиной может быть боль во рту.',
-          'Крупная гранула сама по себе не подтверждает пользу для зубов. Если цель именно стоматологическая, посмотрите, какие конкретные продукты прошли оценку VOHC по налёту или зубному камню, и обсудите уход с ветеринаром.'
-        ]
-      },
-      {
-        id: 'examples',
-        title: 'Что попробовать в двух обычных ситуациях',
-        paragraphs: [
-          'Взрослый перс охотно ест привычные гранулы, но вы хотите предложить ему влажный корм. Для пробы можно взять один пауч полнорационного паштета для взрослых, например LEONARDO Pure Chicken. Если кот ест его охотно и нормально переносит, часть обычной порции можно заменить влажным кормом, ориентируясь на калории. Привычные гранулы при этом вполне могут остаться частью рациона.',
-          'У взрослого мейн-куна вес начал расти, а к форме привычных гранул вопросов нет. Сначала взвесьте то, что попадает в миску за день, и учтите угощения. Иногда достаточно уточнить порцию привычного корма с ветеринаром. Если нужна другая рецептура, сравнивайте калорийность и удобство отмерять порцию.'
+          'Обычные поводы - котёнок закончил расти, изменилась потребность в калориях или привычный корм больше не достать. Если переезжаете в Испанию, оставьте старого корма на время перехода и сфотографируйте этикетку. С новым сравните возраст, калорийность, текстуру и знакомые ингредиенты. Если кошка держит вес и хорошо ест привычный рацион, менять его по календарю не нужно.',
+          'Если кошка внезапно роняет гранулы, жуёт одной стороной или пускает слюни, запишитесь на осмотр. Если перестала есть и привычную еду, свяжитесь с клиникой сразу. При назначенной лечебной диете смену корма, добавки и лакомства согласуйте с ветеринаром.'
         ],
-        links: [{ label: 'LEONARDO Pure Chicken', productId: 'leonardo-wet-pure-chicken' }]
+        links: [{ articleId: 'cat-neutering', label: 'Что важно в первые часы после стерилизации' }]
       },
       {
-        id: 'transition',
-        title: 'Можно ли чередовать вкусы и как часто',
+        id: 'transition', title: 'Как провести переход за неделю',
         paragraphs: [
-          'У здорового взрослого кота можно сохранять один подходящий рацион годами, пока соответствуют возраст, здоровье и потребности. Обязательного графика смены кормов нет. Можно спокойно пробовать другой вкус или текстуру, если оба корма полнорационные и подходят по возрасту. Например, кот может есть сухой корм утром, а влажный вечером. Считайте калории обоих и уменьшайте одну часть порции, если добавили другую.',
-          'При замене основного рациона начните с небольшого количества нового корма и увеличивайте его долю постепенно, обычно за 7-14 дней. В этот период меняйте по одному продукту и смотрите на аппетит, стул и самочувствие. Не нужно вводить новый рецепт каждый день. Если новинка не понравилась, оставьте доступ к привычному корму. Если кот отказывается и от знакомой еды, свяжитесь с ветеринаром.'
+          'Начните, пока осталось немного прежнего корма. Пример для здоровой кошки. В первые два дня дайте примерно три четверти привычной суточной порции и четверть новой. На третий и четвёртый день - половину каждой. На пятый и шестой - четверть привычной и три четверти новой. С седьмого дня можно полностью перейти на новый корм, если кошка ест и чувствует себя как обычно.',
+          'Доли берите от суточной порции каждого корма. Например, половина от 50 г старого и половина от 60 г нового дадут 25 и 30 г в миске. Вводите один продукт за раз. Если новый вкус не пошёл, предложите привычную еду. Если появились повторная рвота, диарея или отказ от привычной еды, позвоните в клинику.'
         ]
       }
     ],
-    takeaway: {
-      title: 'Что проверить у полки и дома',
-      items: ['Полнорационный ли корм и подходит ли он по возрасту и состоянию здоровья?', 'Удобно ли коту подбирать корм и сколько калорий он съедает за день?', 'Если меняете рацион, можете ли ввести один новый продукт и понаблюдать за реакцией?']
-    }
+    takeaway: { title: 'Что проверить перед заказом', items: ['Корм полнорационный и подходит по возрасту', 'Я сверил суточную порцию с учётом паучей и лакомств', 'Выбрал фасовку по порции и знакомству с рецептом', 'Прежнего корма хватит на постепенный переход'] }
   },
   es: {
     section: 'Alimentación',
     title: 'Cómo elegir la comida de tu gato y cuándo cambiarla',
-    summary: 'Qué aportan las fórmulas para razas, cómo valorar las croquetas y cuándo probar otro sabor o receta',
-    intro: 'Un persa come sin problema un pienso normal para adultos y un maine coon grande prefiere las croquetas pequeñas. Las dos cosas son posibles. La raza que aparece en la bolsa explica para qué se diseñó una receta. Para decidir si le irá bien a tu gato, empieza por su edad, su salud y lo que ves cuando come.',
-    coverAlt: 'Gato persa comiendo pienso en un cuenco bajo en el suelo de la cocina',
+    summary: 'Qué mirar en la etiqueta, cómo elegir según la edad, combinar pienso y comida húmeda y hacer el cambio con calma',
+    intro: 'Vas a reponer el pienso de siempre y no lo tienen. En las bolsas de al lado lees Indoor, Sterilised y Sin cereales. Dale la vuelta al envase y busca para qué edad está pensado y si es un alimento completo. A partir de ahí, comparar la ración, la textura y el precio resulta mucho más fácil.',
+    coverAlt: 'Gato persa comiendo pienso en un cuenco poco profundo en la cocina',
     sections: [
       {
-        id: 'start',
-        title: 'Por dónde empezar',
+        id: 'start', title: 'Qué mirar en la etiqueta',
         paragraphs: [
-          'Comprueba que sea un alimento completo para la etapa de vida de tu gato. Busca «alimento completo» o «pienso completo». Un gatito necesita un producto formulado para el crecimiento. Un adulto sano puede comer un alimento de mantenimiento para adultos. Si el veterinario ha pautado una dieta, por ejemplo para una enfermedad renal o para investigar una reacción alimentaria, consulta antes de cambiarla o añadir premios. Las recetas para razas se destinan a la alimentación diaria.',
-          'Tras la esterilización, un gato adulto puede necesitar menos energía. Si gana peso, revisa las calorías de todo lo que come, incluidos los sobres y los premios. Una fórmula para adultos esterilizados puede encajar si su densidad energética y la ración se ajustan al gato. Un gatito esterilizado sigue creciendo. Royal Canin Kitten Sterilised, por ejemplo, está dirigido a gatitos de 6 a 12 meses, mientras que Sterilised 37 es para adultos.'
+          'Un alimento completo está formulado para cubrir las necesidades diarias del gato en la etapa indicada. Busca para gatitos si todavía está creciendo y para gatos adultos si ya ha completado el crecimiento. Un alimento complementario forma parte de la dieta. Una lata de atún en caldo puede tener muy buena pinta y llevar esa indicación. Reserva ese producto para acompañar una base completa.',
+          'Mira la tabla de raciones y el aporte energético, que puede venir en kcal por kilo o por 100 g. Para comparar precios, calcula cuántos días dura cada bolsa con la ración que necesita tu gato. Por ejemplo, a 50 g diarios, una bolsa de 1,8 kg dura 36 días. Usa la tabla del alimento como punto de partida y ajusta la cantidad según el peso y la condición corporal.',
+          'La lista de ingredientes sirve para identificar las fuentes de proteína de una receta. El primer ingrediente cuenta poco por sí solo. Los ingredientes frescos pesan más por el agua que contienen y el porcentaje de proteína de un paté no se compara directamente con el de un pienso. Sin cereales describe la receta. Para saber si encaja en el día a día de tu gato, fíjate en la etapa, las calorías y cómo come y tolera el alimento.'
+        ]
+      },
+      {
+        id: 'format', title: 'Pienso, comida húmeda o los dos',
+        paragraphs: [
+          'Es fácil pesar el pienso. La comida húmeda aporta más agua en la propia ración. Los dos formatos pueden ser completos. Para guardar un sobre abierto, sigue el plazo del fabricante. LEONARDO indica un máximo de 24 horas en la nevera para Puro en Pollo.',
+          'Si combinas los dos, cuenta la ración del día entero. Supón que tu pienso aporta 380 kcal por 100 g y la porción húmeda aporta 70 kcal. Para añadirla, quitarías unos 18 g del pienso habitual. Son cifras de ejemplo. Haz la cuenta con los valores de tus envases e incluye también los premios.',
+          'La forma de la croqueta importa si a tu gato le cuesta recogerla del cuenco. Si come su pienso con facilidad y mantiene el peso, el nombre de una raza en el envase no te obliga a cambiar de receta.'
         ],
-        links: [
-          { label: 'Royal Canin Kitten Sterilised', productId: 'rc-kitten' },
-          { label: 'Royal Canin Sterilised 37', productId: 'rc-sterilised' }
-        ]
+        links: [{ articleId: 'sphynx-food-label', label: 'Cómo elegir comida para un gato esfinge' }, { articleId: 'cat-water-intake', label: 'Por qué mi gato bebe poca agua' }]
       },
       {
-        id: 'nutrients',
-        title: 'Qué aportan los ingredientes y qué dice la etiqueta',
-        paragraphs: [
-          'Cada nutriente cumple una función. Las proteínas aportan aminoácidos. Los gatos también necesitan obtener taurina de la dieta. Las grasas aportan energía y ácidos grasos esenciales, como el araquidónico. El calcio y el fósforo deben guardar una proporción adecuada, especialmente durante el crecimiento. También necesitan cantidades adecuadas de vitamina A, zinc y yodo. En la tienda es más práctico comprobar la etapa de vida y el aporte energético que intentar juzgar el equilibrio de toda la fórmula por un solo ingrediente.',
-          'Algunas etiquetas destacan ingredientes de origen vegetal, como extracto de romero o polifenoles. Un ingrediente puede tener una función dentro de la receta. La palabra «fitonutrientes» por sí sola dice poco sobre la taurina, los minerales o la energía de la ración. Si comparas proteína entre un húmedo y un seco, ten en cuenta el agua: compara sobre materia seca o por la misma cantidad de calorías. Puedes pedir al fabricante los datos que no aparezcan publicados.'
-        ]
-      },
-      {
-        id: 'breed-recipes',
-        title: 'Qué cambia en las fórmulas para razas',
+        id: 'examples', title: 'Qué puedes elegir en CatManDog',
         subsections: [
-          {
-            title: 'Gato persa',
-            paragraphs: ['Royal Canin Persian Adult tiene una croqueta con forma de almendra. El fabricante explica que facilita la prensión en gatos de hocico corto. La fórmula contiene también una mezcla de fibras, entre ellas el psyllium, y ácidos grasos. Si tu persa recoge bien sus croquetas habituales, come lo suficiente y se mantiene en un peso saludable, puede seguir con su alimento completo. Si le cuesta coger las croquetas, prueba otra forma o un paté completo.'],
-            links: [{ label: 'Royal Canin Persian Adult', productId: 'rc-persian' }]
-          },
-          {
-            title: 'Maine coon',
-            paragraphs: ['Royal Canin Maine Coon Adult va dirigido a gatos de 15 meses en adelante. El fabricante utiliza una croqueta grande y cúbica, diseñada para una mandíbula más grande. Puedes probarla si ves que tu gato recoge y mastica esa forma con más facilidad. El tamaño del gato por sí solo dice poco sobre la croqueta que le resultará más cómoda.'],
-            links: [{ label: 'Royal Canin Maine Coon Adult', productId: 'rc-maine-coon' }]
-          },
-          {
-            title: 'Gato esfinge',
-            paragraphs: ['En Royal Canin Sphynx Adult cambia también el aporte nutricional: el fabricante declara un 23% de grasa y describe la receta como muy calórica. Un esfinge que se encuentra bien con su comida habitual y se mantiene en buena condición puede seguir con ella. Decide con la ración, su actividad y la evolución del peso en mente.'],
-            links: [{ label: 'Cómo elegir comida para un gato esfinge', articleId: 'sphynx-food-label' }]
-          }
+          { title: 'Un gatito que sigue creciendo', paragraphs: [
+            'ACANA First Feast es un pienso para el crecimiento. También puedes valorarlo para un gatito esterilizado que aún está creciendo. Deja las recetas de adulto para cuando termine esa etapa. Si ya conoce el sabor, 1,8 kg es un formato práctico para el día a día. Para una primera prueba puedes pedir 340 g de la misma receta.'
+          ], products: [firstFeast], links: [{ productId: firstFeast.productId, variantId: 'acana-first-feast-340g', label: 'Probar First Feast en 340 g' }] },
+          { title: 'Un gato adulto que vive en casa', paragraphs: [
+            'Si buscas un pienso diario para un adulto de interior, puedes empezar por ACANA Indoor Entrée de 1,8 kg. Si tu gato adulto ha ganado peso tras la esterilización, pesa primero todo lo que toma en un día, incluidos los premios. Si necesita una receta menos energética, compara la ración de LEONARDO Adult Light & Sterilised de 1,8 kg.',
+            'La tabla de LEONARDO indica 50 g diarios para un gato adulto castrado o de interior cuyo peso ideal es de 4 kg. Tómalo como referencia para esa receta. Si dos personas le dan de comer, podéis pesar la ración del día y dejarla en un solo recipiente para que nadie sirva dos veces sin saberlo.'
+          ], products: [indoor, light] },
+          { title: 'Una porción húmeda para un adulto', paragraphs: [
+            'En CatManDog, LEONARDO Finest Selection Puro en Pollo se vende por sobre de 85 g. Es un alimento húmedo completo para adultos. Con un sobre puedes ver si le gusta la textura. Si lo incorporas a su dieta, sustituye parte del pienso contando las calorías.'
+          ], products: [{ ...wet, name: 'LEONARDO Finest Selection Puro en Pollo' }] }
         ]
       },
       {
-        id: 'texture',
-        title: 'Cómo saber si le resultan cómodas las croquetas',
+        id: 'when-to-change', title: 'Cuándo tiene sentido cambiar',
         paragraphs: [
-          'Mira cómo recoge el alimento, si se le cae con frecuencia y si termina la porción. Algunos gatos tragan parte de las croquetas enteras. Aumentar el tamaño solo para que se oiga el crujido no es necesario. Si de repente deja caer la comida, mastica de un lado, babea o rechaza el pienso que comía antes, pide una revisión. Podría tener dolor en la boca.',
-          'El tamaño de una croqueta por sí solo no acredita un beneficio dental. Si buscas ayuda para controlar la placa o el sarro, consulta qué productos específicos han pasado la evaluación del VOHC y habla con el veterinario sobre el cuidado de los dientes.'
-        ]
-      },
-      {
-        id: 'examples',
-        title: 'Dos situaciones frecuentes al elegir',
-        paragraphs: [
-          'Tu persa adulto come sus croquetas habituales con gusto y quieres probar un formato húmedo. Puedes llevarte un solo sobre de un paté completo para adultos, como LEONARDO Pure Chicken. Si lo come bien y lo tolera, puedes sustituir parte de su ración habitual por el húmedo, teniendo en cuenta las calorías. Las croquetas que ya conoce pueden seguir formando parte de su alimentación.',
-          'Tu maine coon adulto ha empezado a ganar peso y recoge bien sus croquetas. Pesa primero lo que le sirves en todo el día y apunta los premios. A veces basta con revisar la ración con el veterinario. Si necesitas otra receta, compara el aporte energético y la facilidad para pesar la porción.'
+          'Un gatito que ya ha terminado de crecer, un adulto cuyas necesidades de energía han cambiado o una marca que ya no encuentras son motivos para buscar otro alimento. Si te mudas a España, guarda suficiente comida para el cambio y haz una foto de la etiqueta. Cuando busques una alternativa, compara la etapa, las calorías, la textura y los ingredientes conocidos. Si come bien y mantiene su peso, puede seguir con el mismo alimento.',
+          'Si empieza a dejar caer las croquetas, mastica de un lado o babea, pide una revisión. Si también deja de comer su alimento habitual, llama a la clínica de inmediato. Si tiene una dieta veterinaria, consulta cualquier cambio de alimento, suplemento o premio con quien se la indicó.'
         ],
-        links: [{ label: 'LEONARDO Pure Chicken', productId: 'leonardo-wet-pure-chicken' }]
+        links: [{ articleId: 'cat-neutering', label: 'Qué tener en cuenta al volver a casa tras la esterilización' }]
       },
       {
-        id: 'transition',
-        title: 'Cuándo probar otro sabor o cambiar de receta',
+        id: 'transition', title: 'Cómo hacer el cambio en una semana',
         paragraphs: [
-          'Un gato adulto sano puede seguir durante años con un alimento que le sienta bien, siempre que siga encajando con su edad y sus necesidades. No hay un calendario obligatorio para cambiarlo. También puedes probar otro sabor o textura si ambos alimentos son completos y adecuados para su etapa. Por ejemplo, puede comer pienso por la mañana y húmedo por la noche. Suma las calorías de las dos raciones y ajusta una si aumentas la otra.',
-          'Para sustituir la comida principal, empieza con una cantidad pequeña del nuevo alimento y aumenta su proporción poco a poco, normalmente a lo largo de 7 a 14 días. Introduce un producto cada vez y observa el apetito, las heces y cómo se encuentra. No hace falta estrenar receta todos los días. Si no quiere la novedad, deja a su alcance su comida habitual. Si también deja de comer esa comida, consulta con el veterinario.'
+          'Empieza cuando aún quede alimento del anterior. Para un gato sano, puedes servir tres cuartos de la ración habitual y un cuarto de la nueva los dos primeros días. El tercero y el cuarto, mitad de cada una. El quinto y el sexto, un cuarto de la habitual y tres cuartos de la nueva. A partir del séptimo día, puedes dar solo la nueva si sigue comiendo y se encuentra como siempre.',
+          'Calcula la fracción sobre la ración diaria de cada alimento. Si una es de 50 g y la otra de 60 g, la mitad de cada una son 25 y 30 g. Introduce un solo producto cada vez. Si rechaza el sabor nuevo, ofrécele su comida habitual. Si vomita repetidamente, tiene diarrea o deja de comer también la de siempre, llama a la clínica.'
         ]
       }
     ],
-    takeaway: {
-      title: 'Qué comprobar en la tienda y en casa',
-      items: ['¿Es completo y adecuado para su edad y su estado de salud?', '¿Recoge la comida con facilidad y cuántas calorías toma al día?', 'Si cambias el alimento, ¿puedes introducir uno cada vez y observar cómo le sienta?']
-    }
+    takeaway: { title: 'Qué comprobar antes del pedido', items: ['Es un alimento completo y adecuado para su edad', 'He contado la comida húmeda y los premios en la ración diaria', 'El formato encaja con la ración y con lo que ya ha probado', 'Me queda suficiente comida habitual para el cambio'] }
+  },
+  uk: {
+    section: 'Харчування',
+    title: 'Як обрати корм для кішки й коли його змінювати',
+    summary: 'Як прочитати іспанську етикетку, обрати корм за віком, поєднати сухий і вологий та поступово змінити раціон',
+    intro: 'Звичного корму в магазині немає, а на сусідніх пачках написано Indoor, Sterilised і Sin cereales. Переверніть пачку й перевірте, чи корм повнораціонний та для якого віку. Далі вже можна порівняти порцію, текстуру й ціну та вирішити, чи взагалі щось змінювати.',
+    coverAlt: 'Перська кішка їсть сухий корм із неглибокої миски на кухні',
+    sections: [
+      {
+        id: 'start', title: 'Що шукати на іспанській упаковці',
+        paragraphs: [
+          'Alimento completo або pienso completo означає, що корм покриває щоденні потреби кішки на вказаному етапі життя. Для кошенят шукайте para gatitos, для дорослих - para gatos adultos. Alimento complementario означає додатковий корм. Навіть якщо в банці апетитне філе тунця в бульйоні, воно може бути доповненням до повнораціонної основи.',
+          'Далі подивіться на таблицю годування й калорійність. Енергію вказують у ккал на кілограм або на 100 г. Коли порівнюєте ціну, порахуйте, на скільки днів вистачить пачки за потрібної порції. Наприклад, за 50 г на день 1,8 кг вистачить на 36 днів. Це приклад, а добову порцію визначайте за таблицею корму з урахуванням ваги й вгодованості.',
+          'Список інгредієнтів підкаже, які джерела білка є в рецептурі. Першого рядка замало для оцінки корму. Свіжі інгредієнти важать більше через воду, а відсоток білка у вологому кормі не варто прямо порівнювати з відсотком у сухому. Позначка sin cereales описує рецептуру без зернових. Для щоденного годування спочатку звірте вік, калорійність і те, як кішка їсть та переносить корм.'
+        ]
+      },
+      {
+        id: 'format', title: 'Сухий, вологий чи обидва',
+        paragraphs: [
+          'Сухий корм зручно зважувати. З вологим кішка отримує більше води разом із їжею. Обидва формати можуть бути повнораціонними. Для відкритого пауча звірте строк на упаковці. Для LEONARDO Pure Chicken виробник вказує до 24 годин у холодильнику.',
+          'Якщо поєднуєте два формати, рахуйте всю добову порцію. Припустімо, сухий корм дає 380 ккал на 100 г, а порція вологого - 70 ккал. Тоді з добової порції сухого потрібно прибрати приблизно 18 г. Це умовні цифри. Для своєї кішки порахуйте за калорійністю з упаковок і врахуйте ласощі.',
+          'Форма гранули має значення, якщо кішці складно підбирати її з миски. Якщо вона легко їсть звичний корм і тримає вагу, сама назва породи на пачці нічого змінювати не вимагає.'
+        ],
+        links: [{ articleId: 'sphynx-food-label', label: 'Як обрати корм для сфінкса' }, { articleId: 'cat-water-intake', label: 'Чому кішка мало п’є' }]
+      },
+      {
+        id: 'examples', title: 'Що можна обрати в CatManDog',
+        subsections: [
+          { title: 'Кошеня ще росте', paragraphs: [
+            'ACANA First Feast - сухий корм для росту. Його можна розглянути й для кошеняти після ранньої стерилізації. Потреби росту зберігаються, тож дорослі рецептури зачекають. Якщо смак уже знайомий, зручно взяти 1,8 кг для щоденного годування. Для першої проби можна замовити 340 г тієї ж рецептури.'
+          ], products: [firstFeast], links: [{ productId: firstFeast.productId, variantId: 'acana-first-feast-340g', label: 'Спробувати First Feast у пачці 340 г' }] },
+          { title: 'Доросла кішка живе вдома', paragraphs: [
+            'Для щоденного годування дорослої домашньої кішки можна розглянути ACANA Indoor Entrée 1,8 кг. Якщо після стерилізації дорослий кіт набирає вагу, спочатку зважте все, що він отримує за день, разом із ласощами. Якщо потрібна менш калорійна рецептура, порівняйте порцію LEONARDO Adult Light & Sterilised 1,8 кг.',
+            'У таблиці LEONARDO для дорослої стерилізованої або домашньої кішки з ідеальною вагою 4 кг вказано 50 г на день. Це орієнтир саме для цієї рецептури. Якщо кішку годують двоє, зважте добову порцію в одну ємність і беріть звідти, щоб уникнути подвійної вечері.'
+          ], products: [indoor, light] },
+          { title: 'Додаєте вологий корм дорослій кішці', paragraphs: [
+            'LEONARDO Finest Selection Pure Chicken у нас продається по одному паучу 85 г. Це повнораціонний вологий корм для дорослих кішок. Один пауч зручно взяти, щоб перевірити, чи кішці подобається текстура. Якщо додаєте його на щодень, замініть частину сухого корму за калорійністю.'
+          ], products: [wet] }
+        ]
+      },
+      {
+        id: 'when-to-change', title: 'Коли варто змінити корм',
+        paragraphs: [
+          'Кошеня закінчило рости, доросла кішка потребує іншої кількості калорій або звичний корм більше не знайти. У цих ситуаціях є сенс переглянути раціон. Якщо переїжджаєте в Іспанію, залиште звичного корму на час переходу й сфотографуйте етикетку. Коли шукатимете заміну, порівняйте вік, калорійність, текстуру та знайомі інгредієнти. Якщо кішка добре їсть і тримає вагу, вона може залишатися на звичному кормі.',
+          'Якщо кішка раптом випускає гранули з рота, жує одним боком або пускає слину, запишіться на огляд. Якщо перестала їсти і звичний корм, одразу зателефонуйте в клініку. Якщо призначено лікувальний раціон, погодьте зміни, добавки й ласощі з ветеринаром.'
+        ],
+        links: [{ articleId: 'cat-neutering', label: 'Що важливо в перші години після стерилізації' }]
+      },
+      {
+        id: 'transition', title: 'Як провести перехід за тиждень',
+        paragraphs: [
+          'Почніть, поки ще є звичний корм. Для здорової кішки перші два дні можна дати три чверті звичної порції й чверть нової. На третій і четвертий день - половину кожної. На п’ятий і шостий - чверть звичної й три чверті нової. Із сьомого дня можна залишити новий корм, якщо кішка їсть та почувається як завжди.',
+          'Частки беріть від добової порції кожного корму. Якщо одна становить 50 г, а друга 60 г, половини дадуть 25 та 30 г у мисці. Вводьте один продукт за раз. Якщо новий смак не сподобався, запропонуйте звичну їжу. За повторного блювання, діареї чи відмови від звичної їжі зателефонуйте в клініку.'
+        ]
+      }
+    ],
+    takeaway: { title: 'Що перевірити перед замовленням', items: ['Корм повнораціонний і підходить за віком', 'Я врахував вологий корм і ласощі в добовій порції', 'Фасовка відповідає порції та знайомству зі смаком', 'Звичного корму вистачить на поступовий перехід'] }
   }
 };
 
 export function catFoodPreview(language) {
   const article = copy[language];
+  const unit = language === 'es' ? ['kg', 'g'] : ['кг', 'г'];
   return {
     ...article,
     id: 'choosing-cat-food',
+    dateModified: '2026-12-06',
     cover: { src: '/media/journal/persian-at-bowl.webp', alt: article.coverAlt },
-    relatedIds: ['sphynx-food-label', 'cat-water-intake'],
-    sources: sources.map(([ru, es, url]) => ({ url, label: language === 'es' ? es : ru }))
+    relatedIds: ['cat-water-intake', 'sphynx-food-label'],
+    sections: article.sections.map(section => !section.subsections ? section : {
+      ...section,
+      subsections: section.subsections.map(item => ({
+        ...item,
+        products: item.products.map(({ grams, ...product }) => ({
+          ...product,
+          size: grams >= 1000 ? new Intl.NumberFormat(language).format(grams / 1000) + ' ' + unit[0] : grams + ' ' + unit[1]
+        }))
+      }))
+    }),
+    sources: sources.map(([url, name, ...titles]) => ({
+      url, label: name + ' - ' + titles[['ru', 'es', 'uk'].indexOf(language)]
+    }))
   };
 }

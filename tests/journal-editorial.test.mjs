@@ -30,3 +30,18 @@ test('sterilization pages link to the real carrier and keep one discharge checkl
     assert.equal(html.includes('<blockquote lang="es">'), language !== 'es');
   }
 });
+
+test('cat food article offers the verified sizes and a localized order checklist', () => {
+  for (const language of journalLanguages) {
+    const article = journalArticles(language).find(item => item.id === 'choosing-cat-food');
+    const html = renderJournalArticle(article, language);
+    assert.deepEqual([...html.matchAll(/data-journal-sku="([^"]+)"/gu)].map(match => match[1]), [
+      'acana-first-feast-1800g', 'acana-indoor-1800g', 'leonardo-light-1800g', 'leonardo-wet-pure-chicken-85g'
+    ]);
+    assert.match(html, /acana-first-feast\?variant=acana-first-feast-340g/u);
+    assert.match(html, /leonardo-finest-selection-pure-chicken\?variant=leonardo-wet-pure-chicken-85g/u);
+    assert.equal([...html.matchAll(/data-journal-check="/gu)].length, 4);
+    assert.ok(html.includes('href="' + journalPath(language, 'cat-neutering') + '"'));
+    assert.doesNotMatch(html, /Royal Canin|ORIJEN Fit|data-journal-print/u);
+  }
+});

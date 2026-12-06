@@ -8,10 +8,6 @@ const links = {
     ['/catalogo/gatos/premios', { es: 'Premios para gatos', ru: 'Лакомства для кошек', uk: 'Ласощі для котів' }],
     ['/producto/duvo-cana-pompom-gato', { es: 'Caña de juego Duvo+ Pompom', ru: 'Игровая удочка Duvo+ Pompom', uk: 'Ігрова вудочка Duvo+ Pompom' }]
   ],
-  'choosing-cat-food': [
-    ['/catalogo/gatos/pienso-seco', { es: 'Pienso seco para gatos', ru: 'Сухой корм для кошек', uk: 'Сухий корм для котів' }],
-    ['/catalogo/gatos/comida-humeda', { es: 'Comida húmeda para gatos', ru: 'Влажный корм для кошек', uk: 'Вологий корм для котів' }]
-  ],
   travel: [
     ['/producto/yagu-mochila-sorolla', { es: 'Mochila de transporte Yagu Sorolla', ru: 'Рюкзак-переноска Yagu Sorolla', uk: 'Рюкзак-переноска Yagu Sorolla' }]
   ]

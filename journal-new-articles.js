@@ -248,9 +248,9 @@ export function newJournalArticles(language) {
     dogHarnessPreview(sourceLanguage),
     fleaTickPreview(sourceLanguage),
     catHydrationPreview(sourceLanguage),
-    catFoodPreview(sourceLanguage),
+    catFoodPreview(language),
     neuteringPreview(language),
     sphynxPreview
   ]
-    .map(entry => withReadingTime(language === 'uk' && entry.id !== 'cat-neutering' ? ukrainianArticle(entry) : entry, language));
+    .map(entry => withReadingTime(language === 'uk' && !['cat-neutering', 'choosing-cat-food'].includes(entry.id) ? ukrainianArticle(entry) : entry, language));
 }
