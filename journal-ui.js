@@ -156,6 +156,8 @@ function renderEditorialInline(text, language) {
     'Кабінеті улюбленця CatManDog': ['/#/account', ' data-journal-profile'],
     'Кабинет питомца CatManDog': ['/#/account', ' data-journal-profile'],
     'Кабинете питомца CatManDog': ['/#/account', ' data-journal-profile'],
+    'ACANA Indoor Entrée': [productHref('acana-indoor') + '?variant=acana-indoor-1800g', ' data-journal-next="product"'],
+    'LEONARDO Finest Selection Pure Chicken': [productHref('leonardo-wet-pure-chicken') + '?variant=leonardo-wet-pure-chicken-85g', ' data-journal-next="product"'],
     [sphynx]: [journalPath(language, 'sphynx-food-label'), ' data-journal-next="article"'],
     [water]: [journalPath(language, 'cat-water-intake'), ' data-journal-next="article"'],
     [neutering]: [journalPath(language, 'cat-neutering'), ' data-journal-next="article"'],
