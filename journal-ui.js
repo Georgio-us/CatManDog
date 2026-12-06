@@ -79,11 +79,14 @@ function picture(article, eager = false) {
 }
 
 function journalReadingMinutes(article, language) {
+  if (article.readingWordCount) return Math.max(1, Math.round(article.readingWordCount / 200));
   const copy = sterilizationCopy[language];
+  const hasEditorialBlocks = article.sections.some(section => section.blocks);
   const text = [
     article.title, article.summary, article.intro,
     ...article.sections.flatMap(section => [
       section.title, ...(section.paragraphs ?? []),
+      ...(section.blocks ?? []).flatMap(([kind, value]) => kind === 'tool' ? [] : value).flat().map(value => value.replace(/<br>/gu, ' ')),
       ...(section.subsections ?? []).flatMap(subsection => [
         subsection.title, ...subsection.paragraphs,
         ...(subsection.products ?? []).flatMap(product => [product.name, product.size])
@@ -91,7 +94,7 @@ function journalReadingMinutes(article, language) {
       ...(section.photo?.caption ? [section.photo.caption] : [])
     ]),
     article.takeaway?.title, ...(article.takeaway?.items ?? []),
-    ...(article.id === 'cat-neutering' ? [
+    ...(article.id === 'cat-neutering' && !hasEditorialBlocks ? [
       language === 'es' ? '' : copy.phrase, copy.photo,
       copy.compare, ...copy.table.flat(), copy.discharge, ...copy.checklist,
       copy.supplies, copy.product, copy.homePhoto, copy.profileTitle, copy.profileText
@@ -136,7 +139,53 @@ function renderLinks(links, language) {
   }).join('');
 }
 
+function renderEditorialInline(text, language) {
+  const links = {
+    'Ветеринарные клиники Валенсии': ['/#/useful/clinics', ''],
+    'Как выбрать корм для кошки и когда его менять': [journalPath(language, 'choosing-cat-food'), ' data-journal-next="article"'],
+    'Кабинете питомца CatManDog': ['/#/account', ' data-journal-profile']
+  };
+  return text.split(/(\*\*[^]*?\*\*|\*[^*]+\*|<br>|\[[^\]]+\])/gu).map(part => {
+    if (part.startsWith('**')) return '<strong>' + renderEditorialInline(part.slice(2, -2), language) + '</strong>';
+    if (part.startsWith('*')) return '<em>' + renderEditorialInline(part.slice(1, -1), language) + '</em>';
+    if (part === '<br>') return '<br>';
+    const label = part.slice(1, -1);
+    const link = part.startsWith('[') && Object.hasOwn(links, label) && links[label];
+    return link ? '<a class="text-link"' + link[1] + ' href="' +
+      escape(storefrontHref(link[0], language)) + '">' + escape(label) + '</a>' : escape(part);
+  }).join('');
+}
+
+function renderEditorialBlock([kind, content], language) {
+  const inline = text => renderEditorialInline(text, language);
+  switch (kind) {
+    case 'heading': return '<h3>' + inline(content) + '</h3>';
+    case 'paragraph': return '<p>' + inline(content) + '</p>';
+    case 'quote': return '<blockquote><p>' + inline(content) + '</p></blockquote>';
+    case 'bullets':
+    case 'ordered': {
+      const tag = kind === 'ordered' ? 'ol' : 'ul';
+      return '<' + tag + '>' + content.map(item => '<li>' + inline(item) + '</li>').join('') + '</' + tag + '>';
+    }
+    case 'table': {
+      const [header, ...rows] = content;
+      return '<div class="journal-table-wrap"><table class="journal-table"><thead><tr>' +
+        header.map(cell => '<th scope="col">' + inline(cell) + '</th>').join('') +
+        '</tr></thead><tbody>' + rows.map(([label, ...cells]) => '<tr><th scope="row">' + inline(label) + '</th>' +
+          cells.map(cell => '<td>' + inline(cell) + '</td>').join('') + '</tr>').join('') +
+        '</tbody></table></div>';
+    }
+    case 'tool': return renderSterilizationTools(content, language, escape);
+    case 'checklist': return renderSterilizationTools('preparation', language, escape, content);
+    default: throw new Error('Unsupported editorial block: ' + kind);
+  }
+}
+
 function renderSection(section, language, interactive) {
+  if (section.blocks) {
+    return '<section class="editorial-section" id="' + escape(section.id) + '"><h2>' +
+      escape(section.title) + '</h2>' + section.blocks.map(block => renderEditorialBlock(block, language)).join('') + '</section>';
+  }
   const photo = section.photo;
   return `<section class="editorial-section" id="${escape(section.id)}">
     <h2>${escape(section.title)}</h2>${paragraphs(section.paragraphs)}

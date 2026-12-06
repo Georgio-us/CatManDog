@@ -27,8 +27,22 @@ test('sterilization pages link to the real carrier and keep one discharge checkl
     assert.match(html, /230 €/u);
     assert.equal([...html.matchAll(/data-journal-check="/gu)].length, 5);
     assert.doesNotMatch(html, /Gulliver|Yommy|Leonardo Adult|data-journal-print/u);
-    assert.equal(html.includes('<blockquote lang="es">'), language !== 'es');
+    assert.equal(html.includes('<blockquote lang="es">'), language === 'uk');
   }
+});
+
+test('Russian sterilization article renders the supplied long-form text and reading estimate', () => {
+  const article = journalArticles('ru').find(item => item.id === 'cat-neutering');
+  const html = renderJournalArticle(article, 'ru');
+  assert.match(html, /<h1>Стерилизация кошек и кастрация котов<\/h1>/u);
+  assert.match(html, /Когда записываться, чем отличаются операции, сколько закладывать на визит и что уточнить перед выпиской/u);
+  assert.match(html, /≈ 7 мин чтения/u);
+  assert.match(html, /А если кот или кошка уже взрослые\?/u);
+  assert.match(html, /Три фразы на испанском/u);
+  assert.match(html, /Сохранил\(а\) круглосуточный или экстренный номер клиники/u);
+  assert.match(html, /Кабинете питомца CatManDog/u);
+  assert.doesNotMatch(html, /Ley 7\/2023|\[БЛОК:/u);
+  assert.equal([...html.matchAll(/<tbody><tr>/gu)].length, 1);
 });
 
 test('cat food article offers the verified sizes and a localized order checklist', () => {

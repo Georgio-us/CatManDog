@@ -46,7 +46,7 @@ export const sterilizationCopy = {
 };
 
 
-export function renderSterilizationTools(placement, language, escape) {
+export function renderSterilizationTools(placement, language, escape, checklist) {
   const c = sterilizationCopy[language];
   const localized = path => escape(storefrontHref(path, language));
   const external = (href, label) => '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
@@ -66,7 +66,7 @@ export function renderSterilizationTools(placement, language, escape) {
     renderJournalProducts([{ productId: 'cmd-market-008', variantId: 'cmd-market-008', name: c.product, size: '45 × 28 × 28 cm' }],
       language, escape) + '</aside>';
   if (placement === 'preparation') return '<aside id="journal-prep" class="journal-panel">' +
-    renderJournalChecklist('1', c.discharge, c.checklist, escape) +
+    renderJournalChecklist('1', checklist ? 'Интерактивная памятка перед выпиской из клиники' : c.discharge, checklist ?? c.checklist, escape) +
     '<form data-journal-calendar><label>' + c.date + '<input type="date" name="date" required></label>' +
     '<button type="submit" class="journal-action secondary">' + c.reminder + '</button></form></aside>';
   if (placement === 'recovery') return '<figure class="editorial-figure"><img src="/media/journal/cat-drinking-water.webp" alt="' + escape(c.homePhoto) +
