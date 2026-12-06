@@ -46,7 +46,7 @@ export const sterilizationCopy = {
 };
 
 
-export function renderSterilizationTools(placement, language, escape, checklist) {
+export function renderSterilizationTools(placement, language, escape, checklist, intro) {
   const c = sterilizationCopy[language];
   const localized = path => escape(storefrontHref(path, language));
   const external = (href, label) => '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
@@ -65,10 +65,14 @@ export function renderSterilizationTools(placement, language, escape, checklist)
   if (placement === 'carrier') return '<aside class="journal-panel journal-carrier"><h3>' + c.supplies + '</h3>' +
     renderJournalProducts([{ productId: 'cmd-market-008', variantId: 'cmd-market-008', name: c.product, size: '45 × 28 × 28 cm' }],
       language, escape) + '</aside>';
-  if (placement === 'preparation') return '<aside id="journal-prep" class="journal-panel">' +
-    renderJournalChecklist('1', checklist ? 'Интерактивная памятка перед выпиской из клиники' : c.discharge, checklist ?? c.checklist, escape) +
-    '<form data-journal-calendar><label>' + c.date + '<input type="date" name="date" required></label>' +
-    '<button type="submit" class="journal-action secondary">' + c.reminder + '</button></form></aside>';
+  if (placement === 'preparation') {
+    const title = intro ? 'Интерактивная памятка перед выпиской из клиники' : c.discharge;
+    return '<aside id="journal-prep" class="journal-panel">' +
+      (intro ? '<h3>' + escape(title) + '</h3><p>' + escape(intro) + '</p>' : '') +
+      renderJournalChecklist('1', title, checklist ?? c.checklist, escape, Boolean(intro)) +
+      '<form data-journal-calendar><label>' + c.date + '<input type="date" name="date" required></label>' +
+      '<button type="submit" class="journal-action secondary">' + c.reminder + '</button></form></aside>';
+  }
   if (placement === 'recovery') return '<figure class="editorial-figure"><img src="/media/journal/cat-drinking-water.webp" alt="' + escape(c.homePhoto) +
     '" width="960" height="640" loading="lazy"><figcaption>' + c.homePhoto + '</figcaption></figure>' +
     '<aside class="journal-panel"><h3>' + c.profileTitle + '</h3><p>' + c.profileText +

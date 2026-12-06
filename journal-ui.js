@@ -176,7 +176,10 @@ function renderEditorialBlock([kind, content], language) {
         '</tbody></table></div>';
     }
     case 'tool': return renderSterilizationTools(content, language, escape);
-    case 'checklist': return renderSterilizationTools('preparation', language, escape, content);
+    case 'checklist': {
+      const [intro, ...items] = content;
+      return renderSterilizationTools('preparation', language, escape, items, intro);
+    }
     default: throw new Error('Unsupported editorial block: ' + kind);
   }
 }

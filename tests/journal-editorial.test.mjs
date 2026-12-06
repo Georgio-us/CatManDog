@@ -41,7 +41,15 @@ test('Russian sterilization article renders the supplied long-form text and read
   assert.match(html, /Три фразы на испанском/u);
   assert.match(html, /Сохранил\(а\) круглосуточный или экстренный номер клиники/u);
   assert.match(html, /Кабинете питомца CatManDog/u);
-  assert.doesNotMatch(html, /Ley 7\/2023|\[БЛОК:/u);
+  assert.match(html, /<\/strong> - до первой течки/u);
+  assert.match(html, /Ley 7\/2023 требует стерилизовать кошек и котов до шести месяцев/u);
+  assert.ok(html.includes('https://www.boe.es/eli/es/l/2023/03/28/7/con#a26'));
+  assert.match(html, /<h3>Интерактивная памятка перед выпиской из клиники<\/h3><p>Когда забираете питомца/u);
+  assert.match(html, /Почему лучше успеть до первой течки\.<\/strong> Операция/u);
+  assert.match(html, /Миф про «первые роды для здоровья»\.<\/strong> Беременность/u);
+  assert.match(html, /Надёжная переноска с удобным доступом:<\/strong> переноски/u);
+  assert.match(html, /Не давайте человеческие лекарства\.<\/strong> Парацетамол/u);
+  assert.doesNotMatch(html, /\[БЛОК:/u);
   assert.equal([...html.matchAll(/<tbody><tr>/gu)].length, 1);
 });
 
