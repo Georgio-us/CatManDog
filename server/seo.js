@@ -21,10 +21,13 @@ import { yaguChewTestEs } from '../locales/yagu-chew-test.js';
 import { customerFacts, orderedVariants } from '../product-content.js';
 import { seoCategories, seoCategoryForPath } from '../seo-categories.js';
 import { isRetiredProductPath, seoProducts, seoProductForPath, seoProductForId } from '../seo-products.js';
+import { catFoodAssortment, catFoodCategoryPaths, catFoodNavigation, catFoodPage, renderCatFoodListingCard, renderCatFoodPage } from '../cat-food-storefront.js';
+import { litterDeliveryNotice } from '../delivery-page.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot } from './catalog.js';
 import { merchantGtin } from './merchant-gtin.js';
 import { es } from '../locales/es.js';
+import { intlLocale } from '../locale.js';
 import { storefrontHref, storefrontRoute } from '../storefront-language-routes.js';
 import { homeSeoCopy } from '../home-seo-copy.js';
 import { storefrontPageCopy } from '../storefront-language-copy.js';
@@ -141,6 +144,22 @@ function localizedListings(items, language) {
   }).join('');
 }
 
+function catFoodEntrance(path, language) {
+  return path === '/catalogo' || path === '/selecciones/gatos' || Object.values(catFoodCategoryPaths).includes(path)
+    ? `<div class="catalog-food-links">${catFoodNavigation(language)}</div>` : '';
+}
+
+function catFoodServerCard(row, language, money) {
+  const product = seoProductForId(row.product_id);
+  const href = storefrontHref(product.path, language);
+  const label = language === 'es' ? spanishVariantLabel(row.label) : localizedText(row.label || '', language);
+  return renderCatFoodListingCard({
+    id: row.product_id, href: `${href}?variant=${encodeURIComponent(row.variant_id)}`,
+    name: localizedProductCopy({ id: row.product_id, name: row.name }, language).name,
+    label, price: money.format(row.sale_price_cents / 100), image: productImage(null, row)
+  });
+}
+
 function localizedLanding(pathname, language, category, pick, ui) {
   const input = storefrontPageCopy(pathname, language);
   if (!input) return null;
@@ -162,10 +181,11 @@ function localizedLanding(pathname, language, category, pick, ui) {
   } else if (pathname === '/recogida') {
     robots = 'noindex,follow';
   }
+  const delivery = category?.group === 'litter' ? litterDeliveryNotice(language) : '';
   const catalogLink = category || pick
     ? `<p><a href="${storefrontHref('/catalogo', language)}">${ui.catalog}</a></p>` : '';
   return { title: `${title} | CatManDog`, description, robots,
-    content: `<div class="page"><h1 class="page-title">${escapeHtml(title)}</h1><p class="lead">${escapeHtml(description)}</p>${catalogLink}<div class="journal-grid">${links}</div></div>` };
+    content: `<div class="page"><h1 class="page-title">${escapeHtml(title)}</h1><p class="lead">${escapeHtml(description)}</p>${delivery}${catalogLink}${catFoodEntrance(pathname, language)}<div class="journal-grid">${links}</div></div>` };
 }
 
 async function pageData(pathname, rows, selectedVariantId, language) {
@@ -173,6 +193,14 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const { title, description, imageAlt } = homeSeoCopy[language];
     return { title, description, imageAlt, image: `${origin}/storefront-media/hero-studio-white-desktop.webp`,
       imageWidth: 1536, imageHeight: 1024 };
+  }
+  const catFood = catFoodPage(pathname, language);
+  if (catFood) {
+    const money = new Intl.NumberFormat(intlLocale(language), { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol' });
+    const groups = catFoodAssortment(rows.filter(row => seoProductForId(row.product_id))
+      .map(row => ({ ...row, deliveryAvailable: row.delivery_available })), catFood.local);
+    return { title: catFood.title, description: catFood.description,
+      content: renderCatFoodPage(catFood, language, groups, row => catFoodServerCard(row, language, money)) };
   }
   const ui = copyByLanguage[language];
   const publishedProduct = seoProductForPath(pathname);
@@ -243,13 +271,13 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const otherLabel = pick.pet === 'cat' ? 'Ver la selección para perros' : 'Ver la selección para gatos';
     return {
       title: `${pick.title} | CatManDog`, description: pick.description,
-      content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">Selección CatManDog</p><h1>${escapeHtml(pick.title)}</h1><p class="editorial-deck">${escapeHtml(pick.intro)}</p></header><div class="editorial-body"><h2>${pick.pet === 'cat' ? 'Alimentación, agua y juego' : 'Alimentación y juego'}</h2><p>${escapeHtml(pick.description)}</p><div class="journal-grid">${links}</div><p><a class="text-link" href="${other}">${otherLabel}</a></p><p><a class="text-link" href="/catalogo">Ver todo el catálogo</a></p></div></article></div>`
+      content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">Selección CatManDog</p><h1>${escapeHtml(pick.title)}</h1><p class="editorial-deck">${escapeHtml(pick.intro)}</p></header><div class="editorial-body"><h2>${pick.pet === 'cat' ? 'Alimentación, agua y juego' : 'Alimentación y juego'}</h2><p>${escapeHtml(pick.description)}</p>${catFoodEntrance(pathname, language)}<div class="journal-grid">${links}</div><p><a class="text-link" href="${other}">${otherLabel}</a></p><p><a class="text-link" href="/catalogo">Ver todo el catálogo</a></p></div></article></div>`
     };
   }
   if (category) return {
     title: `${category.title} | CatManDog`, description: category.description,
     robots: category.indexable ? null : 'noindex,follow',
-    content: `<div class="page"><h1 class="page-title">${escapeHtml(category.title)}</h1><p class="lead">${escapeHtml(category.intro)}</p><p><a class="text-link" href="/catalogo">Todo el catálogo</a></p>${productLinks(pathname)}</div>`
+    content: `<div class="page"><h1 class="page-title">${escapeHtml(category.title)}</h1><p class="lead">${escapeHtml(category.intro)}</p>${category.group === 'litter' ? litterDeliveryNotice(language) : ''}<p><a class="text-link" href="/catalogo">Todo el catálogo</a></p>${catFoodEntrance(pathname, language)}${productLinks(pathname)}</div>`
   };
   if (pathname === '/catalogo') {
     const [heading, description] = storefrontPageCopy(pathname, 'es');
@@ -257,7 +285,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
       title: 'Catálogo de productos para gatos y perros | CatManDog', description,
       content: `<div class="page"><div class="journal-top"><h1>${escapeHtml(heading)}</h1>
         <p>${escapeHtml(description)}</p></div>
-        <div class="journal-grid">${categoryLinks}</div><h2>Productos disponibles</h2><div class="journal-grid">${productLinks('/catalogo')}</div></div>`
+        ${catFoodEntrance(pathname, language)}<div class="journal-grid">${categoryLinks}</div><h2>Productos disponibles</h2><div class="journal-grid">${productLinks('/catalogo')}</div></div>`
     };
   }
   if (pathname === '/recogida') return {
@@ -312,7 +340,9 @@ function journalPage(requestPath) {
 export async function seoDocument(requestPath, db = null, selectedVariantId = null) {
   const { pathname, language } = storefrontRoute(requestPath);
   const published = seoProductForPath(pathname);
-  const rows = db && published ? (await catalogSnapshot(db)).filter(row => row.product_id === published.id) : [];
+  const catFood = catFoodPage(pathname, language);
+  const snapshot = db && (published || catFood) ? await catalogSnapshot(db) : [];
+  const rows = published ? snapshot.filter(row => row.product_id === published.id) : snapshot;
   const journal = journalPage(requestPath);
   const data = journal ?? await pageData(pathname, rows, selectedVariantId, language);
   if (!data) return null;

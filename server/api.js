@@ -2550,6 +2550,7 @@ export async function handleApi(db, req, res, pathname) {
         referencePriceCents: entry.price_accepted ? null : source_price_cents,
         sourceLinkVerified: Number(supplier_source_count) > 0 || Boolean(entry.direct_supplier_verified_at),
         pickupAvailable: pickup_available,
+        deliveryAvailable: delivery_available,
         sourcingAvailability: sourcing_availability,
         saleStatus: entry.sale_status,
         orderConfirmationRequired: heyboConfirmationFamilies.has(entry.product_id),
