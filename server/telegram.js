@@ -66,6 +66,64 @@ async function sendMessage(text, fetcher, env) {
 export const sendTelegramOrderAlert = (order, fetcher = fetch, env = process.env) =>
   sendMessage(orderAlertText(order), fetcher, env);
 
+export function urgentAlertText(request) {
+  const deadline = oneLine(request.payload?.deadline, 100) || 'не указано';
+  const amount = Number(request.payload?.productsCents);
+  const total = Number.isFinite(amount) && amount >= 0
+    ? `${(amount / 100).toFixed(2).replace('.', ',')} €` : 'уточняется';
+  return `🚨 СРОЧНАЯ ЗАЯВКА CatManDog\n` +
+    `Нужно: ${deadline}\n` +
+    `Товары: ${total}\n` +
+    `Заявка: ${oneLine(request.id, 40)}\n` +
+    'Позвонить покупателю до оплаты. Контакты и адрес: https://catmandog.es/admin/';
+}
+
+export const sendTelegramUrgentAlert = (request, fetcher = fetch, env = process.env) =>
+  sendMessage(urgentAlertText(request), fetcher, env);
+
+export function startTelegramUrgentAlerts(db, { intervalMs = 10000, fetcher = fetch,
+  env = process.env } = {}) {
+  if (!db) return () => {};
+  let running = false;
+  async function deliverPending() {
+    if (running || !telegramReady(env)) return;
+    running = true;
+    try {
+      const client = await db.connect();
+      try {
+        for (let i = 0; i < 10; i += 1) {
+          await client.query('BEGIN');
+          try {
+            const { rows } = await client.query(`SELECT id,payload FROM service_requests
+              WHERE kind='urgent' AND telegram_alert_pending=true
+              AND (telegram_alert_attempted_at IS NULL OR
+                telegram_alert_attempted_at < now() - interval '1 minute')
+              ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED`);
+            const request = rows[0];
+            if (!request) { await client.query('COMMIT'); break; }
+            try {
+              await sendTelegramUrgentAlert(request, fetcher, env);
+              await client.query(`UPDATE service_requests SET telegram_alert_pending=false,
+                telegram_notified_at=now(),telegram_alert_attempted_at=now() WHERE id=$1`,
+              [request.id]);
+            } catch (error) {
+              await client.query(`UPDATE service_requests SET telegram_alert_attempted_at=now()
+                WHERE id=$1`, [request.id]);
+              console.error('Telegram urgent alert failed:', error.message);
+            }
+            await client.query('COMMIT');
+          } catch (error) { await client.query('ROLLBACK'); throw error; }
+        }
+      } finally { client.release(); }
+    } catch (error) { console.error('Telegram urgent alert worker failed:', error.message); }
+    finally { running = false; }
+  }
+  const timer = setInterval(() => { void deliverPending(); }, intervalMs);
+  timer.unref?.();
+  void deliverPending();
+  return () => clearInterval(timer);
+}
+
 export const sendTelegramReviewAlert = (review, fetcher = fetch, env = process.env) =>
   sendMessage(`Новый отзыв CatManDog · ${oneLine(review.number, 40)}\n` +
     (review.product ? `${oneLine(review.product)} · ${review.rating}/5\n` :

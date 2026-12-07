@@ -702,6 +702,9 @@ ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS order_number_input text;
 ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS contact_name text NOT NULL DEFAULT '';
 ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS contact_phone text NOT NULL DEFAULT '';
 ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS payload jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS telegram_alert_pending boolean NOT NULL DEFAULT false;
+ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS telegram_alert_attempted_at timestamptz;
+ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS telegram_notified_at timestamptz;
 ALTER TABLE service_requests DROP CONSTRAINT IF EXISTS service_requests_kind_check;
 ALTER TABLE service_requests ADD CONSTRAINT service_requests_kind_check
   CHECK (kind IN ('support','return','availability','urgent','coupon'));
@@ -711,6 +714,11 @@ ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS locale text NOT NULL DEFAU
 ALTER TABLE service_requests DROP CONSTRAINT IF EXISTS service_requests_locale_check;
 ALTER TABLE service_requests ADD CONSTRAINT service_requests_locale_check CHECK (locale IN ('ru','es','uk'));
 CREATE INDEX IF NOT EXISTS service_requests_order_id_idx ON service_requests(order_id);
+CREATE INDEX IF NOT EXISTS service_requests_urgent_telegram_idx
+  ON service_requests(created_at) WHERE kind='urgent' AND telegram_alert_pending=true;
+UPDATE service_requests SET telegram_alert_pending=true
+  WHERE kind='urgent' AND status='new' AND telegram_notified_at IS NULL
+    AND created_at >= now() - interval '24 hours';
 
 CREATE TABLE IF NOT EXISTS service_request_replies (
   id uuid PRIMARY KEY,

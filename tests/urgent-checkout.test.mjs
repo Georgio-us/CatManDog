@@ -8,6 +8,7 @@ test('urgent checkout records an unpaid request with server priced items', async
   const previous = Object.fromEntries(keys.map(key => [key, process.env[key]]));
   const originalFetch = globalThis.fetch;
   const saved = [];
+  const savedStatements = [];
   const sent = [];
   try {
     Object.assign(process.env, { STRIPE_SECRET_KEY: 'sk_live_test', STRIPE_WEBHOOK_SECRET: 'whsec_test',
@@ -29,7 +30,9 @@ test('urgent checkout records an unpaid request with server priced items', async
         source_orderable: true, availability: 'source_on_demand', sale_status: 'preorder',
         stock_quantity: 0, reserved_quantity: 0 }] };
       if (sql.includes('reserved_quantity>0')) return { rows: [] };
-      if (sql.startsWith('INSERT INTO service_requests')) { saved.push(params); return { rowCount: 1 }; }
+      if (sql.startsWith('INSERT INTO service_requests')) {
+        savedStatements.push(sql); saved.push(params); return { rowCount: 1 };
+      }
       throw new Error(`Unexpected SQL: ${sql}`);
     } };
     const body = { name: 'Анна', email: 'anna@example.test', phone: '+34600111222',
@@ -45,6 +48,7 @@ test('urgent checkout records an unpaid request with server priced items', async
     assert.equal(result.accepted, true);
     assert.equal(saved.length, 1);
     assert.equal(saved[0][6].subtotalCents, 1200);
+    assert.match(savedStatements[0], /telegram_alert_pending\) VALUES\(\$1,'urgent',.*true\)/);
     assert.deepEqual(saved[0][6].items, body.items);
     assert.equal(sent.length, 2);
   } finally {

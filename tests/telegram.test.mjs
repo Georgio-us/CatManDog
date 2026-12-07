@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { orderAlertText, visitAlertText, sendTelegramOrderAlert, telegramReady,
-  startTelegramOrderAlerts, pollTelegramCommands } from '../server/telegram.js';
+  startTelegramOrderAlerts, urgentAlertText, startTelegramUrgentAlerts, pollTelegramCommands } from '../server/telegram.js';
 import { currentVisitStaff, staffVisitCookie } from '../server/staff.js';
 import { handleApi } from '../server/api.js';
 
@@ -178,4 +178,51 @@ test('successful Telegram delivery clears the pending flag', async () => {
   assert.equal(statements.some(sql => sql.includes('telegram_alert_pending=false')), true);
   assert.equal(statements.some(sql => sql.includes('customer_name,email,phone,buyer_phone')), true);
   assert.match(messages[0], /buyer@example.com/);
+});
+
+test('urgent request sends a distinct alert before payment and keeps buyer details in admin', async () => {
+  const request = { id: '11111111-1111-4111-8111-111111111111',
+    payload: { deadline: 'Сегодня до 20:00', productsCents: 895 } };
+  assert.match(urgentAlertText(request), /^🚨 СРОЧНАЯ ЗАЯВКА/);
+  assert.match(urgentAlertText(request), /Сегодня до 20:00/);
+  assert.match(urgentAlertText(request), /8,95 €/);
+  const statements = [];
+  const messages = [];
+  let selects = 0;
+  const client = { async query(sql) {
+    statements.push(sql);
+    if (sql.includes("kind='urgent' AND telegram_alert_pending=true"))
+      return { rows: selects++ === 0 ? [request] : [] };
+    return { rows: [] };
+  }, release() {} };
+  const db = { async connect() { return client; } };
+  const stop = startTelegramUrgentAlerts(db, { intervalMs: 60000,
+    fetcher: async (_url, options) => { messages.push(JSON.parse(options.body).text);
+      return { ok: true, json: async () => ({ ok: true }) }; }, env });
+  await new Promise(resolve => setTimeout(resolve, 15));
+  stop();
+  assert.equal(messages.length, 1);
+  assert.match(messages[0], /СРОЧНАЯ ЗАЯВКА/);
+  assert.doesNotMatch(messages[0], /buyer@example.com|\+34 600/);
+  assert.equal(statements.some(sql => sql.includes('telegram_alert_pending=false')), true);
+});
+
+test('failed urgent alert remains queued for retry', async () => {
+  const statements = [];
+  const client = { async query(sql) {
+    statements.push(sql);
+    if (sql.includes("kind='urgent' AND telegram_alert_pending=true"))
+      return { rows: [{ id: 'urgent-1', payload: { deadline: 'Сегодня' } }] };
+    return { rows: [] };
+  }, release() {} };
+  const previousError = console.error;
+  console.error = () => {};
+  try {
+    const stop = startTelegramUrgentAlerts({ async connect() { return client; } },
+      { intervalMs: 60000, fetcher: async () => ({ ok: false, status: 500 }), env });
+    await new Promise(resolve => setTimeout(resolve, 15));
+    stop();
+  } finally { console.error = previousError; }
+  assert.equal(statements.some(sql => sql.includes('telegram_alert_attempted_at=now()')), true);
+  assert.equal(statements.some(sql => sql.includes('telegram_alert_pending=false')), false);
 });

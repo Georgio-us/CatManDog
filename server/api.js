@@ -2706,7 +2706,7 @@ export async function handleApi(db, req, res, pathname) {
         productsCents: quote.subtotalCents - quote.discountCents, itemDetails: details };
       const message = `Желаемое время: ${deadline}\nАдрес: ${address.street}, ${address.building}, ${address.postcode} ${address.city}\n${details}`;
       await db.query(`INSERT INTO service_requests(id,kind,email,contact_name,contact_phone,
-        message,locale,payload) VALUES($1,'urgent',$2,$3,$4,$5,$6,$7)`,
+        message,locale,payload,telegram_alert_pending) VALUES($1,'urgent',$2,$3,$4,$5,$6,$7,true)`,
       [id, email, name, phone, message, language, payload]);
       try { await notifyServiceRequest({ id, kind: 'urgent', email, locale: language,
         message, name, phone }); }
