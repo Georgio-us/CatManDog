@@ -23,6 +23,8 @@ import { royalCaninLabradorEditorial } from './royal-canin-labrador-products.js'
 
 import { catalogEditorialGscWave } from './catalog-editorial-gsc-wave.js';
 
+import { hillsAdvancePilotCopy } from './catalog-editorial-hills-advance-pilot.js';
+
 export const catalogEditorialContent = {
   ...catalogEditorialRemaining,
   ...catalogEditorialGscWave,
@@ -45,6 +47,7 @@ export const catalogEditorialContent = {
   ...catalogEditorialLeonardoCorrections,
   ...catalogEditorialOwnat,
   ...royalCaninLabradorEditorial,
+  ...hillsAdvancePilotCopy,
   'leonardo-poultry': {
     source: 'https://www.leonardo-catfood.com/leonardo-adult-gf-poultry-1.8-kg',
     description: 'LEONARDO Adult GF Poultry - беззерновой сухой корм для взрослых кошек. В составе 30% свежего мяса птицы, 22% белка птицы и 15% амаранта. Амарант - растение, семена которого в этой рецептуре используют вместо злаков.',
