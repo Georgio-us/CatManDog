@@ -1,3 +1,4 @@
+import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
 import { journalIds } from '../journal-routes.js';
 import { journalFeedbackSummary, saveJournalFeedback, journalFeedbackInbox } from './journal-feedback.js';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
@@ -2551,7 +2552,8 @@ export async function handleApi(db, req, res, pathname) {
         pickupAvailable: pickup_available,
         sourcingAvailability: sourcing_availability,
         saleStatus: entry.sale_status,
-        availableForCart: entry.sale_status !== 'unavailable',
+        orderConfirmationRequired: heyboConfirmationFamilies.has(entry.product_id),
+        availableForCart: entry.sale_status !== 'unavailable' && !heyboConfirmationFamilies.has(entry.product_id),
         availability: entry.availability })) });
     }
     if (pathname === '/api/coupon/activate' && req.method === 'POST') {
@@ -2813,7 +2815,8 @@ export async function handleApi(db, req, res, pathname) {
       const { rows } = await db.query(`SELECT v.id,p.id AS product_id,p.name,v.label
         FROM catalog_variants v JOIN catalog_products p ON p.id=v.product_id
         WHERE v.id=$1 AND p.active=true AND v.active=true
-          AND (v.sale_status='unavailable' OR v.price_confirmed=false)`, [variantId]);
+          AND (v.sale_status='unavailable' OR v.price_confirmed=false OR p.id=ANY($2::text[]))`,
+        [variantId, [...heyboConfirmationFamilies]]);
       if (!rows.length) bad('Этот товар уже доступен или не найден', 409);
       const sizeOptions = {
         'birthday-bandana': ['XS', 'S'],
@@ -2823,7 +2826,8 @@ export async function handleApi(db, req, res, pathname) {
       if (sizeOptions && !sizeOptions.includes(size)) bad('Выберите размер товара');
       const id = randomUUID();
       const locale = ['ru','es','uk'].includes(body.locale) ? body.locale : 'ru';
-      const message = `Запрос на поступление: ${rows[0].name} · ${rows[0].label}${sizeOptions ? ` · размер ${size}` : ''}`;
+      const requestLabel = heyboConfirmationFamilies.has(rows[0].product_id) ? 'Заказ на согласование' : 'Запрос на поступление';
+      const message = `${requestLabel}: ${rows[0].name} · ${rows[0].label}${sizeOptions ? ` · размер ${size}` : ''}`;
       await db.query(`INSERT INTO service_requests
         (id,kind,email,contact_name,contact_phone,product_id,variant_id,message,locale)
         VALUES($1,'availability',$2,$3,$4,$5,$6,$7,$8)`,

@@ -12,6 +12,7 @@ export const isDemoPrice = sku => !!sku && confirmedPrice(sku) === null;
 // Price and availability are independent: an unavailable SKU can still have a retail price.
 export const storefrontPrice = sku => sku?.storefrontRetired ? null : confirmedPrice(sku);
 export function canBuy(sku) {
+  if (sku?.orderConfirmationRequired) return false;
   if (sku?.saleStatus) return storefrontPrice(sku) !== null &&
     sku.serverPriceConfirmed !== false && sku.serverAvailableForCart !== false &&
     !sku.storefrontRetired && sku.saleStatus !== 'unavailable';

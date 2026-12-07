@@ -77,14 +77,15 @@ export function accessoryDetail(product, helpers) {
       note:'Після оплати узгодимо з вами час отримання'}
   }[language] || {ready:'Доступно к самовывозу',missing:'Недоступно к самовывозу',add:'Добавить в корзину',note:'После оплаты согласуем время получения'};
   const state = customerAvailability(p);
-  const displayState = displayedAvailability(p, state);
+  const confirmOrder = p.orderConfirmationRequired && p.saleStatus !== 'unavailable';
+  const displayState = confirmOrder ? 'source_on_demand' : displayedAvailability(p, state);
   const deliveryKind = productDeliveryKind(product, p);
   const timing = deliveryTiming(deliveryKind, language);
   const sizeNote = product.approximateSize ? marketApproximateSizeNote[language] || marketApproximateSizeNote.ru : null;
   const marketProduct = product.marketSource?.kind === 'in_person_wholesale_market';
   const marketOnDemand = marketProduct && displayState === 'source_on_demand';
   const allowed = canBuy(p) && state !== 'pending' && state !== 'unavailable';
-  const requestable = !pickupMode && p.saleStatus === 'unavailable';
+  const requestable = !pickupMode && (confirmOrder || p.saleStatus === 'unavailable');
   const displayPrice = price === null ? 'Цена уточняется' : money(price);
   const editorial = catalogEditorialChuruCat[product.id];
   const useEditorial = editorial && product.description === editorial.description;
@@ -106,14 +107,20 @@ export function accessoryDetail(product, helpers) {
     : variants ? displayVariants.map(v=>`<a href="${escape(variantHref(v.id))}" class="size ${v.id===p.id?'active':''}" data-variant="${escape(v.id)}" ${v.id===p.id?'aria-current="true"':''}>${escape(translate(v.label))}</a>`).join('')
       : marketProduct && p.label ? `<span class="size active">${escape(translate(p.label))}</span>`
         : (p.sizes || []).map(s=>`<span class="size active">${escape(s)}</span>`).join('');
+  const confirmationNote = {
+    ru: 'Подтвердим наличие и сроки перед оплатой',
+    es: 'Confirmaremos la disponibilidad y el plazo antes del pago',
+    uk: 'Підтвердимо наявність і терміни перед оплатою'
+  };
   const selectedAvailability = pickupMode
     ? `<div class="availability-selected availability-selected-${p.pickupAvailable ? 'on_hand' : 'unavailable'}" role="status"><strong>${escape(p.pickupAvailable ? pickupText.ready : pickupText.missing)}</strong>${p.pickupAvailable ? `<p>${escape(pickupText.note)}</p>` : ''}</div>`
     : specialAvailability
-      ? `<div class="availability-selected availability-selected-${displayState}" role="status"><strong>${escape(t[displayState][0])}</strong><p>${escape(marketOnDemand ? t.available[1] : deliveryKind === 'standard' || displayState === 'unavailable' || displayState === 'pending' ? t[displayState][1] : timing)}</p></div>` : '';
+      ? `<div class="availability-selected availability-selected-${displayState}" role="status"><strong>${escape(t[displayState][0])}</strong><p>${escape(confirmOrder ? confirmationNote[language] || confirmationNote.ru : marketOnDemand ? t.available[1] : deliveryKind === 'standard' || displayState === 'unavailable' || displayState === 'pending' ? t[displayState][1] : timing)}</p></div>` : '';
   const buyable = pickupMode ? p.pickupAvailable === true && canBuy(p)
     : specialAvailability ? allowed : canBuy(p) && state !== 'unavailable';
+  const requestOrder = { ru: 'Запросить заказ', es: 'Solicitar pedido', uk: 'Запросити замовлення' };
   const action = pickupMode ? buyable ? pickupText.add : pickupText.missing
-    : requestable ? t.request : !buyable && p.serverPriceConfirmed === false
+    : requestable ? (confirmOrder ? requestOrder[language] || requestOrder.ru : t.request) : !buyable && p.serverPriceConfirmed === false
     ? t.pricePending : specialAvailability ? (['on_hand','available'].includes(state) ? t.add : state === 'source_on_demand' ? t.order : t[state][0]) : (buyable ? 'Добавить в корзину' : 'Вариант недоступен');
   const weightUnit = language === 'es' ? 'kg' : 'кг';
   const priceNote = price === null ? '' : `<p class="retail-note">Цена товара${p.packageWeightKg ? ` · ${money(price / p.packageWeightKg)} / ${weightUnit}` : ''}${specialAvailability || pickupMode ? '' : `<br>${escape(buyable ? 'Доступно к заказу' : t[state][0])}`}</p>`;

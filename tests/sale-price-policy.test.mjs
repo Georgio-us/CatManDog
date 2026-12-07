@@ -71,8 +71,8 @@ test('confirmed demand retains the exact retail price without a purchase quote',
     variantId: lamb.variant_id, qty: 1 }], [lamb]).orderable, true);
 });
 
-test('unverified supplier model and unsourced gift concepts remain blocked', () => {
-  for (const id of ['heybopet-hbzh-icb-19', 'elf-hat']) {
+test('unverified supplier model remains blocked', () => {
+  for (const id of ['heybopet-hbzh-icb-19']) {
     const row = rowFor(id);
     assert.equal(salePriceDecision(row).accepted, false, id);
     if (row.source_price_cents) assert.equal(priceQuote([{
@@ -104,4 +104,12 @@ test('server snapshot keeps price approval when checkout quotes a database-only 
 test('a stale cart variant is rejected as bad input rather than a server failure', () => {
   assert.throws(() => priceQuote([{ productId: 'old-product', variantId: 'missing', qty: 1 }], []),
     error => error.status === 400 && error.message === 'Вариант товара не найден');
+});
+
+test('Heybo request families cannot start a payment even with a confirmed price', () => {
+  const row = rowFor('heybopet-hbzh-icb-19', {
+    sale_status: 'preorder', price_confirmed: true, price_override_cents: 27499
+  });
+  assert.equal(salePriceDecision(row).accepted, true);
+  assert.equal(priceQuote([{ productId: row.product_id, variantId: row.variant_id, qty: 1 }], [row]).orderable, false);
 });

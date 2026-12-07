@@ -289,7 +289,6 @@ export const esDetails = {
   'Подарочная коробка, лента и открытка включены': 'Caja regalo, cinta y tarjeta incluidas',
   'Состав, варианты и пожелание выбираются в карточке набора': 'Puedes elegir el contenido, los formatos y el mensaje en la ficha de la caja',
   'Хэллоуин: мышка Cotton, Crunchy 60 г и бандана Pumpkin Mood': 'Halloween: ratón Cotton, Crunchy 60 g y bandana Pumpkin Mood',
-  'Новый год: зайчик Sage, Pure 25 г и шапочка Little Elf': 'Año Nuevo: conejito Sage, Pure 25 g y gorro Little Elf',
   'Подарочная упаковка и открытка включены; оформление набора пока недоступно': 'Envoltorio de regalo y tarjeta incluidos; el pedido del set aún no está disponible',
   'Выбор из трёх игрушек и трёх видов лакомств': 'Elige entre tres juguetes y tres tipos de premios',
   'Бандана Birthday Star - по желанию': 'Bandana Birthday Star opcional',

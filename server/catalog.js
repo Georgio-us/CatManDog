@@ -7,7 +7,8 @@ import { orijenPackImages, orijenPackImageUrl } from '../orijen-pack-images.js';
 import { leonardoStudioImages } from '../leonardo-variant-images.js';
 import { ownatPackImages, ownatPackImageUrl } from '../ownat-pack-images.js';
 import { royalCaninPackImageBatches, royalCaninOriginalPackImageUrl } from '../royal-canin-pack-images.js';
-import { retiredProductIds, retiredRoyalCaninVeterinaryIds } from '../catalog-policy.js';
+import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
+import { retiredProductIds, retiredRoyalCaninVeterinaryIds, retiredGiftConceptIds } from '../catalog-policy.js';
 import { snapshots, confirmedPrice, canBuy } from '../variants.js';
 import { yaguRetailBenchmarks } from '../yagu-retail-benchmarks.js';
 import { supplierSourcingByVariant } from './sourcing-status.js';
@@ -465,6 +466,13 @@ export async function importCatalog(db, items = products) {
           [['halloween-bandana', 'birthday-bandana']]);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [retiredBandanasMigration]);
       }
+      const retiredGiftsMigration = 'retire_demo_gifts_and_elf_hat_2026_12_07';
+      const retiredGifts = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [retiredGiftsMigration]);
+      if (!retiredGifts.rows.length) {
+        await client.query('UPDATE catalog_products SET active=false WHERE id=ANY($1::text[])', [retiredGiftConceptIds]);
+        await client.query('UPDATE catalog_variants SET active=false WHERE product_id=ANY($1::text[])', [retiredGiftConceptIds]);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [retiredGiftsMigration]);
+      }
       const veterinaryRetirement = 'retire_unavailable_royal_canin_vet_2026_11_29';
       const veterinaryRetirementDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
         [veterinaryRetirement]);
@@ -690,7 +698,7 @@ export async function importCatalog(db, items = products) {
         await client.query(`UPDATE catalog_variants SET sale_status='unavailable',updated_at=now()
           WHERE id = ANY($1::text[]) AND price_confirmed=false`, [[
           'heybopet-hbzh-icb-19', 'heybopet-hbzh-icb-24',
-          'birthday-bandana', 'halloween-bandana', 'elf-hat'
+          'birthday-bandana', 'halloween-bandana'
         ]]);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [unpricedRequestMigration]);
       }
@@ -746,7 +754,7 @@ export async function importCatalog(db, items = products) {
       const restoredAccessoryImages = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
         [restoreAccessoryImages]);
       if (!restoredAccessoryImages.rows.length) {
-        const ids = ['birthday-bandana', 'halloween-bandana', 'elf-hat'];
+        const ids = ['birthday-bandana', 'halloween-bandana'];
         // A blank path keeps the existing studio sprite image from data.js.
         // Only undo the old placeholder; never replace a later product photo.
         await client.query(`UPDATE catalog_products SET image_path=NULL
@@ -1598,7 +1606,7 @@ export async function catalogSnapshot(db) {
       ? 'unavailable' : row.availability === 'on_hand' && row.stock_quantity > 0
       ? 'on_hand' : supplier || directSource || ownerConfirmedMarketRoute ? 'source_on_demand' : 'unavailable';
     const orderable = row.sale_status !== 'unavailable' && price.accepted && (!giftBox || giftRemaining > 0);
-    const sellableNow = orderable && row.sale_status !== 'preorder' &&
+    const sellableNow = orderable && !heyboConfirmationFamilies.has(row.product_id) && row.sale_status !== 'preorder' &&
       Number.isInteger(price.priceCents) && price.priceCents > 0;
     const merchantApproved = merchantDeliverySkuApproved(row.variant_id);
     const merchantAvailability = merchantApproved && sellableNow ? 'in_stock' : null;

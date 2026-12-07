@@ -140,11 +140,7 @@ const copy = {
   'heybopet-drying-cabinet': ['Heybo Pet - cabina de secado', 'Cabina para secar a la mascota después del aseo.'],
   'heybopet-fresh-food-cooker': ['Heybo Pet - preparador de comida', 'Aparato para triturar, mezclar y cocinar alimentos.'],
   'halloween-bandana': ['Bandana Pumpkin Mood', 'Bandana suave de tono calabaza apagado con un pequeño estampado de temporada. Para una foto breve o para decorar un regalo.'],
-  'elf-hat': ['Gorro festivo Little Elf', 'Pequeño gorro suave de color salvia con ribete crema. Para la primera foto de Año Nuevo del gato; puedes dejarlo a su lado sin ponérselo.'],
   'birthday-bandana': ['Bandana Birthday Star', 'Bandana de color crema con pequeñas estrellas verde salvia. Para cumpleaños, aniversarios y otros días que quieras celebrar con tu mascota.'],
-  'gift-visit': ['Caja «Una visita con regalo»', '¿Vas a visitar a alguien que vive con un gato? Lleva también un regalo para el pequeño anfitrión: dos juguetes suaves, premios cremosos y una tarjeta en una bonita caja.'],
-  'gift-season': ['Caja «Una fiesta con patas»', 'Una pequeña fiesta para un gran compañero. Elige Halloween o reserva la caja de Año Nuevo: ambas incluyen un juguete, premios para gatos y un accesorio de temporada para una foto breve.'],
-  'gift-personal': ['Caja «Su día especial»', 'Su primer cumpleaños, un año juntos o una fecha importante para vosotros. Prepara una caja a su medida con un juguete, un premio adecuado y, si quieres, un accesorio festivo.']
 };
 
 const words = value => String(value || '').replace(/ - в соусе$/, ' - en salsa')

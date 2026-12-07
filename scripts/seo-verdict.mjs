@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { deferredHeyboPetFamilies } from '../heybopet-merchandising.js';
 
 export const editorialFingerprint = copy => createHash('sha256').update(JSON.stringify({
   source: copy.source,
@@ -18,17 +17,11 @@ export const variantImagePath = variant => variant.variant_image_path || variant
 // an editorial task. The owner deferred the non-stock HeyboPet models for SEO.
 export const seoWorkScope = row => {
   if (row.indexable) return { workScope: 'поддержка', scopeReason: 'Страница уже открыта' };
-  if (/^(hills-|advance-)/u.test(row.id)) {
-    return { workScope: 'отложено', scopeReason: 'Владелец отложил Hill’s и Advance до работы с этими брендами' };
-  }
   if (row.id === 'cmd-source-4c1d8462a78eb6de') {
     return { workScope: 'отложено', scopeReason: 'ACANA Pacifica удержана отдельно до уточнения точного SKU' };
   }
   if (row.status === 'ошибка') {
     return { workScope: 'отложено', scopeReason: 'Есть конкретный блокер к открытию; редакционный проход сейчас не нужен' };
-  }
-  if (deferredHeyboPetFamilies.has(row.id)) {
-    return { workScope: 'отложено', scopeReason: 'HeyboPet доступен под заказ без обещания быстрой доставки; владелец отложил SEO этих моделей' };
   }
   return { workScope: 'проверяем сейчас', scopeReason: 'Закрытая страница без текущего коммерческого блокера' };
 };

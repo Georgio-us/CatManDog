@@ -15,12 +15,21 @@ const copy = {
     back:'До товару', error:'Не вдалося надіслати запит. Спробуйте ще раз' }
 };
 
+const orderCopy = {
+  ru: { title: 'Запросить заказ', intro: 'Оставьте контакты. Сначала подтвердим наличие и сроки, затем согласуем оплату.',
+    thanks: 'Свяжемся с вами, чтобы подтвердить наличие и сроки заказа' },
+  es: { title: 'Solicitar pedido', intro: 'Déjanos tus datos. Confirmaremos la disponibilidad y el plazo antes de acordar el pago.',
+    thanks: 'Te contactaremos para confirmar la disponibilidad y el plazo del pedido' },
+  uk: { title: 'Запросити замовлення', intro: 'Залиште контакти. Спочатку підтвердимо наявність і терміни, потім узгодимо оплату.',
+    thanks: 'Зв’яжемося з вами, щоб підтвердити наявність і терміни замовлення' }
+};
+
 export function availabilityRequestPage(product, variant, { language = 'ru', escape, icon, defaults = {}, sent = false, error = '' }) {
-  const t = copy[language] || copy.ru;
+  const t = { ...(copy[language] || copy.ru), ...(variant.orderConfirmationRequired ? (orderCopy[language] || orderCopy.ru) : {}) };
   const privacy = language === 'es' ? '/privacy-es.html' : language === 'uk' ? '/privacy-uk.html' : '/privacy.html';
   const productUrl = `${productHref(product.id)}?variant=${encodeURIComponent(variant.id)}`;
   const image = variant.image?.src || variant.image || product.image?.src || product.image;
-  const sizes = Array.isArray(product.sizes) && product.sizes.length > 1 ? product.sizes : [];
+  const sizes = !variant.orderConfirmationRequired && Array.isArray(product.sizes) && product.sizes.length > 1 ? product.sizes : [];
   const chosenSize = sizes.includes(defaults.size) ? defaults.size : '';
   return `<div class="availability-request-overlay"><div class="availability-request-dialog" role="dialog" aria-modal="true" aria-labelledby="availability-request-title" tabindex="-1"><div class="page checkout-page availability-request-page"><a class="rc-flow-back" href="${productUrl}">${icon('arrow')} ${t.back}</a>
     <div class="rc-flow-heading"><h1 id="availability-request-title">${t.title}</h1><p>${t.intro}</p></div>

@@ -1,6 +1,5 @@
-// These families may be bought on demand, but none is held in our warehouse.
-// Keep this list separate from checkout availability and physical stock.
-export const deferredHeyboPetFamilies = new Set([
+// These families take a request first. The shop confirms availability before payment.
+export const heyboConfirmationFamilies = new Set([
   'heybopet-faucet-fountain',
   'heybopet-induction-fountain',
   'heybopet-app-fountain',

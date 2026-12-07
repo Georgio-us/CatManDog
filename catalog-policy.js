@@ -22,7 +22,10 @@ export const retiredRoyalCaninVeterinaryIds = [
 
 // IDs removed from the active assortment.
 // Historical order items keep their own name and price snapshots.
+export const retiredGiftConceptIds = ['gift-visit', 'gift-season', 'gift-personal', 'elf-hat'];
+
 export const retiredProductIds = new Set([
+  ...retiredGiftConceptIds,
   "fountain",
   "catit-pixi-smart",
   "catit-pixi-wireless",

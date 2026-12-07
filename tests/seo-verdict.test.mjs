@@ -73,10 +73,10 @@ test('Churu editorial evidence is tied to the current copy', () => {
   assert.equal(records[id].editorialSha256, editorialFingerprint(catalogEditorialContent[id]));
 });
 
-test('SEO work queue separates deferred brands from orderable candidates and HeyboPet decisions', () => {
+test('SEO work queue separates published families from closed review candidates', () => {
   const closed = { indexable: false, status: 'проверить' };
-  assert.equal(seoWorkScope({ ...closed, id: 'hills-ster' }).workScope, 'отложено');
-  assert.equal(seoWorkScope({ ...closed, id: 'heybopet-feeder' }).workScope, 'отложено');
+  assert.equal(seoWorkScope({ ...closed, id: 'hills-ster', indexable: true }).workScope, 'поддержка');
+  assert.equal(seoWorkScope({ ...closed, id: 'heybopet-feeder', indexable: true }).workScope, 'поддержка');
   assert.equal(seoWorkScope({ ...closed, id: 'cats-atelier-sh-m-da100' }).workScope, 'проверяем сейчас');
   assert.equal(seoWorkScope({ ...closed, id: 'cmd-source-694e05cdc1b2582c' }).workScope, 'проверяем сейчас');
   assert.equal(seoWorkScope({ ...closed, id: 'leonardo-granula-start', status: 'ошибка' }).workScope, 'отложено');

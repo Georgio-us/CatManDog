@@ -5,13 +5,6 @@ export const activeHomeGroups = [
   { title: 'Охота прямо в гостиной', text: 'Движение и маленькие задачи для любопытного кота - без изменений в квартире', ids: ['yagu-7517046', 'yagu-7514629'] }
 ];
 
-export function homeDirections(icon) {
-  return `<section class="editorial-promos home-directions" aria-label="Особенные идеи для вашего кота">
-    <a class="editorial-promo direction-gifts" href="#/gifts"><img src="https://img.catmandog.es/assets/gift-visit.png" alt="Подарочная коробка с игрушками и лакомствами для кота" loading="lazy"><div class="promo-copy"><span class="direction-label">Подарки коту</span><h2>Маленький подарок<br>Большой повод</h2><p>Хэллоуин уже близко<br>А для гостинца повод не нужен</p><span class="promo-link">Выбрать подарок ${icon('arrow')}</span></div></a>
-    <a class="editorial-promo direction-home" href="#/active-home"><img src="https://img.catmandog.es/assets/yagu/editorial/7502810-v1.webp" alt="Когтеточка-башня Duvo+ Tower для кошек" loading="lazy"><div class="promo-copy"><span class="direction-label">Дом для активного кота</span><h2>Больше движения<br>Без сверления</h2><p>Место для кошачьих привычек<br>Даже в съёмной квартире</p><span class="promo-link">Обустроить его мир ${icon('arrow')}</span></div></a>
-  </section>`;
-}
-
 export function activeHomeLanding({ crumbs, card, icon }) {
   return `<div class="page active-home-page">${crumbs('Дом для активного кота')}
     <section class="active-home-intro"><div><span class="eyebrow">CatManDog · Home, their way</span><h1 class="page-title">Его маленький мир<br>В вашей квартире</h1><p class="lead">Коту нужно играть, точить когти и наблюдать за жизнью сверху. Напольные когтеточки и игрушки легко переставить и забрать при переезде.</p><div class="home-benefits"><span>Без сверления стен</span><span>Можно переставить</span><span>Можно забрать с собой</span></div></div><img src="https://img.catmandog.es/assets/yagu/editorial/7502810-v1.webp" alt="Когтеточка-башня Duvo+ Tower для кошек"></section>

@@ -1,3 +1,4 @@
+import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
 import { renderProductReviews } from '../product-reviews.js';
 import { productReviews } from './product-reviews.js';
 import { readFile } from 'node:fs/promises';
@@ -19,7 +20,7 @@ import { yaguBasketEs } from '../locales/yagu-basket.js';
 import { yaguChewTestEs } from '../locales/yagu-chew-test.js';
 import { customerFacts, orderedVariants } from '../product-content.js';
 import { seoCategories, seoCategoryForPath } from '../seo-categories.js';
-import { isRetiredProductPath, seoProducts, seoProductForPath } from '../seo-products.js';
+import { isRetiredProductPath, seoProducts, seoProductForPath, seoProductForId } from '../seo-products.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot } from './catalog.js';
 import { merchantGtin } from './merchant-gtin.js';
@@ -42,7 +43,9 @@ const safeJson = value => JSON.stringify(value).replace(/</gu, '\\u003c');
 const pricedOrderableVariant = row => row?.orderable && row?.price_accepted &&
   Number.isInteger(row.sale_price_cents) && row.sale_price_cents > 0;
 const searchSaleVariant = row => row?.sale_status !== 'unavailable' && pricedOrderableVariant(row);
-const merchantVariant = row => row?.merchant_availability === 'in_stock';
+const searchListingVariant = (product, row) => product?.searchListingWithoutPurchase || searchSaleVariant(row);
+const merchantVariant = row => row?.merchant_availability === 'in_stock' &&
+  !heyboConfirmationFamilies.has(row.product_id);
 // Keep the product page's existing default format; Merchant links select the exact SKU.
 const preferredStorefrontVariant = row => (row?.pickup_available ||
   row?.product_id?.startsWith('cmd-gift-box-')) && pricedOrderableVariant(row);
@@ -199,6 +202,14 @@ async function pageData(pathname, rows, selectedVariantId, language) {
       ? customerFacts(product.details).map(detail => marketEs[detail] || catsAtelierEs[detail] || editorialEs[detail] || esDetails[detail] || yaguToyExpansionEs[detail] || yaguChewTestEs[detail] || yaguBasketEs[detail] || yaguExpansionEs[detail] ||
         (!/[А-Яа-яЁё]/u.test(detail) ? detail : null)).filter(Boolean)
       : customerFacts(copy.details);
+    const confirmation = heyboConfirmationFamilies.has(publishedProduct.id)
+      ? { es: 'Por encargo. Confirmaremos la disponibilidad y el plazo antes del pago.',
+          ru: 'Под заказ. Подтвердим наличие и сроки перед оплатой.',
+          uk: 'Під замовлення. Підтвердимо наявність і терміни перед оплатою.' }[language]
+      : publishedProduct.searchListingWithoutPurchase && rows.length && !rows.some(searchSaleVariant)
+        ? { es: 'Consulta la disponibilidad antes de comprar.',
+            ru: 'Наличие можно уточнить по запросу.',
+            uk: 'Наявність можна уточнити за запитом.' }[language] : '';
     const sizeNote = product.approximateSize ? marketApproximateSizeNote[language] : null;
     const { name } = copy;
     const categoryPath = publishedProduct.categoryPath;
@@ -209,7 +220,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     return {
       title: `${seoTitle || name} | CatManDog`, name, description,
       robots: publishedProduct.indexable ? null : 'noindex,follow',
-      content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(product.brand || localizedText(product.category || '', language))}</p><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p></header><div class="editorial-body">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>${sizeNote ? `<p>${escapeHtml(sizeNote)}</p>` : ''}` : ''}<a class="text-link" href="${storefrontHref(categoryPath, language)}">${escapeHtml(categoryLabel)}</a></div></article></div>`
+      content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(product.brand || localizedText(product.category || '', language))}</p><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p></header><div class="editorial-body">${confirmation ? `<p>${escapeHtml(confirmation)}</p>` : ''}${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>${sizeNote ? `<p>${escapeHtml(sizeNote)}</p>` : ''}` : ''}<a class="text-link" href="${storefrontHref(categoryPath, language)}">${escapeHtml(categoryLabel)}</a></div></article></div>`
     };
   }
   const pick = seoPickForPath(pathname);
@@ -305,8 +316,8 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const data = journal ?? await pageData(pathname, rows, selectedVariantId, language);
   if (!data) return null;
   if (db && published) {
-    const eligible = selectedVariantId ? rows.some(row => row.variant_id === selectedVariantId && searchSaleVariant(row))
-      : rows.some(searchSaleVariant);
+    const eligible = selectedVariantId ? rows.some(row => row.variant_id === selectedVariantId && searchListingVariant(published, row))
+      : rows.some(row => searchListingVariant(published, row));
     if (!eligible) data.robots = 'noindex,follow';
   }
   const canonical = journal ? requestPath : storefrontHref(pathname, language);
@@ -386,10 +397,11 @@ export async function serveSeo(req, res, pathname, db = null) {
   if (pathname === '/sitemap.xml') {
     let sitemap = await readFile(sitemapFile, 'utf8');
     if (db) {
-      const sellable = new Set((await catalogSnapshot(db)).filter(searchSaleVariant).map(row => row.product_id));
+      const searchListings = new Set((await catalogSnapshot(db)).filter(row =>
+        searchListingVariant(seoProductForId(row.product_id), row)).map(row => row.product_id));
       sitemap = sitemap.replace(/<url>\s*<loc>https:\/\/catmandog\.es([^<]*)<\/loc>[\s\S]*?<\/url>\s*/gu, (entry, path) => {
         const product = seoProductForPath(path);
-        return product && !sellable.has(product.id) ? '' : entry;
+        return product && !searchListings.has(product.id) ? '' : entry;
       });
     }
     const variants = [...sitemap.matchAll(/<loc>https:\/\/catmandog\.es(\/[^<]*)<\/loc>/gu)]

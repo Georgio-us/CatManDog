@@ -1,3 +1,4 @@
+import { heyboConfirmationFamilies } from './heybopet-merchandising.js';
 import { acanaStudioImage, acanaStudioImages } from './acana-variant-images.js';
 import { orijenPackImages, orijenPackImageUrl } from './orijen-pack-images.js';
 import { leonardoStudioImages } from './leonardo-variant-images.js';
@@ -299,34 +300,13 @@ const demoProducts = [
     "isNew": true
   },
   {
-    "id": "elf-hat",
-    "name": "Праздничная шапочка Little Elf",
-    "category": "Аксессуары",
-    "pet": "cat",
-    "price": 9.9,
-    "image": 36,
-    "tag": "Первый Новый год",
-    "line": "CatManDog · Little celebrations",
-    "sizes": [
-      "Один размер"
-    ],
-    "description": "Маленькая мягкая шапочка в шалфейном оттенке с кремовой отделкой Для первого новогоднего фото кота: аксессуар можно держать рядом, не надевая на питомца",
-    "details": [
-      "Мягкий текстиль без резинок и завязок",
-      "Декор для короткого фото; не фиксируйте на животном",
-      "Если кошке некомфортно, используйте рядом как реквизит; бережная ручная очистка"
-    ],
-    "optionLabel": "Размер",
-    "isNew": true
-  },
-  {
     "id": "birthday-bandana",
     "name": "Бандана Birthday Star",
     "category": "Аксессуары",
     "pet": "cat",
     "price": 8.9,
     "image": 37,
-    "tag": "Его особенный день",
+    "tag": "День рождения",
     "line": "CatManDog · Little celebrations",
     "sizes": [
       "XS",
@@ -341,78 +321,18 @@ const demoProducts = [
     "optionLabel": "Размер",
     "isNew": true
   },
-  {
-    "id": "gift-visit",
-    "name": "Набор «В гости с подарком»",
-    "category": "Подарочные наборы",
-    "pet": "cat",
-    "price": 24.9,
-    "image": "https://img.catmandog.es/assets/gift-visit.png",
-    "tag": "Гостинец для кота",
-    "line": "CatManDog · Little celebrations",
-    "sizes": [
-      "Готовый набор"
-    ],
-    "description": "Идёте в гости к человеку, у которого есть кот? Возьмите подарок и для маленького хозяина дома Две мягкие игрушки, кремовые лакомства и открытка в красивой коробке - ничего лишнего, всё с заботой",
-    "details": [
-      "Вязаный зайчик Sage, мышка Cotton и Creamy 4 × 15 г",
-      "Подарочная коробка, лента и открытка включены",
-      "Состав, варианты и пожелание выбираются в карточке набора"
-    ],
-    "optionLabel": "Комплектация",
-    "isNew": true,
-    "gift": "visit"
-  },
-  {
-    "id": "gift-season",
-    "name": "Сезонный набор «Праздник с хвостиком»",
-    "category": "Подарочные наборы",
-    "pet": "cat",
-    "price": 34.9,
-    "image": 38,
-    "tag": "Новый год · предзаказ",
-    "line": "CatManDog · Little celebrations",
-    "sizes": [
-      "Новый год"
-    ],
-    "description": "В новогоднем наборе есть игрушка, кошачьи лакомства и шапочка для короткого праздничного фото",
-    "details": [
-      "Новый год: зайчик Sage, Pure 25 г и шапочка Little Elf",
-      "Подарочная упаковка и открытка включены; оформление набора пока недоступно"
-    ],
-    "optionLabel": "Праздник",
-    "isNew": true,
-    "gift": "season"
-  },
-  {
-    "id": "gift-personal",
-    "name": "Набор «Его особенный день»",
-    "category": "Подарочные наборы",
-    "pet": "cat",
-    "price": 16,
-    "image": 39,
-    "tag": "Соберите сами",
-    "line": "CatManDog · Little celebrations",
-    "sizes": [
-      "Индивидуальный набор"
-    ],
-    "description": "Первый день рождения, год с вами или просто ваша особенная дата Соберите набор под характер кота: любимая игрушка и подходящее лакомство",
-    "details": [
-      "Выбор из трёх игрушек и трёх видов лакомств",
-      "Подарочная коробка и открытка - 5,60 €; итог зависит от выбранного состава"
-    ],
-    "optionLabel": "Комплектация",
-    "isNew": true,
-    "gift": "personal"
-  }
 ];
 
-// Preserve gift components until the gift assortment is researched separately
 const heybopetFamilyNames = {
   'heybopet-feeder': 'Heybo Pet - автокормушка без камеры',
   'heybopet-camera-feeder': 'Heybo Pet - автокормушка с камерой'
 };
-const catalogHeybopetProducts = heybopetProducts.map(p => ({ ...p, name: heybopetFamilyNames[p.id] || p.name }));
+const catalogHeybopetProducts = heybopetProducts.map(p => {
+  const name = heybopetFamilyNames[p.id] || p.name;
+  if (!heyboConfirmationFamilies.has(p.id)) return { ...p, name };
+  return { ...p, name, orderConfirmationRequired: true,
+    variants: p.variants?.map(variant => ({ ...variant, orderConfirmationRequired: true })) };
+});
 const mergedCategory = category => ["Игрушки", "Аксессуары"].includes(category) ? "Игрушки и аксессуары" : category;
 const mergeCategory = product => {
   if (mergedCategory(product.category) === product.category) return product;

@@ -59,7 +59,6 @@ test('Catalog names and journal pages have Ukrainian copy', () => {
   assert.deepEqual(productNames.filter(name => !(name in ukProductNames) && !(name in marketUk)), []);
   assert.deepEqual(articlesUk.map(article => article.id), ['home', 'play', 'travel']);
   for (const article of articlesUk) assert.ok(article.sections.every(section => section.paragraphs.length));
-  assert.equal(ukrainian.translate('Выбрать набор: Набор «В гости с подарком»'), 'Вибрати набір: Набір «У гості з подарунком»');
 });
 
 test('Catalog descriptions and details do not fall back to Russian or Spanish', () => {

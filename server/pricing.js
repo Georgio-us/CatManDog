@@ -1,3 +1,4 @@
+import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
 import { deliveryTiming, availableDeliverySlots } from '../checkout-model.js';
 import { LOCAL_DELIVERY_FEE_CENTS, LOCAL_FREE_DELIVERY_FROM_CENTS, isFreeLocalDeliveryAddress,
   isSupportedSpanishPostcode } from '../shipping-policy.js';
@@ -80,13 +81,14 @@ export function priceQuote(lines, variants, promo = null, shippingCents = null, 
       variantLabel: selection ? `${variant.label} · ${selection.label}` : variant.label,
       ...(selection ? { configuration: selection.options } : {}), qty: line.qty, unitPriceCents: price,
       lineCents: price * line.qty, sourceMode,
-      orderable: saleStatus ? decision.accepted && saleStatus !== 'unavailable' :
+      orderable: !heyboConfirmationFamilies.has(variant.product_id) && (saleStatus
+        ? decision.accepted && saleStatus !== 'unavailable' :
         decision.accepted && variant.source_orderable !== false &&
         variant.sourcing_availability !== 'unavailable' && variant.supplier_matched !== false &&
         variant.availability !== 'unavailable' &&
         (variant.availability !== 'on_hand' ||
           variant.stock_quantity - (variant.reserved_quantity ?? 0) -
-            (variant.committed_quantity ?? 0) >= line.qty) };
+            (variant.committed_quantity ?? 0) >= line.qty)) };
   });
   const subtotalCents = items.reduce((sum, item) => sum + item.lineCents, 0);
   const percent = promo?.percent_off ?? 0;

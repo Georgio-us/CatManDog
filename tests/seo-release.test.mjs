@@ -1,3 +1,4 @@
+import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
 import { retiredRoyalCaninVeterinaryIds } from '../catalog-policy.js';
 import { seoProductSlugs } from '../seo-product-slugs.js';
 import { storefrontHref } from '../storefront-language-routes.js';
@@ -191,7 +192,7 @@ test('the public languages have reciprocal canonical pages and stay out of held 
     }
   }
   for (const prefix of ['/ru', '/uk']) {
-    const held = await seoDocument(prefix + productHref('hills-ster'));
+    const held = await seoDocument(prefix + productHref('dog-nutriplus-adult-chicken'));
     assert.match(held, /content="noindex,follow"/u);
     assert.doesNotMatch(held, /hreflang=/u);
     assert.equal(await seoDocument(prefix + '/producto/unknown'), null);
@@ -211,7 +212,7 @@ test('the public languages have reciprocal canonical pages and stay out of held 
   for (const name of ['legal', 'privacy', 'purchase-terms']) {
     for (const suffix of ['', '-es', '-uk']) assert.ok(urls.includes(`https://catmandog.es/${name}${suffix}.html`));
   }
-  assert.ok(!body.includes(productHref('hills-ster')));
+  assert.ok(!body.includes(productHref('dog-nutriplus-adult-chicken')));
 
   const ru = await seoDocument('/ru/producto/churu-kuritsa');
   const uk = await seoDocument('/uk/producto/churu-kuritsa');
@@ -256,10 +257,10 @@ test('every public product has a distinct permanent URL while unreleased pages s
     assert.match(path, /^\/producto\/[a-z0-9-]+$/u);
     assert.equal(seoProductForPath(path)?.id, product.id);
   }
-  const path = productHref('hills-ster');
+  const path = productHref('dog-nutriplus-adult-chicken');
   const html = await seoDocument(path);
-  assert.match(html, /<h1>Hill’s Science Plan Sterilised Cat Adult Chicken<\/h1>/u);
-  assert.match(html, /<link rel="canonical" href="https:\/\/catmandog\.es\/producto\/hill-s-science-plan-sterilised-cat-adult-chicken">/u);
+  assert.match(html, /<h1>NutriPlus Perro Adulto Pollo<\/h1>/u);
+  assert.match(html, /<link rel="canonical" href="https:\/\/catmandog\.es\/producto\/nutriplus-perro-adulto-pollo">/u);
   assert.match(html, /<meta name="robots" content="noindex,follow">/u);
   let headers;
   const response = { writeHead(_status, value) { headers = value; }, end() {} };
@@ -278,7 +279,8 @@ test('database-only ACANA Pacifica has a stable product URL without premature in
 });
 
 test('the verified product release has unique Spanish source content and crawlable category links', async () => {
-  const released = seoProducts.filter(product => product.indexable);
+  const released = seoProducts.filter(product => product.indexable &&
+    !product.searchListingWithoutPurchase && !heyboConfirmationFamilies.has(product.id));
   assert.equal(released.length, 402);
   const descriptions = new Set();
   const titles = new Set();
@@ -566,4 +568,53 @@ test('Ukrainian product SEO preserves apostrophes in metadata and copy', async (
   assert.match(html, /<meta name="description" content="[^"]*м&#39;яч/u);
   assert.match(html, /<h1>[^<]*м&#39;яч/u);
   assert.match(html, /<p class="editorial-deck">[^<]*м&#39;яч/u);
+});
+
+test('owner-approved request listings enter organic search without marking goods in stock', async () => {
+  const requestOnly = seoProducts.filter(product => product.searchListingWithoutPurchase);
+  assert.equal(requestOnly.length, 97);
+  const heybo = seoProducts.filter(product => heyboConfirmationFamilies.has(product.id));
+  assert.equal(heybo.length, 11);
+  const hill = requestOnly.find(product => product.id === 'hills-ster');
+  const variants = [{
+    product_id: hill.id, variant_id: 'hill-test', label: '1 kg',
+    brand: "Hill’s", name: 'Hill’s Science Plan Sterilised Cat Adult Chicken',
+    sale_status: 'unavailable', source_price_cents: 1590, price_confirmed: true,
+    availability: 'unavailable', stock_quantity: 0
+  }, {
+    product_id: 'heybopet-feeder', variant_id: 'heybo-test', label: '4 L',
+    brand: 'Heybo Pet', name: 'Heybo Pet', sale_status: 'preorder', source_price_cents: 10499,
+    price_confirmed: true, availability: 'source_on_demand', stock_quantity: 0
+  }];
+  const db = { async query(sql) {
+    return { rows: sql.includes('SELECT v.id AS variant_id,v.product_id,p.name') ? variants : [] };
+  } };
+  const path = productHref('heybopet-feeder');
+  for (const prefix of ['', '/ru', '/uk']) {
+    const hillHtml = await seoDocument(prefix + hill.path, db);
+    const heyboHtml = await seoDocument(prefix + path, db);
+    for (const html of [hillHtml, heyboHtml]) {
+      assert.doesNotMatch(html, /noindex|schema\.org\/InStock/u);
+    }
+    const invalid = await seoDocument(prefix + hill.path, db, 'invalid');
+    assert.match(invalid, /noindex,follow/u);
+  }
+  const sitemap = { writeHead() {}, end(body) { this.body = body; } };
+  await serveSeo({ method:'GET' }, sitemap, '/sitemap.xml', db);
+  for (const productPath of [hill.path, path])
+    assert.ok(sitemap.body.includes(`<loc>https://catmandog.es${productPath}</loc>`));
+});
+
+test('removed gift concepts and Little Elf have no storefront listing or product content', async () => {
+  for (const id of ['gift-visit','gift-season','gift-personal','elf-hat']) {
+    assert.equal(catalogProducts.some(product => product.id === id), false);
+    for (const prefix of ['', '/ru', '/uk']) {
+      const path = prefix + '/producto/' + seoProductSlugs[id];
+      let code;
+      const response = { writeHead(status) { code = status; }, end(body) { this.body = body; } };
+      await serveSeo({ method: 'GET', url: path }, response, path);
+      assert.equal(code, 410, path);
+      assert.doesNotMatch(response.body, /Little Elf|в гости с подарком|его особенный день|праздник с хвостиком/i);
+    }
+  }
 });
