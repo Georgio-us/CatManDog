@@ -33,6 +33,21 @@ test('SEO verdict passes only with live technical and explicit product evidence'
   assert.match(changedImage.reasons.join(' '), /фото изменилось/);
 });
 
+test('Hill’s and Advance editorial review accepts concise copy without extra detail bullets', () => {
+  const shortCopy = { ...copy, details: [], esDetails: [], ukDetails: [] };
+  const shortInput = { ...input, copy: shortCopy, translations: { ...input.translations, details: [] } };
+  for (const productId of ['hills-example', 'advance-example']) {
+    const candidate = { ...shortInput, product: { ...product, id: productId },
+      review: { ...review, productId, editorialSha256: editorialFingerprint(shortCopy) } };
+    assert.equal(seoVerdict(candidate).status, 'прошло');
+    const withoutSpanish = { ...candidate, translations: { ...candidate.translations, es: undefined } };
+    assert.match(seoVerdict(withoutSpanish).reasons.join(' '), /текста RU\/ES\/UK/);
+    const unavailable = { ...candidate, variants: [{ ...variant, availableForCart: false }] };
+    assert.match(seoVerdict(unavailable).reasons.join(' '), /покупка недоступна/);
+  }
+  assert.match(seoVerdict(shortInput).reasons.join(' '), /текста RU\/ES\/UK/);
+});
+
 test('SEO verdict identifies confirmed defects without calling unavailable evidence a defect', () => {
   const broken = seoVerdict({ ...input, variants: [{ ...variant, price_accepted: false }] });
   assert.equal(broken.status, 'ошибка');

@@ -56,7 +56,9 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
   } else {
     evidence.push(`Редакционный источник: ${copy.source}`);
     if (!/^https:\/\//u.test(copy.source || '')) needsReview.push('Не записан первичный источник');
-    if (!Array.isArray(copy.details) || copy.details.length < 3 || !translations?.es
+    const usesEvidenceBasedCopy = /^(?:hills|advance)-/u.test(product.id);
+    if (!Array.isArray(copy.details) || (!usesEvidenceBasedCopy && copy.details.length < 3)
+      || !translations?.es
       || !translations?.uk || translations.details?.length !== copy.details.length
       || translations.details.some(detail => !detail.es || !detail.uk)) {
       needsReview.push('Не подтверждён полный комплект текста RU/ES/UK');

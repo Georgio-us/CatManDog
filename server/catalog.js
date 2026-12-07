@@ -16,6 +16,7 @@ import { directSupplierSource } from './direct-supplier-sources.js';
 import { launchSelectedImageMap } from '../launch-selected-image-map.js';
 import { selectedAcanaOrijenFormats } from '../acana-orijen-selected-formats.js';
 import { salePriceDecision } from './sale-price-policy.js';
+import { hillsAdvancePilotCopy } from '../catalog-editorial-hills-advance-pilot.js';
 import { catalogEditorialRemaining } from '../catalog-editorial-remaining.js';
 import { catalogEditorialContent } from '../catalog-editorial-content.js';
 import { catalogEditorialCats } from '../catalog-editorial-cats.js';
@@ -1454,6 +1455,20 @@ export async function importCatalog(db, items = products) {
           }
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [remainingCopyMigration]);
+      }
+      const hillsAdvanceCopyMigration = 'hills_advance_editorial_pilot_2026_12_07';
+      const hillsAdvanceCopyDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [hillsAdvanceCopyMigration]);
+      if (!hillsAdvanceCopyDone.rows.length) {
+        for (const [id, copy] of Object.entries(hillsAdvancePilotCopy)) {
+          const params = [id, copy.description, JSON.stringify(copy.details),
+            copy.previousDescription, JSON.stringify(copy.previousLiveDetails)];
+          await client.query(`UPDATE catalog_products SET description=$2,details=$3::jsonb
+            WHERE id=$1 AND description=$4 AND details=$5::jsonb`, params);
+          await client.query(`UPDATE catalog_variants SET description=$2,details=$3::jsonb,updated_at=now()
+            WHERE product_id=$1 AND description=$4 AND details=$5::jsonb`, params);
+        }
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [hillsAdvanceCopyMigration]);
       }
       const ebiFilterPackMigration = 'ebi_mango_cascade_two_filters_2026_11_29';
       const ebiFilterPackDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',

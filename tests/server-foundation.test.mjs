@@ -10,10 +10,11 @@ import { handleApi } from '../server/api.js';
 import { retiredProductIds } from '../catalog-policy.js';
 import { catalogEditorialContent } from '../catalog-editorial-content.js';
 import { editorialEs, editorialUk } from '../locales/editorial-translations.js';
+import { hillsAdvancePilotCopy } from '../catalog-editorial-hills-advance-pilot.js';
 import { catalogEditorialNext } from '../catalog-editorial-next.js';
 
 test('verified editorial copy is distinct and translated for each curated product', () => {
-  const entries = Object.entries(catalogEditorialContent);
+  const entries = Object.entries(catalogEditorialContent).filter(([id]) => !Object.hasOwn(hillsAdvancePilotCopy, id));
   assert.equal(entries.length, 252);
   assert.equal(new Set(entries.map(([,copy]) => copy.description)).size, entries.length);
   for (const [id, copy] of entries) {
@@ -27,6 +28,31 @@ test('verified editorial copy is distinct and translated for each curated produc
     }
     assert.doesNotMatch(`${copy.description} ${copy.details.join(' ')}`,
       /Свежая вода|Норму кормления|Фасовку выберите/i);
+  }
+});
+
+test('Hill’s and Advance copy is shared by the audited sizes and has both translations', () => {
+  const rows = catalogRows();
+  const formats = {
+    'hills-digestion': [1500, 3000, 7000],
+    'hills-wet-adult-chicken': [85],
+    'advance-hairball': [1500, 3000, 10000],
+    'advance-junior': [1500, 10000]
+  };
+  assert.deepEqual(Object.keys(hillsAdvancePilotCopy).sort(), Object.keys(formats).sort());
+  for (const [id, sizes] of Object.entries(formats)) {
+    const copy = hillsAdvancePilotCopy[id];
+    const variants = rows.filter(row => row.product.id === id);
+    assert.deepEqual(variants.map(row => row.variant.id).sort(), sizes.map(size => `${id}-${size}g`).sort());
+    assert.equal(editorialEs[copy.description], copy.esDescription);
+    assert.equal(editorialUk[copy.description], copy.ukDescription);
+    assert.deepEqual(copy.details.map(detail => editorialEs[detail]), copy.esDetails);
+    assert.deepEqual(copy.details.map(detail => editorialUk[detail]), copy.ukDetails);
+    for (const { product, variant } of variants) {
+      assert.equal(product.description, copy.description);
+      assert.equal(variant.description, copy.description);
+      assert.deepEqual(variant.details, copy.details);
+    }
   }
 });
 
@@ -144,6 +170,16 @@ test('full catalog import archives retired rows once and preserves edited produc
       assert.ok(update, `${id}: ${table} has a copy migration`);
       assert.match(update[0], /WHERE (?:id|product_id)=\$1 AND description=\$4/u);
       assert.equal(update[1][3], copy.previousDescription);
+    }
+  }
+  for (const [id, copy] of Object.entries(hillsAdvancePilotCopy)) {
+    for (const [table, key] of [['catalog_products', 'id'], ['catalog_variants', 'product_id']]) {
+      const [sql, params] = queries.find(([sql, params]) =>
+        sql.startsWith(`UPDATE ${table} SET description=$2,details=$3::jsonb`) && params?.[0] === id);
+      assert.ok(sql.includes(`WHERE ${key}=$1 AND description=$4 AND details=$5::jsonb`));
+      assert.deepEqual(params, [id, copy.description, JSON.stringify(copy.details),
+        copy.previousDescription, JSON.stringify(copy.previousLiveDetails)]);
+      assert.doesNotMatch(sql, /sale_status|stock_quantity|price|availability/);
     }
   }
   assert.equal(queries.at(-1)[0], 'COMMIT');
