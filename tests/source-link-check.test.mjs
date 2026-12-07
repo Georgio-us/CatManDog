@@ -13,5 +13,5 @@ test('publication gate catches an orderable SKU without a linked source', () => 
   directSupplierSources['rc-labrador-puppy-3kg']), []);
   assert.match(sourceLinkProblems({ ...row, sourcingAvailability: 'source_on_demand',
     sourceLinkVerified: true }, directSupplierSources['rc-labrador-puppy-3kg']).join(' '),
-  /дата B2B-проверки/u);
+  /дата проверки закупочного источника/u);
 });

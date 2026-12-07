@@ -11,6 +11,9 @@ import { retiredProductIds } from '../catalog-policy.js';
 import { catalogEditorialContent } from '../catalog-editorial-content.js';
 import { editorialEs, editorialUk } from '../locales/editorial-translations.js';
 import { catalogEditorialNext } from '../catalog-editorial-next.js';
+import { hillsAdvanceRetailPilot } from '../server/direct-supplier-sources.js';
+import { seoDocument, serveMerchantFeed } from '../server/seo.js';
+import { seoProductForId } from '../seo-products.js';
 
 test('verified editorial copy is distinct and translated for each curated product', () => {
   const entries = Object.entries(catalogEditorialContent);
@@ -146,7 +149,50 @@ test('full catalog import archives retired rows once and preserves edited produc
       assert.equal(update[1][3], copy.previousDescription);
     }
   }
+  const retailUpdates = queries.filter(([sql]) => sql.includes("source=coalesce(source,'{}'::jsonb)||$3::jsonb"));
+  assert.deepEqual(retailUpdates.map(([, [id, price]]) => [id, price]), [
+    ['hills-digestion-1500g', 2579], ['hills-wet-adult-chicken-85g', 219],
+    ['advance-hairball-1500g', 1601], ['advance-hairball-3000g', 2686], ['advance-junior-1500g', 1830]
+  ]);
+  assert.equal(retailUpdates[2][1][2].retailProcurement.supplier, 'Kiwoko');
+  assert.equal(retailUpdates[2][1][2].retailPrice.sourceName, 'Miscota');
+  for (const [sql] of retailUpdates) {
+    assert.match(sql, /price_override_cents IS NULL/u);
+    assert.doesNotMatch(sql, /(?:stock_quantity|purchase_price_cents)=\$/u);
+  }
   assert.equal(queries.at(-1)[0], 'COMMIT');
+});
+
+test('retail pilot feeds can exclude the exact SKUs while checkout accepts delivery with no physical stock', async () => {
+  const pilotRows = catalogRows().filter(row => Object.hasOwn(hillsAdvanceRetailPilot, row.variant.id));
+  const rows = pilotRows.map(({ product, variant }) => {
+    const { procurement, price = procurement } = hillsAdvanceRetailPilot[variant.id];
+    return { product_id: product.id, variant_id: variant.id, name: product.name,
+      category: product.category, brand: product.brand, label: variant.label,
+      image_path: product.imagePath, source_price_cents: Math.round(price.amount * 100),
+      price_confirmed: true, source_orderable: true, price_source: { supplierCode: procurement.code },
+      stock_quantity: 0, availability: 'source_on_demand', sale_status: 'available' };
+  });
+  rows.push({ ...rows[0], variant_id: 'hills-digestion-3000g', sale_status: 'unavailable' });
+  const db = { async query(sql) {
+    return { rows: sql.includes('SELECT v.id AS variant_id,v.product_id,p.name') ? rows : [] };
+  } };
+  const signedOff = (await catalogSnapshot(db)).slice(0, -1);
+  const items = signedOff.map(row => ({ productId: row.product_id, variantId: row.variant_id, qty: 1 }));
+  const quote = priceQuote(items, signedOff);
+  assert.deepEqual(quote.items.map(item => item.unitPriceCents), [2579, 1601, 2686, 1830, 219]);
+  assert.ok(quote.orderable);
+  assert.ok(quote.items.every(item => item.sourceMode === 'open_order'));
+  assert.ok(signedOff.every(row => row.sourcing_availability === 'source_on_demand' &&
+    row.delivery_available && !row.pickup_available && !row.merchant_approved));
+  for (const suffix of ['', '-ru', '-uk']) {
+    const response = { writeHead() {}, end(body) { this.body = body; } };
+    await serveMerchantFeed({ method: 'GET' }, response, `/google-products${suffix}.xml`, db);
+    assert.doesNotMatch(response.body, /<g:id>(?:hills-|advance-)/u);
+  }
+  const path = seoProductForId('hills-digestion').path;
+  assert.match(await seoDocument(path, db, 'hills-digestion-3000g'), /Consulta la disponibilidad antes de comprar/u);
+  assert.doesNotMatch(await seoDocument(path, db, 'hills-digestion-1500g'), /Consulta la disponibilidad antes de comprar/u);
 });
 
 test('public catalog keeps the sale status separate from payment readiness', async () => {
