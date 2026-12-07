@@ -633,6 +633,12 @@ test('litter and tray landings list their own products in each language', async 
       assert.ok(html.includes(`href="${storefrontHref(productHref(includedId), lang)}"`), current);
       assert.ok(!html.includes(`href="${storefrontHref(productHref(excludedId), lang)}"`), current);
       assert.ok([...html.matchAll(/<a class="article-card" href="[^"]*\/producto\//gu)].length >= 9, current);
+      const delivery = html.match(/<p class="lead" data-litter-delivery[^>]*>(.*?)<\/p>/u);
+      assert.equal(Boolean(delivery), path.endsWith('/arena'), current);
+      if (delivery) {
+        assert.match(delivery[1], /24-48/u);
+        assert.ok(delivery[1].includes(`href="${storefrontHref('/#/info/delivery', lang)}"`), current);
+      }
     }
   }
 });

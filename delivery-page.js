@@ -1,3 +1,16 @@
+import { storefrontHref } from './storefront-language-routes.js';
+
+const litterDeliveryCopy = {
+  es: ['Arena para gatos con entrega en Valencia', 'En València y Xirivella, la entrega habitual tarda 24-48 horas tras el pago. Si necesitas entrega urgente, confirmamos el plazo y el coste antes de pagar. También enviamos a toda España.', 'Condiciones de entrega'],
+  ru: ['Доставка наполнителей по Валенсии', 'Обычная доставка по Валенсии и Ширивелье занимает 24-48 часов после оплаты. Срочную доставку согласуем по сроку и стоимости до оплаты. Отправляем заказы и по всей Испании.', 'Условия доставки'],
+  uk: ['Доставка наповнювачів у Валенсії', 'Звичайна доставка у Валенсії та Ширівельї займає 24-48 годин після оплати. Для термінової доставки погоджуємо час і вартість до оплати. Також надсилаємо замовлення по всій Іспанії.', 'Умови доставки']
+};
+
+export function litterDeliveryNotice(language) {
+  const [heading, text, link] = litterDeliveryCopy[language] || litterDeliveryCopy.es;
+  return `<p class="lead" data-litter-delivery data-no-translate><strong>${heading}</strong><br>${text} <a class="text-link" href="${storefrontHref('/#/info/delivery', language)}">${link}</a></p>`;
+}
+
 const content = {
   ru: {
     title: 'Доставка и возврат', intro: 'Срок зависит от того, где находится выбранный товар. Перед оплатой вы увидите стоимость доставки, а в карточке товара - его статус и ориентир по сроку.',
