@@ -20,7 +20,7 @@ test('verified Royal Canin B2B links match the exact published supplier codes', 
     assert.equal(directSupplierSource(variant.id, { supplierCode: 'wrong' }), null, variant.id);
     assert.equal(variant.availabilityStatus, 'source_on_demand', variant.id);
   }
-  assert.equal(Object.keys(directSupplierSources).length, 7);
+  assert.equal(Object.values(directSupplierSources).filter(source => source.channel === 'TIENDA B2B').length, 7);
 });
 
 test('supplier links and selected purchase units are read without changing inventory', async () => {

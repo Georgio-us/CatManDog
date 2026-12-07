@@ -234,7 +234,8 @@ async function pageData(pathname, rows, selectedVariantId, language) {
       ? { es: 'Por encargo. Confirmaremos la disponibilidad y el plazo antes del pago.',
           ru: 'Под заказ. Подтвердим наличие и сроки перед оплатой.',
           uk: 'Під замовлення. Підтвердимо наявність і терміни перед оплатою.' }[language]
-      : publishedProduct.searchListingWithoutPurchase && rows.length && !rows.some(searchSaleVariant)
+      : publishedProduct.searchListingWithoutPurchase && rows.length &&
+        !(selectedVariantId ? searchSaleVariant(selected) : rows.some(searchSaleVariant))
         ? { es: 'Consulta la disponibilidad antes de comprar.',
             ru: 'Наличие можно уточнить по запросу.',
             uk: 'Наявність можна уточнити за запитом.' }[language] : '';

@@ -2,7 +2,35 @@
 // This proves a purchasing route for the exact SKU, not perpetual supplier stock.
 const verifiedAt = '2026-11-26';
 const source = (code, url) => ({ code, url, checkedAt: verifiedAt, supplier: 'Royal Canin', channel: 'TIENDA B2B' });
+// Exact formats accepted for retail procurement. Sale price can come from the
+// other shop's ordinary price. Stock and Merchant approval are independent.
+const retailOffer = (supplier, code, url, amount, checkedAt) => ({ supplier, code, url, amount, checkedAt });
+const kiwoko = 'https://www.kiwoko.com/alimentacion-gato/';
+const miscotaHairball = 'https://www.miscota.es/pr-85802';
+const miscotaJunior = 'https://www.miscota.es/gatos/advance/pr-67756';
+export const hillsAdvanceRetailPilot = Object.freeze({
+  'hills-digestion-1500g': {
+    procurement: retailOffer('Kiwoko', 'HIL605955', kiwoko + '1.5-kg-hill_s-science-plan-perfect-digestion-adult-pollo-pienso-para-gatos/HIL605955.html', 25.79, '2026-12-07T20:56:53+01:00')
+  },
+  'hills-wet-adult-chicken-85g': {
+    procurement: retailOffer('Kiwoko', 'HIL2104PZ', kiwoko + '85-g-hill_s-science-plan-adult-pollo-sobre-para-gatos/HIL2104PZ.html', 2.19, '2026-12-07T20:56:50+01:00')
+  },
+  'advance-hairball-1500g': {
+    procurement: retailOffer('Kiwoko', 'ADV921864', kiwoko + '1.5-kg-advance-sterilized-hairball-pavo-y-cebada-pienso-para-gatos/ADV921864.html', 16.09, '2026-12-07T20:56:50+01:00'),
+    price: retailOffer('Miscota', '8410650218649', miscotaHairball, 16.01, '2026-12-07T20:58:11+01:00')
+  },
+  'advance-hairball-3000g': {
+    procurement: retailOffer('Miscota', '8410650239156', miscotaHairball, 26.86, '2026-12-07T20:58:12+01:00')
+  },
+  'advance-junior-1500g': {
+    procurement: retailOffer('Miscota', '8410650174501', miscotaJunior, 18.30, '2026-12-07T20:57:38+01:00')
+  }
+});
+const retailSources = Object.fromEntries(Object.entries(hillsAdvanceRetailPilot).map(([id, { procurement }]) =>
+  [id, { ...procurement, channel: 'Розничная закупка' }]));
+
 export const directSupplierSources = Object.freeze({
+  ...retailSources,
   'rc-labrador-puppy-3kg': source('2491400', 'https://webshop.royalcanin.com/es/es/es-2491400-bhn-labrador-junior-3k'),
   'rc-labrador-puppy-12kg': source('2491800', 'https://webshop.royalcanin.com/es/es/es-2491800-bhn-labrador-junior-12k'),
   'rc-labrador-adult-3kg': source('2487400', 'https://webshop.royalcanin.com/es/es/es-2487400-bhn-labrador-adult-3kg'),

@@ -12,7 +12,7 @@ import { retiredProductIds, retiredRoyalCaninVeterinaryIds, retiredGiftConceptId
 import { snapshots, confirmedPrice, canBuy } from '../variants.js';
 import { yaguRetailBenchmarks } from '../yagu-retail-benchmarks.js';
 import { supplierSourcingByVariant } from './sourcing-status.js';
-import { directSupplierSource } from './direct-supplier-sources.js';
+import { directSupplierSource, hillsAdvanceRetailPilot } from './direct-supplier-sources.js';
 import { launchSelectedImageMap } from '../launch-selected-image-map.js';
 import { selectedAcanaOrijenFormats } from '../acana-orijen-selected-formats.js';
 import { salePriceDecision } from './sale-price-policy.js';
@@ -1561,6 +1561,29 @@ export async function importCatalog(db, items = products) {
             AND v.updated_at=m.applied_at AND v.sale_status='unavailable' AND v.id=ANY($1::text[])`,
           [pendingDecemberSkus]);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [independentSaleMigration]);
+      }
+      const retailPilotMigration = 'hills_advance_retail_delivery_2026_12_07';
+      const retailPilotDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [retailPilotMigration]);
+      if (!retailPilotDone.rowCount) {
+        for (const [id, { procurement, price = procurement }] of Object.entries(hillsAdvanceRetailPilot)) {
+          const retailEvidence = {
+            supplier: procurement.supplier, supplierCode: procurement.code,
+            supplierUrl: procurement.url, supplierChannel: 'Розничная закупка',
+            retailProcurement: procurement,
+            retailPrice: { amount: price.amount, currency: 'EUR', status: 'confirmed',
+              sourceName: price.supplier, sourceUrl: price.url, checkedAt: price.checkedAt,
+              shippingIncluded: false }
+          };
+          await client.query(`UPDATE catalog_variants SET
+            source_price_cents=$2,price_confirmed=true,source_orderable=true,
+            availability='source_on_demand',sale_status='available',
+            source=coalesce(source,'{}'::jsonb)||$3::jsonb,updated_at=now()
+            WHERE id=$1 AND active=true AND sale_status='unavailable' AND price_confirmed=false
+              AND price_override_cents IS NULL AND availability IN ('pending','unavailable','source_on_demand')
+              AND coalesce(stock_quantity,0)=0`, [id, cents(price.amount), retailEvidence]);
+        }
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [retailPilotMigration]);
       }
       await seedInitialSalesLedger(client);
     }
