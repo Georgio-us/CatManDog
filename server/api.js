@@ -2389,6 +2389,20 @@ async function adminRoute(db, req, res, path) {
     return json(res, 201, await recordUrgentExternalSale(db, operator.id,
       urgentExternalSale[1], await readJson(req)));
   }
+  const urgentHandoff = path.match(/^\/api\/admin\/service-requests\/([a-f0-9-]+)\/handoff$/);
+  if (urgentHandoff && req.method === 'PATCH') {
+    if (!fullAdmin) bad('Доступ закрыт', 403);
+    const { rows } = await db.query(`UPDATE external_sales SET fulfillment_status='handed_over',
+      note=note || '; владелец подтвердил передачу покупателю; расходы на доставку 0 €'
+      WHERE id=(SELECT external_sale_id FROM service_requests WHERE id=$1 AND kind='urgent')
+        AND payment_status='paid' AND fulfillment_status='paid_pending_delivery'
+      RETURNING id,reference`, [urgentHandoff[1]]);
+    if (!rows[0]) bad('Оплаченная продажа, ожидающая передачи, не найдена', 409);
+    await db.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
+      VALUES($1,$2,'urgent_external_sale_handed_over',$3,$4)`, [randomUUID(), operator.id,
+      rows[0].id, { requestId: urgentHandoff[1], deliveryCostCents: 0 }]);
+    return json(res, 200, { ok: true, reference: rows[0].reference });
+  }
   const service = path.match(/^\/api\/admin\/service-requests\/([^/]+)\/status$/);
   if (service && req.method === 'PATCH') {
     const body = await readJson(req);

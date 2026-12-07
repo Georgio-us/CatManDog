@@ -1223,7 +1223,7 @@ async function loadStock(details) {
   } catch (error) { host.textContent = error.message; }
 }
 function urgentPaymentPanel(request) {
-  if (request.external_sale_id) return `<p class="admin-muted">Оплачено вне сайта · ${escape(request.external_sale_reference || '')} · ${request.external_sale_fulfillment === 'paid_pending_delivery' ? 'Ожидает передачи' : 'Передано покупателю'}</p>`;
+  if (request.external_sale_id) return `<p class="admin-muted">Оплачено вне сайта · ${escape(request.external_sale_reference || '')} · ${request.external_sale_fulfillment === 'paid_pending_delivery' ? 'Ожидает передачи' : 'Передано покупателю'}</p>${request.external_sale_fulfillment === 'paid_pending_delivery' ? `<form data-urgent-handoff="${escape(request.id)}"><button type="submit">Подтвердить передачу · доставка 0 €</button></form>` : ''}`;
   if (request.payment_status === 'paid') return '<p class="admin-muted">Ссылка оплачена</p>';
   if (request.stripe_checkout_url && new Date(request.payment_expires_at) > new Date())
     return `<div class="admin-card"><strong>Персональная ссылка на оплату</strong><input readonly value="${escape(request.stripe_checkout_url)}" aria-label="Ссылка на оплату"><p>Отправьте ссылку покупателю после звонка. Она действует 1 час. Заказ ${escape(request.order_number || '')}</p></div>`;
@@ -2477,6 +2477,11 @@ $('admin-content').addEventListener('submit', async event => {
     }
     else if (form.dataset.orderId) await api(`/api/admin/orders/${encodeURIComponent(form.dataset.orderId)}/status`, 'PATCH',
       { status: values.get('status'), note: values.get('note') });
+    else if (form.dataset.urgentHandoff) {
+      await api(`/api/admin/service-requests/${encodeURIComponent(form.dataset.urgentHandoff)}/handoff`, 'PATCH');
+      openedRequestId = form.dataset.urgentHandoff;
+      formResultMessage = 'Передача подтверждена, доставка 0 €';
+    }
     else if (form.dataset.urgentExternal) {
       const receivedCents = eurosInputCents(values.get('receivedEuros'));
       const productCostCents = eurosInputCents(values.get('productCostEuros'), true);
@@ -2513,7 +2518,7 @@ $('admin-content').addEventListener('submit', async event => {
       priceConfirmed: values.has('priceConfirmed')
     });
     await load();
-    if (form.dataset.requestId || form.dataset.replyId || form.dataset.urgentOffer || form.dataset.urgentExternal)
+    if (form.dataset.requestId || form.dataset.replyId || form.dataset.urgentOffer || form.dataset.urgentExternal || form.dataset.urgentHandoff)
       void refreshRequestCount();
     if (form.dataset.salePrice) {
       const selected = [...document.querySelectorAll('[data-catalog-sku]')]
