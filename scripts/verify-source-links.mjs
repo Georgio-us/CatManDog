@@ -12,7 +12,7 @@ export function sourceLinkProblems(row, directSource = null) {
     problems.push('нет подтверждённой связи с источником');
   }
   if (directSource && row.direct_supplier_verified_at !== directSource.checkedAt) {
-    problems.push('дата B2B-проверки отсутствует или не совпадает');
+    problems.push('дата проверки закупочного источника отсутствует или не совпадает');
   }
   return problems;
 }
