@@ -5713,3 +5713,91 @@ details .text-link {
 .journal-panel form label { display: grid; gap: .35rem; margin: 0 0 .65rem; }
 .journal-panel form input, .journal-panel textarea { min-height: 44px; min-width: 0; padding: .45rem; border: 1px solid #aeb391; border-radius: .4rem; font: inherit; }
 [data-journal-response]:empty { display: none; }
+
+.cat-food-storefront .breadcrumbs {
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.cat-food-intro {
+  margin-bottom: 20px;
+}
+
+.cat-food-intro-local {
+  padding: clamp(16px, 3vw, 36px);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.cat-food-intro .page-title {
+  max-width: 24ch;
+  font-size: clamp(28px, 5vw, 48px);
+  line-height: 1.1;
+}
+
+.cat-food-timing {
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+
+.cat-food-shipping {
+  max-width: 66ch;
+  margin: 12px 0 6px;
+  color: var(--muted);
+}
+
+.cat-food-shelf {
+  margin: 28px 0 40px;
+}
+
+.cat-food-shelf-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 20px;
+  margin-bottom: 16px;
+}
+
+.cat-food-shelf-heading h2 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 32px);
+}
+
+.cat-food-storefront [id^="cat-food-"] {
+  scroll-margin-top: 85px;
+}
+
+.cat-food-ssr-product {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 14px;
+}
+
+.cat-food-ssr-product:hover h3,
+.cat-food-ssr-product:focus-visible h3 {
+  text-decoration: underline;
+}
+
+.cat-food-ssr-card .product-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.cat-food-ssr-card .product-card-body {
+  padding-top: 10px;
+}
+
+.cat-food-ssr-card .product-name {
+  font-size: 15px;
+  min-height: 2lh;
+  margin: 0;
+}
+
+.cat-food-ssr-card p {
+  margin: 4px 0;
+}

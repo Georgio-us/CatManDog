@@ -12,6 +12,7 @@ import { catalogProducts } from '../data.js';
 import { seoDocument, serveSeo } from '../server/seo.js';
 import { seoCategories, seoCategoryPath } from '../seo-categories.js';
 import { seoProducts, seoProductForPath, productHref } from '../seo-products.js';
+import { catFoodPath, valenciaCatFoodPath } from '../cat-food-storefront.js';
 import { seoPicks } from '../seo-picks.js';
 import { catalogEditorialCats } from '../catalog-editorial-cats.js';
 import { catalogEditorialDogs } from '../catalog-editorial-dogs.js';
@@ -92,6 +93,7 @@ test('the sitemap contains released public pages and every localized journal rou
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(match => match[1]);
   assert.deepEqual(urls, ['https://catmandog.es/', 'https://catmandog.es/catalogo',
     ...seoPicks.map(pick => `https://catmandog.es${pick.path}`),
+    ...[catFoodPath, valenciaCatFoodPath].map(path => `https://catmandog.es${path}`),
     ...seoCategories.filter(category => category.indexable).map(category => `https://catmandog.es${category.path}`),
     ...seoProducts.filter(product => product.indexable).map(product => `https://catmandog.es${product.path}`),
     ...journalLanguages.flatMap(lang => [null, ...journalIds].map(id => `https://catmandog.es${journalPath(lang, id)}`)),
@@ -615,6 +617,48 @@ test('removed gift concepts and Little Elf have no storefront listing or product
       await serveSeo({ method: 'GET', url: path }, response, path);
       assert.equal(code, 410, path);
       assert.doesNotMatch(response.body, /Little Elf|в гости с подарком|его особенный день|праздник с хвостиком/i);
+    }
+  }
+});
+
+test('cat food storefronts localize each route and link only eligible delivery variants', async () => {
+  const catFood = { category: 'Корм', pet: 'cat', price_confirmed: true,
+    sale_status: 'available', availability: 'on_hand', stock_quantity: 0 };
+  const rows = [
+    { ...catFood, product_id: 'rc-sterilised', variant_id: 'dry-delivery', name: 'Royal Canin Sterilised 37',
+      food_type: 'dry', source_price_cents: 1590, brand: 'Royal Canin', label: '2 kg' },
+    { ...catFood, product_id: 'rc-kitten-jelly', variant_id: 'wet-delivery', name: 'Royal Canin Kitten',
+      food_type: 'wet', source_price_cents: 149, brand: 'Royal Canin', label: '85 g' },
+    { ...catFood, product_id: 'rc-sterilised', variant_id: 'dry-unavailable', name: 'Royal Canin Sterilised 37',
+      food_type: 'dry', source_price_cents: 990, sale_status: 'unavailable' },
+    { ...catFood, product_id: 'rc-kitten-jelly', variant_id: 'treat', name: 'Treat',
+      category: 'Лакомства', food_type: 'wet', source_price_cents: 249 }
+  ];
+  const db = { async query(sql) {
+    return { rows: sql.includes('SELECT v.id AS variant_id,v.product_id,p.name') ? rows : [] };
+  } };
+  const sitemap = { writeHead() {}, end(body) { this.body = body; } };
+  await serveSeo({ method: 'GET' }, sitemap, '/sitemap.xml', db);
+  for (const language of ['es', 'ru', 'uk']) {
+    for (const basePath of [catFoodPath, valenciaCatFoodPath]) {
+      const path = storefrontHref(basePath, language);
+      const html = await seoDocument(path, db);
+      assert.ok(html.includes(`<html lang="${language}">`), path);
+      assert.ok(html.includes(`rel="canonical" href="https://catmandog.es${path}"`), path);
+      assert.ok(sitemap.body.includes(`<loc>https://catmandog.es${path}</loc>`), path);
+      assert.doesNotMatch(html, /noindex/u);
+      for (const lang of ['es', 'ru', 'uk'])
+        assert.ok(html.includes(`hreflang="${lang}" href="https://catmandog.es${storefrontHref(basePath, lang)}"`));
+      assert.match(html, /variant=dry-delivery/u);
+      assert.match(html, /variant=wet-delivery/u);
+      assert.doesNotMatch(html, /variant=dry-unavailable|variant=treat/u);
+      const main = html.match(/<main id="app"[^>]*>([\s\S]*?)<\/main>/u)[1];
+      assert.equal(main.includes('24-48'), basePath === valenciaCatFoodPath);
+    }
+    for (const path of ['/catalogo', '/selecciones/gatos', '/catalogo/gatos/pienso-seco', '/catalogo/gatos/comida-humeda']) {
+      const html = await seoDocument(storefrontHref(path, language));
+      for (const target of [catFoodPath, valenciaCatFoodPath])
+        assert.ok(html.includes(`href="${storefrontHref(target, language)}"`), path);
     }
   }
 });
