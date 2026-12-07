@@ -22,6 +22,7 @@ import { customerFacts, orderedVariants } from '../product-content.js';
 import { seoCategories, seoCategoryForPath } from '../seo-categories.js';
 import { isRetiredProductPath, seoProducts, seoProductForPath, seoProductForId } from '../seo-products.js';
 import { catFoodAssortment, catFoodCategoryPaths, catFoodNavigation, catFoodPage, renderCatFoodListingCard, renderCatFoodPage } from '../cat-food-storefront.js';
+import { litterDeliveryNotice } from '../delivery-page.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot } from './catalog.js';
 import { merchantGtin } from './merchant-gtin.js';
@@ -180,10 +181,11 @@ function localizedLanding(pathname, language, category, pick, ui) {
   } else if (pathname === '/recogida') {
     robots = 'noindex,follow';
   }
+  const delivery = category?.group === 'litter' ? litterDeliveryNotice(language) : '';
   const catalogLink = category || pick
     ? `<p><a href="${storefrontHref('/catalogo', language)}">${ui.catalog}</a></p>` : '';
   return { title: `${title} | CatManDog`, description, robots,
-    content: `<div class="page"><h1 class="page-title">${escapeHtml(title)}</h1><p class="lead">${escapeHtml(description)}</p>${catalogLink}${catFoodEntrance(pathname, language)}<div class="journal-grid">${links}</div></div>` };
+    content: `<div class="page"><h1 class="page-title">${escapeHtml(title)}</h1><p class="lead">${escapeHtml(description)}</p>${delivery}${catalogLink}${catFoodEntrance(pathname, language)}<div class="journal-grid">${links}</div></div>` };
 }
 
 async function pageData(pathname, rows, selectedVariantId, language) {
@@ -274,7 +276,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
   if (category) return {
     title: `${category.title} | CatManDog`, description: category.description,
     robots: category.indexable ? null : 'noindex,follow',
-    content: `<div class="page"><h1 class="page-title">${escapeHtml(category.title)}</h1><p class="lead">${escapeHtml(category.intro)}</p><p><a class="text-link" href="/catalogo">Todo el catálogo</a></p>${catFoodEntrance(pathname, language)}${productLinks(pathname)}</div>`
+    content: `<div class="page"><h1 class="page-title">${escapeHtml(category.title)}</h1><p class="lead">${escapeHtml(category.intro)}</p>${category.group === 'litter' ? litterDeliveryNotice(language) : ''}<p><a class="text-link" href="/catalogo">Todo el catálogo</a></p>${catFoodEntrance(pathname, language)}${productLinks(pathname)}</div>`
   };
   if (pathname === '/catalogo') {
     const [heading, description] = storefrontPageCopy(pathname, 'es');
