@@ -47,7 +47,7 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
       deliveryCostCents: money(sale.deliveryCostCents),
       otherCostCents: money(sale.otherCostCents),
       cashExpenses: sale.cashExpenses || [],
-      spreadCents: money(sale.marginCents), status: 'handed_over',
+      spreadCents: money(sale.marginCents), status: sale.fulfillmentStatus || 'handed_over',
       paymentChannel: sale.paymentChannel,
       dateBasis: sale.dateBasis || 'sale',
       packagingItems: sale.packagingItems || [],

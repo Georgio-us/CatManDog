@@ -3,6 +3,7 @@ export async function listExternalSales(db) {
     s.payment_channel,s.payment_status,s.paid_on,s.gross_cents,s.product_cost_cents,
     s.date_basis,s.extra_received_cents,s.discount_cents,
     s.gift_cost_cents,s.gift_description,s.documentation_status,s.note,s.created_at,
+    s.fulfillment_status,s.item_snapshot,
     coalesce((SELECT sum(p.quantity*p.unit_cost_1e4) FROM sale_packaging_items p
       WHERE p.external_sale_id=s.id),0)::integer AS packaging_cost_1e4,
     coalesce((SELECT json_agg(json_build_object('name',p.material_name,
@@ -45,7 +46,10 @@ export async function listExternalSales(db) {
         Math.round(Number(row.packaging_cost_1e4 || 0) / 100) -
         Number(row.delivery_cost_cents || 0) - Number(row.other_cost_cents || 0),
       documentationStatus: row.documentation_status, note: row.note,
-      items: []
+      fulfillmentStatus: row.fulfillment_status || 'handed_over',
+      items: Array.isArray(row.item_snapshot) ? row.item_snapshot.map(item => ({
+        name: item.name, quantity: item.quantity, unitPriceCents: item.unitPriceCents,
+        purchaseCostCents: item.purchaseCostCents, imagePath: '' })) : []
     });
     if (row.variant_id) sales.get(row.id).items.push({
       variantId: row.variant_id, name: row.product_name || row.variant_id,

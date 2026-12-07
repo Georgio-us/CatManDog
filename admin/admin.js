@@ -228,13 +228,13 @@ function externalSaleCard(sale) {
   const day = String(sale.saleDate || '').slice(0, 10).split('-').reverse().join('.');
   const channel = { privatbank_ua:'Украинская карта · PrivatBank',
     uah_card_transfer:'Перевод гривны на карту',
-    bank_transfer:'Банковский перевод', cash:'Наличные' }[sale.paymentChannel] || sale.paymentChannel;
+    mono_ua:'Перевод на Mono', bank_transfer:'Банковский перевод', cash:'Наличные' }[sale.paymentChannel] || sale.paymentChannel;
   return `<article class="admin-card order-card"><div class="admin-variant-top"><div>
     <h2>${escape(sale.customerNote || sale.reference)} · продажа вне сайта</h2>
-    <p class="admin-muted">${escape(day)} · ${escape(channel)} · ${sale.paymentStatus === 'paid' ? 'Оплата получена' : 'Оплата ожидается'}</p>
+    <p class="admin-muted">${escape(day)} · ${escape(channel)} · ${sale.paymentStatus === 'paid' ? 'Оплата получена' : 'Оплата ожидается'} · ${sale.fulfillmentStatus === 'paid_pending_delivery' ? 'Ожидает передачи' : 'Передано покупателю'}</p>
     </div><strong>${euros(sale.grossCents)}</strong></div>
     <ul class="admin-items">${sale.items.map(item => `<li><strong>${escape(item.name)}</strong> · ${item.quantity} шт × ${euros(item.unitPriceCents)}
-      <br><span class="admin-muted">Закупка этой строки: ${euros(item.purchaseCostCents)} · SKU ${escape(item.variantId)} · склад списан</span></li>`).join('')}</ul>
+      <br><span class="admin-muted">Закупка этой строки: ${euros(item.purchaseCostCents)}${item.variantId ? ` · SKU ${escape(item.variantId)} · склад списан` : ' · замена товара, каталожный склад не изменён'}</span></li>`).join('')}</ul>
     <p>Получено: ${euros(sale.grossCents)}${sale.extraReceivedCents ? ` · Сверх стоимости товаров: ${euros(sale.extraReceivedCents)}` : ''} · Закупка товаров: ${euros(sale.productCostCents)} · Подарки: ${euros(sale.giftCostCents)}${sale.giftCostCents ? ` (${escape(sale.giftDescription || 'подарок не указан')})` : ''} · Упаковка: ${euros(sale.packagingCostCents)} · Разница: <strong>${euros(sale.marginCents)}</strong></p>
     <p class="admin-muted">Документ по продаже: ${sale.documentationStatus === 'recorded' ? 'оформление отмечено' : 'вид и номер не указаны, оформление не отмечено'} · ${escape(sale.note || '')} Склад по этой продаже повторно не списывать.</p></article>`;
 }
@@ -1223,13 +1223,15 @@ async function loadStock(details) {
   } catch (error) { host.textContent = error.message; }
 }
 function urgentPaymentPanel(request) {
+  if (request.external_sale_id) return `<p class="admin-muted">Оплачено вне сайта · ${escape(request.external_sale_reference || '')} · ${request.external_sale_fulfillment === 'paid_pending_delivery' ? 'Ожидает передачи' : 'Передано покупателю'}</p>`;
   if (request.payment_status === 'paid') return '<p class="admin-muted">Ссылка оплачена</p>';
   if (request.stripe_checkout_url && new Date(request.payment_expires_at) > new Date())
     return `<div class="admin-card"><strong>Персональная ссылка на оплату</strong><input readonly value="${escape(request.stripe_checkout_url)}" aria-label="Ссылка на оплату"><p>Отправьте ссылку покупателю после звонка. Она действует 1 час. Заказ ${escape(request.order_number || '')}</p></div>`;
   if (request.order_number && request.payment_status !== 'failed')
     return '<p class="admin-muted">Срок ссылки истёк. Дождитесь подтверждения Stripe</p>';
   if (request.status === 'resolved') return '<p class="admin-muted">Заявка закрыта без оплаты</p>';
-  return `<form data-urgent-offer="${escape(request.id)}" data-products-cents="${Number(request.payload?.productsCents) || 0}" class="admin-reply-form"><strong>После звонка с покупателем</strong><p>Согласуйте состав заказа, дату, время и стоимость доставки до создания ссылки</p><label>Дата доставки<input type="date" name="date" required></label><label>Время доставки<input type="time" name="time" required></label><label>Доставка, €<input type="number" name="deliveryEuros" min="0" max="100" step="0.01" required></label><output class="admin-muted" data-urgent-total>Итого: ${euros(request.payload?.productsCents || 0)}</output><button type="submit">Создать ссылку на оплату</button></form>`;
+  return `<form data-urgent-offer="${escape(request.id)}" data-products-cents="${Number(request.payload?.productsCents) || 0}" class="admin-reply-form"><strong>После звонка с покупателем</strong><p>Согласуйте состав заказа, дату, время и стоимость доставки до создания ссылки</p><label>Дата доставки<input type="date" name="date" required></label><label>Время доставки<input type="time" name="time" required></label><label>Доставка, €<input type="number" name="deliveryEuros" min="0" max="100" step="0.01" required></label><output class="admin-muted" data-urgent-total>Итого: ${euros(request.payload?.productsCents || 0)}</output><button type="submit">Создать ссылку на оплату</button></form>
+    <form data-urgent-external="${escape(request.id)}" class="admin-reply-form"><strong>Уже оплачено вне сайта</strong><label>Получено, €<input type="number" name="receivedEuros" min="0.01" step="0.01" required></label><label>Фактическая закупка, €<input type="number" name="productCostEuros" min="0" step="0.01" required></label><label>Канал оплаты<select name="paymentChannel"><option value="mono_ua">Mono</option><option value="bank_transfer">Банковский перевод</option><option value="cash">Наличные</option><option value="other">Другой</option></select></label><label>Что передали покупателю<input name="description" maxlength="300" required></label><fieldset><legend>Упаковка</legend><label><input type="checkbox" name="green_bag"> Зелёный пакет</label><label><input type="checkbox" name="sticker"> Наклейка</label><label><input type="checkbox" name="paper_coupon"> Бумажный купон</label><label><input type="checkbox" name="welcome_card"> Приветственная открытка</label></fieldset><label><input type="checkbox" name="handedOver"> Товар уже передан</label><button type="submit">Записать продажу и закрыть обращение</button></form>`;
 }
 function requestCard(request) {
   const statusLabel = {new:'Новое',in_progress:'В работе',resolved:'Закрыто'}[request.status] || 'Новое';
@@ -2475,6 +2477,17 @@ $('admin-content').addEventListener('submit', async event => {
     }
     else if (form.dataset.orderId) await api(`/api/admin/orders/${encodeURIComponent(form.dataset.orderId)}/status`, 'PATCH',
       { status: values.get('status'), note: values.get('note') });
+    else if (form.dataset.urgentExternal) {
+      const receivedCents = eurosInputCents(values.get('receivedEuros'));
+      const productCostCents = eurosInputCents(values.get('productCostEuros'), true);
+      const packaging = Object.fromEntries(['green_bag','sticker','paper_coupon','welcome_card']
+        .filter(code => values.has(code)).map(code => [code, 1]));
+      const result = await api(`/api/admin/service-requests/${encodeURIComponent(form.dataset.urgentExternal)}/external-sale`, 'POST',
+        { receivedCents, productCostCents, paymentChannel: values.get('paymentChannel'),
+          description: values.get('description'), packaging, handedOver: values.has('handedOver') });
+      openedRequestId = form.dataset.urgentExternal;
+      formResultMessage = `Продажа ${result.reference} записана, обращение закрыто`;
+    }
     else if (form.dataset.urgentOffer) {
       const deliveryEuros = Number(values.get('deliveryEuros'));
       if (!Number.isFinite(deliveryEuros) || deliveryEuros < 0) throw new Error('Укажите стоимость доставки');
@@ -2500,7 +2513,7 @@ $('admin-content').addEventListener('submit', async event => {
       priceConfirmed: values.has('priceConfirmed')
     });
     await load();
-    if (form.dataset.requestId || form.dataset.replyId || form.dataset.urgentOffer)
+    if (form.dataset.requestId || form.dataset.replyId || form.dataset.urgentOffer || form.dataset.urgentExternal)
       void refreshRequestCount();
     if (form.dataset.salePrice) {
       const selected = [...document.querySelectorAll('[data-catalog-sku]')]

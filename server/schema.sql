@@ -541,6 +541,9 @@ ALTER TABLE external_sales ADD COLUMN IF NOT EXISTS extra_received_cents integer
 ALTER TABLE external_sales ADD COLUMN IF NOT EXISTS gift_description text;
 ALTER TABLE external_sales ADD COLUMN IF NOT EXISTS discount_cents integer NOT NULL DEFAULT 0
   CHECK (discount_cents >= 0);
+ALTER TABLE external_sales ADD COLUMN IF NOT EXISTS fulfillment_status text NOT NULL DEFAULT 'handed_over'
+  CHECK (fulfillment_status IN ('paid_pending_delivery','handed_over'));
+ALTER TABLE external_sales ADD COLUMN IF NOT EXISTS item_snapshot jsonb NOT NULL DEFAULT '[]'::jsonb;
 CREATE TABLE IF NOT EXISTS external_sale_items (
   sale_id uuid NOT NULL REFERENCES external_sales(id) ON DELETE CASCADE,
   variant_id text NOT NULL REFERENCES catalog_variants(id),
@@ -702,6 +705,7 @@ ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS order_number_input text;
 ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS contact_name text NOT NULL DEFAULT '';
 ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS contact_phone text NOT NULL DEFAULT '';
 ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS payload jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS external_sale_id uuid REFERENCES external_sales(id) ON DELETE SET NULL;
 ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS telegram_alert_pending boolean NOT NULL DEFAULT false;
 ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS telegram_alert_attempted_at timestamptz;
 ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS telegram_notified_at timestamptz;
@@ -714,6 +718,8 @@ ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS locale text NOT NULL DEFAU
 ALTER TABLE service_requests DROP CONSTRAINT IF EXISTS service_requests_locale_check;
 ALTER TABLE service_requests ADD CONSTRAINT service_requests_locale_check CHECK (locale IN ('ru','es','uk'));
 CREATE INDEX IF NOT EXISTS service_requests_order_id_idx ON service_requests(order_id);
+CREATE UNIQUE INDEX IF NOT EXISTS service_requests_external_sale_idx
+  ON service_requests(external_sale_id) WHERE external_sale_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS service_requests_urgent_telegram_idx
   ON service_requests(created_at) WHERE kind='urgent' AND telegram_alert_pending=true;
 UPDATE service_requests SET telegram_alert_pending=true

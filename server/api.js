@@ -22,6 +22,7 @@ import { currentStaff, currentVisitStaff, createStaffSession, staffCookie, clear
 import { financePreview } from './finance.js';
 import { listExternalSales } from './external-sales.js';
 import { manualOperationChoices, recordManualOperation } from './manual-operations.js';
+import { recordUrgentExternalSale } from './urgent-external-sale.js';
 import { loadSalesDashboard } from './sales-dashboard.js';
 import { loadAdminOrders, loadStockCommitments, loadOpenOrderDemand,
   loadCommercialPositionAdjustments } from './order-operations.js';
@@ -2113,6 +2114,7 @@ async function adminRoute(db, req, res, path) {
     const status = ['new','in_progress','resolved'].includes(params.get('status')) ? params.get('status') : null;
     const { rows } = await db.query(`SELECT r.id,r.kind,r.email,r.locale,r.product_id,r.variant_id,r.quantity,
       r.message,r.status,r.created_at,r.contact_name,r.contact_phone,r.payload,
+      r.external_sale_id,e.reference AS external_sale_reference,e.fulfillment_status AS external_sale_fulfillment,
       COALESCE(o.number,r.order_number_input) AS order_number,o.stripe_checkout_url,o.payment_expires_at,o.payment_status,
       (SELECT sent_at FROM service_request_replies WHERE request_id=r.id
         ORDER BY sent_at DESC LIMIT 1) AS last_reply_at,
@@ -2120,6 +2122,7 @@ async function adminRoute(db, req, res, path) {
         ORDER BY sent_at DESC LIMIT 1) AS last_reply_message
       FROM service_requests r
       LEFT JOIN orders o ON o.id=r.order_id
+      LEFT JOIN external_sales e ON e.id=r.external_sale_id
       WHERE ($1::text = '' OR r.email ILIKE '%' || $1 || '%' OR r.message ILIKE '%' || $1 || '%' OR r.contact_phone ILIKE '%' || $1 || '%'
         OR COALESCE(o.number,r.order_number_input,'') ILIKE '%' || $1 || '%')
         AND ($2::text IS NULL OR r.status=$2)
@@ -2379,6 +2382,12 @@ async function adminRoute(db, req, res, path) {
       status='in_progress' WHERE id=$1 AND order_id IS NOT DISTINCT FROM $3`,
     [request.id, result.orderNumber, request.order_id]);
     return json(res, 201, result);
+  }
+  const urgentExternalSale = path.match(/^\/api\/admin\/service-requests\/([a-f0-9-]+)\/external-sale$/);
+  if (urgentExternalSale && req.method === 'POST') {
+    if (!fullAdmin) bad('Доступ закрыт', 403);
+    return json(res, 201, await recordUrgentExternalSale(db, operator.id,
+      urgentExternalSale[1], await readJson(req)));
   }
   const service = path.match(/^\/api\/admin\/service-requests\/([^/]+)\/status$/);
   if (service && req.method === 'PATCH') {
