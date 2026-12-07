@@ -15,7 +15,7 @@ const copy = {
     localTitle: 'Comprar comida para gatos en Valencia con entrega a domicilio',
     nationalDescription: 'Compra pienso seco y comida húmeda para gatos. Compara marcas, formatos y precios con envío a la península, las islas, Ceuta y Melilla.',
     localDescription: 'Compra pienso y comida húmeda para gatos en Valencia. Entrega habitual en 24-48 horas tras el pago. Entrega urgente previa confirmación.',
-    intro: 'Elige pienso seco o comida húmeda y compara marcas, formatos y precios.',
+    intro: 'Compara marcas, formatos y precios de esta selección. Abre cada categoría para ver su catálogo completo.',
     shipping: 'Enviamos a la península, las islas, Ceuta y Melilla. Introduce tu dirección al tramitar el pedido para ver las opciones, el coste y el plazo aplicables.',
     timing: 'Entrega habitual en 24-48 horas tras el pago',
     localShipping: 'La entrega urgente se acuerda tras confirmar la dirección y la disponibilidad. El coste y las opciones de entrega para tu dirección se muestran al tramitar el pedido.',
@@ -34,7 +34,7 @@ const copy = {
     localTitle: 'Купить корм для кошек в Валенсии с доставкой на дом',
     nationalDescription: 'Сухой и влажный корм для кошек с доставкой по материковой Испании, на острова, в Сеуту и Мелилью. Сравните бренды, фасовки и цены.',
     localDescription: 'Сухой и влажный корм для кошек с доставкой по Валенсии. Стандартная доставка за 24-48 часов после оплаты. Срочная доставка по согласованию.',
-    intro: 'Выберите сухой или влажный корм и сравните бренды, фасовки и цены.',
+    intro: 'Сравните бренды, фасовки и цены в подборке. Чтобы увидеть весь ассортимент, откройте нужную категорию.',
     shipping: 'Доставляем по материковой Испании, на острова, в Сеуту и Мелилью. Укажите адрес при оформлении, чтобы увидеть доступные варианты доставки, стоимость и срок.',
     timing: 'Стандартная доставка за 24-48 часов после оплаты',
     localShipping: 'Срочную доставку согласуем после проверки адреса и доступности. Стоимость и варианты доставки по вашему адресу увидите при оформлении заказа.',
@@ -53,7 +53,7 @@ const copy = {
     localTitle: 'Купити корм для котів у Валенсії з доставкою додому',
     nationalDescription: 'Сухий і вологий корм для котів із доставкою по материковій Іспанії, на острови, до Сеути й Мелільї. Порівняйте бренди, фасування й ціни.',
     localDescription: 'Сухий і вологий корм для котів із доставкою у Валенсії. Стандартна доставка за 24-48 годин після оплати. Термінова доставка за погодженням.',
-    intro: 'Виберіть сухий або вологий корм і порівняйте бренди, фасування й ціни.',
+    intro: 'Порівняйте бренди, фасування й ціни в добірці. Щоб побачити весь асортимент, відкрийте потрібну категорію.',
     shipping: 'Доставляємо по материковій Іспанії, на острови, до Сеути й Мелільї. Вкажіть адресу під час оформлення, щоб побачити доступні варіанти доставки, вартість і термін.',
     timing: 'Стандартна доставка за 24-48 годин після оплати',
     localShipping: 'Термінову доставку погодимо після перевірки адреси й доступності. Вартість і варіанти доставки за вашою адресою побачите під час оформлення замовлення.',
@@ -132,8 +132,8 @@ export function renderCatFoodPage(page, language, groups, renderCard) {
       <a class="text-link" href="${href('/#/info/delivery')}">${text.details}</a>
     </header>
     <nav class="catalog-food-links" id="cat-food-products" aria-label="${heading}">
-      <a class="pill" href="${href(path)}#cat-food-dry">${text.dry}</a>
-      <a class="pill" href="${href(path)}#cat-food-wet">${text.wet}</a>
+      <a class="pill" href="${local ? `${href(path)}#cat-food-dry` : href(catFoodCategoryPaths.dry)}">${local ? text.dry : text.allDry}</a>
+      <a class="pill" href="${local ? `${href(path)}#cat-food-wet` : href(catFoodCategoryPaths.wet)}">${local ? text.wet : text.allWet}</a>
       <a class="pill" href="${href(related[0])}">${related[1]}</a>
     </nav>
     ${sections}

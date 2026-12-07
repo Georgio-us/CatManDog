@@ -26,6 +26,7 @@ import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot } from './catalog.js';
 import { merchantGtin } from './merchant-gtin.js';
 import { es } from '../locales/es.js';
+import { intlLocale } from '../locale.js';
 import { storefrontHref, storefrontRoute } from '../storefront-language-routes.js';
 import { homeSeoCopy } from '../home-seo-copy.js';
 import { storefrontPageCopy } from '../storefront-language-copy.js';
@@ -193,7 +194,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
   }
   const catFood = catFoodPage(pathname, language);
   if (catFood) {
-    const money = new Intl.NumberFormat(`${language}-ES`, { style: 'currency', currency: 'EUR' });
+    const money = new Intl.NumberFormat(intlLocale(language), { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol' });
     const groups = catFoodAssortment(rows.filter(row => seoProductForId(row.product_id))
       .map(row => ({ ...row, deliveryAvailable: row.delivery_available })), catFood.local);
     return { title: catFood.title, description: catFood.description,

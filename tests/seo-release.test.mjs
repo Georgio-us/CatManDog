@@ -672,6 +672,14 @@ test('cat food storefronts localize each route and link only eligible delivery v
       assert.doesNotMatch(html, /variant=dry-unavailable|variant=treat/u);
       const main = html.match(/<main id="app"[^>]*>([\s\S]*?)<\/main>/u)[1];
       assert.equal(main.includes('24-48'), basePath === valenciaCatFoodPath);
+      const navigation = main.match(/<nav class="catalog-food-links"[^>]*>([\s\S]*?)<\/nav>/u)[1];
+      if (basePath === catFoodPath) {
+        for (const category of ['/catalogo/gatos/pienso-seco', '/catalogo/gatos/comida-humeda'])
+          assert.ok(navigation.includes(`href="${storefrontHref(category, language)}"`), path);
+      } else {
+        assert.match(navigation, /#cat-food-dry/);
+        assert.match(navigation, /#cat-food-wet/);
+      }
     }
     for (const path of ['/catalogo', '/selecciones/gatos', '/catalogo/gatos/pienso-seco', '/catalogo/gatos/comida-humeda']) {
       const html = await seoDocument(storefrontHref(path, language));

@@ -72,7 +72,7 @@ function restoreSeoShell() {
 }
 
 export const locale = () => language;
-export const intlLocale = () => ({ es: 'es-ES', ru: 'ru-RU', uk: 'uk-UA' })[language];
+export const intlLocale = (locale = language) => ({ es: 'es-ES', ru: 'ru-RU', uk: 'uk-UA' })[locale];
 function saveLanguage(value) {
   try { localStorage.setItem(storageKey, value); } catch { /* Private browsing */ }
   try { sessionStorage.setItem(activeLanguageKey, value); } catch { /* Private browsing */ }
