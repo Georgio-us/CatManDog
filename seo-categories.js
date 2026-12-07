@@ -23,15 +23,17 @@ export const seoCategories = [
   },
   {
     path: '/catalogo/gatos/arena', pet: 'cat', group: 'litter',
+    indexable: true,
     title: 'Arena para gatos',
-    description: 'Compara tipos de arena para gatos, materiales y formatos en el catálogo de CatManDog',
-    intro: 'Explora materiales y formatos de arena para encontrar una opción cómoda para tu gato y para tu casa'
+    description: 'Compara arena aglomerante, absorbente y vegetal para gatos. Consulta materiales, tamaños de bolsa y opciones de entrega en València.',
+    intro: 'Encuentra arena de bentonita o vegetal, incluidas opciones de tofu, y compara el volumen de cada bolsa. Elige según el material que usa tu gato y cómo prefieres limpiar el arenero.'
   },
   {
     path: '/catalogo/gatos/areneros', pet: 'cat', group: 'trays',
+    indexable: true,
     title: 'Areneros para gatos',
-    description: 'Explora areneros para gatos: modelos abiertos, cerrados y automáticos en CatManDog',
-    intro: 'Compara areneros abiertos, cerrados y automáticos según el espacio y las costumbres de tu gato'
+    description: 'Compara areneros abiertos, cerrados y automáticos para gatos, además de palas y accesorios. Consulta las medidas y la disponibilidad de cada modelo.',
+    intro: 'Antes de elegir, mide el espacio y comprueba la altura de entrada y las dimensiones interiores. Aquí puedes comparar areneros y encontrar palas o protectores para el modelo que usas.'
   },
   {
     path: '/catalogo/perros/pienso-seco', pet: 'dog', group: 'dry-food',

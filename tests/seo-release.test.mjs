@@ -621,6 +621,24 @@ test('removed gift concepts and Little Elf have no storefront listing or product
   }
 });
 
+test('litter and tray landings list their own products in each language', async () => {
+  const landings = [
+    ['/catalogo/gatos/arena', 'yagu-2170005', 'yagu-9235142'],
+    ['/catalogo/gatos/areneros', 'yagu-9235142', 'yagu-2170005']
+  ];
+  for (const [path, includedId, excludedId] of landings) {
+    for (const lang of ['es','ru','uk']) {
+      const current = storefrontHref(path, lang);
+      const html = await seoDocument(current);
+      assert.doesNotMatch(html, /noindex/u);
+      assert.ok(html.includes(`href="https://catmandog.es${current}"`), current);
+      assert.ok(html.includes(`href="${storefrontHref(productHref(includedId), lang)}"`), current);
+      assert.ok(!html.includes(`href="${storefrontHref(productHref(excludedId), lang)}"`), current);
+      assert.ok([...html.matchAll(/<a class="article-card" href="[^"]*\/producto\//gu)].length >= 9, current);
+    }
+  }
+});
+
 test('cat food storefronts localize each route and link only eligible delivery variants', async () => {
   const catFood = { category: 'Корм', pet: 'cat', price_confirmed: true,
     sale_status: 'available', availability: 'on_hand', stock_quantity: 0 };

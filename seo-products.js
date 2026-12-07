@@ -178,6 +178,16 @@ const releasedByCategory = {
     'churu-dog-salmon-bites', 'churu-dog-cheese-pack4', 'churu-dog-cheese-pack8',
     'churu-dog-cheese-bites', 'churu-dog-chicken-pack8', 'churu-dog-chicken-bites',
     'yagu-7570677-studio', 'yagu-7570651-studio', 'yagu-7516214-studio'
+  ],
+  '/catalogo/gatos/arena': [
+    'yagu-7514697-studio', 'yagu-7514696-studio', 'yagu-2170005', 'yagu-2170001',
+    'yagu-2170004', 'cat-litter-sanicat-clumping-unscented-8l', 'yagu-2170014',
+    'cat-litter-uniko-tofu-18l', 'cat-litter-yommy-tofu-lavanda-6l'
+  ],
+  '/catalogo/gatos/areneros': [
+    'yagu-9235036', 'yagu-9235123', 'yagu-9235142', 'yagu-9235121', 'yagu-9235150-studio',
+    'yagu-9235071', 'heybopet-open-litter-box', 'heybopet-hair-removal-litter-box',
+    'heybopet-protective-liner'
   ]
 };
 const releasedCategoryById = new Map(Object.entries(releasedByCategory)
