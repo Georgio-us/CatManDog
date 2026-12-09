@@ -20,11 +20,10 @@ export function merchantVariantAttributes(variantId, language, label) {
   if (colorOnly.has(variantId)) return { color, size: '' };
   if (variantId === 'yagu-7517033-toy') return { color, size: label.replace(/^[^,]+,\s*/u, ''), explicit: true };
   if (color) return { color, size: label.split(' · ').slice(1).join(' · ') };
-  // Scent is neither a color nor a supported Merchant variant attribute. Keep
-  // scent in the title/description and each exact GTIN as a separate offer.
+  // The scent is a custom variant option, never a color or size.
   if (scentedLitter.has(variantId)) {
-    const size = label.split(' · ').find(part => /^\d+(?:[,.]\d+)?\s*[lл]$/iu.test(part)) || '';
-    return { color, size, ungrouped: true, explicit: true };
+    const [scent, size = ''] = label.split(' · ');
+    return { color, size: /^\d+(?:[,.]\d+)?\s*[lл]$/iu.test(size) ? size : '', scent, explicit: true };
   }
   return { color, size: label };
 }

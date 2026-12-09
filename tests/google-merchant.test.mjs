@@ -327,8 +327,36 @@ test('Merchant keeps actual colors, sizes and scents separate in all three feed 
     for (const v of [scent, scent2]) {
       const item = items.get(v.variant_id);
       assert.match(item, /<g:size>6 [Lл]<\/g:size>/u);
-      assert.doesNotMatch(item, /<g:(?:color|item_group_id)>/u);
+      assert.doesNotMatch(item, /<g:color>/u);
+      assert.match(item, /<g:item_group_id>cat-litter-yommy-tofu-lavanda-6l<\/g:item_group_id>/u);
+      assert.match(item, /<g:item_group_title>[^<]+<\/g:item_group_title>/u);
+      assert.match(item, /<g:variant_option><g:name>(?:aroma|аромат)<\/g:name><g:value>[^<]+<\/g:value><\/g:variant_option>/u);
       assert.match(item, /<g:unit_pricing_measure>6l<\/g:unit_pricing_measure>/u);
     }
+  }
+});
+
+test('Merchant keeps catalogue-size alternatives and pickup claims out of exact offers', async () => {
+  const cases = [
+    { ...stocked, variant_id: 'leonardo-wet-quality-duck-200g', product_id: 'leonardo-wet-quality-duck',
+      name: 'Leonardo Quality Selection Duck', brand: 'Leonardo', category: 'Корм', pet: 'cat',
+      food_type: 'wet', label: '200 г' },
+    { ...stocked, variant_id: 'leonardo-wet-pure-chicken-85g', product_id: 'leonardo-wet-pure-chicken',
+      name: 'Leonardo Finest Selection Pure Chicken', brand: 'Leonardo', category: 'Корм', pet: 'cat',
+      food_type: 'wet', label: '85 г' },
+    { ...stocked, variant_id: 'cat-litter-uniko-tofu-6l-pack', product_id: 'cat-litter-uniko-tofu-18l',
+      name: 'Uniko Tofu', brand: 'Uniko', category: 'Наполнитель', pet: 'cat', label: '6 л' }
+  ];
+  for (const suffix of ['', '-ru', '-uk']) {
+    const response = feedResponse();
+    await serveMerchantFeed({method: 'GET'}, response, '/google-products' + suffix + '.xml', dbWith(cases));
+    const items = itemsById(response.body);
+    assert.equal(items.size, 3);
+    const description = id => items.get(id).match(/<g:structured_description>[^]*?<g:content>([^<]+)<\/g:content>/u)[1];
+    assert.match(description(cases[0].variant_id), /200 [gг]/u);
+    assert.doesNotMatch(description(cases[0].variant_id), /[48]00 [gг]/u);
+    assert.match(description(cases[2].variant_id), /6 [Lл]/u);
+    assert.doesNotMatch(description(cases[2].variant_id), /18 [Lл]|двох розмірах|двух размерах/iu);
+    if (!suffix) assert.doesNotMatch(description(cases[1].variant_id), /recogerse|recogida/iu);
   }
 });

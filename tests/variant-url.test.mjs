@@ -50,6 +50,10 @@ test('server HTML and Merchant use the live SKU family when the boot product has
   await serveMerchantFeed({ method: 'GET' }, response, '/google-products.xml', db);
   const items = [...response.body.matchAll(/<item>(.*?)<\/item>/gu)].map(match => match[1]);
   assert.equal(items.length, 2);
-  for (const item of items) assert.match(item,
-    /<g:item_group_id>cmd-source-f025a9dbc9d479c7<\/g:item_group_id><g:size>/u);
+  for (const item of items) {
+    assert.match(item, /<g:item_group_id>cmd-source-f025a9dbc9d479c7<\/g:item_group_id>/u);
+    assert.match(item, /<g:item_group_title>Pienso seco para perros ACANA Adult Dog<\/g:item_group_title>/u);
+    assert.match(item, /<g:variant_option><g:name>tamaño<\/g:name><g:value>[^<]+<\/g:value><\/g:variant_option>/u);
+    assert.match(item, /<g:size>[^<]+<\/g:size>/u);
+  }
 });

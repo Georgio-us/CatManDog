@@ -585,6 +585,10 @@ function merchantFoodLabel(row, product, language) {
 
 function merchantBaseName(name, row, product, language) {
   const category = merchantKind(row, product), pet = merchantPet(row, product), local = merchantLanguage[language];
+  // Some ES catalog names already contain the audience; place it only once in the feed.
+  if (language === 'es' && category === 'Корм' && !local.foodWords.test(name)) {
+    name = name.replace(/\s+para (?:perros|gatos)$/iu, '');
+  }
   if (category === 'Корм' && !local.foodWords.test(name)) {
     const prefix = merchantFoodLabel(row, product, language);
     if (language === 'es' && pet === 'cat' && /\bkitten\b/iu.test(name)) return prefix.replace('para gatos', 'para gatitos') + ' ' + name;
@@ -698,8 +702,16 @@ export async function serveMerchantFeed(req, res, pathname, db) {
     const link = variantUrl(storefrontHref(published.path, language), row.variant_id);
     const assembled = Boolean(product.giftBoxType);
     const attributes = merchantVariantAttributes(row.variant_id, language, size);
-    const grouped = variantCountByProduct.get(row.product_id) > 1 && !attributes.ungrouped &&
-      (attributes.size || attributes.color);
+    const variantNames = {
+      es: {size: 'tamaño', color: 'color', scent: 'aroma'},
+      ru: {size: 'размер', color: 'цвет', scent: 'аромат'},
+      uk: {size: 'розмір', color: 'колір', scent: 'аромат'}
+    }[language];
+    const options = Object.entries(variantNames).filter(([field]) => attributes[field]);
+    const grouped = variantCountByProduct.get(row.product_id) > 1 && options.length > 0;
+    const variantOptions = grouped ? options.map(([field, label]) =>
+      `<g:variant_option><g:name>${escapeXml(label)}</g:name><g:value>${escapeXml(attributes[field])}</g:value></g:variant_option>`
+    ).join('') : '';
     return [
       `<item><g:id>${escapeXml(row.variant_id)}</g:id>`,
       generatedMerchantText('title', title), generatedMerchantText('description', description),
@@ -708,6 +720,8 @@ export async function serveMerchantFeed(req, res, pathname, db) {
       product.brand && `<g:brand>${escapeXml(product.brand)}</g:brand>`,
       productType && `<g:product_type>${escapeXml(productType)}</g:product_type>`,
       grouped && `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id>`,
+      grouped && `<g:item_group_title>${escapeXml(name)}</g:item_group_title>`,
+      variantOptions,
       (grouped || attributes.explicit) && attributes.size && `<g:size>${escapeXml(attributes.size)}</g:size>`,
       attributes.color && `<g:color>${escapeXml(attributes.color)}</g:color>`,
       assembled ? '<g:identifier_exists>no</g:identifier_exists>' : gtin ? `<g:gtin>${gtin}</g:gtin>` : '',

@@ -172,7 +172,9 @@ export const merchantCopyOverrides = Object.freeze({
     "title": "Filtros de recambio para fuentes HeyboPet, caja de 3",
     "description": "Una caja con tres filtros de recambio para fuentes de agua HeyboPet, diseñados para retener partículas e impurezas.",
     "ruTitle": "Сменные фильтры для поилок-фонтанов HeyboPet, 3 шт",
-    "ukTitle": "Змінні фільтри для поїлок-фонтанів HeyboPet, 3 шт"
+    "ukTitle": "Змінні фільтри для поїлок-фонтанів HeyboPet, 3 шт",
+    "ruDescription": "Три сменных фильтра для питьевых фонтанов HeyboPet. Задерживают частицы и загрязнения в воде.",
+    "ukDescription": "Три змінні фільтри для питних фонтанчиків HeyboPet. Затримують частинки та забруднення у воді."
   },
   "yagu-M0295-studio": {
     "title": "Champú suave para gatos Menforsan, 300 ml",
@@ -188,13 +190,17 @@ export const merchantCopyOverrides = Object.freeze({
     "title": "Arena aglomerante de tofu para gatos Uniko Tofu Cat Litter, 18 L",
     "description": "Una bolsa de 18 L de arena aglomerante de tofu de origen vegetal para el arenero del gato.",
     "ruTitle": "Комкующийся тофу-наполнитель для кошек Uniko Tofu Cat Litter, 18 л",
-    "ukTitle": "Грудкувальний наповнювач із тофу для котів Uniko Tofu Cat Litter, 18 л"
+    "ukTitle": "Грудкувальний наповнювач із тофу для котів Uniko Tofu Cat Litter, 18 л",
+    "ruDescription": "Комкующийся наполнитель из тофу для кошачьего лотка. Один пакет объёмом 18 л.",
+    "ukDescription": "Грудкувальний наповнювач із тофу для котячого лотка. Один пакет об’ємом 18 л."
   },
   "cat-litter-uniko-tofu-6l-pack": {
     "title": "Arena aglomerante de tofu para gatos Uniko Tofu Cat Litter, 6 L",
     "description": "Una bolsa de 6 L de arena aglomerante de tofu de origen vegetal para el arenero del gato.",
     "ruTitle": "Комкующийся тофу-наполнитель для кошек Uniko Tofu Cat Litter, 6 л",
-    "ukTitle": "Грудкувальний наповнювач із тофу для котів Uniko Tofu Cat Litter, 6 л"
+    "ukTitle": "Грудкувальний наповнювач із тофу для котів Uniko Tofu Cat Litter, 6 л",
+    "ruDescription": "Комкующийся наполнитель из тофу для кошачьего лотка. Один пакет объёмом 6 л.",
+    "ukDescription": "Грудкувальний наповнювач із тофу для котячого лотка. Один пакет об’ємом 6 л."
   },
   "yagu-1127842": {
     "title": "Bolso transportín para gatos Yagu Navy Louise, 39 × 21 × 34 cm",
@@ -237,6 +243,41 @@ export const merchantCopyOverrides = Object.freeze({
     "description": "Una bolsa de 6 L de arena aglomerante de tofu de origen vegetal para gatos, con aroma a lavanda.",
     "ruTitle": "Комкующийся тофу-наполнитель для кошек Yommy Tofu, лаванда, 6 л",
     "ukTitle": "Грудкувальний наповнювач із тофу для котів Yommy Tofu, лаванда, 6 л"
+  },
+  "leonardo-wet-quality-beef-200g": {
+    "description": "Una lata de 200 g de comida húmeda para gatos adultos LEONARDO Quality Selection con vacuno. La receta contiene un 65 % de carne y vísceras.",
+    "ruDescription": "Одна банка 200 г влажного корма LEONARDO Quality Selection с говядиной для взрослых кошек. Мясо и субпродукты составляют 65 % рецептуры.",
+    "ukDescription": "Одна банка 200 г вологого корму LEONARDO Quality Selection з яловичиною для дорослих котів. М’ясо та субпродукти становлять 65 % рецептури."
+  },
+  "leonardo-wet-quality-duck-200g": {
+    "description": "Una lata de 200 g de comida húmeda para gatos adultos LEONARDO Quality Selection con pato. La receta contiene un 65 % de carne y vísceras.",
+    "ruDescription": "Одна банка 200 г влажного корма LEONARDO Quality Selection с уткой для взрослых кошек. Мясо и субпродукты составляют 65 % рецептуры.",
+    "ukDescription": "Одна банка 200 г вологого корму LEONARDO Quality Selection із качкою для дорослих котів. М’ясо та субпродукти становлять 65 % рецептури."
+  },
+  "leonardo-wet-quality-kitten-200g": {
+    "description": "Una lata de 200 g de comida húmeda LEONARDO Quality Selection Kitten para gatitos menores de un año. La receta contiene ave, vacuno y huevo entero.",
+    "ruDescription": "Одна банка 200 г влажного корма LEONARDO Quality Selection Kitten для котят до года. В рецептуре птица, говядина и цельное яйцо.",
+    "ukDescription": "Одна банка 200 г вологого корму LEONARDO Quality Selection Kitten для кошенят віком до року. У рецептурі є птиця, яловичина та ціле яйце."
+  },
+  "leonardo-wet-quality-ocean-fish-200g": {
+    "description": "Una lata de 200 g de comida húmeda LEONARDO Quality Selection para gatos adultos. Combina pescado marino con carne y vísceras.",
+    "ruDescription": "Одна банка 200 г влажного корма LEONARDO Quality Selection для взрослых кошек. В составе морская рыба, мясо и субпродукты.",
+    "ukDescription": "Одна банка 200 г вологого корму LEONARDO Quality Selection для дорослих котів. У складі морська риба, м’ясо та субпродукти."
+  },
+  "leonardo-wet-quality-poultry-200g": {
+    "title": "Comida húmeda para gatos con ave Leonardo Quality Selection, 200 g",
+    "ukTitle": "Вологий корм для котів Leonardo Quality Selection з птицею, 200 г",
+    "description": "Una lata de 200 g de comida húmeda LEONARDO Quality Selection con ave para gatos adultos. La receta incluye carne y vísceras de ave y caldo de ave.",
+    "ruDescription": "Одна банка 200 г влажного корма LEONARDO Quality Selection с птицей для взрослых кошек. В рецептуре мясо, субпродукты и бульон из птицы.",
+    "ukDescription": "Одна банка 200 г вологого корму LEONARDO Quality Selection з птицею для дорослих котів. У рецептурі м’ясо, субпродукти й бульйон із птиці."
+  },
+  "leonardo-wet-quality-rabbit-200g": {
+    "description": "Una lata de 200 g de comida húmeda LEONARDO Quality Selection con conejo para gatos adultos. La receta contiene un 65 % de carne y vísceras.",
+    "ruDescription": "Одна банка 200 г влажного корма LEONARDO Quality Selection с кроликом для взрослых кошек. Мясо и субпродукты составляют 65 % рецептуры.",
+    "ukDescription": "Одна банка 200 г вологого корму LEONARDO Quality Selection із кроликом для дорослих котів. М’ясо та субпродукти становлять 65 % рецептури."
+  },
+  "leonardo-wet-pure-chicken-85g": {
+    "description": "Un sobre de 85 g de comida húmeda de pollo para gatos LEONARDO Finest Selection Pure Chicken."
   }
 });
 
