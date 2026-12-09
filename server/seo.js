@@ -26,6 +26,8 @@ import { litterDeliveryNotice } from '../delivery-page.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot } from './catalog.js';
 import { merchantGtin } from './merchant-gtin.js';
+import { merchantPilotCopyEs } from './merchant-pilot-copy.js';
+import { merchantVariantAttributes } from './merchant-variant-attributes.js';
 import { es } from '../locales/es.js';
 import { intlLocale } from '../locale.js';
 import { storefrontHref, storefrontRoute } from '../storefront-language-routes.js';
@@ -547,6 +549,39 @@ function localizedMerchantName({ name, description }, row, language) {
   return kind ? `${kind} ${name}` : name;
 }
 
+// Only these Spanish rows are in the copy pilot; the approval gate stays unchanged.
+function merchantPilotProductType(row, product) {
+  const cat = (row.pet || product.pet) === 'cat';
+  const category = row.category || product.category;
+  const foodType = row.food_type || product.foodType;
+  if (category === 'Корм' && cat) {
+    if (foodType === 'dry') return 'Gatos > Alimentación > Pienso seco';
+    if (foodType === 'wet') return 'Gatos > Alimentación > Comida húmeda';
+  }
+  if (category === 'Лакомства') {
+    if (cat) return 'Gatos > Premios y snacks > Snacks cremosos';
+    if (row.variant_id === 'yagu-7516214-studio') return 'Perros > Premios y snacks > Tiras de carne deshidratada';
+    return 'Perros > Premios y snacks > Masticables de carne deshidratada';
+  }
+  if (product.giftBoxType) return 'Gatos > Regalos > Lotes de regalo';
+  return '';
+}
+
+const churuRetailPackFlavours = new Map([
+  ['tc-0707caf730-reference-pack', ['с курицей', 'з куркою']],
+  ['tc-dc3d6d94c2-reference-pack', ['с курицей и сыром', 'з куркою та сиром']],
+  ['tc-4e50c58957-reference-pack', ['с тунцом', 'з тунцем']],
+  ['tc-768abf17c2-reference-pack', ['с тунцом и гребешком', 'з тунцем і гребінцем']]
+]);
+
+function localizedMerchantPackDescription(variantId, language) {
+  const flavours = churuRetailPackFlavours.get(variantId);
+  if (!flavours) return '';
+  if (language === 'ru') return `Кремовое лакомство Churu для кошек ${flavours[0]}. В упаковке 4 стика по 14 г, всего 56 г.`;
+  if (language === 'uk') return `Кремові ласощі Churu для котів ${flavours[1]}. В упаковці 4 стіки по 14 г, усього 56 г.`;
+  return '';
+}
+
 export async function serveMerchantFeed(req, res, pathname, db) {
   const language = merchantFeedLanguages.get(pathname);
   if (!language || !['GET', 'HEAD'].includes(req.method)) return false;
@@ -574,11 +609,28 @@ export async function serveMerchantFeed(req, res, pathname, db) {
     } : localizedProductCopy(product, language);
     const name = language === 'es' ? copy.name : localizedMerchantName(copy, row, language);
     const variantTitle = size.split(' · ').filter(part => !name.endsWith(part)).join(' · ');
-    const title = variantTitle ? `${name} - ${variantTitle}` : name;
-    const description = copy.description || name;
+    const pilot = language === 'es' && Object.hasOwn(merchantPilotCopyEs, row.variant_id) ? merchantPilotCopyEs[row.variant_id] : null;
+    const title = pilot?.title || (variantTitle ? `${name} - ${variantTitle}` : name);
+    const description = pilot?.description || localizedMerchantPackDescription(row.variant_id, language) || copy.description || name;
+    const productType = pilot ? merchantPilotProductType(row, product) : '';
     const link = variantUrl(storefrontHref(published.path, language), row.variant_id);
     const assembled = Boolean(product.giftBoxType);
-    return `<item><g:id>${escapeXml(row.variant_id)}</g:id>${generatedMerchantText('title', title)}${generatedMerchantText('description', description)}<link>${escapeXml(link)}</link><g:image_link>${escapeXml(image)}</g:image_link><g:availability>${row.merchant_availability}</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>${product.brand ? `<g:brand>${escapeXml(product.brand)}</g:brand>` : ''}${variantCountByProduct.get(row.product_id) > 1 && size ? `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id><g:size>${escapeXml(size)}</g:size>` : ''}${assembled ? '<g:identifier_exists>no</g:identifier_exists>' : gtin ? `<g:gtin>${gtin}</g:gtin>` : ''}${assembled ? '' : merchantUnitPricing(row, product, spanishSize)}</item>`;
+    const attributes = merchantVariantAttributes(row.variant_id, language, size);
+    const grouped = variantCountByProduct.get(row.product_id) > 1 && !attributes.ungrouped &&
+      (attributes.size || attributes.color);
+    return [
+      `<item><g:id>${escapeXml(row.variant_id)}</g:id>`,
+      generatedMerchantText('title', title), generatedMerchantText('description', description),
+      `<link>${escapeXml(link)}</link><g:image_link>${escapeXml(image)}</g:image_link>`,
+      `<g:availability>${row.merchant_availability}</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>`,
+      product.brand && `<g:brand>${escapeXml(product.brand)}</g:brand>`,
+      productType && `<g:product_type>${escapeXml(productType)}</g:product_type>`,
+      grouped && `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id>`,
+      (grouped || attributes.explicit) && attributes.size && `<g:size>${escapeXml(attributes.size)}</g:size>`,
+      attributes.color && `<g:color>${escapeXml(attributes.color)}</g:color>`,
+      assembled ? '<g:identifier_exists>no</g:identifier_exists>' : gtin ? `<g:gtin>${gtin}</g:gtin>` : '',
+      !assembled && merchantUnitPricing(row, product, spanishSize), '</item>'
+    ].filter(Boolean).join('');
   }).filter(Boolean);
   const [channelTitle, channelDescription] = merchantFeedCopy[language];
   const channelUrl = language === 'es' ? origin : origin + storefrontHref('/', language);

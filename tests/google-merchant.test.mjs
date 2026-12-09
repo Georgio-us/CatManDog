@@ -15,6 +15,8 @@ const stocked = {
 };
 const dbWith = rows => ({ query: async sql => ({ rows: sql.includes('FROM catalog_variants v JOIN catalog_products p')
   ? rows : [] }) });
+const itemsById = body => new Map([...body.matchAll(/<item>(.*?)<\/item>/gu)].map(match =>
+  [match[1].match(/<g:id>([^<]+)<\/g:id>/u)[1], match[1]]));
 const feedResponse = () => ({ headers: null, body: null,
   writeHead(status, headers) { this.status = status; this.headers = headers; },
   end(body) { this.body = body; } });
@@ -34,7 +36,7 @@ test('Merchant feed publishes only manually selected and deliverable variants wi
   assert.match(response.body, /<g:availability>in_stock<\/g:availability>/u);
   assert.match(response.body, /<g:gtin>8859387700674<\/g:gtin>/u);
   const item = response.body.match(/<item>(.*?)<\/item>/u)[1];
-  assert.match(item, /<g:structured_title><g:digital_source_type>trained_algorithmic_media<\/g:digital_source_type><g:content>Churu - atún - 4 tubos × 14 g<\/g:content><\/g:structured_title>/u);
+  assert.match(item, /<g:structured_title><g:digital_source_type>trained_algorithmic_media<\/g:digital_source_type><g:content>Premio cremoso para gatos Churu de atún, 4 × 14 g<\/g:content><\/g:structured_title>/u);
   assert.match(item, /<g:structured_description><g:digital_source_type>trained_algorithmic_media<\/g:digital_source_type><g:content>[^<]+<\/g:content><\/g:structured_description>/u);
   assert.doesNotMatch(item, /<(?:g:)?(?:title|description)>/u);
   assert.doesNotMatch(response.body, /[А-Яа-яЁё]/u);
@@ -265,5 +267,67 @@ test('selling the last physical unit turns off pickup without losing Merchant de
     const feed = feedResponse();
     await serveMerchantFeed({method: 'GET'}, feed, '/google-products.xml', db);
     assert.match(feed.body, /<g:availability>in_stock<\/g:availability>/u);
+  }
+});
+
+test('Merchant pilot describes one exact pack and does not change commercial fields or the landing page', async () => {
+  const catFood = { ...stocked, variant_id: 'acana-homestead-1800g', product_id: 'acana-homestead',
+    name: 'Acana Homestead Harvest', category: 'Корм', pet: 'cat', food_type: 'dry', label: '1,8 кг' };
+  const tuna = { ...stocked, label: '4 × 14 г', category: 'Лакомства', pet: 'cat' };
+  const outsidePilot = { ...catFood, variant_id: 'orijen-original-340g', product_id: 'orijen-original',
+    name: 'Orijen Original Cat', label: '340 г' };
+  const db = dbWith([catFood, tuna, outsidePilot, { ...tuna, variant_id: 'unapproved-single-stick', label: '14 г' }]);
+  for (const suffix of ['', '-ru', '-uk']) {
+    const response = feedResponse();
+    await serveMerchantFeed({method: 'GET'}, response, '/google-products' + suffix + '.xml', db);
+    const items = itemsById(response.body);
+    assert.deepEqual([...items.keys()].sort(), [catFood.variant_id, tuna.variant_id, outsidePilot.variant_id].sort());
+    const churu = items.get(tuna.variant_id);
+    assert.match(churu, /<g:gtin>8859387700674<\/g:gtin>/u);
+    assert.match(churu, /<g:price>3\.29 EUR<\/g:price>/u);
+    assert.match(churu, /<g:availability>in_stock<\/g:availability>/u);
+    assert.match(churu, /<g:unit_pricing_measure>56g<\/g:unit_pricing_measure>/u);
+    assert.doesNotMatch(churu, /caja|короб|un tubo|один тюбик/iu);
+    assert.doesNotMatch(items.get(outsidePilot.variant_id), /<g:product_type>/u);
+    if (!suffix) {
+      assert.match(churu, /Gatos &gt; Premios y snacks &gt; Snacks cremosos/u);
+      assert.match(items.get(catFood.variant_id), /Pienso para gatos adultos ACANA Homestead Harvest, 1,8 kg/u);
+      assert.match(items.get(catFood.variant_id), /Gatos &gt; Alimentación &gt; Pienso seco/u);
+    } else {
+      assert.doesNotMatch(churu, /<g:product_type>/u);
+      assert.match(churu, /4 ст[иі]ка?и? по 14 г/u);
+    }
+  }
+  const html = await seoDocument(seoProductForId(catFood.product_id).path, db, catFood.variant_id);
+  assert.match(html, /<h1>Acana Homestead Harvest<\/h1>/iu);
+  assert.doesNotMatch(html, /Pienso para gatos adultos ACANA Homestead Harvest, 1,8 kg/u);
+});
+
+test('Merchant keeps actual colors, sizes and scents separate in all three feed languages', async () => {
+  const row = (variant_id, product_id, label, category) => ({ ...stocked,
+    variant_id, product_id, label, category, pet: 'dog' });
+  const a = row('yagu-7516254-studio', 'yagu-duvo-cotton-bone-xs', 'Голубой', 'Игрушки и аксессуары');
+  const b = row('yagu-7516245-studio', a.product_id, 'Коричневый', a.category);
+  const c = row('yagu-1128036', 'yagu-donut-pana', 'Бежевый · T2 · 65 × 65 × 15 см', a.category);
+  const scent = row('cat-litter-yommy-tofu-verde-6l-pack', 'cat-litter-yommy-tofu-lavanda-6l', 'Зелёный чай · 6 л', 'Наполнитель');
+  const scent2 = {...scent, variant_id: 'cat-litter-yommy-tofu-lavanda-6l-pack', label: 'Лаванда · 6 л'};
+  for (const [suffix, colors] of [['', ['Azul', 'Marrón', 'Beige']], ['-ru', ['Голубой','Коричневый','Бежевый']], ['-uk',['Блакитний','Коричневий','Бежевий']]]) {
+    const response = feedResponse();
+    await serveMerchantFeed({method: 'GET'}, response, '/google-products' + suffix + '.xml',
+      dbWith([a, b, c, {...c, variant_id: 'unapproved-bed'}, scent, scent2]));
+    const items = itemsById(response.body);
+    for (const [index, v] of [a, b, c].entries()) {
+      const item = items.get(v.variant_id);
+      assert.ok(item.includes('<g:color>' + colors[index] + '</g:color>'));
+      assert.ok(item.includes('<g:item_group_id>' + v.product_id + '</g:item_group_id>'));
+      if (v === c) assert.match(item, /<g:size>T2 · 65 × 65 × 15 [^<]+<\/g:size>/u);
+      else assert.doesNotMatch(item, /<g:size>/u);
+    }
+    for (const v of [scent, scent2]) {
+      const item = items.get(v.variant_id);
+      assert.match(item, /<g:size>6 [Lл]<\/g:size>/u);
+      assert.doesNotMatch(item, /<g:(?:color|item_group_id)>/u);
+      assert.match(item, /<g:unit_pricing_measure>6l<\/g:unit_pricing_measure>/u);
+    }
   }
 });
