@@ -32,8 +32,11 @@ const items = [
 export const yaguChewTestProducts = items.map(item => {
   const id = `yagu-${item.sku}-studio`;
   const image = {
-    src: `/media/yagu/${item.sku}-studio-v1.webp`, alt: item.name,
-    generated: true, presentation: 'editorial', originalSrc: item.supplierUrl
+    src: item.sku === '7516214'
+      ? 'https://img.catmandog.es/assets/yagu/duvo-duck-jerkies-7516214-v2.webp'
+      : `/media/yagu/${item.sku}-studio-v1.webp`, alt: item.name,
+    generated: true, presentation: 'editorial',
+    ...(item.sku === '7516214' ? {} : { originalSrc: item.supplierUrl })
   };
   const common = {
     id, name: item.name, brand: 'Duvo+', category: 'Лакомства', pet: 'dog',
@@ -53,7 +56,9 @@ export const yaguChewTestProducts = items.map(item => {
     },
     availabilityStatus: 'pending', image,
     productSource: { name: 'Grupo Yagu - B2B карточка', url: item.supplierUrl, kind: 'supplier' },
-    imageSource: { name: 'Grupo Yagu - исходное фото', pageUrl: item.supplierUrl },
+    imageSource: item.sku === '7516214'
+      ? { name: 'Фото фактической упаковки владельца, 09.12.2026' }
+      : { name: 'Grupo Yagu - исходное фото', pageUrl: item.supplierUrl },
     supplier: { name: 'Grupo Yagu', sku: item.sku, url: item.supplierUrl }
   };
   const variant = { ...common, label: item.label, sizes: [item.label] };

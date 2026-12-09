@@ -1312,6 +1312,23 @@ export async function importCatalog(db, items = products) {
       }
     }
     if (items === products) {
+      const duvoPhotoMigration = 'duvo_duck_jerkies_verified_photo_2026_12_09';
+      const duvoPhotoDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [duvoPhotoMigration]);
+      if (!duvoPhotoDone.rowCount) {
+        const id = 'yagu-7516214-studio';
+        const oldImage = '/media/yagu/7516214-studio-v1.webp';
+        const newImage = 'https://img.catmandog.es/assets/yagu/duvo-duck-jerkies-7516214-v2.webp';
+        await client.query(`UPDATE catalog_products SET image_path=$2,
+          source=CASE WHEN source->'image'->>'src'=$3
+            THEN jsonb_set(source,'{image,src}',to_jsonb($2::text),true) ELSE source END
+          WHERE id=$1 AND image_path=$3`, [id, newImage, oldImage]);
+        await client.query(`UPDATE catalog_variants SET image_path=$2,
+          source=CASE WHEN source->'image'->>'src'=$3
+            THEN jsonb_set(source,'{image,src}',to_jsonb($2::text),true) ELSE source END,
+          updated_at=now()
+          WHERE id=$1 AND image_path=$3`, [id, newImage, oldImage]);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [duvoPhotoMigration]);
+      }
       await publishAcanaStudioImages(client);
       const migration = 'orijen_per_pack_images_2026_11_28';
       const done = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [migration]);
