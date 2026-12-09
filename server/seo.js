@@ -26,7 +26,7 @@ import { litterDeliveryNotice } from '../delivery-page.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot } from './catalog.js';
 import { merchantGtin } from './merchant-gtin.js';
-import { merchantPilotCopyEs } from './merchant-pilot-copy.js';
+import { merchantCopyOverrides, merchantUkrainianFoodDescriptions } from './merchant-copy.js';
 import { merchantVariantAttributes } from './merchant-variant-attributes.js';
 import { es } from '../locales/es.js';
 import { intlLocale } from '../locale.js';
@@ -532,39 +532,118 @@ const merchantFeedCopy = {
   uk: ['товари для замовлення онлайн', 'Товари, доступні для покупки в CatManDog']
 };
 
-const merchantNameCopy = {
-  ru: { food: { dry: 'Сухой корм', wet: 'Влажный корм' }, pets: { dog: ' для собак', cat: ' для кошек' },
-    carriers: /^(Сумка-переноска|Рюкзак-переноска)/u, bed: /лежанка/iu, bedName: 'Лежанка' },
-  uk: { food: { dry: 'Сухий корм', wet: 'Вологий корм' }, pets: { dog: ' для собак', cat: ' для котів' },
-    carriers: /^(Сумка-переноска|Рюкзак-переноска)/u, bed: /лежак/iu, bedName: 'Лежак' }
+const merchantLanguage = {
+  es: { pets: {cat: 'Gatos', dog: 'Perros'}, audience: {cat: 'para gatos', dog: 'para perros'},
+    food: {dry: 'Pienso seco', wet: 'Comida húmeda'}, genericFood: 'Alimento',
+    foodWords: /pienso|comida húmeda|alimento (?:seco|húmedo)/iu, packaging: 'Formato: ',
+    audienceWords: {cat: /gat[oa]s?|gatitos?/iu, dog: /perr[oa]s?|cachorros?/iu},
+    treats: {cat: 'Premio cremoso', dog: 'Premio'}, productTypes: {
+      food: 'Alimentación', dry: 'Pienso seco', wet: 'Comida húmeda', snacks: 'Premios y snacks',
+      cream: 'Snacks cremosos', jerkies: 'Tiras de carne deshidratada', chews: 'Masticables de carne deshidratada',
+      litter: 'Arena e higiene > Arena para gatos', gift: 'Regalos > Lotes de regalo',
+      care: 'Higiene y cuidado', nails: 'Cuidado de uñas', coat: 'Cuidado del pelo',
+      accessories: 'Juguetes y accesorios', toys: 'Juguetes', beds: 'Camas y cunas',
+      scratching: 'Rascadores', mats: 'Alfombrillas para lamer', carriers: 'Viaje > Transportines y bolsos',
+      bowls: 'Comederos y bebederos', fountain: 'Fuentes de agua', filter: 'Filtros de recambio'
+    } },
+  ru: { pets: {cat: 'Кошки', dog: 'Собаки'}, audience: {cat: 'для кошек', dog: 'для собак'},
+    food: {dry: 'Сухой корм', wet: 'Влажный корм'}, genericFood: 'Корм',
+    foodWords: /корм/iu, packaging: 'Фасовка: ',
+    audienceWords: {cat: /кош[ке]|кот[оёяе]/iu, dog: /собак|щенк|щеня/iu},
+    treats: {cat: 'Кремовое лакомство', dog: 'Лакомство'}, productTypes: {
+      food: 'Корм', dry: 'Сухой корм', wet: 'Влажный корм', snacks: 'Лакомства',
+      cream: 'Кремовые лакомства', jerkies: 'Сушёные мясные полоски', chews: 'Жевательные лакомства',
+      litter: 'Туалет и гигиена > Наполнитель', gift: 'Подарки > Подарочные наборы',
+      care: 'Уход', nails: 'Уход за когтями', coat: 'Уход за шерстью',
+      accessories: 'Игрушки и аксессуары', toys: 'Игрушки', beds: 'Лежанки',
+      scratching: 'Когтеточки', mats: 'Коврики для вылизывания', carriers: 'Поездки > Переноски',
+      bowls: 'Миски и поилки', fountain: 'Фонтаны-поилки', filter: 'Сменные фильтры'
+    } },
+  uk: { pets: {cat: 'Коти', dog: 'Собаки'}, audience: {cat: 'для котів', dog: 'для собак'},
+    food: {dry: 'Сухий корм', wet: 'Вологий корм'}, genericFood: 'Корм',
+    foodWords: /корм/iu, packaging: 'Фасування: ',
+    audienceWords: {cat: /кошен|кот[іие]/iu, dog: /собак|цуцен/iu},
+    treats: {cat: 'Кремові ласощі', dog: 'Ласощі'}, productTypes: {
+      food: 'Корм', dry: 'Сухий корм', wet: 'Вологий корм', snacks: 'Ласощі',
+      cream: 'Кремові ласощі', jerkies: 'Сушені м’ясні смужки', chews: 'Жувальні ласощі',
+      litter: 'Туалет і гігієна > Наповнювач', gift: 'Подарунки > Подарункові набори',
+      care: 'Догляд', nails: 'Догляд за кігтями', coat: 'Догляд за шерстю',
+      accessories: 'Іграшки й аксесуари', toys: 'Іграшки', beds: 'Лежаки',
+      scratching: 'Дряпки', mats: 'Килимки для вилизування', carriers: 'Подорожі > Переноски',
+      bowls: 'Миски й поїлки', fountain: 'Фонтанчики-поїлки', filter: 'Змінні фільтри'
+    } }
 };
 
-function localizedMerchantName({ name, description }, row, language) {
-  const copy = merchantNameCopy[language];
-  if (row.category === 'Корм' && !/корм/iu.test(name)) {
-    return `${copy.food[row.food_type] || 'Корм'}${copy.pets[row.pet] || ''} ${name}`;
-  }
-  if (/\p{Script=Cyrillic}/u.test(name)) return name;
-  const kind = description?.match(copy.carriers)?.[0] || (copy.bed.test(description) ? copy.bedName : '');
-  return kind ? `${kind} ${name}` : name;
+const merchantKind = (row, product) => row.category || product.category;
+const merchantPet = (row, product) => row.pet || product.pet;
+const merchantFood = (row, product) => row.food_type || product.foodType;
+function merchantFoodLabel(row, product, language) {
+  const local = merchantLanguage[language];
+  return [local.food[merchantFood(row, product)] || local.genericFood,
+    local.audience[merchantPet(row, product)]].filter(Boolean).join(' ');
 }
 
-// Only these Spanish rows are in the copy pilot; the approval gate stays unchanged.
-function merchantPilotProductType(row, product) {
-  const cat = (row.pet || product.pet) === 'cat';
-  const category = row.category || product.category;
-  const foodType = row.food_type || product.foodType;
-  if (category === 'Корм' && cat) {
-    if (foodType === 'dry') return 'Gatos > Alimentación > Pienso seco';
-    if (foodType === 'wet') return 'Gatos > Alimentación > Comida húmeda';
+function merchantBaseName(name, row, product, language) {
+  const category = merchantKind(row, product), pet = merchantPet(row, product), local = merchantLanguage[language];
+  if (category === 'Корм' && !local.foodWords.test(name)) {
+    const prefix = merchantFoodLabel(row, product, language);
+    if (language === 'es' && pet === 'cat' && /\bkitten\b/iu.test(name)) return prefix.replace('para gatos', 'para gatitos') + ' ' + name;
+    if (language === 'es' && pet === 'dog' && /\bpuppy\b/iu.test(name)) return prefix.replace('para perros', 'para cachorros') + ' ' + name;
+    return prefix + ' ' + name;
   }
-  if (category === 'Лакомства') {
-    if (cat) return 'Gatos > Premios y snacks > Snacks cremosos';
-    if (row.variant_id === 'yagu-7516214-studio') return 'Perros > Premios y snacks > Tiras de carne deshidratada';
-    return 'Perros > Premios y snacks > Masticables de carne deshidratada';
+  if (category === 'Корм' && local.audience[pet] && !local.audienceWords[pet]?.test(name)) {
+    return name.replace(local.foodWords, value => value + ' ' + local.audience[pet]);
   }
-  if (product.giftBoxType) return 'Gatos > Regalos > Lotes de regalo';
-  return '';
+  if (category === 'Лакомства' && language !== 'es' && local.treats[pet] && !/лакомств|ласощ/iu.test(name)) {
+    return [local.treats[pet], local.audience[pet], name].filter(Boolean).join(' ');
+  }
+  return name;
+}
+
+function merchantProductType(row, product, language) {
+  const pet = merchantPet(row, product), local = merchantLanguage[language], d = local.productTypes;
+  const category = merchantKind(row, product);
+  if (!local.pets[pet]) return '';
+  const variants = {
+    'yagu-7516214-studio': ['snacks', 'jerkies'],
+    'yagu-7515817-catalog-pack': ['accessories', 'scratching'],
+    'yagu-7515987-studio': ['accessories', 'mats'],
+    'yagu-1127352': ['accessories', 'beds'],
+    'yagu-1128036': ['accessories', 'beds'],
+    'yagu-1128082': ['accessories', 'beds'],
+    'yagu-7510074-studio': ['care', 'nails'],
+    'yagu-7510082-studio': ['care', 'nails'],
+    'yagu-M0295-studio': ['care', 'coat'],
+    'heybopet-hb-pwfs-s30s-white': ['bowls', 'fountain'],
+    'heybopet-pwf-filters-3-box': ['bowls', 'filter']
+  };
+  const path = variants[row.variant_id] || ({
+    'Корм': ['food', merchantFood(row, product)],
+    'Лакомства': ['snacks', pet === 'cat' ? 'cream' : 'chews'],
+    'Подарочные наборы': ['gift'], 'Наполнитель': ['litter'], 'Уход': ['care'],
+    'Миски и поилки': ['bowls'], 'Переноски': ['carriers'], 'Игрушки и аксессуары': ['accessories', 'toys']
+  })[category];
+  return path ? [local.pets[pet], ...path.map(key => d[key]).filter(Boolean)].join(' > ') : '';
+}
+
+function merchantFoodDescription(copy, row, product, language, size) {
+  const local = merchantLanguage[language];
+  const verifiedFamilyCopy = language === 'uk' && Object.hasOwn(merchantUkrainianFoodDescriptions, row.product_id)
+    ? merchantUkrainianFoodDescriptions[row.product_id] : '';
+  const base = (verifiedFamilyCopy || copy.description || '').trim();
+  const sentence = value => /[.!?]$/u.test(value) ? value : value + '.';
+  const details = [];
+  if (!base) details.push(sentence(merchantFoodLabel(row, product, language)));
+  else {
+    if (!local.foodWords.test(base) && !local.audienceWords[merchantPet(row, product)]?.test(base)) {
+      details.push(sentence(merchantFoodLabel(row, product, language)));
+    }
+    details.push(sentence(base));
+  }
+  // Existing product text is authoritative. Add just the verified pack if
+  // it is absent; avoid copy padding or new nutritional/health claims.
+  if (/^\d+(?:[,.]\d+)?\s*(kg|g|кг|г)$/iu.test(size) && !base.includes(size)) details.push(sentence(local.packaging + size));
+  return details.join(' ');
 }
 
 const churuRetailPackFlavours = new Map([
@@ -607,12 +686,15 @@ export async function serveMerchantFeed(req, res, pathname, db) {
     const copy = language === 'es' ? {
       name: published.name || productName(product), description: productDescription(product, published)
     } : localizedProductCopy(product, language);
-    const name = language === 'es' ? copy.name : localizedMerchantName(copy, row, language);
-    const variantTitle = size.split(' · ').filter(part => !name.endsWith(part)).join(' · ');
-    const pilot = language === 'es' && Object.hasOwn(merchantPilotCopyEs, row.variant_id) ? merchantPilotCopyEs[row.variant_id] : null;
-    const title = pilot?.title || (variantTitle ? `${name} - ${variantTitle}` : name);
-    const description = pilot?.description || localizedMerchantPackDescription(row.variant_id, language) || copy.description || name;
-    const productType = pilot ? merchantPilotProductType(row, product) : '';
+    const name = merchantBaseName(copy.name, row, product, language);
+    const variantTitle = size.split(' · ').filter(part => part && !name.endsWith(part)).join(' · ');
+    const override = Object.hasOwn(merchantCopyOverrides, row.variant_id) ? merchantCopyOverrides[row.variant_id] : null;
+    const titleOverride = language === 'es' ? override?.title : override?.[language + 'Title'];
+    const descriptionOverride = language === 'es' ? override?.description : override?.[language + 'Description'];
+    const title = titleOverride || (variantTitle ? `${name} - ${variantTitle}` : name);
+    const description = descriptionOverride || localizedMerchantPackDescription(row.variant_id, language) ||
+      (merchantKind(row, product) === 'Корм' ? merchantFoodDescription(copy, row, product, language, size) : copy.description || name);
+    const productType = merchantProductType(row, product, language);
     const link = variantUrl(storefrontHref(published.path, language), row.variant_id);
     const assembled = Boolean(product.giftBoxType);
     const attributes = merchantVariantAttributes(row.variant_id, language, size);

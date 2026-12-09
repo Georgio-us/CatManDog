@@ -148,7 +148,7 @@ test('Russian Merchant feed localizes copy and URLs for the same sellable varian
   assert.equal(russian.status, 200);
   assert.match(russian.body, /<title>CatManDog - товары для заказа онлайн<\/title>/u);
   assert.match(russian.body, /<g:content>Сухой корм для кошек Orijen Original Cat - 340 г<\/g:content>/u);
-  assert.match(russian.body, /<g:content>Churu - тунец - 4 тюбика × 14 г<\/g:content>/u);
+  assert.match(russian.body, /<g:content>Кремовое лакомство для кошек Churu - тунец - 4 тюбика × 14 г<\/g:content>/u);
   assert.match(russian.body, /<g:structured_description>.*?<g:content>[^<]*[а-яё][^<]*<\/g:content>/iu);
   assert.equal((russian.body.match(/<item>/gu) || []).length, 2);
   assert.deepEqual(
@@ -172,7 +172,7 @@ test('Ukrainian Merchant feed keeps submitted facts and localizes product copy a
   assert.equal(ukrainian.status, 200);
   assert.match(ukrainian.body, /<title>CatManDog - товари для замовлення онлайн<\/title>/u);
   assert.match(ukrainian.body, /<g:content>Сухий корм для котів Orijen Original Cat - 340 г<\/g:content>/u);
-  assert.match(ukrainian.body, /<g:content>Churu - тунець - 4 тюбики × 14 г<\/g:content>/u);
+  assert.match(ukrainian.body, /<g:content>Кремові ласощі для котів Churu - тунець - 4 тюбики × 14 г<\/g:content>/u);
   assert.match(ukrainian.body, /<g:structured_description>.*?<g:content>[^<]*[іїєґ]/iu);
   assert.deepEqual(
     [...ukrainian.body.matchAll(/<link>(https:\/\/catmandog\.es\/uk\/producto[^<]+)<\/link>/gu)].map(match => match[1].replace('/uk/', '/')),
@@ -270,31 +270,32 @@ test('selling the last physical unit turns off pickup without losing Merchant de
   }
 });
 
-test('Merchant pilot describes one exact pack and does not change commercial fields or the landing page', async () => {
+test('Merchant describes one exact pack and does not change commercial fields or the landing page', async () => {
   const catFood = { ...stocked, variant_id: 'acana-homestead-1800g', product_id: 'acana-homestead',
     name: 'Acana Homestead Harvest', category: 'Корм', pet: 'cat', food_type: 'dry', label: '1,8 кг' };
   const tuna = { ...stocked, label: '4 × 14 г', category: 'Лакомства', pet: 'cat' };
-  const outsidePilot = { ...catFood, variant_id: 'orijen-original-340g', product_id: 'orijen-original',
+  const otherFood = { ...catFood, variant_id: 'orijen-original-340g', product_id: 'orijen-original',
     name: 'Orijen Original Cat', label: '340 г' };
-  const db = dbWith([catFood, tuna, outsidePilot, { ...tuna, variant_id: 'unapproved-single-stick', label: '14 г' }]);
+  const db = dbWith([catFood, tuna, otherFood, { ...tuna, variant_id: 'unapproved-single-stick', label: '14 г' }]);
   for (const suffix of ['', '-ru', '-uk']) {
     const response = feedResponse();
     await serveMerchantFeed({method: 'GET'}, response, '/google-products' + suffix + '.xml', db);
     const items = itemsById(response.body);
-    assert.deepEqual([...items.keys()].sort(), [catFood.variant_id, tuna.variant_id, outsidePilot.variant_id].sort());
+    assert.deepEqual([...items.keys()].sort(), [catFood.variant_id, tuna.variant_id, otherFood.variant_id].sort());
     const churu = items.get(tuna.variant_id);
     assert.match(churu, /<g:gtin>8859387700674<\/g:gtin>/u);
     assert.match(churu, /<g:price>3\.29 EUR<\/g:price>/u);
     assert.match(churu, /<g:availability>in_stock<\/g:availability>/u);
     assert.match(churu, /<g:unit_pricing_measure>56g<\/g:unit_pricing_measure>/u);
     assert.doesNotMatch(churu, /caja|короб|un tubo|один тюбик/iu);
-    assert.doesNotMatch(items.get(outsidePilot.variant_id), /<g:product_type>/u);
+    assert.match(items.get(otherFood.variant_id), /<g:product_type>[^<]+<\/g:product_type>/u);
+    assert.match(items.get(otherFood.variant_id), /340 (?:g|г)/u);
     if (!suffix) {
       assert.match(churu, /Gatos &gt; Premios y snacks &gt; Snacks cremosos/u);
       assert.match(items.get(catFood.variant_id), /Pienso para gatos adultos ACANA Homestead Harvest, 1,8 kg/u);
       assert.match(items.get(catFood.variant_id), /Gatos &gt; Alimentación &gt; Pienso seco/u);
     } else {
-      assert.doesNotMatch(churu, /<g:product_type>/u);
+      assert.match(churu, /<g:product_type>[^<]+<\/g:product_type>/u);
       assert.match(churu, /4 ст[иі]ка?и? по 14 г/u);
     }
   }
