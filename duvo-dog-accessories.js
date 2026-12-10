@@ -64,7 +64,7 @@ const lineup = [
     variants: [
       ['7510009', 'XS · 51 × 33 × 33 см'], ['7510011', 'S · 61 × 41 × 41 см'],
       ['7510012', 'M · 71 × 51 × 51 см'], ['7510013', 'L · 81 × 59 × 59 см'],
-      ['7510014', 'XL · 91 × 63 × 63 см']
+      ['7510014', 'XL · 91 × 63 × 63 см', 129.95]
     ],
     defaultCode: '7510014'
   },
@@ -106,13 +106,15 @@ export const duvoDogAccessories = lineup.map(item => {
     productSource: { name: item.manufacturerOnly ? 'Duvo+' : 'Grupo Yagu', url: item.source, kind: 'supplier' },
     imageSource: { name: item.manufacturerOnly ? 'Duvo+' : 'Grupo Yagu', pageUrl: item.source }
   };
-  const variants = item.variants.map(([code, label]) => ({
+  const variants = item.variants.map(([code, label, approvedPrice]) => ({
     ...shared, id: `duvo-dog-${code}`, label, sizes: [label],
+    ...(approvedPrice !== undefined ? { price: approvedPrice, priceStatus: 'confirmed' } : {}),
     ...(item.manufacturerOnly ? { ean: code } : { supplier: { name: 'Grupo Yagu', sku: code, url: item.source } })
   }));
   const main = variants.find(variant => variant.id === `duvo-dog-${item.defaultCode}`);
   return {
-    ...shared, id: item.id, ...(main.supplier ? { supplier: main.supplier } : {}),
+    ...shared, id: item.id, price: main.price, priceStatus: main.priceStatus,
+    ...(main.supplier ? { supplier: main.supplier } : {}),
     sizes: variants.map(variant => variant.label), defaultVariantId: main.id, variants
   };
 });
