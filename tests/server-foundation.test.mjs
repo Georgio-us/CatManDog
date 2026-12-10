@@ -164,7 +164,8 @@ test('full catalog import archives retired rows once and preserves edited produc
       assert.equal(update[1][3], copy.previousDescription);
     }
   }
-  const retailUpdates = queries.filter(([sql]) => sql.includes("source=coalesce(source,'{}'::jsonb)||$3::jsonb"));
+  const retailUpdates = queries.filter(([, params]) =>
+    params?.[2]?.retailProcurement && params?.[2]?.retailPrice);
   assert.deepEqual(retailUpdates.map(([, [id, price]]) => [id, price]), [
     ['hills-digestion-1500g', 2579], ['hills-wet-adult-chicken-85g', 219],
     ['advance-hairball-1500g', 1601], ['advance-hairball-3000g', 2686], ['advance-junior-1500g', 1830]
