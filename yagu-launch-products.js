@@ -8,6 +8,13 @@ const image = (file, alt, page) => ({
   originalSrc: catalogue(page)
 });
 
+const balconyNetImages = Object.fromEntries(['7611509', '7611510'].map(sku => [sku, {
+  src: `https://img.catmandog.es/assets/yagu/editorial/duvo-balcony-net-${sku}-studio-v2.webp`,
+  alt: `Duvo+ Balcony Safety Net ${sku}`, generated: true, presentation: 'editorial',
+  originalSrc: 'https://odoo.grupoyagu.com/shop/product/duvo-red-para-balcones-30088'
+}]));
+const balconyNetEans = { '7611509': '5414365328559', '7611510': '5414365328580' };
+
 function family({ id, name, category = 'Игрушки и аксессуары', pet, tag, page,
   optionLabel = 'Цвет и размер', description, details, variants }) {
   const common = {
@@ -41,7 +48,8 @@ function family({ id, name, category = 'Игрушки и аксессуары',
           }
         })
       } : {}),
-      image: image(file, `${common.brand} ${sku}`, page),
+      image: balconyNetImages[sku] || image(file, `${common.brand} ${sku}`, page),
+      ...(balconyNetEans[sku] ? { ean: balconyNetEans[sku] } : {}),
       supplier: { name: 'Grupo Yagu', sku, url: `https://odoo.grupoyagu.com/shop?search=${sku}` }
     };
   });

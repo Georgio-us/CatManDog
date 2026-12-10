@@ -1507,6 +1507,26 @@ export async function importCatalog(db, items = products) {
         ['dog-nutriplus-adult-chicken-4000026', productId, oldImage]);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [nutriplusImagesMigration]);
       }
+      const balconyNetPackMigration = 'duvo_balcony_net_exact_packs_2026_12_10';
+      const balconyNetPackDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [balconyNetPackMigration]);
+      if (!balconyNetPackDone.rowCount) {
+        const productId = 'yagu-duvo-balcony-net';
+        const oldImage = '/media/yagu/balcony-net.webp?v=graphite-1';
+        for (const [sku, ean] of [['7611509', '5414365328559'], ['7611510', '5414365328580']]) {
+          const photo = `https://img.catmandog.es/assets/yagu/editorial/duvo-balcony-net-${sku}-studio-v2.webp`;
+          await client.query(`UPDATE catalog_variants SET image_path=$3,
+            source=jsonb_set(source,'{image,src}',to_jsonb($3::text),true)
+              ||jsonb_build_object('ean',$4::text),updated_at=now()
+            WHERE id=$1 AND product_id=$2 AND (image_path IS NULL OR image_path=$5)`,
+          [`yagu-${sku}`, productId, photo, ean, oldImage]);
+        }
+        const mainPhoto = 'https://img.catmandog.es/assets/yagu/editorial/duvo-balcony-net-7611509-studio-v2.webp';
+        await client.query(`UPDATE catalog_products SET image_path=$2,
+          source=jsonb_set(source,'{image,src}',to_jsonb($2::text),true)
+          WHERE id=$1 AND image_path=$3`, [productId, mainPhoto, oldImage]);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [balconyNetPackMigration]);
+      }
       const ebiFilterPackMigration = 'ebi_mango_cascade_two_filters_2026_11_29';
       const ebiFilterPackDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
         [ebiFilterPackMigration]);
