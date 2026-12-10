@@ -1024,6 +1024,10 @@ button:hover:not(:disabled) {
   margin-bottom: 16px;
 }
 
+.home-shopping-links {
+  padding: 24px var(--gutter) 0;
+}
+
 .catalog-toolbar {
   display: flex;
   gap: 12px;

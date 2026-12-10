@@ -1,4 +1,7 @@
 const links = {
+  'choosing-cat-food': [
+    ['/catalogo/gatos/comida', { es: 'Ver comida seca y húmeda para gatos', ru: 'Смотреть сухой и влажный корм для кошек', uk: 'Переглянути сухий і вологий корм для котів' }]
+  ],
   home: [
     ['/producto/heybopet-besprovodnoi-fontan-3-l', { es: 'Fuente inalámbrica para el rincón de agua', ru: 'Беспроводная поилка для зоны с водой', uk: 'Бездротова поїлка для зони з водою' }],
     ['/producto/duvo-square-tunnel-kogtetochka', { es: 'Túnel rascador para descansar y rascar', ru: 'Туннель-когтеточка для отдыха и заточки когтей', uk: 'Тунель-кігтеточка для відпочинку й точіння кігтів' }]

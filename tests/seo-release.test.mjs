@@ -13,6 +13,7 @@ import { seoDocument, serveSeo } from '../server/seo.js';
 import { seoCategories, seoCategoryPath } from '../seo-categories.js';
 import { seoProducts, seoProductForPath, productHref } from '../seo-products.js';
 import { catFoodPath, valenciaCatFoodPath } from '../cat-food-storefront.js';
+import { dogFoodPath, dryDogFoodPath, kittenFoodPath } from '../commercial-food-storefronts.js';
 import { seoPicks } from '../seo-picks.js';
 import { catalogEditorialCats } from '../catalog-editorial-cats.js';
 import { catalogEditorialDogs } from '../catalog-editorial-dogs.js';
@@ -93,7 +94,7 @@ test('the sitemap contains released public pages and every localized journal rou
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(match => match[1]);
   assert.deepEqual(urls, ['https://catmandog.es/', 'https://catmandog.es/catalogo',
     ...seoPicks.map(pick => `https://catmandog.es${pick.path}`),
-    ...[catFoodPath, valenciaCatFoodPath].map(path => `https://catmandog.es${path}`),
+    ...[catFoodPath, valenciaCatFoodPath, dogFoodPath, kittenFoodPath].map(path => `https://catmandog.es${path}`),
     ...seoCategories.filter(category => category.indexable).map(category => `https://catmandog.es${category.path}`),
     ...seoProducts.filter(product => product.indexable).map(product => `https://catmandog.es${product.path}`),
     ...journalLanguages.flatMap(lang => [null, ...journalIds].map(id => `https://catmandog.es${journalPath(lang, id)}`)),
@@ -691,6 +692,66 @@ test('cat food storefronts localize each route and link only eligible delivery v
       const html = await seoDocument(storefrontHref(path, language));
       for (const target of [catFoodPath, valenciaCatFoodPath])
         assert.ok(html.includes(`href="${storefrontHref(target, language)}"`), path);
+    }
+  }
+});
+
+test('dog food and Royal Canin kitten storefronts expose localized, buyable selections and category links', async () => {
+  const available = { category: 'Корм', price_confirmed: true, source_price_cents: 1590,
+    sale_status: 'available', availability: 'on_hand', stock_quantity: 0 };
+  const rows = [
+    { ...available, pet: 'dog', food_type: 'dry', product_id: 'rc-labrador-adult-3kg',
+      variant_id: 'dog-dry', name: 'Royal Canin Labrador Retriever Adult' },
+    { ...available, pet: 'dog', food_type: 'wet', product_id: 'rc-labrador-adult-wet-140g',
+      variant_id: 'dog-wet', name: 'Royal Canin Labrador Retriever Adult en salsa' },
+    { ...available, pet: 'cat', food_type: 'dry', product_id: 'rc-kitten',
+      variant_id: 'kitten-dry', name: 'Royal Canin Kitten Sterilised' },
+    { ...available, pet: 'cat', food_type: 'wet', product_id: 'rc-kitten-jelly',
+      variant_id: 'kitten-wet', name: 'Royal Canin Kitten en gelatina' },
+    { ...available, pet: 'cat', food_type: 'wet', product_id: 'royalcanin-04439e9c',
+      variant_id: 'kitten-unavailable', name: 'Royal Canin Kitten Sterilised en gelatina', sale_status: 'unavailable' },
+    { ...available, pet: 'cat', food_type: 'dry', product_id: 'rc-sterilised',
+      variant_id: 'adult-cat', name: 'Royal Canin Sterilised 37' }
+  ];
+  const db = { async query(sql) {
+    return { rows: sql.includes('SELECT v.id AS variant_id,v.product_id,p.name') ? rows : [] };
+  } };
+  const sitemap = { writeHead() {}, end(body) { this.body = body; } };
+  await serveSeo({ method: 'GET' }, sitemap, '/sitemap.xml', db);
+
+  for (const language of ['es', 'ru', 'uk']) {
+    const href = path => storefrontHref(path, language);
+    for (const [path, included, excluded] of [
+      [dogFoodPath, /variant=dog-dry[\s\S]*variant=dog-wet/u, /variant=kitten-|variant=adult-cat/u],
+      [kittenFoodPath, /variant=kitten-dry[\s\S]*variant=kitten-wet/u, /variant=dog-|variant=adult-cat|variant=kitten-unavailable/u]
+    ]) {
+      const current = href(path);
+      const html = await seoDocument(current, db);
+      assert.ok(html.includes(`<html lang="${language}">`), current);
+      assert.ok(html.includes(`rel="canonical" href="https://catmandog.es${current}"`), current);
+      assert.ok(sitemap.body.includes(`<loc>https://catmandog.es${current}</loc>`), current);
+      for (const lang of ['es', 'ru', 'uk'])
+        assert.ok(html.includes(`hreflang="${lang}" href="https://catmandog.es${storefrontHref(path, lang)}"`));
+      assert.doesNotMatch(html, /noindex/u);
+      assert.match(html, included);
+      assert.doesNotMatch(html, excluded);
+      assert.match(html, /15,90/u);
+      if (path === dogFoodPath) {
+        assert.match(html, /24-48/u);
+        assert.ok(html.includes(`href="${href(dryDogFoodPath)}"`));
+      }
+    }
+    const home = await seoDocument(href('/'));
+    const links = home.match(/<nav class="home-shopping-links[^>]*>[\s\S]+?<\/nav>/u)?.[0];
+    assert.ok(links, language);
+    for (const target of [catFoodPath, dogFoodPath, '/catalogo/gatos/arena'])
+      assert.ok(links.includes(`href="${href(target)}"`), target);
+    for (const [page, target] of [
+      [catFoodPath, kittenFoodPath], [dryDogFoodPath, dogFoodPath], ['/catalogo', dogFoodPath],
+      ['/selecciones/perros', dogFoodPath], [journalPath(language, 'choosing-cat-food'), catFoodPath]
+    ]) {
+      const html = await seoDocument(href(page), db);
+      assert.ok(html.includes(`href="${href(target)}"`), page);
     }
   }
 });
