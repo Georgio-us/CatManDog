@@ -154,12 +154,12 @@ function foodStorefrontEntrance(path, language) {
   return links ? `<div class="catalog-food-links">${links}</div>` : '';
 }
 
-function storefrontServerCard(row, language, money) {
+function storefrontServerCard(row, language, money, foodListing) {
   const product = seoProductForId(row.product_id);
   const href = storefrontHref(product.path, language);
   const label = language === 'es' ? spanishVariantLabel(row.label) : localizedText(row.label || '', language);
   return renderCatFoodListingCard({
-    id: row.product_id, href: `${href}?variant=${encodeURIComponent(row.variant_id)}`,
+    ...foodListing, id: row.product_id, href: `${href}?variant=${encodeURIComponent(row.variant_id)}`,
     name: localizedProductCopy({ id: row.product_id, name: row.name }, language).name,
     label, price: money.format(row.sale_price_cents / 100), image: productImage(null, row)
   });
@@ -205,7 +205,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const money = new Intl.NumberFormat(intlLocale(language), { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol' });
     const listingRows = rows.filter(row => seoProductForId(row.product_id))
       .map(row => ({ ...row, deliveryAvailable: row.delivery_available }));
-    const renderCard = row => storefrontServerCard(row, language, money);
+    const renderCard = (row, foodListing) => storefrontServerCard(row, language, money, foodListing);
     const page = catFood || commercialFood;
     const content = commercialFood
       ? renderCommercialFoodPage(page, language, commercialFoodAssortment(listingRows, page.dog), renderCard)

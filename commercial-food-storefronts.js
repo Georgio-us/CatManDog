@@ -1,5 +1,6 @@
 import { catFoodPath, foodDeliveryCopy, renderFoodShelves } from './cat-food-storefront.js';
 import { storefrontHref } from './storefront-language-routes.js';
+import { brandFoodAssortment, renderBrandFoodShelf } from './brand-food-shelf.js';
 
 export const dogFoodPath = '/catalogo/perros/comida';
 export const dryDogFoodPath = '/catalogo/perros/pienso-seco';
@@ -71,18 +72,15 @@ export function commercialFoodPage(path, language) {
 }
 
 export function commercialFoodAssortment(rows, dog) {
+  if (dog) return brandFoodAssortment(rows, 'dog');
   const groups = { dry: [], wet: [] };
   const families = new Set();
   for (const row of rows) {
     if (!row.deliveryAvailable || row.category !== 'Корм' || !Object.hasOwn(groups, row.food_type) ||
         families.has(row.product_id)) continue;
-    if (dog ? !['dog', 'both'].includes(row.pet) : !kittenFamilies.has(row.product_id)) continue;
+    if (!kittenFamilies.has(row.product_id)) continue;
     groups[row.food_type].push(row);
     families.add(row.product_id);
-  }
-  if (dog) {
-    groups.dry.sort((a, b) => (b.display_priority || 0) - (a.display_priority || 0));
-    groups.dry = groups.dry.slice(0, 12);
   }
   return groups;
 }
@@ -110,7 +108,6 @@ export function renderCommercialFoodPage(page, language, groups, renderCard) {
   const { path, dog, text } = page;
   const shared = foodDeliveryCopy(language);
   const href = path => storefrontHref(path, language);
-  const categoryPaths = { dry: dog ? dryDogFoodPath : null, wet: null };
   return `<div class="page cat-food-storefront">
     <div class="breadcrumbs"><a href="${href('/')}">${shared.home}</a><span>/</span><a href="${href('/catalogo')}">${shared.catalog}</a><span>/</span>${dog ? '' : `<a href="${href(catFoodPath)}">${copy[language].cat}</a><span>/</span>`}<span aria-current="page">${text.heading}</span></div>
     <header class="cat-food-intro">
@@ -121,9 +118,10 @@ export function renderCommercialFoodPage(page, language, groups, renderCard) {
       <a class="text-link" href="${href('/#/info/delivery')}">${shared.details}</a>
     </header>
     <nav class="catalog-food-links" aria-label="${text.heading}">
-      ${categoryLink(`${path}#cat-food-dry`, text.dry, language)}
-      ${categoryLink(`${path}#cat-food-wet`, text.wet, language)}
+      ${categoryLink(dog ? dryDogFoodPath : `${path}#cat-food-dry`, dog ? text.allDry : text.dry, language)}
+      ${categoryLink(dog ? '/catalogo?pet=dog&group=wet-food' : `${path}#cat-food-wet`, text.wet, language)}
     </nav>
-    ${renderFoodShelves(categoryPaths, { ...text, empty: shared.empty }, language, groups, renderCard)}
+    ${dog ? renderBrandFoodShelf(groups, language, shared.empty, renderCard)
+      : renderFoodShelves({ dry: null, wet: null }, { ...text, empty: shared.empty }, language, groups, renderCard)}
   </div>`;
 }
