@@ -25,7 +25,8 @@ import { catFoodAssortment, catFoodCategoryPaths, catFoodNavigation, catFoodPage
 import { commercialFoodAssortment, commercialFoodLink, commercialFoodPage, homeShoppingLinks, renderCommercialFoodPage } from '../commercial-food-storefronts.js';
 import { litterDeliveryNotice } from '../delivery-page.js';
 import { seoPickForPath } from '../seo-picks.js';
-import { catalogSnapshot } from './catalog.js';
+import { catalogSnapshot, storefrontCatalogRows } from './catalog.js';
+import { renderCatalogFirstPage } from './catalog-page.js';
 import { merchantGtin } from './merchant-gtin.js';
 import { merchantCopyOverrides, merchantUkrainianFoodDescriptions } from './merchant-copy.js';
 import { merchantVariantAttributes } from './merchant-variant-attributes.js';
@@ -99,8 +100,6 @@ export const spanishVariantLabel = label => marketEs[label] || churuFormatsEs[la
   .replace(/(\d+)\s*штук/gu, '$1 uds.')
   .replace(/(\d+)\s*шт\.?/gu, '$1 uds.');
 
-const categoryLinks = seoCategories.filter(category => category.indexable).map(category =>
-  `<a class="article-card" href="${category.path}"><h2>${escapeHtml(category.title)}</h2><p>${escapeHtml(category.intro)}</p></a>`).join('');
 const productDescription = (product, publishedProduct) => publishedProduct.description || product.localized?.es?.description ||
   marketEs[product.description] || catsAtelierEs[product.description] || editorialEs[product.description] || churuDogEs[product.description] || esProductText[product.description] ||
   yaguToyExpansionEs[product.description] || yaguChewTestEs[product.description] || yaguBasketEs[product.description] || yaguExpansionEs[product.description] || product.name;
@@ -171,18 +170,11 @@ function localizedLanding(pathname, language, category, pick, ui) {
   const [title, description] = input;
   let links = '';
   let robots;
-  if (pick || category || pathname === '/catalogo') {
+  if (pick || category) {
     const picks = pick && new Set(homeShortcutProducts(catalogProducts, pick.pet).map(product => product.id));
     links = localizedListings(seoProducts.filter(item => item.indexable &&
       (picks ? picks.has(item.id) : item.categoryPath === pathname)), language);
     if (category && !category.indexable) robots = 'noindex,follow';
-    if (pathname === '/catalogo') {
-      const categories = seoCategories.filter(item => item.indexable).map(item => {
-        const [name, text] = storefrontPageCopy(item.path, language);
-        return `<a class="article-card" href="${storefrontHref(item.path, language)}"><h2>${escapeHtml(name)}</h2><p>${escapeHtml(text)}</p></a>`;
-      }).join('');
-      links = categories + links;
-    }
   } else if (pathname === '/recogida') {
     robots = 'noindex,follow';
   }
@@ -291,15 +283,6 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     robots: category.indexable ? null : 'noindex,follow',
     content: `<div class="page"><h1 class="page-title">${escapeHtml(category.title)}</h1><p class="lead">${escapeHtml(category.intro)}</p>${category.group === 'litter' ? litterDeliveryNotice(language) : ''}<p><a class="text-link" href="/catalogo">Todo el catálogo</a></p>${foodStorefrontEntrance(pathname, language)}${productLinks(pathname)}</div>`
   };
-  if (pathname === '/catalogo') {
-    const [heading, description] = storefrontPageCopy(pathname, 'es');
-    return {
-      title: 'Catálogo de productos para gatos y perros | CatManDog', description,
-      content: `<div class="page"><div class="journal-top"><h1>${escapeHtml(heading)}</h1>
-        <p>${escapeHtml(description)}</p></div>
-        ${foodStorefrontEntrance(pathname, language)}<div class="journal-grid">${categoryLinks}</div><h2>Productos disponibles</h2><div class="journal-grid">${productLinks('/catalogo')}</div></div>`
-    };
-  }
   if (pathname === '/recogida') return {
     title: 'Disponible para recogida | CatManDog',
     description: 'Consulta los productos de CatManDog con disponibilidad física para recogida en València',
@@ -349,14 +332,22 @@ function journalPage(requestPath) {
   };
 }
 
-export async function seoDocument(requestPath, db = null, selectedVariantId = null) {
+export async function seoDocument(requestPath, db = null, selectedVariantId = null, query = '') {
   const { pathname, language } = storefrontRoute(requestPath);
   const published = seoProductForPath(pathname);
   const catFood = catFoodPage(pathname, language);
-  const snapshot = db && (published || catFood || commercialFoodPage(pathname, language)) ? await catalogSnapshot(db) : [];
+  const snapshot = db && (pathname === '/catalogo' || published || catFood || commercialFoodPage(pathname, language))
+    ? await catalogSnapshot(db) : [];
   const rows = published ? snapshot.filter(row => row.product_id === published.id) : snapshot;
   const journal = journalPage(requestPath);
-  const data = journal ?? await pageData(pathname, rows, selectedVariantId, language);
+  const catalogPage = pathname === '/catalogo' && {
+    title: language === 'es' ? 'Catálogo de productos para gatos y perros | CatManDog' :
+      `${storefrontPageCopy(pathname, language)[0]} | CatManDog`,
+    description: storefrontPageCopy(pathname, language)[1],
+    content: renderCatalogFirstPage(db ? storefrontCatalogRows(snapshot) : null,
+      language, query, foodStorefrontEntrance(pathname, language))
+  };
+  const data = journal ?? (catalogPage || await pageData(pathname, rows, selectedVariantId, language));
   if (!data) return null;
   if (db && published) {
     const eligible = selectedVariantId ? rows.some(row => row.variant_id === selectedVariantId && searchListingVariant(published, row))
@@ -501,8 +492,8 @@ export async function serveSeo(req, res, pathname, db = null) {
     res.end();
     return true;
   }
-  const selectedVariantId = new URL(req.url || pathname, origin).searchParams.get('variant');
-  const body = await seoDocument(pathname, db, selectedVariantId);
+  const params = new URL(req.url || pathname, origin).searchParams;
+  const body = await seoDocument(pathname, db, params.get('variant'), params);
   if (!body) return false;
   const noindex = body.includes('<meta name="robots" content="noindex,follow">');
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',

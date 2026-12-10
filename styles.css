@@ -5805,3 +5805,11 @@ details .text-link {
 .cat-food-ssr-card p {
   margin: 4px 0;
 }
+
+.catalog-initial-directory {
+  margin-top: 40px;
+}
+
+.catalog-initial-directory li {
+  margin-block: 4px;
+}
