@@ -367,9 +367,9 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
     const selected = rows.find(row => row.variant_id === (selectedVariantId || defaultId));
     const reviews = selected ? await productReviews(db, selected.variant_id) : null;
     if (reviews?.count) data.content += renderProductReviews(reviews, language);
-    const hasMerchantOffer = merchantVariant(selected);
-    if (hasMerchantOffer || reviews?.count) {
-      const image = absoluteImage(productImage(product, selected));
+    const image = absoluteImage(productImage(product, selected));
+    const hasStorefrontOffer = selected?.delivery_available === true && Boolean(image);
+    if (hasStorefrontOffer || reviews?.count) {
       const gtin = retailGtin(product, selected.variant_id);
       const jsonLd = {
         '@context': 'https://schema.org', '@type': 'Product',
@@ -386,13 +386,15 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
             ...(item.comment ? { reviewBody: item.comment } : {})
           }))
         } : {}),
-        ...(hasMerchantOffer ? { offers: { '@type': 'Offer', url: variantUrl(canonical, selected.variant_id),
+        ...(hasStorefrontOffer ? { offers: { '@type': 'Offer', url: variantUrl(canonical, selected.variant_id),
           priceCurrency: 'EUR', price: price(selected.sale_price_cents),
-          availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition' } } : {})
+          availability: selected.pickup_available || merchantVariant(selected)
+            ? 'https://schema.org/InStock' : 'https://schema.org/OnlineOnly',
+          itemCondition: 'https://schema.org/NewCondition' } } : {})
       };
       offerMarkup = `<script type="application/ld+json">${safeJson(jsonLd)}</script>`;
     }
-    if (hasMerchantOffer) {
+    if (hasStorefrontOffer) {
       const label = language === 'es' ? spanishVariantLabel(selected.label) : localizedText(selected.label, language);
       data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${price(selected.sale_price_cents)} € · ${(!selected.pickup_available && !product.giftBoxType) ? deliveryAvailabilityCopy[language] : copyByLanguage[language].available}</p>`);
     }
