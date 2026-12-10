@@ -13,6 +13,7 @@ import { seoDocument, serveSeo } from '../server/seo.js';
 import { seoCategories, seoCategoryPath } from '../seo-categories.js';
 import { seoProducts, seoProductForPath, productHref } from '../seo-products.js';
 import { catFoodPath, valenciaCatFoodPath } from '../cat-food-storefront.js';
+import { brandFoodAssortment } from '../brand-food-shelf.js';
 import { dogFoodPath, dryDogFoodPath, kittenFoodPath } from '../commercial-food-storefronts.js';
 import { seoPicks } from '../seo-picks.js';
 import { catalogEditorialCats } from '../catalog-editorial-cats.js';
@@ -754,4 +755,27 @@ test('dog food and Royal Canin kitten storefronts expose localized, buyable sele
       assert.ok(html.includes(`href="${href(target)}"`), page);
     }
   }
+});
+
+test('general food shelves pin exact available pairs and round-robin the remaining brands and formats', () => {
+  const cat = { category: 'Корм', pet: 'cat', deliveryAvailable: true };
+  const entry = (product_id, variant_id, brand, food_type, extra = {}) =>
+    ({ ...cat, product_id, variant_id, brand, food_type, ...extra });
+  const rows = [
+    entry('a', 'acana-first', 'ACANA', 'dry', { display_priority: 5 }),
+    entry('a', 'duplicate-size', 'ACANA', 'dry'),
+    entry('b', 'acana-next', 'Acana', 'dry', { display_priority: 4 }),
+    entry('c', 'ownat-first', 'Ownat', 'dry'),
+    entry('d', 'ownat-wet', 'OWNAT', 'wet'),
+    entry('rc-kitten-regular', 'another-size', 'Royal Canin', 'dry'),
+    entry('rc-kitten-regular', 'rc-kitten-regular-400g', 'Royal Canin', 'dry'),
+    entry('rc-kitten-jelly', 'rc-kitten-jelly-85g', 'Royal Canin', 'wet'),
+    entry('leonardo-complete', 'leonardo-complete-1800g', 'Leonardo', 'dry'),
+    entry('leonardo-chicken', 'leonardo-wet-pure-chicken-85g', 'Leonardo', 'wet', { deliveryAvailable: false }),
+    entry('dog', 'wrong-pet', 'Ownat', 'dry', { pet: 'dog' })
+  ];
+  assert.deepEqual(brandFoodAssortment(rows, 'cat').map(row => row.variant_id), [
+    'rc-kitten-regular-400g', 'rc-kitten-jelly-85g', 'leonardo-complete-1800g',
+    'acana-first', 'ownat-first', 'ownat-wet', 'acana-next'
+  ]);
 });

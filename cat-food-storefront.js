@@ -1,4 +1,5 @@
 import { storefrontHref } from './storefront-language-routes.js';
+import { brandFoodAssortment, renderBrandFoodShelf } from './brand-food-shelf.js';
 
 export const catFoodPath = '/catalogo/gatos/comida';
 export const valenciaCatFoodPath = '/valencia/comida-para-gatos';
@@ -87,6 +88,7 @@ export function catFoodNavigation(language, currentPath) {
 }
 
 export function catFoodAssortment(rows, local) {
+  if (!local) return brandFoodAssortment(rows, 'cat');
   const groups = { dry: [], wet: [] };
   const families = new Set();
   for (const row of rows) {
@@ -97,16 +99,11 @@ export function catFoodAssortment(rows, local) {
   }
   for (const type of Object.keys(groups)) {
     const rowsByPriority = groups[type].sort((a, b) => (b.display_priority || 0) - (a.display_priority || 0));
-    if (local) {
-      // Surface a choice of brands before filling remaining slots with other recipes.
-      const byBrand = new Map();
-      for (const row of rowsByPriority) {
-        if (!byBrand.has(row.brand)) byBrand.set(row.brand, row);
-      }
-      groups[type] = [...new Set([...byBrand.values(), ...rowsByPriority])].slice(0, 4);
-    } else {
-      groups[type] = rowsByPriority.slice(0, 12);
+    const byBrand = new Map();
+    for (const row of rowsByPriority) {
+      if (!byBrand.has(row.brand)) byBrand.set(row.brand, row);
     }
+    groups[type] = [...new Set([...byBrand.values(), ...rowsByPriority])].slice(0, 4);
   }
   return groups;
 }
@@ -118,7 +115,7 @@ export function foodDeliveryCopy(language) {
 
 export function renderFoodShelves(categoryPaths, text, language, groups, renderCard) {
   return Object.entries(categoryPaths).map(([type, categoryPath]) => {
-    const cards = groups[type].map(renderCard).join('');
+    const cards = groups[type].map(row => renderCard(row)).join('');
     const linkText = type === 'dry' ? text.allDry : text.allWet;
     return `<section class="cat-food-shelf" id="cat-food-${type}" aria-labelledby="cat-food-${type}-title">
       <div class="cat-food-shelf-heading"><h2 id="cat-food-${type}-title">${text[type]}</h2>${categoryPath ? `<a class="text-link" href="${storefrontHref(categoryPath, language)}">${linkText}</a>` : ''}</div>
@@ -145,15 +142,16 @@ export function renderCatFoodPage(page, language, groups, renderCard) {
       <a class="pill" href="${href(related[0])}">${related[1]}</a>
       ${page.collectionLink || ''}
     </nav>
-    ${renderFoodShelves(catFoodCategoryPaths, text, language, groups, renderCard)}
+    ${local ? renderFoodShelves(catFoodCategoryPaths, text, language, groups, renderCard)
+      : renderBrandFoodShelf(groups, language, text.empty, renderCard)}
   </div>`;
 }
 
-export function renderCatFoodListingCard({ href, image, name, label, price, id }) {
-  return `<article class="product-card real-product-card cat-food-ssr-card">
+export function renderCatFoodListingCard({ href, image, name, label, price, id, anchor, format }) {
+  return `<article class="product-card real-product-card cat-food-ssr-card"${anchor ? ` id="${escape(anchor)}"` : ''}>
     <a class="cat-food-ssr-product" data-product-id="${escape(id)}" href="${escape(href)}">
       ${image ? `<div class="product-media"><img src="${escape(image)}" loading="lazy" alt="" width="360" height="360"></div>` : ''}
-      <div class="product-card-body"><h3 class="product-name">${escape(name)}</h3><p>${escape(label)}</p><strong class="product-price">${escape(price)}</strong></div>
+      <div class="product-card-body"><h3 class="product-name">${escape(name)}</h3><p>${format ? `${escape(format)} · ` : ''}${escape(label)}</p><strong class="product-price">${escape(price)}</strong></div>
     </a>
   </article>`;
 }
