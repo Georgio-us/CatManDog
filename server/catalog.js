@@ -1487,6 +1487,26 @@ export async function importCatalog(db, items = products) {
         ['tc-629d7d8db7-reference-pack', 'tc-629d7d8db7', '4002064427065']);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [nutriMaltEanMigration]);
       }
+      const nutriplusImagesMigration = 'nutriplus_chicken_exact_3kg_image_2026_12_10';
+      const nutriplusImagesDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [nutriplusImagesMigration]);
+      if (!nutriplusImagesDone.rowCount) {
+        const productId = 'dog-nutriplus-adult-chicken';
+        const oldImage = 'https://img.catmandog.es/assets/dog/editorial/dog-nutriplus-adult-chicken-v1.webp';
+        const threeKgImage = 'https://img.catmandog.es/assets/dog/editorial/dog-nutriplus-adult-chicken-3kg-v2.webp';
+        await client.query(`UPDATE catalog_products SET image_path=$2,
+          source=jsonb_set(source,'{image,src}',to_jsonb($2::text),true)
+          WHERE id=$1 AND image_path=$3`, [productId, threeKgImage, oldImage]);
+        await client.query(`UPDATE catalog_variants SET image_path=$3,
+          source=jsonb_set(source,'{image,src}',to_jsonb($3::text),true),updated_at=now()
+          WHERE id=$1 AND product_id=$2 AND (image_path IS NULL OR image_path=$4)`,
+        ['dog-nutriplus-adult-chicken-4000004', productId, threeKgImage, oldImage]);
+        await client.query(`UPDATE catalog_variants SET image_path=$3,
+          source=jsonb_set(source,'{image,src}',to_jsonb($3::text),true),updated_at=now()
+          WHERE id=$1 AND product_id=$2 AND (image_path IS NULL OR image_path=$3)`,
+        ['dog-nutriplus-adult-chicken-4000026', productId, oldImage]);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [nutriplusImagesMigration]);
+      }
       const ebiFilterPackMigration = 'ebi_mango_cascade_two_filters_2026_11_29';
       const ebiFilterPackDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
         [ebiFilterPackMigration]);

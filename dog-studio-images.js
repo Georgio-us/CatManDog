@@ -115,6 +115,13 @@ const images = {
   "dog-nutriplus-adult-chicken": {
     "id": "dog-nutriplus-adult-chicken",
     "name": "NutriPlus Perro Adulto Pollo",
+    "referencePath": "https://odoo.grupoyagu.com/web/image/product.product/50195/image?unique=52fe17e",
+    "referenceUrl": "https://odoo.grupoyagu.com/shop/product/nutriplus-perros-adulto-pollo-31233",
+    "displayPath": "https://img.catmandog.es/assets/dog/editorial/dog-nutriplus-adult-chicken-3kg-v2.webp"
+  },
+  "dog-nutriplus-adult-chicken-12kg": {
+    "id": "dog-nutriplus-adult-chicken-12kg",
+    "name": "NutriPlus Perro Adulto Pollo 12 kg",
     "referencePath": "https://img.catmandog.es/assets/dog/references/dog-nutriplus-adult-chicken.png",
     "referenceUrl": "https://heyzine.com/flip-book/2fca30a7bd.html#page/97",
     "displayPath": "https://img.catmandog.es/assets/dog/editorial/dog-nutriplus-adult-chicken-v1.webp"
@@ -170,6 +177,7 @@ const images = {
   }
 };
 const variantImages = {
+  '4000026': 'dog-nutriplus-adult-chicken-12kg',
   '9235074': 'dog-mp-sensibowl-slomo-white',
   '7516408': 'dog-duvo-huggi-rabbit-large'
 };
