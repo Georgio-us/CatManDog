@@ -1,4 +1,5 @@
 import { journalPath, journalRoute, legacyJournalId } from './journal-routes.js';
+import { duvoDogAccessoryText } from './duvo-dog-accessories.js';
 import { es, esPatterns } from './locales/es.js?v=all-spain-final-20261128';
 import { esProductText } from './locales/product-es.js?v=litter-photos-20261121';
 import { esDetails } from './locales/details-es.js?v=open-seo-audit-20261125';
@@ -114,12 +115,12 @@ export const translate = value => translateFor(value, language);
 
 export function translateFor(value, language, strict = false) {
   if (language === 'ru' || typeof value !== 'string' ||
-      (!/[А-Яа-яЁё]/.test(value) && !editorialEs[value] && !editorialUk[value])) return value;
+      (!/[А-Яа-яЁё]/.test(value) && !editorialEs[value] && !editorialUk[value] && !duvoDogAccessoryText[language]?.[value])) return value;
   const whitespace = value.match(/^(\s*)([\s\S]*?)(\s*)$/);
   const source = whitespace?.[2] ?? value;
-  let result = language === 'uk'
+  let result = duvoDogAccessoryText[language]?.[source] ?? (language === 'uk'
     ? marketUk[source] ?? couponUk[source] ?? catsAtelierUk[source] ?? recurringUk[source] ?? checkoutLaunchUk[source] ?? editorialUk[source] ?? churuDogUk[source] ?? yaguToyExpansionUk[source] ?? yaguChewTestUk[source] ?? yaguBasketUk[source] ?? yaguExpansionUk[source] ?? deliveryStatusUk[source] ?? uk[source] ?? ukExtra[source] ?? churuFormatsUk[source] ?? ukProductNames[source] ?? ukProductCopy(source) ?? ukDetails[source] ?? (strict ? undefined : esProductText[source] ?? esDetails[source])
-    : marketEs[source] ?? couponEs[source] ?? catsAtelierEs[source] ?? recurringEs[source] ?? checkoutLaunchEs[source] ?? editorialEs[source] ?? churuDogEs[source] ?? yaguToyExpansionEs[source] ?? yaguChewTestEs[source] ?? yaguBasketEs[source] ?? yaguExpansionEs[source] ?? deliveryStatusEs[source] ?? es[source] ?? churuFormatsEs[source] ?? esProductText[source] ?? esDetails[source] ?? shellTranslations[source];
+    : marketEs[source] ?? couponEs[source] ?? catsAtelierEs[source] ?? recurringEs[source] ?? checkoutLaunchEs[source] ?? editorialEs[source] ?? churuDogEs[source] ?? yaguToyExpansionEs[source] ?? yaguChewTestEs[source] ?? yaguBasketEs[source] ?? yaguExpansionEs[source] ?? deliveryStatusEs[source] ?? es[source] ?? churuFormatsEs[source] ?? esProductText[source] ?? esDetails[source] ?? shellTranslations[source]);
   if (result === undefined) {
     const promoLabel = source.match(/^Промокод ([A-Z0-9_-]+)$/u);
     if (promoLabel) result = `${language === 'uk' ? 'Промокод' : 'Código promocional'} ${promoLabel[1]}`;

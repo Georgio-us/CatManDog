@@ -1,3 +1,5 @@
+import { duvoDogAccessories, duvoDogBowlRetailPrices, duvoDogBowlSupplierCheckedAt } from '../duvo-dog-accessories.js';
+
 // Direct B2B sources verified in the account, outside imported supplier price files.
 // This proves a purchasing route for the exact SKU, not perpetual supplier stock.
 const verifiedAt = '2026-11-26';
@@ -29,8 +31,14 @@ export const hillsAdvanceRetailPilot = Object.freeze({
 const retailSources = Object.fromEntries(Object.entries(hillsAdvanceRetailPilot).map(([id, { procurement }]) =>
   [id, { ...procurement, channel: 'Розничная закупка' }]));
 
+const duvoBowlSources = Object.fromEntries(duvoDogAccessories.flatMap(product => product.variants
+  .filter(variant => Object.hasOwn(duvoDogBowlRetailPrices, variant.supplierCode))
+  .map(variant => [variant.id, { code: variant.supplierCode, url: variant.supplier.url,
+    checkedAt: duvoDogBowlSupplierCheckedAt, supplier: 'Grupo Yagu', channel: 'B2B' }])));
+
 export const directSupplierSources = Object.freeze({
   ...retailSources,
+  ...duvoBowlSources,
   'rc-energy-4300-15kg': { code: '2782802', url: 'https://webshop.royalcanin.com/es/es/es-2782802-sport-life-energy-4300-15kg', checkedAt: '2026-12-10', supplier: 'Royal Canin', channel: 'TIENDA B2B' },
   'rc-labrador-puppy-3kg': source('2491400', 'https://webshop.royalcanin.com/es/es/es-2491400-bhn-labrador-junior-3k'),
   'rc-labrador-puppy-12kg': source('2491800', 'https://webshop.royalcanin.com/es/es/es-2491800-bhn-labrador-junior-12k'),

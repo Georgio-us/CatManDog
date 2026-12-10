@@ -228,7 +228,8 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const formats = formatVariants.length > 1 || product.variants?.length
       ? orderedVariants({ variants: formatVariants }).map(variant => `<a href="${escapeHtml(productPath)}?variant=${encodeURIComponent(variant.id)}">${escapeHtml(labelFor(variant.label))}</a>`)
       : (product.sizes || []).map(label => escapeHtml(labelFor(label)));
-    const copy = language === 'es'
+    const hasExplicitSpanishCopy = Boolean(product.localized?.es);
+    const copy = language === 'es' && !hasExplicitSpanishCopy
       ? { name: publishedProduct.name || productName(product), description: productDescription(product, publishedProduct) }
       : localizedProductCopy(product, language);
     const description = copy.description || copy.name;
@@ -237,7 +238,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const selected = stockRows.find(row => row.variant_id ===
       (selectedVariantId || defaultVariantId(product, stockRows)));
     const image = productImage(product, selected);
-    const facts = language === 'es'
+    const facts = language === 'es' && !hasExplicitSpanishCopy
       ? customerFacts(product.details).map(detail => marketEs[detail] || catsAtelierEs[detail] || editorialEs[detail] || esDetails[detail] || yaguToyExpansionEs[detail] || yaguChewTestEs[detail] || yaguBasketEs[detail] || yaguExpansionEs[detail] ||
         (!/[А-Яа-яЁё]/u.test(detail) ? detail : null)).filter(Boolean)
       : customerFacts(copy.details);

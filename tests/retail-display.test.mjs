@@ -69,6 +69,7 @@ test('first dog assortment retains its 22 original families and 43 priced varian
     && !item.id.startsWith('rc-labrador-')
     && item.id !== 'rc-energy-4300-15kg'
     && !item.id.startsWith('churu-dog-')
+    && !['dog-duvo-inox-flat', 'dog-duvo-inox-double'].includes(item.id)
     && !['royal-canin-chihuahua-adult', 'cmd-source-0f4a3ef9889b8ff3'].includes(item.id)
     && (!addedFamilies.has(item.id) || item.variants.some(variant => !selectedIds.has(variant.id))));
   const variants = dogs.flatMap(item => item.variants.filter(variant => !selectedIds.has(variant.id)));
