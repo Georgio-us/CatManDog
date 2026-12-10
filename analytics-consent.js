@@ -1,5 +1,6 @@
 import { journalIds } from './journal-routes.js';
 import { INTERNAL_BROWSER_KEY, isInternalBrowser } from './analytics-audience.js';
+import { publicVisitPath } from './visit-routes.js';
 
 const CONSENT_KEY = 'catmandog-analytics-consent-v1';
 const MEASUREMENT_ID = 'G-CTTBQ7PJP9';
@@ -26,22 +27,8 @@ export function takeVisitSession(storage, now, createId, campaignId = null) {
 }
 
 export function publicPageLocation(location) {
-  const path = location.pathname;
-  if (location.hash) {
-    const route = location.hash.slice(1).split('?')[0];
-    if (/^\/(?:catalog|journal(?:\/[a-z0-9-]+)?|product\/[a-z0-9-]+|picks\/(?:cat|dog)|cart|checkout|account\/(?:login|register))$/i.test(route)) {
-      return `${location.origin}/#${route}`;
-    }
-    if (route === '/') return `${location.origin}/`;
-    return null;
-  }
-  if (path === '/' || path === '/catalogo' || path === '/revista' ||
-      path === '/selecciones/gatos' || path === '/selecciones/perros' ||
-      /^\/producto\/[a-z0-9-]+$/i.test(path) ||
-      /^\/(?:revista|catalogo\/(?:gatos|perros))\/[a-z0-9/-]+$/i.test(path)) {
-    return `${location.origin}${path}`;
-  }
-  return null;
+  const path = publicVisitPath(location.pathname, location.hash);
+  return path ? `${location.origin}${path}` : null;
 }
 
 export function visitSource(referrer, origin) {

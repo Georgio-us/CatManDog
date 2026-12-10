@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { consentCopy, installAnalytics, publicPageLocation, takeVisitSession, VISIT_IDLE_MS, visitSource,
   visitPlatform } from '../analytics-consent.js';
 import { INTERNAL_BROWSER_KEY, isInternalBrowser, markInternalBrowser } from '../analytics-audience.js';
+import { visitAlertText } from '../server/telegram.js';
 
 test('one browser keeps a visit across tabs and pages, but a return after 15 minutes is new', () => {
   const values = new Map();
@@ -79,6 +80,30 @@ test('analytics page locations omit searches and private routes', () => {
   assert.equal(consentCopy('ru').accept, 'Принять');
 });
 
+test('public entry paths survive browser tracking and Telegram formatting across languages', () => {
+  const origin = 'https://catmandog.es';
+  const pages = [
+    ['/ru', '/ru/'], ['/uk/', '/uk/'],
+    ['/ru/producto/uniko-tofu-cat-litter-18l?variant=private', '/ru/producto/uniko-tofu-cat-litter-18l'],
+    ['/uk/producto/uniko-tofu-cat-litter-18l', '/uk/producto/uniko-tofu-cat-litter-18l'],
+    ['/valencia/comida-para-gatos', '/valencia/comida-para-gatos'],
+    ['/ru/valencia/comida-para-gatos#cat-food-products', '/ru/valencia/comida-para-gatos'],
+    ['/uk/catalogo/gatos/comida/royal-canin-kitten#cat-food-wet', '/uk/catalogo/gatos/comida/royal-canin-kitten'],
+    ['/ru/zhurnal/kak-vybrat-korm-dlya-koshki', '/ru/zhurnal/kak-vybrat-korm-dlya-koshki'],
+    ['/uk/recogida', '/uk/recogida'],
+    ['/uk/#/product/leonardo-1?ref=private', '/uk/#/product/leonardo-1']
+  ];
+  for (const [location, expected] of pages) {
+    const url = publicPageLocation(new URL(origin + location));
+    assert.equal(url, origin + expected, location);
+    const { pathname, hash } = new URL(url);
+    assert.ok(visitAlertText({ page: pathname + hash }).includes(`Первая страница: ${expected}\n`), location);
+  }
+  for (const path of ['/ru/#/account?pet=private', '/uk/catalogo?email=private', '/uk/admin', '//external.example']) {
+    assert.match(visitAlertText({ page: path }), /Первая страница: неизвестна/);
+  }
+});
+
 test('Google tag and commerce events start only after acceptance; rejected visits stay local', async () => {
   const previous = { document: globalThis.document, window: globalThis.window,
     localStorage: globalThis.localStorage, sessionStorage: globalThis.sessionStorage };
@@ -101,7 +126,7 @@ test('Google tag and commerce events start only after acceptance; rejected visit
     querySelector(selector) { return { '#analytics-consent': panel, '#analytics-settings': settings }[selector]; }
   };
   globalThis.window = {
-    location: { origin: 'https://catmandog.es', pathname: '/', hash: '', reload() { reloads++; } },
+    location: { origin: 'https://catmandog.es', pathname: '/ru/valencia/comida-para-gatos', hash: '#cat-food-products', reload() { reloads++; } },
     fetch(url, options) { visitRequests.push({ url, options }); return Promise.resolve({ ok: true }); },
     addEventListener(type, fn) { listeners[type] = fn; }
   };
@@ -113,7 +138,7 @@ test('Google tag and commerce events start only after acceptance; rejected visit
     setItem(key, value) { sessionValues.set(key, value); }
   };
   try {
-    const analytics = installAnalytics('es');
+    const analytics = installAnalytics('ru');
     assert.equal(panel.hidden, false);
     assert.equal(scripts.length, 0);
     analytics.pageView();
@@ -135,7 +160,8 @@ test('Google tag and commerce events start only after acceptance; rejected visit
     assert.equal(visitRequests[0].url, '/api/telemetry/visit');
     assert.equal(visitRequests[0].options.method, 'POST');
     const visit = JSON.parse(visitRequests[0].options.body);
-    assert.equal(visit.page, '/');
+    assert.equal(visit.page, '/ru/valencia/comida-para-gatos');
+    assert.match(visitAlertText(visit), /Первая страница: \/ru\/valencia\/comida-para-gatos/);
     assert.equal(visit.source, 'search');
     assert.equal(visit.platform, null);
     assert.match(visit.cartId, /^[a-f0-9-]{36}$/);

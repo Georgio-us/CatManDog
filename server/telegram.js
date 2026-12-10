@@ -1,4 +1,5 @@
 import { telegramCommandText, telegramCampaignLabel } from './telegram-stats.js';
+import { telegramVisitPage } from '../visit-routes.js';
 
 const tokenPattern = /^\d+:[A-Za-z0-9_-]+$/;
 
@@ -133,10 +134,7 @@ export const sendTelegramReviewAlert = (review, fetcher = fetch, env = process.e
 
 export function visitAlertText({ page, source, campaignId, visitorNumber, visitCount,
   visits_today, visitors_today, instagram_today, telegram_today, search_today, direct_today } = {}) {
-  const safePage = typeof page === 'string' && page.length <= 120 &&
-    (/^\/$/.test(page) || /^\/\#\/(?:catalog|journal(?:\/[a-z0-9-]+)?|product\/[a-z0-9-]+|picks\/(?:cat|dog))$/i.test(page) ||
-      /^\/(?:catalogo|revista|selecciones\/(?:gatos|perros)|producto\/[a-z0-9-]+|(?:revista|catalogo\/(?:gatos|perros))\/[a-z0-9/-]+)$/i.test(page))
-    ? page : 'неизвестна';
+  const safePage = telegramVisitPage(page) ?? 'неизвестна';
   const sources = { direct: 'прямой переход или источник скрыт', internal: 'переход внутри сайта',
     search: 'поиск', social: 'соцсети', other: 'другой сайт', instagram: 'Instagram',
     facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', pinterest: 'Pinterest',
