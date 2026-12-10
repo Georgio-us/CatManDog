@@ -1419,6 +1419,7 @@ export const yaguProducts = [
   },
   {
     "id": "yagu-7502810",
+    "ean": "5414365059613",
     "name": "Duvo+ Tower - когтеточка-башня",
     "brand": "Duvo+",
     "category": "Аксессуары",
@@ -1469,6 +1470,7 @@ export const yaguProducts = [
     "variants": [
       {
         "id": "yagu-7502810-catalog-pack",
+        "ean": "5414365059613",
         "name": "Duvo+ Tower - когтеточка-башня",
         "brand": "Duvo+",
         "category": "Аксессуары",

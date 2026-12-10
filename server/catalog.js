@@ -1511,6 +1511,22 @@ export async function importCatalog(db, items = products) {
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [remainingCopyMigration]);
       }
+      const towerEanMigration = 'duvo_tower_verified_ean_2026_12_10';
+      const towerEanDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [towerEanMigration]);
+      if (!towerEanDone.rowCount) {
+        const productId = 'yagu-7502810';
+        const variantId = 'yagu-7502810-catalog-pack';
+        const ean = '5414365059613';
+        await client.query(`UPDATE catalog_products SET
+          source=jsonb_set(coalesce(source,'{}'::jsonb),'{ean}',to_jsonb($2::text))
+          WHERE id=$1 AND coalesce(source->>'ean','')=''`, [productId, ean]);
+        await client.query(`UPDATE catalog_variants SET
+          source=jsonb_set(coalesce(source,'{}'::jsonb),'{ean}',to_jsonb($3::text)),updated_at=now()
+          WHERE id=$1 AND product_id=$2 AND coalesce(source->>'ean','')=''`,
+        [variantId, productId, ean]);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [towerEanMigration]);
+      }
       const nutriMaltEanMigration = 'gimcat_nutri_malt_wrong_ean_2026_12_10';
       const nutriMaltEanDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
         [nutriMaltEanMigration]);
