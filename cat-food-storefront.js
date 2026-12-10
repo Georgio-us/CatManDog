@@ -111,18 +111,26 @@ export function catFoodAssortment(rows, local) {
   return groups;
 }
 
+export function foodDeliveryCopy(language) {
+  const { home, catalog, shipping, timing, localShipping, details, empty } = copy[language];
+  return { home, catalog, shipping, timing, localShipping, details, empty };
+}
+
+export function renderFoodShelves(categoryPaths, text, language, groups, renderCard) {
+  return Object.entries(categoryPaths).map(([type, categoryPath]) => {
+    const cards = groups[type].map(renderCard).join('');
+    const linkText = type === 'dry' ? text.allDry : text.allWet;
+    return `<section class="cat-food-shelf" id="cat-food-${type}" aria-labelledby="cat-food-${type}-title">
+      <div class="cat-food-shelf-heading"><h2 id="cat-food-${type}-title">${text[type]}</h2>${categoryPath ? `<a class="text-link" href="${storefrontHref(categoryPath, language)}">${linkText}</a>` : ''}</div>
+      ${cards ? `<div class="product-grid">${cards}</div>` : `<p>${text.empty}</p>`}
+    </section>`;
+  }).join('');
+}
+
 export function renderCatFoodPage(page, language, groups, renderCard) {
   const { path, local, text, heading } = page;
   const href = path => storefrontHref(path, language);
   const related = local ? [catFoodPath, text.toNational] : [valenciaCatFoodPath, text.toLocal];
-  const sections = Object.entries(catFoodCategoryPaths).map(([type, categoryPath]) => {
-    const cards = groups[type].map(renderCard).join('');
-    const linkText = type === 'dry' ? text.allDry : text.allWet;
-    return `<section class="cat-food-shelf" id="cat-food-${type}" aria-labelledby="cat-food-${type}-title">
-      <div class="cat-food-shelf-heading"><h2 id="cat-food-${type}-title">${text[type]}</h2><a class="text-link" href="${href(categoryPath)}">${linkText}</a></div>
-      ${cards ? `<div class="product-grid">${cards}</div>` : `<p>${text.empty}</p>`}
-    </section>`;
-  }).join('');
   return `<div class="page cat-food-storefront">
     <div class="breadcrumbs"><a href="${href('/')}">${text.home}</a><span>/</span><a href="${href('/catalogo')}">${text.catalog}</a><span>/</span>${local ? `<a href="${href(catFoodPath)}">${text.national}</a><span>/</span>` : ''}<span aria-current="page">${heading}</span></div>
     <header class="cat-food-intro${local ? ' cat-food-intro-local' : ''}">
@@ -135,8 +143,9 @@ export function renderCatFoodPage(page, language, groups, renderCard) {
       <a class="pill" href="${local ? `${href(path)}#cat-food-dry` : href(catFoodCategoryPaths.dry)}">${local ? text.dry : text.allDry}</a>
       <a class="pill" href="${local ? `${href(path)}#cat-food-wet` : href(catFoodCategoryPaths.wet)}">${local ? text.wet : text.allWet}</a>
       <a class="pill" href="${href(related[0])}">${related[1]}</a>
+      ${page.collectionLink || ''}
     </nav>
-    ${sections}
+    ${renderFoodShelves(catFoodCategoryPaths, text, language, groups, renderCard)}
   </div>`;
 }
 
