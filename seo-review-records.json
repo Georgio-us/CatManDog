@@ -1,4 +1,16 @@
 {
+  "rc-energy-4300-15kg": {
+    "productId": "rc-energy-4300-15kg",
+    "reviewedAt": "2026-12-10",
+    "sourceUrl": "https://www.royalcanin.com/es/dogs/products/retail-products/sporting-life-trail-4300-2782",
+    "saleUnit": "15 kg",
+    "variantIds": ["rc-energy-4300-15kg"],
+    "editorialSha256": "486209444940fa9120148891dcaf0d0b246095b8ad9ec028cc6fb16bb10ff3f5",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://cdn.royalcanin-weshare-online.io/ISEia2QBaxEApS7LG_EP/v76/lhn-2014-packshots-dry-sport-trail-packshot",
+    "imagePaths": { "rc-energy-4300-15kg": "https://img.catmandog.es/assets/food/royal-canin-energy-4300/rc-energy-4300-15kg-studio-v1.webp" },
+    "note": "B2B Royal Canin 2782802 и EAN 3182550837958 сверены 10 декабря; студийный кадр сопоставлен с официальной упаковкой Trail 4300, масса указана в карточке, но не читается на официальном фронтальном кадре; розница 94,99 € утверждена владельцем"
+  },
   "yagu-2170001": {
     "productId": "yagu-2170001",
     "reviewedAt": "2026-11-25",

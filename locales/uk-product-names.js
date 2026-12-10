@@ -5,6 +5,7 @@ import { catsAtelierUk } from './cats-atelier.js';
 
 // Ukrainian product names. Brand and registered line names remain unchanged.
 export const ukProductNames = {
+  'Royal Canin Sporting Life Trail 4300 15 кг': 'Royal Canin Sporting Life Trail 4300 15 кг',
   'Royal Canin Labrador Retriever Puppy 3 кг': 'Royal Canin Labrador Retriever Puppy 3 кг',
   'Royal Canin Labrador Retriever Puppy 12 кг': 'Royal Canin Labrador Retriever Puppy 12 кг',
   'Royal Canin Labrador Retriever Adult 3 кг': 'Royal Canin Labrador Retriever Adult 3 кг',

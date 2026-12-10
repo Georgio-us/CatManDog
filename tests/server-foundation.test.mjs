@@ -14,10 +14,11 @@ import { catalogEditorialNext } from '../catalog-editorial-next.js';
 import { hillsAdvanceRetailPilot } from '../server/direct-supplier-sources.js';
 import { seoDocument, serveMerchantFeed } from '../server/seo.js';
 import { seoProductForId } from '../seo-products.js';
+import { seoProducts } from '../seo-products.js';
 
 test('verified editorial copy is distinct and translated for each curated product', () => {
   const entries = Object.entries(catalogEditorialContent);
-  assert.equal(entries.length, 252);
+  assert.equal(entries.length, 253);
   assert.equal(new Set(entries.map(([,copy]) => copy.description)).size, entries.length);
   for (const [id, copy] of entries) {
     assert.ok(id.startsWith('cmd-source-') || id.startsWith('leonardo-') || id.startsWith('acana-') || id.startsWith('orijen-') || id.startsWith('ownat-') || id.startsWith('dog-') || id.startsWith('rc-') || id.startsWith('churu-dog-') || id.startsWith('tc-') || id.startsWith('royalcanin-') || id.startsWith('yagu-'));
@@ -48,6 +49,20 @@ test('catalog import keeps variant identity and source prices separate from purc
   assert.ok(rows.every(row => !Number.isFinite(row.variant.source.purchasePrice) ||
     Math.round(row.variant.source.purchasePrice * 100) !== row.variant.sourcePriceCents));
   assert.ok(rows.every(row => !retiredProductIds.has(row.product.id)));
+});
+test('Energy 4300 is one purchasable 15 kg SKU with a separate B2B quote', () => {
+  const rows = catalogRows().filter(row => row.product.id === 'rc-energy-4300-15kg');
+  assert.equal(rows.length, 1);
+  const { product, variant } = rows[0];
+  assert.equal(product.pet, 'dog');
+  assert.equal(variant.id, 'rc-energy-4300-15kg');
+  assert.equal(variant.source.ean, '3182550837958');
+  assert.equal(variant.sourcePriceCents, 9499);
+  assert.equal(variant.source.purchaseQuote.amountExVat, 71.83);
+  assert.equal(variant.source.purchasePrice, null);
+  assert.equal(variant.sourceOrderable, true);
+  assert.equal(variant.source.availabilityStatus, 'source_on_demand');
+  assert.equal(seoProducts.find(row => row.id === product.id)?.indexable, true);
 });
 test('confirmed-demand formats use exact SKUs and their studio images', () => {
   const rows = catalogRows();

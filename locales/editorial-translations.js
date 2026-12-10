@@ -1,6 +1,7 @@
 import { gscWaveProductNames } from '../catalog-editorial-gsc-wave.js';
-import { catalogEditorialContent } from '../catalog-editorial-content.js?v=ownat-editorial-20261128';
+import { catalogEditorialContent } from '../catalog-editorial-content.js?v=rc-energy-4300-20261210';
 import { royalCaninLabradorTranslations } from '../royal-canin-labrador-products.js';
+import { royalCaninEnergy4300Names } from '../royal-canin-energy-4300.js';
 import { catalogEditorialOpenAudit } from '../catalog-editorial-open-audit.js';
 import { catalogEditorialRoyalCaninNext } from '../catalog-editorial-royal-canin-next.js';
 import { catalogEditorialRoyalCaninWave3 } from '../catalog-editorial-royal-canin-wave3.js';
@@ -164,6 +165,7 @@ const pairs = [
   ...Object.entries(catalogEditorialNextNames),
   ...Object.entries(gscWaveProductNames),
   ...royalCaninLabradorTranslations,
+  ...royalCaninEnergy4300Names,
   ...Object.values(catalogEditorialContent).filter(copy => copy.esDescription && copy.ukDescription).flatMap(copy => [
     [copy.description, [copy.esDescription, copy.ukDescription]],
     ...copy.details.map((detail, index) => [detail, [copy.esDetails[index], copy.ukDetails[index]]])

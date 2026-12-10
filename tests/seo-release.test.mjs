@@ -283,7 +283,7 @@ test('database-only ACANA Pacifica has a stable product URL without premature in
 test('the verified product release has unique Spanish source content and crawlable category links', async () => {
   const released = seoProducts.filter(product => product.indexable &&
     !product.searchListingWithoutPurchase && !heyboConfirmationFamilies.has(product.id));
-  assert.equal(released.length, 402);
+  assert.equal(released.length, 403);
   const descriptions = new Set();
   const titles = new Set();
   for (const product of released) {

@@ -4,7 +4,7 @@ import { esProductText } from './locales/product-es.js?v=litter-photos-20261121'
 import { esDetails } from './locales/details-es.js?v=open-seo-audit-20261125';
 import { uk, ukPatterns } from './locales/uk.js?v=home-mobile-contrast-20261127';
 import { ukExtra } from './locales/uk-extra.js?v=all-spain-final-20261128';
-import { ukProductNames } from './locales/uk-product-names.js?v=open-seo-audit-20261125';
+import { ukProductNames } from './locales/uk-product-names.js?v=rc-energy-4300-20261210';
 import { ukProductCopy } from './locales/uk-product-copy.js?v=litter-photos-20261121';
 import { ukDetails } from './locales/uk-details.js?v=open-seo-audit-20261125';
 import { churuFormatsEs, churuFormatsUk } from './locales/churu-formats.js';
@@ -15,7 +15,7 @@ import { yaguExpansionEs, yaguExpansionUk } from './locales/yagu-expansion.js?v=
 import { yaguToyExpansionEs, yaguToyExpansionUk } from './locales/yagu-toy-expansion.js';
 import { yaguBasketEs, yaguBasketUk } from './locales/yagu-basket.js?v=language-routes-20261120';
 import { yaguChewTestEs, yaguChewTestUk } from './locales/yagu-chew-test.js?v=20261113';
-import { editorialEs, editorialUk } from './locales/editorial-translations.js?v=ciao-stew-seo-20261128';
+import { editorialEs, editorialUk } from './locales/editorial-translations.js?v=rc-energy-4300-20261210';
 import { shellTranslations } from './shell-translations.js?v=language-routes-20261120';
 import { checkoutLaunchEs, checkoutLaunchUk } from './locales/checkout-launch.js?v=language-routes-3-20261120';
 import { recurringEs, recurringUk, recurringPatternsEs, recurringPatternsUk } from './locales/recurring.js';

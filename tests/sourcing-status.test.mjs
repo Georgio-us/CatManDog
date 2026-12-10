@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { sourcingStatus, supplierSourcingByVariant } from '../server/sourcing-status.js';
 import { directSupplierSource, directSupplierSources } from '../server/direct-supplier-sources.js';
 import { royalCaninLabradorProducts } from '../royal-canin-labrador-products.js';
+import { royalCaninEnergy4300 } from '../royal-canin-energy-4300.js';
 
 test('selection does not convert a supplier source into physical stock', () => {
   assert.equal(sourcingStatus(true), 'source_on_demand');
@@ -11,7 +12,7 @@ test('selection does not convert a supplier source into physical stock', () => {
 
 test('verified Royal Canin B2B links match the exact published supplier codes', () => {
   assert.equal(royalCaninLabradorProducts.length, 7);
-  for (const product of royalCaninLabradorProducts) {
+  for (const product of [...royalCaninLabradorProducts, royalCaninEnergy4300]) {
     const variant = product.variants[0];
     const source = directSupplierSource(variant.id, variant);
     assert.equal(source?.code, variant.supplierCode, variant.id);
@@ -20,7 +21,7 @@ test('verified Royal Canin B2B links match the exact published supplier codes', 
     assert.equal(directSupplierSource(variant.id, { supplierCode: 'wrong' }), null, variant.id);
     assert.equal(variant.availabilityStatus, 'source_on_demand', variant.id);
   }
-  assert.equal(Object.values(directSupplierSources).filter(source => source.channel === 'TIENDA B2B').length, 7);
+  assert.equal(Object.values(directSupplierSources).filter(source => source.channel === 'TIENDA B2B').length, 8);
 });
 
 test('supplier links and selected purchase units are read without changing inventory', async () => {

@@ -175,6 +175,10 @@ export async function importCatalog(db, items = products) {
       }
     }
     if (items === products) {
+      // The owner approved this exact 15 kg retail price on 2026-12-10.
+      await client.query(`UPDATE catalog_variants SET price_confirmed=true,updated_at=now()
+        WHERE id='rc-energy-4300-15kg' AND source_price_cents=9499
+          AND price_override_cents IS NULL AND price_confirmed=false`);
       for (const id of giftBoxIds) await client.query(`UPDATE catalog_variants
         SET source_price_cents=1499,price_confirmed=true,source_orderable=true,
           sale_status='available',availability='source_on_demand',updated_at=now()

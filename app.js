@@ -19,7 +19,7 @@ import { productGallery } from './product-gallery.js?v=atelier-hidden-studio-202
 import { basketGroups, fulfillmentState, renderLiveBasket } from './live-basket-ui.js?v=all-spain-final-20261128';
 import { recommendForProduct } from './recommendations.js?v=atelier-related-20261121';
 import { homeGroups, homeGroupsForPet, homeGroupForProduct, homeFeatureOptions, matchesHomeFeature, matchesHomePrice, homePriceOptions, matchesPet, homeCatOrder, homeDogOrder, homeFeaturedVariant, prioritizeHomeShelf, prioritizePetCatalog, prioritizeCatalogCategory } from './home-catalog.js?v=category-shelves';
-import { categories, products, catalogProducts } from './data.js?v=market-organic-20261201';
+import { categories, products, catalogProducts } from './data.js?v=rc-energy-4300-20261210';
 import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=giftbox-sale-20261128';
 import { giftBoxSelection } from './gift-box-configuration.js';
 import { createCheckoutUI } from './checkout-ui.js?v=classic-checkout-20261201';
@@ -32,11 +32,11 @@ import { pickupBasketPage, pickupCheckoutPage, pickupConfirmationPage, pickupCop
 import { activeHomeLanding } from './collections.js?v=yagu-toys-20261116';
 import { homePromotions, homeShortcutLanding } from './home-shortcuts.js?v=gift-box-preview-20261128-v2';
 import { handleCatPickClick } from './cat-picks.js?v=picks-seo-20261112';
-import { installLocale, intlLocale, locale, translate } from './locale.js?v=market-organic-20261201';
+import { installLocale, intlLocale, locale, translate } from './locale.js?v=rc-energy-4300-20261210';
 import { journalArticles, journalCard, journalCopy, renderJournalArticle, renderJournalList } from './journal-ui.js';
 import { journalPath, journalRoute, legacyJournalId } from './journal-routes.js';
 import { seoCategories, seoCategoryForPath, seoCategoryPath } from './seo-categories.js';
-import { productHref as canonicalProductHref, seoProductForId, seoProductForPath } from './seo-products.js?v=market-organic-20261201';
+import { productHref as canonicalProductHref, seoProductForId, seoProductForPath } from './seo-products.js?v=rc-energy-4300-20261210';
 import { catFoodAssortment, catFoodCategoryPaths, catFoodNavigation, catFoodPage, renderCatFoodPage } from './cat-food-storefront.js';
 import { seoPickForPath } from './seo-picks.js';
 import { storefrontNavigationHref, storefrontRoute } from './storefront-language-routes.js';

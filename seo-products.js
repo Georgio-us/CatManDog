@@ -1,6 +1,6 @@
 import { heyboConfirmationFamilies } from './heybopet-merchandising.js';
 import { retiredProductIds } from './catalog-policy.js';
-import { seoProductSlugs } from './seo-product-slugs.js?v=market-products-20261201';
+import { seoProductSlugs } from './seo-product-slugs.js?v=rc-energy-4300-20261210';
 import { stockSeoCopy } from './stock-seo-copy.js?v=open-seo-audit-20261125';
 import { seoWave2Copy } from './seo-wave2-copy.js';
 
@@ -151,6 +151,7 @@ const releasedByCategory = {
     'tc-06a4db0143', 'tc-1877f4a340', 'tc-b121011ccc'
   ],
   '/catalogo/perros/pienso-seco': [
+    'rc-energy-4300-15kg',
     'rc-labrador-puppy-3kg', 'rc-labrador-puppy-12kg',
     'rc-labrador-adult-3kg', 'rc-labrador-adult-12kg',
     'rc-labrador-sterilised-12kg', 'rc-labrador-adult5-12kg',
