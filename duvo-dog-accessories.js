@@ -1,8 +1,15 @@
 const yagu = 'https://odoo.grupoyagu.com';
 const media = 'https://img.catmandog.es/assets/dog/duvo-accessories-v1';
 
-// Product copy is ready for preview. Purchase, pickup and indexing stay closed
-// until the release SKUs, their retail prices and fulfillment are approved.
+// The owner approved these exact retail prices on 2026-12-10.
+export const duvoDogBowlRetailPrices = Object.freeze({
+  '7563101': 3.99,
+  '7563102': 4.49,
+  '7563103': 5.49,
+  '7563143': 13.99
+});
+export const duvoDogBowlSupplierCheckedAt = '2026-12-10';
+
 const lineup = [
   {
     id: 'dog-duvo-inox-non-slip', file: '7563112-studio-v1.webp',
@@ -89,13 +96,23 @@ export const duvoDogAccessories = lineup.map(item => {
     productSource: { name: item.manufacturerOnly ? 'Duvo+' : 'Grupo Yagu', url: item.source, kind: 'supplier' },
     imageSource: { name: item.manufacturerOnly ? 'Duvo+' : 'Grupo Yagu', pageUrl: item.source }
   };
-  const variants = item.variants.map(([code, label]) => ({
-    ...shared, id: `duvo-dog-${code}`, label, sizes: [label],
-    ...(item.manufacturerOnly ? { ean: code } : { supplier: { name: 'Grupo Yagu', sku: code, url: item.source } })
-  }));
+  const released = item.variants.filter(([code]) => Object.hasOwn(duvoDogBowlRetailPrices, code));
+  const variants = (released.length ? released : item.variants).map(([code, label]) => {
+    const price = duvoDogBowlRetailPrices[code];
+    return {
+      ...shared, id: `duvo-dog-${code}`, label, sizes: [label],
+      ...(item.manufacturerOnly ? { ean: code } : { supplierCode: code,
+        supplier: { name: 'Grupo Yagu', sku: code, url: item.source } }),
+      ...(price === undefined ? {} : {
+        price, priceStatus: 'confirmed', availabilityStatus: 'source_on_demand',
+        saleStatus: 'available', catalogHidden: false,
+        productSource: { ...shared.productSource, checkedAt: duvoDogBowlSupplierCheckedAt }
+      })
+    };
+  });
   const main = variants.find(variant => variant.id === `duvo-dog-${item.defaultCode}`);
   return {
-    ...shared, id: item.id, ...(main.supplier ? { supplier: main.supplier } : {}),
+    ...main, id: item.id,
     sizes: variants.map(variant => variant.label), defaultVariantId: main.id, variants
   };
 });

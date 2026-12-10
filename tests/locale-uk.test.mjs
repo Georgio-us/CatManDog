@@ -56,7 +56,10 @@ test('Ukrainian copy covers every storefront key in the Spanish dictionary', () 
 
 test('Catalog names and journal pages have Ukrainian copy', () => {
   const productNames = [...new Set(catalogProducts.map(product => product.name).filter(name => /[А-Яа-яЁё]/u.test(name)))];
-  assert.deepEqual(productNames.filter(name => !(name in ukProductNames) && !(name in marketUk)), []);
+  const localizedNames = new Set(catalogProducts.filter(product => product.localized?.uk?.name)
+    .map(product => product.name));
+  assert.deepEqual(productNames.filter(name => !(name in ukProductNames) && !(name in marketUk)
+    && !localizedNames.has(name)), []);
   assert.deepEqual(articlesUk.map(article => article.id), ['home', 'play', 'travel']);
   for (const article of articlesUk) assert.ok(article.sections.every(section => section.paragraphs.length));
 });

@@ -1,3 +1,4 @@
+import { duvoDogBowlRetailPrices } from '../duvo-dog-accessories.js';
 import { merchantDeliverySkuApproved } from './merchant-delivery-assortment.js';
 import { randomUUID } from 'node:crypto';
 import { merchantImageUrl } from './merchant-image-urls.js';
@@ -175,6 +176,13 @@ export async function importCatalog(db, items = products) {
       }
     }
     if (items === products) {
+      // These prices were approved explicitly for the initial Duvo bowl release.
+      for (const [code, price] of Object.entries(duvoDogBowlRetailPrices)) {
+        await client.query(`UPDATE catalog_variants SET price_confirmed=true,updated_at=now()
+          WHERE id=$1 AND source_price_cents=$2
+            AND price_override_cents IS NULL AND price_confirmed=false`,
+        [`duvo-dog-${code}`, cents(price)]);
+      }
       // The owner approved this exact 15 kg retail price on 2026-12-10.
       await client.query(`UPDATE catalog_variants SET price_confirmed=true,updated_at=now()
         WHERE id='rc-energy-4300-15kg' AND source_price_cents=9499
