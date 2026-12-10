@@ -1,4 +1,48 @@
 {
+  "dog-duvo-inox-flat": {
+    "productId": "dog-duvo-inox-flat",
+    "reviewedAt": "2026-12-10",
+    "sourceUrl": "https://odoo.grupoyagu.com/shop/product/duvo-comedero-acero-plano-30033",
+    "saleUnit": "1 миска",
+    "variantIds": [
+      "duvo-dog-7563101",
+      "duvo-dog-7563102",
+      "duvo-dog-7563103"
+    ],
+    "editorialSha256": "ee9f9c37a79e7318fb2ae080d34acd2c0862109fd727ef64e7a0d272434ab146",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://odoo.grupoyagu.com/web/image/product.product/34643/image?unique=52fe17e",
+    "imageEvidenceByVariant": {
+      "duvo-dog-7563101": "https://odoo.grupoyagu.com/web/image/product.product/34643/image?unique=52fe17e",
+      "duvo-dog-7563102": "https://odoo.grupoyagu.com/web/image/product.product/34644/image?unique=52fe17e",
+      "duvo-dog-7563103": "https://odoo.grupoyagu.com/web/image/product.product/34645/image?unique=52fe17e"
+    },
+    "imagePaths": {
+      "duvo-dog-7563101": "https://img.catmandog.es/assets/dog/duvo-accessories-v1/7563102-studio-v1.webp",
+      "duvo-dog-7563102": "https://img.catmandog.es/assets/dog/duvo-accessories-v1/7563102-studio-v1.webp",
+      "duvo-dog-7563103": "https://img.catmandog.es/assets/dog/duvo-accessories-v1/7563102-studio-v1.webp"
+    },
+    "note": "Студийное фото без маркировки сверено с моделью Classic на трёх фото Yagu. Объёмы и EAN сверены с https://www.duvoplus.com/es/productos/comedero-classic. Для M применены 710 мл из актуальной спецификации Duvo+ и селектора Yagu, несмотря на старую надпись на индивидуальном снимке."
+  },
+  "dog-duvo-inox-double": {
+    "productId": "dog-duvo-inox-double",
+    "reviewedAt": "2026-12-10",
+    "sourceUrl": "https://odoo.grupoyagu.com/shop/product/duvo-soporte-con-comederos-acero-30097",
+    "saleUnit": "1 комплект: подставка и 2 миски по 1 890 мл",
+    "variantIds": [
+      "duvo-dog-7563143"
+    ],
+    "editorialSha256": "a53748646770c2b9d960ab1163cba9dc44bbf92dab5baa53635c3688a447d16b",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://odoo.grupoyagu.com/web/image/product.product/34827/image?unique=52fe17e",
+    "imageEvidenceByVariant": {
+      "duvo-dog-7563143": "https://odoo.grupoyagu.com/web/image/product.product/34827/image?unique=52fe17e"
+    },
+    "imagePaths": {
+      "duvo-dog-7563143": "https://img.catmandog.es/assets/dog/duvo-accessories-v1/7563142-studio-v1.webp"
+    },
+    "note": "В комплекте две миски по 1 890 мл и низкая металлическая подставка; фото сверено с упаковкой Yagu. EAN связан с тем же артикулом YA-7563143 и размером Ø21 см в карточке MisMascotas."
+  },
   "rc-energy-4300-15kg": {
     "productId": "rc-energy-4300-15kg",
     "reviewedAt": "2026-12-10",

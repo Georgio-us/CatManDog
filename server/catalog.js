@@ -183,6 +183,33 @@ export async function importCatalog(db, items = products) {
             AND price_override_cents IS NULL AND price_confirmed=false`,
         [`duvo-dog-${code}`, cents(price)]);
       }
+      const duvoBowlSpecsMigration = 'duvo_dog_bowls_verified_specs_2026_12_10';
+      const duvoBowlSpecsDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [duvoBowlSpecsMigration]);
+      if (!duvoBowlSpecsDone.rows.length) {
+        const bowlRows = rows.filter(({ variant }) =>
+          Object.hasOwn(duvoDogBowlRetailPrices, variant.source.supplierCode) &&
+          variant.id === `duvo-dog-${variant.source.supplierCode}`);
+        for (const { product, variant } of bowlRows) {
+          await client.query(`UPDATE catalog_variants
+            SET source=jsonb_set(source,'{ean}',to_jsonb($2::text)), updated_at=now()
+            WHERE id=$1 AND product_id=$3 AND coalesce(source->>'ean','')=''`,
+          [variant.id, variant.source.ean, product.id]);
+          if (variant.id === 'duvo-dog-7563143') {
+            const previousDescription = 'Две миски из нержавеющей стали стоят рядом на металлической подставке. Миски вынимаются по отдельности, поэтому воду можно менять независимо от корма.';
+            await client.query(`UPDATE catalog_variants
+              SET label=CASE WHEN label=$3 THEN $2 ELSE label END,
+                  description=CASE WHEN description=$5 THEN $4 ELSE description END,
+                  updated_at=now() WHERE id=$1 AND product_id=$6`,
+            [variant.id, variant.label, '1 890 мл · Ø 21 см', variant.description,
+              previousDescription, product.id]);
+            await client.query(`UPDATE catalog_products SET description=$2
+              WHERE id=$1 AND description=$3`,
+            [product.id, product.description, previousDescription]);
+          }
+        }
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [duvoBowlSpecsMigration]);
+      }
       // The owner approved this exact 15 kg retail price on 2026-12-10.
       await client.query(`UPDATE catalog_variants SET price_confirmed=true,updated_at=now()
         WHERE id='rc-energy-4300-15kg' AND source_price_cents=9499

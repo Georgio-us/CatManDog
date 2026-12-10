@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { catalogEditorialContent } from '../catalog-editorial-content.js';
 import { catsAtelierProducts } from '../cats-atelier-products.js';
+import { duvoDogAccessories } from '../duvo-dog-accessories.js';
 import { atelierDescription } from '../atelier-description.js';
 import { editorialEs, editorialUk } from '../locales/editorial-translations.js';
 import { seoProducts } from '../seo-products.js';
@@ -133,7 +134,15 @@ const rows = products.map(product => {
     ukDescription: atelierText.uk.summary,
     ukDetails: [atelierText.uk.summary, ...atelierText.uk.paragraphs]
   };
-  const copy = atelierCopy || catalogEditorialContent[product.id];
+  const duvo = duvoDogAccessories.find(item => item.id === product.id && !item.catalogHidden);
+  const duvoCopy = duvo && {
+    source: duvo.productSource.url, description: duvo.localized.ru.description,
+    details: duvo.localized.ru.details, esDescription: duvo.localized.es.description,
+    esDetails: duvo.localized.es.details, ukDescription: duvo.localized.uk.description,
+    ukDetails: duvo.localized.uk.details
+  };
+  const reviewedCopy = atelierCopy || duvoCopy;
+  const copy = reviewedCopy || catalogEditorialContent[product.id];
   const check = checks.get(product.id);
   const technical = [...(check?.problems || [])];
   // A verified direct B2B SKU is part of the same publication verdict. Do not
@@ -165,8 +174,8 @@ const rows = products.map(product => {
   const url = `${origin}${product.path}`;
   if (!product.indexable && sitemap?.includes(`<loc>${url}</loc>`)) technical.push('закрытый URL попал в sitemap');
   const verdict = seoVerdict({ product, variants: variantsByProduct.get(product.id) || [], copy,
-    translations: atelierCopy ? { es: atelierCopy.esDescription, uk: atelierCopy.ukDescription,
-      details: atelierCopy.details.map((_, index) => ({ es: atelierCopy.esDetails[index], uk: atelierCopy.ukDetails[index] })) }
+    translations: reviewedCopy ? { es: reviewedCopy.esDescription, uk: reviewedCopy.ukDescription,
+      details: reviewedCopy.details.map((_, index) => ({ es: reviewedCopy.esDetails[index], uk: reviewedCopy.ukDetails[index] })) }
       : copy ? { es: editorialEs[copy.description], uk: editorialUk[copy.description],
         details: copy.details?.map(detail => ({ es: editorialEs[detail], uk: editorialUk[detail] })) } : null,
     review: atelierReview || reviews[product.id], technical,

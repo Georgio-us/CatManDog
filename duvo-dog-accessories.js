@@ -10,6 +10,14 @@ export const duvoDogBowlRetailPrices = Object.freeze({
 });
 export const duvoDogBowlSupplierCheckedAt = '2026-12-10';
 
+// Classic GTINs come from Duvo+; the Dinner Set GTIN is tied to exact Yagu code 7563143.
+const verifiedBowlEans = {
+  '7563101': '5414365459178',
+  '7563102': '5414365459192',
+  '7563103': '5414365459215',
+  '7563143': '5414365459482'
+};
+
 const lineup = [
   {
     id: 'dog-duvo-inox-non-slip', file: '7563112-studio-v1.webp',
@@ -49,12 +57,12 @@ const lineup = [
     source: yagu + '/shop/product/duvo-soporte-con-comederos-acero-30097',
     reference: yagu + '/web/image/product.template/30097/image?unique=2fa57d8',
     copy: {
-      ru: ['Подставка Duvo+ с двумя стальными мисками', 'Две миски из нержавеющей стали стоят рядом на металлической подставке. Миски вынимаются по отдельности, поэтому воду можно менять независимо от корма.', ['Две съёмные миски и подставка', 'Нержавеющая сталь', 'Противоскользящие наконечники']],
-      es: ['Soporte Duvo+ con dos cuencos de acero inoxidable', 'Dos cuencos de acero inoxidable juntos en un soporte metálico. Se extraen por separado para cambiar el agua sin mover la comida.', ['Dos cuencos extraíbles y un soporte', 'Acero inoxidable', 'Puntas antideslizantes']],
-      uk: ['Підставка Duvo+ з двома сталевими мисками', 'Дві миски з нержавіючої сталі стоять поруч на металевій підставці. Миски виймаються окремо, тому воду можна міняти незалежно від корму.', ['Дві знімні миски та підставка', 'Нержавіюча сталь', 'Нековзні наконечники']]
+      ru: ['Подставка Duvo+ с двумя стальными мисками', 'Две миски из нержавеющей стали по 1 890 мл стоят рядом на металлической подставке. Миски вынимаются по отдельности, поэтому воду можно менять независимо от корма.', ['Две съёмные миски и подставка', 'Нержавеющая сталь', 'Противоскользящие наконечники']],
+      es: ['Soporte Duvo+ con dos cuencos de acero inoxidable', 'Dos cuencos de acero inoxidable de 1 890 ml cada uno en un soporte metálico. Se extraen por separado para cambiar el agua sin mover la comida.', ['Dos cuencos extraíbles y un soporte', 'Acero inoxidable', 'Puntas antideslizantes']],
+      uk: ['Підставка Duvo+ з двома сталевими мисками', 'Дві миски з нержавіючої сталі по 1 890 мл стоять поруч на металевій підставці. Миски виймаються окремо, тому воду можна міняти незалежно від корму.', ['Дві знімні миски та підставка', 'Нержавіюча сталь', 'Нековзні наконечники']]
     },
     variants: [
-      ['7563140', '240 мл · Ø 11 см'], ['7563141', '470 мл · Ø 13,5 см'], ['7563142', '710 мл · Ø 16,5 см'], ['7563143', '1 890 мл · Ø 21 см']
+      ['7563140', '240 мл · Ø 11 см'], ['7563141', '470 мл · Ø 13,5 см'], ['7563142', '710 мл · Ø 16,5 см'], ['7563143', '2 × 1 890 мл · Ø 21 см']
     ],
     defaultCode: '7563143'
   },
@@ -104,7 +112,7 @@ export const duvoDogAccessories = lineup.map(item => {
       ...(item.manufacturerOnly ? { ean: code } : { supplierCode: code,
         supplier: { name: 'Grupo Yagu', sku: code, url: item.source } }),
       ...(price === undefined ? {} : {
-        price, priceStatus: 'confirmed', availabilityStatus: 'source_on_demand',
+        ean: verifiedBowlEans[code], price, priceStatus: 'confirmed', availabilityStatus: 'source_on_demand',
         saleStatus: 'available', catalogHidden: false,
         productSource: { ...shared.productSource, checkedAt: duvoDogBowlSupplierCheckedAt }
       })
