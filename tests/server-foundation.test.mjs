@@ -205,6 +205,26 @@ test('retail pilot feeds can exclude the exact SKUs while checkout accepts deliv
     await serveMerchantFeed({ method: 'GET' }, response, `/google-products${suffix}.xml`, db);
     assert.doesNotMatch(response.body, /<g:id>(?:hills-|advance-)/u);
   }
+  for (const prefix of ['', '/ru', '/uk']) {
+    for (const row of signedOff) {
+      const path = prefix + seoProductForId(row.product_id).path;
+      const html = await seoDocument(path, db, row.variant_id);
+      const product = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/u)[1]);
+      assert.equal(product.sku, row.variant_id);
+      assert.ok(product.image[0]);
+      assert.deepEqual(product.offers, {
+        '@type': 'Offer',
+        url: `https://catmandog.es${path}?variant=${row.variant_id}`,
+        priceCurrency: 'EUR',
+        price: (row.sale_price_cents / 100).toFixed(2),
+        availability: 'https://schema.org/OnlineOnly',
+        itemCondition: 'https://schema.org/NewCondition'
+      });
+      assert.match(html, /class="product-seo-offer"/u);
+    }
+    const blocked = await seoDocument(prefix + seoProductForId('hills-digestion').path, db, 'hills-digestion-3000g');
+    assert.doesNotMatch(blocked, /class="product-seo-offer"|\b"offers":/u);
+  }
   const path = seoProductForId('hills-digestion').path;
   assert.match(await seoDocument(path, db, 'hills-digestion-3000g'), /Consulta la disponibilidad antes de comprar/u);
   assert.doesNotMatch(await seoDocument(path, db, 'hills-digestion-1500g'), /Consulta la disponibilidad antes de comprar/u);
