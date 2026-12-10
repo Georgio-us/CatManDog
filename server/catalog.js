@@ -1526,6 +1526,16 @@ export async function importCatalog(db, items = products) {
         [variantId, 'cmd-source-4c1d8462a78eb6de', source]);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [pacificaDistrivetMigration]);
       }
+      const towerSaleHoldMigration = 'duvo_tower_sale_hold_2026_12_10';
+      const towerSaleHoldDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [towerSaleHoldMigration]);
+      if (!towerSaleHoldDone.rowCount) {
+        await client.query(`UPDATE catalog_variants SET
+          sale_status='unavailable',source_orderable=false,updated_at=now()
+          WHERE id=$1 AND product_id=$2 AND active=true`,
+        ['yagu-7502810-catalog-pack', 'yagu-7502810']);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [towerSaleHoldMigration]);
+      }
       const towerEanMigration = 'duvo_tower_verified_ean_2026_12_10';
       const towerEanDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
         [towerEanMigration]);
