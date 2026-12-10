@@ -1301,7 +1301,7 @@ export const treatsCareProducts = [
       "Используйте по инструкции на упаковке производителя",
       "Для кошек"
     ],
-    "ean": "4002064427065",
+    "ean": null,
     "packageWeightKg": 0.04,
     "image": {
       "src": "https://img.catmandog.es/assets/treats-care/editorial/tc-629d7d8db7-v1.webp",
@@ -1349,7 +1349,7 @@ export const treatsCareProducts = [
           "Используйте по инструкции на упаковке производителя",
           "Для кошек"
         ],
-        "ean": "4002064427065",
+        "ean": null,
         "packageWeightKg": 0.04,
         "image": {
           "src": "https://img.catmandog.es/assets/treats-care/editorial/tc-629d7d8db7-v1.webp",

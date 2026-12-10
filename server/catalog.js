@@ -1476,6 +1476,17 @@ export async function importCatalog(db, items = products) {
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [remainingCopyMigration]);
       }
+      const nutriMaltEanMigration = 'gimcat_nutri_malt_wrong_ean_2026_12_10';
+      const nutriMaltEanDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [nutriMaltEanMigration]);
+      if (!nutriMaltEanDone.rowCount) {
+        await client.query(`UPDATE catalog_products SET source=source-'ean'
+          WHERE id=$1 AND source->>'ean'=$2`, ['tc-629d7d8db7', '4002064427065']);
+        await client.query(`UPDATE catalog_variants SET source=source-'ean',updated_at=now()
+          WHERE id=$1 AND product_id=$2 AND source->>'ean'=$3`,
+        ['tc-629d7d8db7-reference-pack', 'tc-629d7d8db7', '4002064427065']);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [nutriMaltEanMigration]);
+      }
       const ebiFilterPackMigration = 'ebi_mango_cascade_two_filters_2026_11_29';
       const ebiFilterPackDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
         [ebiFilterPackMigration]);
