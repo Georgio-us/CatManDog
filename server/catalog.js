@@ -1511,6 +1511,21 @@ export async function importCatalog(db, items = products) {
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [remainingCopyMigration]);
       }
+      const pacificaDistrivetMigration = 'acana_pacifica_2kg_distrivet_2026_12_10';
+      const pacificaDistrivetDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [pacificaDistrivetMigration]);
+      if (!pacificaDistrivetDone.rowCount) {
+        const variantId = 'cmd-source-sku-fed555ebbd6d68b1';
+        const code = 'ACR205';
+        const supplier = directSupplierSource(variantId, { supplierCode: code });
+        const source = { supplier: supplier.supplier, supplierCode: code, supplierUrl: supplier.url,
+          supplierChannel: supplier.channel, ean: '064992541200' };
+        await client.query(`UPDATE catalog_variants SET
+          source=coalesce(source,'{}'::jsonb)||$3::jsonb,source_orderable=true,updated_at=now()
+          WHERE id=$1 AND product_id=$2 AND active=true AND availability='source_on_demand'`,
+        [variantId, 'cmd-source-4c1d8462a78eb6de', source]);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [pacificaDistrivetMigration]);
+      }
       const towerEanMigration = 'duvo_tower_verified_ean_2026_12_10';
       const towerEanDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
         [towerEanMigration]);
