@@ -291,7 +291,6 @@ export const seoProductSlugs = Object.freeze({
   "dog-duvo-inox-non-slip": "duvo-comedero-acero-inoxidable-antideslizante",
   "dog-duvo-inox-flat": "duvo-comedero-acero-inoxidable-individual",
   "dog-duvo-inox-double": "duvo-soporte-doble-comederos-acero",
-  "dog-duvo-click-go": "duvo-transportin-plegable-click-go",
   "dog-duvo-stone-happy-dog": "duvo-comedero-ceramica-stone-happy-dog",
   "dog-duvo-huggi-rabbit": "duvo-peluche-huggi-conejo-lila",
   "royal-canin-chihuahua-adult": "royal-canin-chihuahua-adult",

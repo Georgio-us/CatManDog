@@ -52,23 +52,6 @@ const lineup = [
     defaultCode: '7563143'
   },
   {
-    id: 'dog-duvo-click-go', file: '7510011-studio-v1.webp',
-    category: 'Переноски', optionLabel: 'Размер', tag: 'Складная переноска',
-    source: yagu + '/shop/product/oferta-duvo-transportin-plegable-tela-30103',
-    reference: yagu + '/web/image/product.template/30103/image?unique=731827e',
-    copy: {
-      ru: ['Складная переноска Duvo+ Click & Go', 'Мягкая переноска для собак из водостойкого нейлона на металлическом каркасе. Сетчатые панели пропускают воздух, верх и боковые стороны открываются на молнии. При выборе сверяйте габариты переноски и размеры собаки.', ['Нейлон и металлический каркас', 'Сетчатые панели и застёжки-молнии', 'У размеров L и XL нет плечевого ремня']],
-      es: ['Transportín plegable Duvo+ Click & Go para perros', 'Transportín blando de nailon resistente al agua con estructura metálica. Los paneles de malla facilitan la ventilación y los accesos superior y laterales tienen cremallera. Compara las medidas del transportín con las de tu perro.', ['Nailon y estructura metálica', 'Paneles de malla y cierres de cremallera', 'Las tallas L y XL no llevan correa de hombro']],
-      uk: ['Складана переноска Duvo+ Click & Go для собак', 'М’яка переноска для собак із водостійкого нейлону на металевому каркасі. Сітчасті панелі пропускають повітря, верх і боки відкриваються на блискавці. Перед вибором звірте габарити переноски й розміри собаки.', ['Нейлон і металевий каркас', 'Сітчасті панелі та застібки-блискавки', 'Розміри L і XL без плечового ременя']]
-    },
-    variants: [
-      ['7510009', 'XS · 51 × 33 × 33 см'], ['7510011', 'S · 61 × 41 × 41 см'],
-      ['7510012', 'M · 71 × 51 × 51 см'], ['7510013', 'L · 81 × 59 × 59 см'],
-      ['7510014', 'XL · 91 × 63 × 63 см', 129.95]
-    ],
-    defaultCode: '7510014'
-  },
-  {
     id: 'dog-duvo-stone-happy-dog', file: '5414365330361-studio-v1.webp',
     category: 'Миски и поилки', optionLabel: 'Объём', tag: 'Глазурованная керамика',
     source: 'https://www.duvoplus.com/en/products/feeding-bowl-stone-happy-dog',
@@ -106,15 +89,13 @@ export const duvoDogAccessories = lineup.map(item => {
     productSource: { name: item.manufacturerOnly ? 'Duvo+' : 'Grupo Yagu', url: item.source, kind: 'supplier' },
     imageSource: { name: item.manufacturerOnly ? 'Duvo+' : 'Grupo Yagu', pageUrl: item.source }
   };
-  const variants = item.variants.map(([code, label, approvedPrice]) => ({
+  const variants = item.variants.map(([code, label]) => ({
     ...shared, id: `duvo-dog-${code}`, label, sizes: [label],
-    ...(approvedPrice !== undefined ? { price: approvedPrice, priceStatus: 'confirmed' } : {}),
     ...(item.manufacturerOnly ? { ean: code } : { supplier: { name: 'Grupo Yagu', sku: code, url: item.source } })
   }));
   const main = variants.find(variant => variant.id === `duvo-dog-${item.defaultCode}`);
   return {
-    ...shared, id: item.id, price: main.price, priceStatus: main.priceStatus,
-    ...(main.supplier ? { supplier: main.supplier } : {}),
+    ...shared, id: item.id, ...(main.supplier ? { supplier: main.supplier } : {}),
     sizes: variants.map(variant => variant.label), defaultVariantId: main.id, variants
   };
 });
@@ -129,6 +110,5 @@ export const duvoDogAccessoryText = Object.fromEntries(['es', 'uk'].map(lang => 
       ...source.details.map((detail, index) => [detail, target.details[index]])
     ];
   });
-  const carrierTag = lang === 'es' ? 'Transportín plegable' : 'Складана переноска';
-  return [lang, Object.fromEntries([['Складная переноска', carrierTag], ...productText])];
+  return [lang, Object.fromEntries(productText)];
 }));
