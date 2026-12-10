@@ -39,6 +39,10 @@ const duvoBowlSources = Object.fromEntries(duvoDogAccessories.flatMap(product =>
 export const directSupplierSources = Object.freeze({
   ...retailSources,
   ...duvoBowlSources,
+  'cmd-source-sku-fed555ebbd6d68b1': {
+    code: 'ACR205', url: 'https://tienda.distrivet.es/webshop-producto.asp?NoProducto=ACR205',
+    checkedAt: '2026-12-10', supplier: 'Distrivet', channel: 'B2B'
+  },
   'rc-energy-4300-15kg': { code: '2782802', url: 'https://webshop.royalcanin.com/es/es/es-2782802-sport-life-energy-4300-15kg', checkedAt: '2026-12-10', supplier: 'Royal Canin', channel: 'TIENDA B2B' },
   'rc-labrador-puppy-3kg': source('2491400', 'https://webshop.royalcanin.com/es/es/es-2491400-bhn-labrador-junior-3k'),
   'rc-labrador-puppy-12kg': source('2491800', 'https://webshop.royalcanin.com/es/es/es-2491800-bhn-labrador-junior-12k'),
