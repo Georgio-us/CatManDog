@@ -1522,6 +1522,25 @@ export async function importCatalog(db, items = products) {
         ['tc-629d7d8db7-reference-pack', 'tc-629d7d8db7', '4002064427065']);
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [nutriMaltEanMigration]);
       }
+      const nutriplusRetailMigration = 'nutriplus_approved_retail_2026_12_10';
+      const nutriplusRetailDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [nutriplusRetailMigration]);
+      if (!nutriplusRetailDone.rowCount) {
+        const approvedPrices = [
+          ['dog-nutriplus-adult-chicken-4000004', 1320, 1416],
+          ['dog-nutriplus-adult-chicken-4000026', 4224, 4990],
+          ['dog-nutriplus-wet-lamb-4000202', 250, 400],
+        ];
+        for (const [id, previousPrice, newPrice] of approvedPrices) {
+          await client.query(`UPDATE catalog_variants SET
+            price_override_cents=$3,price_confirmed=true,updated_at=now()
+            WHERE id=$1 AND active=true
+              AND coalesce(price_override_cents,source_price_cents)=$2`,
+          [id, previousPrice, newPrice]);
+        }
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [nutriplusRetailMigration]);
+      }
+
       const nutriplusImagesMigration = 'nutriplus_chicken_exact_3kg_image_2026_12_10';
       const nutriplusImagesDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
         [nutriplusImagesMigration]);
