@@ -1476,6 +1476,57 @@ export async function importCatalog(db, items = products) {
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [remainingCopyMigration]);
       }
+      const nutriMaltEanMigration = 'gimcat_nutri_malt_wrong_ean_2026_12_10';
+      const nutriMaltEanDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [nutriMaltEanMigration]);
+      if (!nutriMaltEanDone.rowCount) {
+        await client.query(`UPDATE catalog_products SET source=source-'ean'
+          WHERE id=$1 AND source->>'ean'=$2`, ['tc-629d7d8db7', '4002064427065']);
+        await client.query(`UPDATE catalog_variants SET source=source-'ean',updated_at=now()
+          WHERE id=$1 AND product_id=$2 AND source->>'ean'=$3`,
+        ['tc-629d7d8db7-reference-pack', 'tc-629d7d8db7', '4002064427065']);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [nutriMaltEanMigration]);
+      }
+      const nutriplusImagesMigration = 'nutriplus_chicken_exact_3kg_image_2026_12_10';
+      const nutriplusImagesDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [nutriplusImagesMigration]);
+      if (!nutriplusImagesDone.rowCount) {
+        const productId = 'dog-nutriplus-adult-chicken';
+        const oldImage = 'https://img.catmandog.es/assets/dog/editorial/dog-nutriplus-adult-chicken-v1.webp';
+        const threeKgImage = 'https://img.catmandog.es/assets/dog/editorial/dog-nutriplus-adult-chicken-3kg-v2.webp';
+        await client.query(`UPDATE catalog_products SET image_path=$2,
+          source=jsonb_set(source,'{image,src}',to_jsonb($2::text),true)
+          WHERE id=$1 AND image_path=$3`, [productId, threeKgImage, oldImage]);
+        await client.query(`UPDATE catalog_variants SET image_path=$3,
+          source=jsonb_set(source,'{image,src}',to_jsonb($3::text),true),updated_at=now()
+          WHERE id=$1 AND product_id=$2 AND (image_path IS NULL OR image_path=$4)`,
+        ['dog-nutriplus-adult-chicken-4000004', productId, threeKgImage, oldImage]);
+        await client.query(`UPDATE catalog_variants SET image_path=$3,
+          source=jsonb_set(source,'{image,src}',to_jsonb($3::text),true),updated_at=now()
+          WHERE id=$1 AND product_id=$2 AND (image_path IS NULL OR image_path=$3)`,
+        ['dog-nutriplus-adult-chicken-4000026', productId, oldImage]);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [nutriplusImagesMigration]);
+      }
+      const balconyNetPackMigration = 'duvo_balcony_net_exact_packs_2026_12_10';
+      const balconyNetPackDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
+        [balconyNetPackMigration]);
+      if (!balconyNetPackDone.rowCount) {
+        const productId = 'yagu-duvo-balcony-net';
+        const oldImage = '/media/yagu/balcony-net.webp?v=graphite-1';
+        for (const [sku, ean] of [['7611509', '5414365328559'], ['7611510', '5414365328580']]) {
+          const photo = `https://img.catmandog.es/assets/yagu/editorial/duvo-balcony-net-${sku}-studio-v2.webp`;
+          await client.query(`UPDATE catalog_variants SET image_path=$3,
+            source=jsonb_set(source,'{image,src}',to_jsonb($3::text),true)
+              ||jsonb_build_object('ean',$4::text),updated_at=now()
+            WHERE id=$1 AND product_id=$2 AND (image_path IS NULL OR image_path=$5)`,
+          [`yagu-${sku}`, productId, photo, ean, oldImage]);
+        }
+        const mainPhoto = 'https://img.catmandog.es/assets/yagu/editorial/duvo-balcony-net-7611509-studio-v2.webp';
+        await client.query(`UPDATE catalog_products SET image_path=$2,
+          source=jsonb_set(source,'{image,src}',to_jsonb($2::text),true)
+          WHERE id=$1 AND image_path=$3`, [productId, mainPhoto, oldImage]);
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [balconyNetPackMigration]);
+      }
       const ebiFilterPackMigration = 'ebi_mango_cascade_two_filters_2026_11_29';
       const ebiFilterPackDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
         [ebiFilterPackMigration]);
