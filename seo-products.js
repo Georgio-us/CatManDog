@@ -8,6 +8,7 @@ import { seoWave2Copy } from './seo-wave2-copy.js';
 // Keep this list explicit: a newly imported product must not become indexable by accident.
 const releasedByCategory = {
   '/catalogo': [
+    'dog-duvo-inox-flat', 'dog-duvo-inox-double',
     // Organic release approved 2026-12-01. Exact supplier identifiers and some sizes are pending.
     'cmd-market-001', 'cmd-market-003', 'cmd-market-004', 'cmd-market-005',
     'cmd-market-006', 'cmd-market-007', 'cmd-market-008', 'cmd-market-009',

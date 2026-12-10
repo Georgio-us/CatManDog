@@ -101,10 +101,10 @@ export const spanishVariantLabel = label => marketEs[label] || churuFormatsEs[la
 
 const categoryLinks = seoCategories.filter(category => category.indexable).map(category =>
   `<a class="article-card" href="${category.path}"><h2>${escapeHtml(category.title)}</h2><p>${escapeHtml(category.intro)}</p></a>`).join('');
-const productDescription = (product, publishedProduct) => publishedProduct.description ||
+const productDescription = (product, publishedProduct) => publishedProduct.description || product.localized?.es?.description ||
   marketEs[product.description] || catsAtelierEs[product.description] || editorialEs[product.description] || churuDogEs[product.description] || esProductText[product.description] ||
   yaguToyExpansionEs[product.description] || yaguChewTestEs[product.description] || yaguBasketEs[product.description] || yaguExpansionEs[product.description] || product.name;
-const productName = product => marketEs[product.name] || catsAtelierEs[product.name] || churuFormatsEs[product.name] || editorialEs[product.name] || churuDogEs[product.name] || yaguToyExpansionEs[product.name] || yaguChewTestEs[product.name] || yaguBasketEs[product.name] || yaguExpansionEs[product.name] || esProductText[product.name] || product.name;
+const productName = product => product.localized?.es?.name || marketEs[product.name] || catsAtelierEs[product.name] || churuFormatsEs[product.name] || editorialEs[product.name] || churuDogEs[product.name] || yaguToyExpansionEs[product.name] || yaguChewTestEs[product.name] || yaguBasketEs[product.name] || yaguExpansionEs[product.name] || esProductText[product.name] || product.name;
 const productLinks = categoryPath => seoProducts
   .filter(item => item.indexable && item.categoryPath === categoryPath)
   .map(item => {
