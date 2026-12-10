@@ -304,7 +304,7 @@ test('the verified product release has unique Spanish source content and crawlab
     assert.equal(descriptions.has(description), false, product.path);
     descriptions.add(description);
     const category = await seoDocument(product.categoryPath);
-    assert.match(category, new RegExp(`<a class="article-card" href="${product.path}">`, 'u'));
+    assert.ok(category.includes(`href="${product.path}"`), product.path);
   }
 });
 
@@ -448,8 +448,18 @@ test('former thin pages and new Churu formats use verified recipe copy', async (
 test('catalog landing and the released category are indexable', async () => {
   const catalog = await seoDocument('/catalogo');
   assert.doesNotMatch(catalog, /<meta name="robots" content="noindex/u);
-  assert.match(catalog, /<h1>Catálogo para gatos y perros<\/h1>/u);
-  assert.match(catalog, /<a class="article-card" href="\/catalogo\/gatos\/pienso-seco">/u);
+  assert.match(catalog, /<h1 class="page-title">Catálogo para gatos y perros<\/h1>/u);
+  assert.match(catalog, /<a class="filter-category" href="\/catalogo\/gatos\/pienso-seco">/u);
+  for (const prefix of ['', '/ru', '/uk']) {
+    const initial = await seoDocument(`${prefix}/catalogo`);
+    assert.equal((initial.match(/class="product-card real-product-card cat-food-ssr-card"/gu) || []).length, 24);
+    assert.equal((initial.match(/class="product-price"/gu) || []).length, 24);
+    assert.match(initial, /<div class="product-media"><img src="[^"]+" loading="eager"/u);
+    assert.doesNotMatch(initial, /class="article-card"/u);
+  }
+  const filtered = await seoDocument('/ru/catalogo', null, null, 'pet=dog&shown=48');
+  assert.equal((filtered.match(/class="product-card real-product-card cat-food-ssr-card"/gu) || []).length, 48);
+  assert.match(filtered, /\/ru\/catalogo\?pet=dog&amp;shown=72/u);
   assert.equal(await seoDocument('/revista/unknown'), null);
   const sitemap = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
   assert.equal(seoCategoryPath('cat', 'dry-food'), '/catalogo/gatos/pienso-seco');

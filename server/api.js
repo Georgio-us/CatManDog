@@ -2,7 +2,7 @@ import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
 import { journalIds } from '../journal-routes.js';
 import { journalFeedbackSummary, saveJournalFeedback, journalFeedbackInbox } from './journal-feedback.js';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
-import { catalogSnapshot } from './catalog.js';
+import { catalogSnapshot, storefrontCatalogRows } from './catalog.js';
 import { giftBoxQuantity, giftBoxRemaining } from './gift-box-stock.js';
 import { priceQuote, validateAddress, validateDelivery } from './pricing.js';
 import { verifyDeliveryAddress } from './address-validation.js';
@@ -2540,22 +2540,7 @@ export async function handleApi(db, req, res, pathname) {
     }
     if (pathname === '/api/catalog' && req.method === 'GET') {
       const list = await liveCatalogSnapshot(db);
-      return json(res, 200, { variants: list.map(({ price_override_cents, source_price_cents,
-        purchase_price_cents, sale_price_cents, stock_quantity, reserved_quantity, committed_quantity,
-        reorder_point, target_stock,
-        tax_rate_bps, selected_supplier_units, supplier_source_count, sourcing_availability,
-        price_basis,price_review,pickup_available,merchant_availability,merchant_approved,delivery_available,
-        ...entry }) => ({ ...entry,
-        priceCents: entry.price_accepted ? sale_price_cents : null,
-        referencePriceCents: entry.price_accepted ? null : source_price_cents,
-        sourceLinkVerified: Number(supplier_source_count) > 0 || Boolean(entry.direct_supplier_verified_at),
-        pickupAvailable: pickup_available,
-        deliveryAvailable: delivery_available,
-        sourcingAvailability: sourcing_availability,
-        saleStatus: entry.sale_status,
-        orderConfirmationRequired: heyboConfirmationFamilies.has(entry.product_id),
-        availableForCart: entry.sale_status !== 'unavailable' && !heyboConfirmationFamilies.has(entry.product_id),
-        availability: entry.availability })) });
+      return json(res, 200, { variants: storefrontCatalogRows(list) });
     }
     if (pathname === '/api/coupon/activate' && req.method === 'POST') {
       rateLimit(req, 'coupon-activate', 30, 60);

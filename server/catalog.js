@@ -1793,3 +1793,24 @@ export async function catalogSnapshot(db) {
     };
   });
 }
+
+export function storefrontCatalogRows(rows) {
+  return rows.map(({
+    price_override_cents, source_price_cents, purchase_price_cents, sale_price_cents,
+    stock_quantity, reserved_quantity, committed_quantity, reorder_point, target_stock,
+    tax_rate_bps, selected_supplier_units, supplier_source_count, sourcing_availability,
+    price_basis, price_review, pickup_available, merchant_availability, merchant_approved,
+    delivery_available, ...entry
+  }) => ({
+    ...entry,
+    priceCents: entry.price_accepted ? sale_price_cents : null,
+    referencePriceCents: entry.price_accepted ? null : source_price_cents,
+    sourceLinkVerified: Number(supplier_source_count) > 0 || Boolean(entry.direct_supplier_verified_at),
+    pickupAvailable: pickup_available,
+    deliveryAvailable: delivery_available,
+    sourcingAvailability: sourcing_availability,
+    saleStatus: entry.sale_status,
+    orderConfirmationRequired: heyboConfirmationFamilies.has(entry.product_id),
+    availableForCart: entry.sale_status !== 'unavailable' && !heyboConfirmationFamilies.has(entry.product_id)
+  }));
+}

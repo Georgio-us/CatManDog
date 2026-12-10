@@ -18,7 +18,7 @@ import { atelierHasOptions, atelierDefaults, atelierSelection, atelierOptionsMar
 import { productGallery } from './product-gallery.js?v=atelier-hidden-studio-20261128';
 import { basketGroups, fulfillmentState, renderLiveBasket } from './live-basket-ui.js?v=all-spain-final-20261128';
 import { recommendForProduct } from './recommendations.js?v=atelier-related-20261121';
-import { homeGroups, homeGroupsForPet, homeGroupForProduct, homeFeatureOptions, matchesHomeFeature, matchesHomePrice, homePriceOptions, matchesPet, homeCatOrder, homeDogOrder, homeFeaturedVariant, prioritizeHomeShelf, prioritizePetCatalog, prioritizeCatalogCategory } from './home-catalog.js?v=category-shelves';
+import { homeGroups, homeGroupsForPet, homeGroupForProduct, homeFeatureOptions, matchesHomeFeature, matchesHomePrice, homePriceOptions, matchesPet, homeCatOrder, homeDogOrder, homeFeaturedVariant, prioritizeHomeShelf } from './home-catalog.js?v=category-shelves';
 import { categories, products, catalogProducts } from './data.js?v=rc-energy-4300-20261210';
 import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=giftbox-sale-20261128';
 import { giftBoxSelection } from './gift-box-configuration.js';
@@ -45,7 +45,8 @@ import { storefrontPageCopy } from './storefront-language-copy.js';
 import { analyticsItem, announceCommerce } from './analytics-events.js?v=delivery-status-3';
 import { installAnalytics } from './analytics-consent.js?v=pet-connect-20261206';
 import { createCartActivity } from './cart-activity.js?v=internal-browser-20261117';
-import { searchCatalog, foodCategoryForQuery, matchesFoodCategory } from './catalog-search.js?v=brand-alias-20261127';
+import { foodCategoryForQuery } from './catalog-search.js?v=brand-alias-20261127';
+import { catalogBatchSize, catalogShownCount, categoryKey, filterCatalog, findStoreProducts as findCatalogProducts, normalizeCatalogParams } from './catalog-listing.js';
 import { keepUnavailableLast } from './catalog-stock-sort.js?v=heybo-stock-order3-20261125';
 import { rememberProductOrigin, productOrigin, browserProductReturn, requestProductReturn,
   takeProductReturnScroll } from './product-return.js';
@@ -128,7 +129,6 @@ let catalogPriceMax = Math.max(100, Math.ceil(Math.max(...catalogProducts.map(p 
 let catalogUnavailable = false;
 let catalogLoading = ['http:', 'https:'].includes(location.protocol);
 const cartActivity = createCartActivity(() => catalogLoading ? [] : cart, () => activityStage());
-const displayedMinPrice = p => catalogPrice(p).min;
 let homePet='cat', homeGroup='', homeBrand='', homePrice='', homeFeature='', homeVisible=homePageSize(), selectedSize='', detailQuantity=1, detailOptions={}, priceLimit=catalogPriceMax, journalCategory='';
 const browserReturn = browserProductReturn(location.pathname + location.search + location.hash,
   performance.getEntriesByType('navigation')[0]?.type);
@@ -279,7 +279,7 @@ let storefrontRows = [];
 function route(){
   if (!location.hash.startsWith('#/') && (catFoodPage(pathname, locale()) || commercialFoodPage(pathname, locale())))
     return { path: '/food-storefront', params: new URLSearchParams(location.search) };
-  const journal=journalRoute(location.pathname);const category=seoCategoryForPath(pathname);const product=seoProductForPath(pathname);const pick=seoPickForPath(pathname);const cleanPath=product?`/product/${product.id}`:pick?`/picks/${pick.pet}`:(category||pathname==='/catalogo')?'/catalog':pathname==='/pet'?'/pet':pathname==='/recogida'?'/pickup':journal?(journal.id?`/journal/${journal.id}`:'/journal'):'/';const raw=location.hash.slice(1)||`${cleanPath}${location.search}`;const [path,query]=raw.split('?');const params=new URLSearchParams(query);if(category&&!location.hash){params.set('pet',category.pet);params.set('group',category.group);}if(['Игрушки','Аксессуары'].includes(params.get('category')))params.set('category','Игрушки и аксессуары');if(['Лотки','Лотки и гигиена'].includes(params.get('category')))params.set('category','Наполнитель');return {path,params};}
+  const journal=journalRoute(location.pathname);const category=seoCategoryForPath(pathname);const product=seoProductForPath(pathname);const pick=seoPickForPath(pathname);const cleanPath=product?`/product/${product.id}`:pick?`/picks/${pick.pet}`:(category||pathname==='/catalogo')?'/catalog':pathname==='/pet'?'/pet':pathname==='/recogida'?'/pickup':journal?(journal.id?`/journal/${journal.id}`:'/journal'):'/';const raw=location.hash.slice(1)||`${cleanPath}${location.search}`;const [path,query]=raw.split('?');const params=new URLSearchParams(query);if(category&&!location.hash){params.set('pet',category.pet);params.set('group',category.group);}return {path,params:normalizeCatalogParams(params)};}
 document.addEventListener('click', event => {
   const returnLink = event.target.closest('[data-product-return]');
   if (returnLink) {
@@ -568,7 +568,6 @@ function favoritePage(){
   return `<div class="page">${crumbs('Избранное')}<h1 class="page-title">Избранное${selected.length?` <span class="muted">(${selected.length})</span>`:''}</h1>${selected.length?`<div class="product-grid">${selected.map(product=>card(product)).join('')}</div>`:empty('Пока здесь пусто','Сохраняйте понравившиеся товары сердечком, чтобы вернуться к ним позже','В каталог','#/catalog')}</div>`;
 }
 function service(){return `<section class="service" aria-label="Наш подход"><div class="service-item">${icon('leaf')}<div><h3>Выбрано с заботой</h3><p>Продуманные вещи для маленьких и больших ежедневных ритуалов</p></div></div><div class="service-item">${icon('truck')}<div><h3>Доставка по Валенсии и Испании</h3><p>По Валенсии - 24-48 часов, по материку - 2-4 дня, на острова, в Сеуту и Мелилью - 2-10 рабочих дней для обычных товаров</p></div></div><div class="service-item">${icon('heart')}<div><h3>Всегда рядом</h3><p>Помогаем разобраться, выбрать и сделать жизнь вместе лучше</p></div></div></section>`;}
-const categoryKey = p => ['Лотки', 'Лотки и гигиена'].includes(p.category) ? 'Наполнитель' : p.category;
 function homeShelfOrder(){
   if(homeGroup||homeBrand||homePrice||homeFeature)return null;
   return homePet==='cat'?homeCatOrder:homeDogOrder;
@@ -966,27 +965,16 @@ function home(){
     <div class="hero-studio-right" aria-hidden="true"></div>
     <div class="hero-copy"><h1 class="hero-title"><span>${headline[0]}</span><span>${headline[1]}</span></h1><p>${summary}</p><form class="hero-search search-combo" data-search-form="hero" role="search"><label class="visually-hidden" for="hero-search">Поиск товаров</label><div class="search-combo-field">${icon('search')}<input id="hero-search" data-search-input type="search" placeholder="Найти товар или бренд" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="hero-search-suggestions" aria-expanded="false"></div><div class="search-suggestions" id="hero-search-suggestions" hidden></div></form><div class="hero-actions"><a class="button hero-catalog-cta" href="#home-catalog"><span>В каталог</span><svg class="hero-catalog-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a></div></div></section>${homeShoppingLinks(locale())}${quickBasket()}<section class="section home-categories"><div class="section-head"><h2>Категории товаров</h2><a class="text-link" href="#/catalog">Весь каталог</a></div><div class="categories">${categories.filter(c=>c!=='Подарочные наборы').map((c,i)=>`<a class="category" href="#/catalog?category=${encodeURIComponent(c)}"><div class="category-image" style="${categoryImageStyle(c)}"></div><span>${categoryLabel(c)}</span></a>`).join('')}</div></section>${homePromotions(icon,locale())}<section class="section home-catalog" id="home-catalog" aria-labelledby="home-catalog-title">${homeCatalog()}</section>${service()}<section class="section journal-section"><div class="section-head journal-section-head"><div><span class="eyebrow">Идеи для жизни вместе</span><h2>Журнал о питомцах</h2><p class="journal-intro">Про уютный дом, игры и поездки с питомцем</p></div><a class="text-link" href="${journalHref()}">Весь журнал</a></div><div class="journal-grid">${displayArticles.slice(0, 3).map(articleCard).join('')}</div></section>${homeUseful()}<section class="brand-story"><h2>Они делают нашу жизнь лучше<br>А мы - их</h2><div><p>CatManDog - про жизнь вместе Про утренние прогулки, тёплые носы и вещи, которые помогают заботиться каждый день</p><a class="text-link" href="#/about">Ближе познакомиться</a></div></section>`;}
 function foodFilters(params){return `<div class="food-filters"><div class="food-types" aria-label="Тип корма">${[['','Весь корм'],['dry','Сухой'],['wet','Влажный']].map(([value,label])=>`<button class="pill ${(params.get('foodType')||'')===value?'active':''}" data-food-type="${value}" aria-pressed="${(params.get('foodType')||'')===value}">${label}</button>`).join('')}</div><label class="food-brand">Бренд <select id="food-brand"><option value="">Все бренды</option>${[...new Set(catalogProducts.filter(p=>p.isReal&&p.category==='Корм').map(p=>p.brand))].sort((a,b)=>a.localeCompare(b)).map(brand=>`<option value="${escape(brand)}" ${params.get('brand')===brand?'selected':''}>${escape(brand)}</option>`).join('')}</select></label></div>`;}
-function filteredProducts(params,matchedVariants){let list=catalogProducts.filter(p=>(!params.get('pet')||p.pet===params.get('pet')||p.pet==='both')&&(!params.get('category')||categoryKey(p)===params.get('category'))&&(params.get('maxPrice')||displayedMinPrice(p)===null||displayedMinPrice(p)<=priceLimit));if(params.get('group'))list=list.filter(p=>homeGroupForProduct(p)===params.get('group'));if(params.get('group')&&params.get('brand'))list=list.filter(p=>p.brand===params.get('brand'));if(params.get('group')&&params.get('feature'))list=list.filter(p=>matchesHomeFeature(p,params.get('group'),params.get('feature')));if(params.get('maxPrice'))list=list.filter(p=>matchesHomePrice(p,params.get('maxPrice')));if(params.get('category')==='Корм')list=list.filter(p=>(!params.get('foodType')||p.foodType===params.get('foodType'))&&(!params.get('brand')||p.brand===params.get('brand')));const q=params.get('q')||'';const pet=params.get('pet');const sort=params.get('sort');if(!q&&(!sort||sort==='popular')){const category=params.get('category');const group=params.get('group');list=!category&&!group?prioritizePetCatalog(list,pet):prioritizeCatalogCategory(list,category,group);}if(q)list=findStoreProducts(list,q).map(({entry,variant})=>{
-  const {product}=entry;
-  const sku=variant.sku;
-  if(matchedVariants&&product.variants?.length>1&&!foodCategoryForQuery(q)&&
-    (sku.id!==resolveVariant(product)?.id||/\d\s*(?:kg|кг|g|г|ml|мл|l|л)(?![\p{L}])/iu.test(q))){
-    matchedVariants.set(product.id,sku);
-  }
-  return product;
-});
-  if ((!sort || sort === 'popular') && q.trim().toLowerCase() === 'cat’s atelier') {
-    list.sort((a, b) => Number(b.productType === 'window') - Number(a.productType === 'window'));
-  }
-  switch(sort){case 'low':list.sort((a,b)=>(displayedMinPrice(a)??Infinity)-(displayedMinPrice(b)??Infinity));break;case 'high':list.sort((a,b)=>displayedMinPrice(a)!==null&&displayedMinPrice(b)!==null?displayedMinPrice(b)-displayedMinPrice(a):displayedMinPrice(a)!==null?-1:displayedMinPrice(b)!==null?1:0);break;case 'name':list.sort((a,b)=>translate(a.name).localeCompare(translate(b.name),intlLocale()));}keepUnavailableLast(list);return list;}
-const catalogBatchSize = 24;
+function filteredProducts(params, matchedVariants) {
+  return filterCatalog(catalogProducts, params, {
+    translate, language: intlLocale(), priceLimit, matchedVariants
+  });
+}
 
 function catalogResults(params, offset = 0) {
   const matchedVariants = new Map();
   const list = filteredProducts(params, matchedVariants);
-  const requested = Number(params.get('shown'));
-  const limit = Number.isSafeInteger(requested) ? Math.max(catalogBatchSize, requested) : catalogBatchSize;
-  const shown = Math.min(limit, list.length);
+  const shown = catalogShownCount(params, list.length);
   const cards = list.slice(offset, shown).map(product => card(product, null, matchedVariants.get(product.id))).join('');
   return { total: list.length, shown, cards };
 }
@@ -1064,26 +1052,8 @@ function catalogFoodLinks(currentPath) {
 }
 
 function catalog(){const {params}=route();const landing=!location.hash?seoCategoryForPath(pathname):null;const {total,shown,cards}=catalogResults(params);const landingCopy = !location.hash && storefrontPageCopy(pathname,locale());const title=(landingCopy?.[0] || landing?.title)||homeGroups.find(group=>group.id===params.get('group'))?.label||categoryLabel(params.get('category'))||(params.get('pet')==='cat'?'Для кошек':params.get('pet')==='dog'?'Для собак':'Всё для хорошей жизни');const shownPriceLimit=params.get('maxPrice')?Number(params.get('maxPrice')):priceLimit;const homeSelection=catalogSelection(params);const showFoodLinks=landing?foodCategoryShortcuts.includes(landing):!params.get('group')&&(!params.get('category')||params.get('category')==='Корм');return `<div class="page">${crumbs('Каталог')}<h1 class="page-title">${escape(title)}</h1><p class="lead">${(landingCopy?.[1] || landing?.intro) ? escape(landingCopy?.[1] || landing.intro) : (params.get('category')==='Корм'?(params.get('pet')==='dog'?'Корм для собак - от повседневных рационов до особенных потребностей':'Корм для кошек - от ежедневного рациона до особенных потребностей'):params.get('category')==='Лакомства'?'Кремовые лакомства, снеки и топперы для кошек':params.get('category')==='Игрушки и аксессуары'?'Игрушки, когтеточки, коврики и другие вещи для игры и занятий':params.get('category')==='Миски и поилки'?'Свежая вода каждый день - фонтаны, сменные фильтры и любимые миски':params.get('category')==='Окна и балконы'?'Сетки, крепления и места для отдыха - для его маленького мира у окна':'От любимого корма до новой игрушки Нужные вещи, выбранные с заботой')}</p>${pathname === seoCategoryPath('cat', 'litter') && params.get('group') === 'litter' ? litterDeliveryNotice(locale()) : ''}${showFoodLinks ? catalogFoodLinks(pathname) : ''}<div class="catalog-toolbar"><div class="pet-tabs">${[['','Все питомцы'],['cat','Для кошек'],['dog','Для собак']].map(([value,label])=>`<button class="pill ${(params.get('pet')||'')===value?'active':''}" data-pet="${value}">${label}</button>`).join('')}</div><form class="catalog-search search-combo" data-search-form="catalog" role="search"><label class="visually-hidden" for="catalog-search">Поиск по каталогу</label><div class="search-combo-field">${icon('search')}<input id="catalog-search" data-search-input type="search" value="${escape(params.get('q')||'')}" placeholder="Название товара или бренд" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="catalog-search-suggestions" aria-expanded="false"></div><div class="search-suggestions" id="catalog-search-suggestions" hidden></div></form><select id="sort" aria-label="Сортировка товаров"><option value="popular">По умолчанию</option><option value="low" ${params.get('sort')==='low'?'selected':''}>Сначала дешевле</option><option value="high" ${params.get('sort')==='high'?'selected':''}>Сначала дороже</option><option value="name" ${params.get('sort')==='name'?'selected':''}>По названию</option></select></div><div class="catalog-layout"><aside class="filters" aria-label="Фильтры товаров"><h3>Категории</h3><div class="catalog-category-list">${['Все товары',...categories].map((c,i)=>`<button class="filter-category ${(!params.get('category')&&!params.get('group')&&i===0)||params.get('category')===c?'active':''}" data-category="${i?c:''}">${categoryLabel(c)}</button>`).join('')}</div><div class="filter-price"><h3>Цена</h3><label for="price-range">До <span id="price-label">${money(shownPriceLimit)}</span></label><input id="price-range" type="range" min="1" max="${catalogPriceMax}" value="${shownPriceLimit}" step="1"><button class="text-link" style="background:none" data-reset>Сбросить фильтры</button></div></aside><div>${params.get('category')==='Корм'?foodFilters(params):''}${homeSelection}<p class="results-count" id="results-count" role="status"><span id="catalog-shown">${catalogShownText(shown,total)}</span><span id="catalog-query">${params.get('q')?` · ${translate('Поиск')}: «${escape(params.get('q'))}»`:''}</span></p><div class="product-grid" id="catalog-grid">${total?cards:searchEmpty(params)|| (params.get('pet')==='dog'?empty('Пока ничего не нашлось','Попробуйте другую категорию или измените запрос','Сбросить фильтры','#/catalog?pet=dog'):params.get('category')&&categories.includes(params.get('category'))&&!catalogProducts.some(p=>categoryKey(p)===params.get('category'))?empty('В этой категории нет товаров','Посмотрите другие товары для вашего питомца','Открыть каталог','#/catalog'):empty('Пока ничего не нашлось','Попробуйте другую категорию или измените запрос','Сбросить фильтры','#/catalog'))}</div><div class="home-catalog-more" id="catalog-more"${shown>=total?' hidden':''}><button class="button button-secondary" type="button" data-catalog-more aria-controls="catalog-grid">Посмотреть ещё</button></div></div></div></div>`;}
-function findStoreProducts(list, query, alternatives=false){
-  if(!query.trim())return [];
-  const foodType=foodCategoryForQuery(query);
-  const entries=(foodType?list.filter(product=>matchesFoodCategory(product,foodType)):list).map(product=>({
-    product,
-    title: translate(product.name),
-    brand: product.brand,
-    details: [product.name, translate(product.category), translate(product.tag||''), translate(product.description||''), ...(product.details||[]).map(translate)].join(' '),
-    variants: snapshots(product).filter(sku=>!sku.storefrontRetired).toSorted((a,b)=>Number(b.id===product.defaultVariantId)-Number(a.id===product.defaultVariantId)).map(sku=>({
-      sku,
-      label: [sku.label, sku.weight, ...(sku.sizes||[]), sku.manufacturerSku, sku.model].filter(Boolean).join(' '),
-      available: canBuy(sku)
-    }))
-  }));
-  if(foodType)return entries.flatMap(entry=>{
-    const variant=entry.variants.find(item=>item.available)||entry.variants[0];
-    return variant?[{entry,variant}]:[];
-  }).sort((a,b)=>Number(b.variant.available)-Number(a.variant.available));
-  return searchCatalog(entries,query,{alternatives});
-}
+const findStoreProducts = (list, query, alternatives) => findCatalogProducts(list, query, translate, alternatives);
+
 function searchResultLink({entry,variant}){
   const {product}=entry;
   const {sku}=variant;
@@ -1454,6 +1424,10 @@ if (['http:','https:'].includes(location.protocol)) {
       if (route().path === '/pickup-confirmation') void checkPickupPayment();
     }).catch(() => {
       catalogUnavailable = true;
+      if (!location.hash && pathname === '/catalogo' && app.querySelector('[data-catalog-initial]')) {
+        catalogLoading = false;
+        return;
+      }
       applyServerCatalog(products, catalogProducts, []);
       catalogLoading = false;
       if (location.hash || !app.hasAttribute('data-server-content') || !seoProductForPath(pathname)) render();

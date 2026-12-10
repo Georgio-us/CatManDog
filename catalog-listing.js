@@ -1,0 +1,80 @@
+import { catalogPrice, canBuy, resolveVariant, snapshots } from './variants.js';
+import { foodCategoryForQuery, matchesFoodCategory, searchCatalog } from './catalog-search.js';
+import { homeGroupForProduct, matchesHomeFeature, matchesHomePrice, prioritizeCatalogCategory, prioritizePetCatalog } from './home-catalog.js';
+import { keepUnavailableLast } from './catalog-stock-sort.js';
+
+export const catalogBatchSize = 24;
+export const categoryKey = product => ['Лотки', 'Лотки и гигиена'].includes(product.category) ? 'Наполнитель' : product.category;
+const displayedMinPrice = product => catalogPrice(product).min;
+
+export function catalogShownCount(params, total) {
+  const requested = Number(params.get('shown'));
+  return Math.min(total, Number.isSafeInteger(requested) ? Math.max(catalogBatchSize, requested) : catalogBatchSize);
+}
+
+export function normalizeCatalogParams(params) {
+  if (['Игрушки', 'Аксессуары'].includes(params.get('category'))) params.set('category', 'Игрушки и аксессуары');
+  if (['Лотки', 'Лотки и гигиена'].includes(params.get('category'))) params.set('category', 'Наполнитель');
+  return params;
+}
+
+export function filterCatalog(items, params, { translate, language, priceLimit = Infinity, matchedVariants }) {
+  const { pet, category, group, brand, feature, maxPrice, foodType, q = '', sort } = Object.fromEntries(params);
+  const popular = !sort || sort === 'popular';
+  let list = items.filter(product =>
+    (!pet || product.pet === pet || product.pet === 'both') &&
+    (!category || categoryKey(product) === category) &&
+    (!group || homeGroupForProduct(product) === group) &&
+    (!(group || category === 'Корм') || !brand || product.brand === brand) &&
+    (!group || !feature || matchesHomeFeature(product, group, feature)) &&
+    (category !== 'Корм' || !foodType || product.foodType === foodType) &&
+    (maxPrice ? matchesHomePrice(product, maxPrice) : (displayedMinPrice(product) ?? 0) <= priceLimit));
+
+  if (!q && popular) list = category || group
+    ? prioritizeCatalogCategory(list, category, group) : prioritizePetCatalog(list, pet);
+  if (q) {
+    const exactFormat = /\d\s*(?:kg|кг|g|г|ml|мл|l|л)(?![\p{L}])/iu.test(q);
+    const foodCategory = foodCategoryForQuery(q);
+    list = findStoreProducts(list, q, translate).map(({ entry: { product }, variant: { sku } }) => {
+      if (matchedVariants && product.variants?.length > 1 && !foodCategory &&
+          (sku.id !== resolveVariant(product)?.id || exactFormat)) {
+        matchedVariants.set(product.id, sku);
+      }
+      return product;
+    });
+  }
+  if (popular && q.trim().toLowerCase() === 'cat’s atelier') {
+    list.sort((a, b) => Number(b.productType === 'window') - Number(a.productType === 'window'));
+  }
+
+  if (sort === 'low') list.sort((a, b) => (displayedMinPrice(a) ?? Infinity) - (displayedMinPrice(b) ?? Infinity));
+  if (sort === 'high') list.sort((a, b) => {
+    const left = displayedMinPrice(a);
+    const right = displayedMinPrice(b);
+    if (left === null) return right === null ? 0 : 1;
+    return right === null ? -1 : right - left;
+  });
+  if (sort === 'name') list.sort((a, b) => translate(a.name).localeCompare(translate(b.name), language));
+  return keepUnavailableLast(list);
+}
+
+export function findStoreProducts(list, query, translate, alternatives = false){
+  if(!query.trim())return [];
+  const foodType=foodCategoryForQuery(query);
+  const entries=(foodType?list.filter(product=>matchesFoodCategory(product,foodType)):list).map(product=>({
+    product,
+    title: translate(product.name),
+    brand: product.brand,
+    details: [product.name, translate(product.category), translate(product.tag||''), translate(product.description||''), ...(product.details||[]).map(translate)].join(' '),
+    variants: snapshots(product).filter(sku=>!sku.storefrontRetired).toSorted((a,b)=>Number(b.id===product.defaultVariantId)-Number(a.id===product.defaultVariantId)).map(sku=>({
+      sku,
+      label: [sku.label, sku.weight, ...(sku.sizes||[]), sku.manufacturerSku, sku.model].filter(Boolean).join(' '),
+      available: canBuy(sku)
+    }))
+  }));
+  if(foodType)return entries.flatMap(entry=>{
+    const variant=entry.variants.find(item=>item.available)||entry.variants[0];
+    return variant?[{entry,variant}]:[];
+  }).sort((a,b)=>Number(b.variant.available)-Number(a.variant.available));
+  return searchCatalog(entries,query,{alternatives});
+}
