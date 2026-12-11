@@ -1,3 +1,5 @@
+import { churuGiftToy } from './gift-box-configuration.js';
+
 const text = {
   ru: {
     intro: 'Churu, два пауча и игрушка уже в наборе. Состав можно изменить',
@@ -22,7 +24,8 @@ const text = {
     churuHelp: 'Упаковка из 4 стиков', wetHelp: 'Выберите два пауча по отдельности', toyHelp: 'Одна небольшая игрушка',
     stickHelp: 'Выбирайте любые вкусы. Для набора нужно 12 стиков',
     stickCount: 'Выбрано', stickCountOf: 'из 12',
-    change: 'Изменить', close: 'Закрыть',
+    changeFlavor: 'Изменить вкус', changeFlavors: 'Изменить вкусы', changePouch: 'Заменить пауч', changeToy: 'Заменить игрушку', close: 'Свернуть',
+    includedMouse: '1 мышка Duvo+',
     otherSet: 'Посмотреть другой набор', flavorMix: 'Вкусы в наборе',
     oneFlavor: '12 одного вкуса',
     countError: 'Для этого набора нужно выбрать ровно 12 стиков',
@@ -46,7 +49,8 @@ const text = {
     churuHelp: 'Un paquete de 4 sticks', wetHelp: 'Elige cada sobre por separado', toyHelp: 'Un juguete pequeño',
     stickHelp: 'Combina los sabores que quieras. El set lleva 12 sticks',
     stickCount: 'Elegidos', stickCountOf: 'de 12',
-    change: 'Cambiar', close: 'Cerrar',
+    changeFlavor: 'Cambiar sabor', changeFlavors: 'Cambiar sabores', changePouch: 'Cambiar sobre', changeToy: 'Cambiar juguete', close: 'Cerrar',
+    includedMouse: '1 ratón Duvo+',
     otherSet: 'Ver el otro set', flavorMix: 'Sabores del set',
     oneFlavor: '12 de un sabor',
     countError: 'Este set debe contener exactamente 12 sticks',
@@ -70,7 +74,8 @@ const text = {
     churuHelp: 'Упаковка з 4 стіків', wetHelp: 'Оберіть кожен пауч окремо', toyHelp: 'Одна невелика іграшка',
     stickHelp: 'Поєднуйте будь-які смаки. Для набору потрібно 12 стіків',
     stickCount: 'Обрано', stickCountOf: 'із 12',
-    change: 'Змінити', close: 'Закрити',
+    changeFlavor: 'Змінити смак', changeFlavors: 'Змінити смаки', changePouch: 'Замінити пауч', changeToy: 'Замінити іграшку', close: 'Згорнути',
+    includedMouse: '1 мишка Duvo+',
     otherSet: 'Переглянути інший набір', flavorMix: 'Смаки в наборі',
     oneFlavor: '12 одного смаку',
     countError: 'Для цього набору потрібно обрати рівно 12 стіків',
@@ -93,9 +98,9 @@ const wetIds = ['royal', 'kittenJelly', 'kittenGravy', 'persianPate', ...leonard
 const toyIds = ['mice', 'fish', 'mouse'];
 
 const landingCopy = {
-  ru: { eyebrow: 'CatManDog · Gift Box', title: 'Подарочный домик для кота', intro: 'Два варианта наполнения по 14,99 €', mixed: 'С паучами и игрушкой', mixedContents: '4 стика Churu · 2 пауча · игрушка', churu: 'Ассортимент Churu', churuContents: '12 стиков · сочетайте 4 вкуса', mixedPreview: 'Внутри набора', churuPreview: 'Вкусы на выбор', mixedLabels: ['Churu', 'Пауч 1', 'Пауч 2', 'Игрушка'], churuLabels: ['Тунец', 'Курица', 'С сыром', 'С гребешком'], action: 'Выбрать наполнение' },
-  es: { eyebrow: 'CatManDog · Gift Box', title: 'Casita regalo para tu gato', intro: 'Dos opciones de contenido por 14,99 €', mixed: 'Con sobres y juguete', mixedContents: '4 sticks Churu · 2 sobres · juguete', churu: 'Surtido Churu', churuContents: '12 sticks · combina 4 sabores', mixedPreview: 'Dentro del set', churuPreview: 'Sabores a elegir', mixedLabels: ['Churu', 'Sobre 1', 'Sobre 2', 'Juguete'], churuLabels: ['Atún', 'Pollo', 'Queso', 'Vieira'], action: 'Elegir el contenido' },
-  uk: { eyebrow: 'CatManDog · Gift Box', title: 'Подарунковий будиночок для кота', intro: 'Два варіанти наповнення по 14,99 €', mixed: 'Із паучами та іграшкою', mixedContents: '4 стіки Churu · 2 паучі · іграшка', churu: 'Асортимент Churu', churuContents: '12 стіків · поєднуйте 4 смаки', mixedPreview: 'У наборі', churuPreview: 'Смаки на вибір', mixedLabels: ['Churu', 'Пауч 1', 'Пауч 2', 'Іграшка'], churuLabels: ['Тунець', 'Курка', 'Із сиром', 'Із гребінцем'], action: 'Обрати наповнення' }
+  ru: { eyebrow: 'CatManDog · Gift Box', title: 'Подарочный домик для кота', intro: 'Два варианта наполнения по 14,99 €', mixed: 'С паучами и игрушкой', mixedContents: '4 стика Churu · 2 пауча · игрушка', churu: 'Ассортимент Churu', churuContents: '12 стиков · 4 вкуса на выбор · игрушка-мышка', mixedPreview: 'Внутри набора', churuPreview: 'Вкусы на выбор', mixedLabels: ['Churu', 'Пауч 1', 'Пауч 2', 'Игрушка'], churuLabels: ['Тунец', 'Курица', 'С сыром', 'С гребешком'], action: 'Выбрать наполнение' },
+  es: { eyebrow: 'CatManDog · Gift Box', title: 'Casita regalo para tu gato', intro: 'Dos opciones de contenido por 14,99 €', mixed: 'Con sobres y juguete', mixedContents: '4 sticks Churu · 2 sobres · juguete', churu: 'Surtido Churu', churuContents: '12 sticks · 4 sabores a elegir · ratón de juguete', mixedPreview: 'Dentro del set', churuPreview: 'Sabores a elegir', mixedLabels: ['Churu', 'Sobre 1', 'Sobre 2', 'Juguete'], churuLabels: ['Atún', 'Pollo', 'Queso', 'Vieira'], action: 'Elegir el contenido' },
+  uk: { eyebrow: 'CatManDog · Gift Box', title: 'Подарунковий будиночок для кота', intro: 'Два варіанти наповнення по 14,99 €', mixed: 'Із паучами та іграшкою', mixedContents: '4 стіки Churu · 2 паучі · іграшка', churu: 'Асортимент Churu', churuContents: '12 стіків · 4 смаки на вибір · іграшка-мишка', mixedPreview: 'У наборі', churuPreview: 'Смаки на вибір', mixedLabels: ['Churu', 'Пауч 1', 'Пауч 2', 'Іграшка'], churuLabels: ['Тунець', 'Курка', 'Із сиром', 'Із гребінцем'], action: 'Обрати наповнення' }
 };
 
 export function giftBoxLanding(products, helpers) {
@@ -171,12 +176,21 @@ function optionCards(field, ids, state, copy, products, escape) {
 
 const stepIcon = direction => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/>${direction === 'plus' ? '<path d="M12 5v14"/>' : ''}</svg>`;
 
+function componentValue(label, selected, image, escape) {
+  return `${image ? `<img src="${escape(image)}" alt="" loading="lazy">` : ''}<span class="giftbox-component-value"><small>${escape(label)}</small><strong>${escape(selected)}</strong></span>`;
+}
+
+function editRow(field, label, selected, image, state, action, copy, escape) {
+  const open = state.editField === field;
+  return `<button type="button" class="giftbox-component-head" data-giftbox-edit="${field}" aria-expanded="${open}">${componentValue(label, selected, image, escape)}<span class="giftbox-edit-action">${escape(open ? copy.close : action)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>`;
+}
+
 function selectionRow(field, label, ids, state, copy, products, escape) {
   const id = state[field];
   const image = optionImage(id, products);
-  const open = state.editField === field;
   const selectedLabel = copy[id] || products?.find(item => item.id === id)?.name || id;
-  return `<section class="giftbox-component"><button type="button" class="giftbox-component-head" data-giftbox-edit="${field}" aria-expanded="${open}" aria-label="${escape(`${label}: ${selectedLabel}. ${open ? copy.close : copy.change}`)}">${image ? `<img src="${escape(image)}" alt="" loading="lazy">` : ''}<span><small>${escape(label)}</small><strong>${escape(selectedLabel)}</strong></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>${open ? optionCards(field, ids, state, copy, products, escape) : ''}</section>`;
+  const action = field === 'churu' ? copy.changeFlavor : field === 'toy' ? copy.changeToy : copy.changePouch;
+  return `<section class="giftbox-component">${editRow(field, label, selectedLabel, image, state, action, copy, escape)}${state.editField === field ? optionCards(field, ids, state, copy, products, escape) : ''}</section>`;
 }
 
 const availableWetIds = products => wetIds.filter(id => !id.startsWith('leonardo-wet-') ||
@@ -198,8 +212,12 @@ export function giftBoxDetail(product, state, helpers) {
   const current = photos[Math.min(state.photoIndex, photos.length - 1)];
   const churuOnly = product.giftBoxType === 'churu_only';
   const chosenCount = flavorIds.reduce((sum, id) => sum + state[id], 0);
+  const flavorSummary = flavorIds.filter(id => state[id]).map(id => `${copy[id]} ${state[id]}`).join(' · ');
+  const includedToy = churuOnly
+    ? `<div class="giftbox-component"><div class="giftbox-component-fixed">${componentValue(copy.toy, copy.includedMouse, optionImage(churuGiftToy, products), escape)}</div></div>`
+    : '';
   const fields = churuOnly
-    ? `<section class="giftbox-component"><button type="button" class="giftbox-component-head" data-giftbox-edit="flavors" aria-expanded="${state.editField === 'flavors'}"><span><small>${escape(copy.flavorMix)}</small><strong>${escape(flavorIds.filter(id => state[id]).map(id => `${copy[id]} ${state[id]}`).join(' · '))}</strong></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>${state.editField === 'flavors' ? `<p class="giftbox-help">${escape(copy.stickHelp)}</p><p class="giftbox-count-total" aria-live="polite">${escape(copy.stickCount)} ${chosenCount} ${escape(copy.stickCountOf)}</p><div class="giftbox-flavor-presets" role="group" aria-label="${escape(copy.oneFlavor)}">${flavorIds.map(id => `<button type="button" data-giftbox-preset="${id}">${escape(copy[id])} × 12</button>`).join('')}</div><div class="giftbox-counts">${flavorIds.map(id => {
+    ? `<section class="giftbox-component">${editRow('flavors', copy.flavorMix, flavorSummary, null, state, copy.changeFlavors, copy, escape)}${state.editField === 'flavors' ? `<p class="giftbox-help">${escape(copy.stickHelp)}</p><p class="giftbox-count-total" aria-live="polite">${escape(copy.stickCount)} ${chosenCount} ${escape(copy.stickCountOf)}</p><div class="giftbox-flavor-presets" role="group" aria-label="${escape(copy.oneFlavor)}">${flavorIds.map(id => `<button type="button" data-giftbox-preset="${id}">${escape(copy[id])} × 12</button>`).join('')}</div><div class="giftbox-counts">${flavorIds.map(id => {
       const image = productImages[id]?.[3];
       return `<div class="giftbox-count-card">${image ? `<img src="${escape(image)}" alt="" loading="lazy">` : ''}<span class="giftbox-count-name">${escape(copy[id])}</span><div class="giftbox-count-controls"><button type="button" data-giftbox-count="${id}" data-giftbox-delta="-1" aria-label="${escape(copy[id])} -" ${state[id] === 0 ? 'disabled' : ''}>${stepIcon('minus')}</button><strong aria-live="polite">${state[id]}</strong><button type="button" data-giftbox-count="${id}" data-giftbox-delta="1" aria-label="${escape(copy[id])} +" ${state[id] === 12 ? 'disabled' : ''}>${stepIcon('plus')}</button></div></div>`;
     }).join('')}</div>` : ''}</section>`
@@ -221,7 +239,7 @@ export function giftBoxDetail(product, state, helpers) {
         <span class="eyebrow">CatManDog</span>
         <h1>${escape(product.localized?.[language]?.name || product.name)}</h1>
         <div class="giftbox-price-line"><div class="detail-price">${money(product.price)}</div><span class="giftbox-status">${escape(canBuy?.(product) === false ? copy.unavailable : copy.draft)}</span></div>
-        <div class="giftbox-builder"><h2>${escape(copy.start)}</h2>${fields}${countError}${selectionImages.length ? `<div class="giftbox-selection-items">${selectionImages.map(item => `<span class="giftbox-selection-item">${item.image ? `<img src="${escape(item.image)}" alt="">` : ''}<span>${escape(item.label)}</span></span>`).join('')}</div>` : ''}</div>
+        <div class="giftbox-builder"><h2>${escape(copy.start)}</h2>${fields}${includedToy}${countError}${selectionImages.length ? `<div class="giftbox-selection-items">${selectionImages.map(item => `<span class="giftbox-selection-item">${item.image ? `<img src="${escape(item.image)}" alt="">` : ''}<span>${escape(item.label)}</span></span>`).join('')}</div>` : ''}</div>
         <button type="button" class="button giftbox-buy" data-giftbox-buy="${escape(product.id)}" ${churuOnly && chosenCount !== 12 || canBuy?.(product) === false ? 'disabled' : ''}>${escape(copy.buy)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16l-1.5 13h-13L4 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg></button>
         <a class="giftbox-other-set" href="${escape(productHref(siblingId))}">${escape(copy.otherSet)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
         <details class="customer-product-details"><summary>${escape(copy.specifications)}</summary><p>${escape(product.localized?.[language]?.description || product.description)}</p><ul>${(product.localized?.[language]?.details || product.details).map(detail => `<li>${escape(detail)}</li>`).join('')}</ul></details>

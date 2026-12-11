@@ -1272,7 +1272,7 @@ function add(id,size,qty=1,config,variantId){
   const p=products.find(p=>p.id===id);if(!p)return;
   if(hasVariants(p)&&!variantId){if(p.variants.length>1){location.assign(productHref(id));return;}variantId=resolveVariant(p).id;}
   const selected=resolveVariant(p,variantId);if(!canBuy(selected)){notify('Цена или наличие выбранного варианта уточняются');return;}
-  const configuration=p.giftBoxType ? { options:config, label:p.giftBoxType==='churu_only' ? '12 sticks Churu' : 'Churu + 2 sobres + juguete' } :
+  const configuration=p.giftBoxType ? { options:config, label:p.localized.es.cartLabel } :
     atelierHasOptions(p.id)?atelierSelection(p.id,detailOptions):null;
   size=configuration?.label||selected.label||size||selected.sizes[0];
   const next={id:p.id,productId:p.id,variantId:hasVariants(p)?selected.id:p.giftBoxType?p.id:null,size,qty,...(hasVariants(p)?{variantLabel:selected.label}:{}),...(configuration?{configuration:configuration.options}:{})};

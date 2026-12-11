@@ -15,7 +15,7 @@ test('gift landing shows both fillings before the customer opens a set', () => {
   assert.match(landing, /churu-house-side-spill-light-v4\.webp/);
   assert.match(landing, /4 sticks Churu · 2 sobres · juguete/);
   assert.match(landing, /Surtido Churu/);
-  assert.match(landing, /12 sticks · combina 4 sabores/);
+  assert.match(landing, /12 sticks · 4 sabores a elegir · ratón de juguete/);
   assert.match(landing, /Sobre 1.*Sobre 2.*Juguete/);
   assert.match(landing, /Atún.*Pollo.*Queso.*Vieira/);
   assert.equal((landing.match(/Elegir el contenido/g) || []).length, 2);
@@ -45,6 +45,14 @@ test('gift box starts ready and offers saleable 85 g Leonardo pouches as an opti
   assert.match(ready, /<details class="customer-product-details">/);
   assert.doesNotMatch(ready, /Vista previa|maqueta preliminar|abriremos los pedidos/);
   assert.equal((ready.match(/data-giftbox-edit=/g) || []).length, 4);
+  for (const [language, labels] of Object.entries({
+    es: ['Cambiar sabor', 'Cambiar sobre', 'Cambiar juguete'],
+    ru: ['Изменить вкус', 'Заменить пауч', 'Заменить игрушку'],
+    uk: ['Змінити смак', 'Замінити пауч', 'Замінити іграшку']
+  })) {
+    const html = giftBoxDetail(product, state, { ...helpers, language });
+    for (const label of labels) assert.ok(html.includes(`class="giftbox-edit-action">${label}`));
+  }
   assert.equal((ready.match(/data-giftbox-choice=/g) || []).length, 0);
   assert.doesNotMatch(ready, /giftbox-step-number/);
 
@@ -62,10 +70,20 @@ test('12 stick set starts as a complete mix and exposes four flavors and one-tap
   const state = normalizeGiftBoxState('churu_only');
   assert.equal(state.tuna + state.chicken + state.cheese + state.scallop, 12);
   const ready = giftBoxDetail(product, state, helpers);
-  assert.doesNotMatch(ready, /data-giftbox-count=/);
+  assert.doesNotMatch(ready, /data-giftbox-count=|data-giftbox-edit="toy"/);
+  for (const [language, action, toy] of [
+    ['es', 'Cambiar sabores', '1 ratón Duvo+'],
+    ['ru', 'Изменить вкусы', '1 мышка Duvo+'],
+    ['uk', 'Змінити смаки', '1 мишка Duvo+']
+  ]) {
+    const html = giftBoxDetail(product, state, { ...helpers, language });
+    assert.ok(html.includes(`class="giftbox-edit-action">${action}`));
+    assert.ok(html.includes(toy));
+  }
   const editing = giftBoxDetail(product, normalizeGiftBoxState('churu_only', { ...state, editField: 'flavors' }), helpers);
   assert.equal((editing.match(/data-giftbox-preset=/g) || []).length, 4);
   assert.equal((editing.match(/data-giftbox-count=/g) || []).length, 8);
+  assert.match(editing, /1 ratón Duvo\+/);
   const changing = giftBoxDetail(product, normalizeGiftBoxState('churu_only', { tuna: 7, chicken: 6, cheese: 0, scallop: 0, editField: 'flavors' }), helpers);
   assert.match(changing, /Elegidos 13 de 12/);
   assert.match(changing, /exactamente 12 sticks/);

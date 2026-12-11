@@ -68,33 +68,33 @@ export const giftBoxProducts = [
     isReal: true, catalogHidden: true, giftBoxType: 'churu_only',
     image: churuGallery[0], landingImage: churuGallery[1], gallery: churuGallery,
     sizes: ['1 set'], optionLabel: 'Sabores',
-    description: 'Una casita regalo con doce sticks Churu individuales. Combina cuatro sabores para prepararla a tu gusto.',
+    description: 'Una casita regalo con doce sticks Churu individuales y un ratón de juguete Duvo+. Combina cuatro sabores para prepararla a tu gusto.',
     details: [
       'Set preparado por CatManDog en una caja de regalo con forma de casita',
-      'Contiene 12 sticks Churu individuales',
+      'Contiene 12 sticks Churu individuales y un ratón de juguete Duvo+',
       'Puedes combinar cuatro sabores'
     ],
     localized: {
       ru: {
         name: 'Подарочный домик для кота - 12 стиков Churu',
-        cartLabel: '12 стиков Churu',
-        description: 'Подарочный домик с двенадцатью отдельными стиками Churu. Можно сочетать четыре вкуса.',
-        details: ['Подарочная коробка-домик CatManDog', 'Внутри 12 отдельных стиков Churu', 'Четыре вкуса можно сочетать']
+        cartLabel: '12 стиков Churu + игрушка-мышка',
+        description: 'Подарочный домик с двенадцатью отдельными стиками Churu и игрушкой-мышкой Duvo+. Можно сочетать четыре вкуса.',
+        details: ['Подарочная коробка-домик CatManDog', 'Внутри 12 отдельных стиков Churu и одна игрушка-мышка Duvo+', 'Четыре вкуса можно сочетать']
       },
       es: {
         name: 'Casita regalo para gatos - 12 sticks Churu',
-        cartLabel: '12 sticks Churu',
-        description: 'Una casita regalo con doce sticks Churu individuales. Combina cuatro sabores para prepararla a tu gusto.',
+        cartLabel: '12 sticks Churu + un ratón de juguete',
+        description: 'Una casita regalo con doce sticks Churu individuales y un ratón de juguete Duvo+. Combina cuatro sabores para prepararla a tu gusto.',
         details: ['Set preparado por CatManDog en una caja de regalo con forma de casita',
-          'Contiene 12 sticks Churu individuales',
+          'Contiene 12 sticks Churu individuales y un ratón de juguete Duvo+',
           'Puedes combinar cuatro sabores']
       },
       uk: {
         name: 'Подарунковий будиночок для кота - 12 стіків Churu',
-        cartLabel: '12 стіків Churu',
-        description: 'Подарунковий будиночок із дванадцятьма окремими стіками Churu. Можна поєднати чотири смаки.',
+        cartLabel: '12 стіків Churu + іграшка-мишка',
+        description: 'Подарунковий будиночок із дванадцятьма окремими стіками Churu та іграшкою-мишкою Duvo+. Можна поєднати чотири смаки.',
         details: ['Набір CatManDog у подарунковій коробці у формі будиночка',
-          'Містить 12 окремих стіків Churu',
+          'Містить 12 окремих стіків Churu та одну іграшку-мишку Duvo+',
           'Чотири смаки можна поєднати']
       }
     }
