@@ -5438,9 +5438,6 @@ details .text-link {
 .giftbox-copy .giftbox-error { color: #a82727; font-weight: 600; }
 .giftbox-selection { border: 1px solid #dadbd7; border-radius: 10px; padding: 14px; background: #f8f8f6; margin-bottom: 14px; }
 .giftbox-selection h2 { font-size: 16px; margin: 0 0 11px; }
-.giftbox-selection-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-.giftbox-selection-item { display: grid; align-content: start; gap: 5px; min-width: 0; font-size: 11px; line-height: 1.25; }
-.giftbox-selection-item img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #e4e7eb; border-radius: 6px; }
 .giftbox-copy .button[disabled] { cursor: not-allowed; opacity: .55; }
 .giftbox-copy .giftbox-preview { margin-top: 14px; padding: 10px 12px; border-left: 2px solid #8c8f87; background: var(--surface); font-size: 12px; line-height: 1.5; }
 .giftbox-copy > p:last-of-type { margin-top: 20px; }
@@ -5469,8 +5466,10 @@ details .text-link {
 .giftbox-purchase-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; margin: 20px 0 24px; }
 .giftbox-other-set { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .giftbox-other-set svg { width: 17px; height: 17px; }
-.giftbox-builder .giftbox-selection-items { display: flex; flex-wrap: wrap; margin: 8px 8px 4px; }
-.giftbox-builder .giftbox-selection-item { width: 67px; }
+.giftbox-adjust-counts { margin-top: 8px; }
+.giftbox-adjust-counts-button { min-height: 36px; padding: 4px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.giftbox-adjust-counts-button:hover { background: var(--surface); }
+.giftbox-adjust-counts-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (max-width: 800px) {
   .home-shortcuts .promo-holiday { flex-direction: column; min-height: 0; }
   .home-shortcuts .promo-holiday .promo-copy { width: 100%; min-height: 0; padding-bottom: 8px; }

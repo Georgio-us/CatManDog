@@ -20,7 +20,7 @@ import { basketGroups, fulfillmentState, renderLiveBasket } from './live-basket-
 import { recommendForProduct } from './recommendations.js?v=atelier-related-20261121';
 import { homeGroups, homeGroupsForPet, homeGroupForProduct, homeFeatureOptions, matchesHomeFeature, matchesHomePrice, homePriceOptions, matchesPet, homeCatOrder, homeDogOrder, homeFeaturedVariant, prioritizeHomeShelf } from './home-catalog.js?v=category-shelves';
 import { categories, products, catalogProducts } from './data.js?v=rc-energy-4300-20261210';
-import { churuGiftCartLabel, giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=giftbox-sale-20261128';
+import { churuGiftCartLabel, giftBoxDetail, giftBoxLanding, normalizeGiftBoxState, replaceGiftBoxFlavor } from './gift-box-ui.js?v=giftbox-sale-20261128';
 import { giftBoxSelection, sameCartConfiguration } from './gift-box-configuration.js';
 import { createCheckoutUI } from './checkout-ui.js?v=classic-checkout-20261201';
 import { normalizeRecurringDraft, recurringChoiceFromCart, renderRecurringCart, recurringKey } from './recurring-cart.js?v=quick-basket-20261127';
@@ -1339,6 +1339,11 @@ app.addEventListener('click',event=>{
   if(choice){
     const field=choice.dataset.giftboxChoice;
     const value=choice.dataset.giftboxValue;
+    if(field.startsWith('flavor-')){
+      giftBoxState=replaceGiftBoxFlavor(giftBoxState,field.slice(7),value);
+      refreshGiftBox(`[data-giftbox-edit="flavor-${value}"]`);
+      return;
+    }
     giftBoxState=normalizeGiftBoxState(giftBoxState.type,{...giftBoxState,[field]:value,editField:''});
     refreshGiftBox(`[data-giftbox-edit="${field}"]`);
     return;
