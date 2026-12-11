@@ -1,3 +1,4 @@
+import { churuGiftCartLabel } from './gift-box-ui.js';
 import { checkoutTotals } from './checkout-model.js';
 import { cartSku, storefrontPrice, canBuy } from './variants.js?v=sale-price-policy-20261109';
 import { productHref } from './seo-products.js?v=yagu-toys-20261116';
@@ -55,7 +56,8 @@ export function renderLiveBasket({ cart, products, promo, grouping, language = '
 
   const itemName = entry => escape(entry.product?.localized?.[language]?.name ||
     entry.product?.name || entry.sku?.name || 'Товар');
-  const itemLabel = entry => escape(entry.item.configuration ? entry.product?.localized?.[language]?.cartLabel || entry.item.size :
+  const itemLabel = entry => escape(entry.item.configuration ? churuGiftCartLabel(entry.product, entry.item.configuration, language) ||
+    entry.product?.localized?.[language]?.cartLabel || entry.item.size :
     entry.sku?.label || entry.item.variantLabel || entry.item.size || 'Вариант не выбран');
   const itemImage = entry => {
     const image = entry.sku?.image || entry.product?.image;

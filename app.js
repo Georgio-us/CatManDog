@@ -20,8 +20,8 @@ import { basketGroups, fulfillmentState, renderLiveBasket } from './live-basket-
 import { recommendForProduct } from './recommendations.js?v=atelier-related-20261121';
 import { homeGroups, homeGroupsForPet, homeGroupForProduct, homeFeatureOptions, matchesHomeFeature, matchesHomePrice, homePriceOptions, matchesPet, homeCatOrder, homeDogOrder, homeFeaturedVariant, prioritizeHomeShelf } from './home-catalog.js?v=category-shelves';
 import { categories, products, catalogProducts } from './data.js?v=rc-energy-4300-20261210';
-import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=giftbox-sale-20261128';
-import { giftBoxSelection } from './gift-box-configuration.js';
+import { churuGiftCartLabel, giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from './gift-box-ui.js?v=giftbox-sale-20261128';
+import { giftBoxSelection, sameCartConfiguration } from './gift-box-configuration.js';
 import { createCheckoutUI } from './checkout-ui.js?v=classic-checkout-20261201';
 import { normalizeRecurringDraft, recurringChoiceFromCart, renderRecurringCart, recurringKey } from './recurring-cart.js?v=quick-basket-20261127';
 import { availabilityRequestPage } from './availability-request-ui.js?v=yagu-toys-20261116';
@@ -206,7 +206,7 @@ const checkout = createCheckoutUI({
       const line = cart.find(entry => (entry.productId || entry.id) === item.productId &&
         (entry.variantId || '') === (item.variantId || '') &&
         (item.configuration
-          ? JSON.stringify(entry.configuration || null) === JSON.stringify(item.configuration)
+          ? sameCartConfiguration(item.productId, entry.configuration, item.configuration)
           : !entry.configuration || String(item.variantLabel || item.label || '').endsWith(entry.size)));
       if (line) line.qty -= Math.max(0, Number(item.qty) || 0);
     }
@@ -224,7 +224,8 @@ const checkout = createCheckoutUI({
     const copy = parent?.localized?.[locale()];
     const image = sku?.image || parent?.image;
     return { productId: parent?.id, variantId: item.variantId, name: copy?.name || sku?.name || parent?.name || '',
-      variant: (item.configuration && copy?.cartLabel) || item.variantLabel || item.size,
+      variant: churuGiftCartLabel(parent, item.configuration, locale()) ||
+        (item.configuration && copy?.cartLabel) || item.variantLabel || item.size,
       image: copy?.name && image && typeof image === 'object' ? { ...image, alt: copy.name } : image,
       qty: item.qty, price: cartUnitPrice(item), fulfillment: fulfillmentState(sku),
       serverSourcingAvailability: sku?.serverSourcingAvailability,
@@ -1277,7 +1278,7 @@ function add(id,size,qty=1,config,variantId){
   size=configuration?.label||selected.label||size||selected.sizes[0];
   const next={id:p.id,productId:p.id,variantId:hasVariants(p)?selected.id:p.giftBoxType?p.id:null,size,qty,...(hasVariants(p)?{variantLabel:selected.label}:{}),...(configuration?{configuration:configuration.options}:{})};
   if(hasVariants(p))cart=cart.filter(item=>!(item.productId===p.id&&item.needsVariantSelection));
-  const item=cart.find(x=>sameCartSku(x,next)&&(!p.giftBoxType||JSON.stringify(x.configuration)===JSON.stringify(next.configuration)));
+  const item=cart.find(x=>sameCartSku(x,next)&&(!p.giftBoxType||sameCartConfiguration(p.id,x.configuration,next.configuration)));
   const beforeQty=item?.qty||0;
   if(item)item.qty=Math.min(99,item.qty+qty);else cart.push(next);
   lastCartAddition={item:next,beforeQty,afterQty:item?.qty||next.qty};
@@ -1289,7 +1290,7 @@ function add(id,size,qty=1,config,variantId){
 function undoCartAddition(){
   const addition=lastCartAddition;
   if(!addition)return;
-  const index=cart.findIndex(item=>sameCartSku(item,addition.item)&&JSON.stringify(item.giftConfig||null)===JSON.stringify(addition.item.giftConfig||null));
+  const index=cart.findIndex(item=>sameCartSku(item,addition.item)&&sameCartConfiguration(addition.item.productId,item.configuration,addition.item.configuration));
   if(index<0||cart[index].qty!==addition.afterQty){hideToast();notify('Корзина уже изменилась');return;}
   if(addition.beforeQty)cart[index].qty=addition.beforeQty;else cart.splice(index,1);
   hideToast();persist();if(route().path==='/cart')render();notify('Добавление отменено');
@@ -1318,7 +1319,7 @@ app.addEventListener('click',event=>{
   if(buy&&giftBoxState){
     const id=buy.dataset.giftboxBuy;
     const configuration=giftBoxState.type==='churu_only'
-      ? {tuna:giftBoxState.tuna,chicken:giftBoxState.chicken,cheese:giftBoxState.cheese,scallop:giftBoxState.scallop}
+      ? {tuna:giftBoxState.tuna,chicken:giftBoxState.chicken,cheese:giftBoxState.cheese,scallop:giftBoxState.scallop,toy:giftBoxState.toy}
       : {churu:giftBoxState.churu,wetOne:giftBoxState.wetOne,wetTwo:giftBoxState.wetTwo,toy:giftBoxState.toy};
     try{giftBoxSelection(id,configuration);add(id,null,1,configuration,id);}
     catch(error){notify(error.message);}
