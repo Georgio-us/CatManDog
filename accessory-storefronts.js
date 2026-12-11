@@ -2,6 +2,7 @@ import { catsAtelierProducts } from './cats-atelier-products.js';
 import { foodDeliveryCopy } from './cat-food-storefront.js';
 import { storefrontHref } from './storefront-language-routes.js';
 
+export const dogToysPath = '/catalogo/perros/juguetes';
 export const catToysPath = '/catalogo/gatos/juguetes';
 export const catWindowShelvesPath = '/catalogo/gatos/estantes-ventana';
 
@@ -15,15 +16,27 @@ const catToys = new Set([
   'yagu-7514626', 'yagu-7552371', 'yagu-7514968-studio', 'yagu-7521059-toy',
   'yagu-7521060-toy', 'yagu-7517033-toy', 'cmd-market-010', 'cmd-market-012', 'cmd-market-056'
 ]);
-const assortment = { [catToysPath]: catToys, [catWindowShelvesPath]: windowShelves };
+const dogToys = new Set([
+  'yagu-7514503-activity', 'yagu-duvo-cotton-bone-xs', 'dog-duvo-huggi-rabbit',
+  'cmd-market-060', 'yagu-7571300-toy', 'yagu-7571307-studio', 'yagu-7571313-studio',
+  'yagu-7571304-toy', 'yagu-7571301-toy', 'yagu-7571305-toy', 'yagu-7571319-toy',
+  'cmd-market-005', 'cmd-market-006', 'cmd-market-007', 'cmd-market-011', 'cmd-market-042',
+  'cmd-market-043', 'cmd-market-044', 'cmd-market-045', 'cmd-market-046'
+]);
+const assortment = { [catToysPath]: catToys, [catWindowShelvesPath]: windowShelves, [dogToysPath]: dogToys };
 const copy = {
   es: {
     products: 'Productos',
+    toyTiming: 'Plazos habituales tras el pago: 24-48 horas en València y Xirivella y 2-4 días laborables en la península',
+    [dogToysPath]: {
+      heading: 'Juguetes para perros', title: 'Comprar juguetes para perros online en España',
+      description: 'Compra pelotas, juguetes de cuerda, peluches y juguetes dispensadores de premios para perros. Compara precios y pide con envío en España.',
+      intro: 'Elige una pelota para lanzar, un juguete de cuerda para tirar o un peluche. Comprueba las medidas en la ficha para escoger un tamaño adecuado para tu perro.',
+    },
     [catToysPath]: {
       heading: 'Juguetes para gatos', title: 'Comprar juguetes para gatos online en España',
       description: 'Compra cañas, ratones, pelotas, túneles y juegos interactivos para gatos. Compara los precios y pide con envío en España.',
       intro: 'Elige una caña para jugar juntos o explora ratones, pelotas y túneles para que tu gato juegue a su ritmo',
-      timing: 'Plazos habituales tras el pago: 24-48 horas en València y Xirivella y 2-4 días laborables en la península'
     },
     [catWindowShelvesPath]: {
       heading: 'Estantes de ventana para gatos', title: 'Comprar estantes de ventana para gatos en España',
@@ -34,11 +47,16 @@ const copy = {
   },
   ru: {
     products: 'Товары',
+    toyTiming: 'Обычные сроки после оплаты: 24-48 часов в Валенсии и Ширивелье, 2-4 рабочих дня по материковой Испании',
+    [dogToysPath]: {
+      heading: 'Игрушки для собак', title: 'Купить игрушки для собак с доставкой по Испании',
+      description: 'Мячи, канатные и мягкие игрушки для собак, а также игрушки для выдачи лакомств. Сравните цены и закажите с доставкой по Испании.',
+      intro: 'Выберите мяч для апортировки, канат для перетягивания или мягкую игрушку. Сверьте размеры на карточке товара, чтобы подобрать игрушку для своей собаки.',
+    },
     [catToysPath]: {
       heading: 'Игрушки для кошек', title: 'Купить игрушки для кошек с доставкой по Испании',
       description: 'Удочки, мышки, мячики, игровые тоннели и интерактивные игрушки для кошек. Сравните цены и закажите с доставкой по Испании.',
       intro: 'Выберите удочку для совместной игры, мышку, мячик или тоннель для самостоятельных игр',
-      timing: 'Обычные сроки после оплаты: 24-48 часов в Валенсии и Ширивелье, 2-4 рабочих дня по материковой Испании'
     },
     [catWindowShelvesPath]: {
       heading: 'Оконные полки для кошек', title: 'Купить оконную полку для кошки с доставкой по Испании',
@@ -49,11 +67,16 @@ const copy = {
   },
   uk: {
     products: 'Товари',
+    toyTiming: 'Звичайні строки після оплати: 24-48 годин у Валенсії та Ширивельї, 2-4 робочі дні в материковій Іспанії',
+    [dogToysPath]: {
+      heading: 'Іграшки для собак', title: 'Купити іграшки для собак із доставкою по Іспанії',
+      description: 'М’ячі, канатні й м’які іграшки для собак, а також іграшки для видавання ласощів. Порівняйте ціни й замовте з доставкою по Іспанії.',
+      intro: 'Оберіть м’яч для апортування, канат для перетягування або м’яку іграшку. Перевірте розміри на сторінці товару, щоб дібрати іграшку для свого собаки.',
+    },
     [catToysPath]: {
       heading: 'Іграшки для котів', title: 'Купити іграшки для котів із доставкою по Іспанії',
       description: 'Вудочки, мишки, м’ячики, ігрові тунелі та інтерактивні іграшки для котів. Порівняйте ціни й замовте з доставкою по Іспанії.',
       intro: 'Оберіть вудочку для спільної гри, мишку, м’ячик або тунель для самостійних ігор',
-      timing: 'Звичайні строки після оплати: 24-48 годин у Валенсії та Ширивельї, 2-4 робочі дні в материковій Іспанії'
     },
     [catWindowShelvesPath]: {
       heading: 'Віконні полиці для котів', title: 'Купити віконну полицю для кота з доставкою по Іспанії',
@@ -64,13 +87,13 @@ const copy = {
   }
 };
 
-export function catAccessoryPage(path, language) {
+export function accessoryPage(path, language) {
   if (!Object.hasOwn(assortment, path)) return null;
-  const text = copy[language][path];
-  return { path, text, title: `${text.title} | CatManDog`, description: text.description };
+  const { toyTiming, [path]: text } = copy[language];
+  return { text, timing: text.timing ?? toyTiming, title: `${text.title} | CatManDog`, description: text.description };
 }
 
-export function catAccessoryRows(path, rows) {
+export function accessoryRows(path, rows) {
   const available = new Map();
   const ids = assortment[path];
   for (const row of rows) {
@@ -80,13 +103,13 @@ export function catAccessoryRows(path, rows) {
   return [...ids].flatMap(id => available.has(id) ? [available.get(id)] : []);
 }
 
-export function catAccessoryFooterLinks(language) {
+export function accessoryFooterLinks(language) {
   return Object.keys(assortment).map(path =>
     `<a data-no-translate href="${storefrontHref(path, language)}">${copy[language][path].heading}</a>`).join('');
 }
 
-export function renderCatAccessoryPage(page, language, rows, renderCard) {
-  const { text } = page;
+export function renderAccessoryPage(page, language, rows, renderCard) {
+  const { text, timing } = page;
   const shared = foodDeliveryCopy(language);
   const links = path => storefrontHref(path, language);
   const cards = rows.map(renderCard).join('');
@@ -95,7 +118,7 @@ export function renderCatAccessoryPage(page, language, rows, renderCard) {
     <header class="cat-food-intro" data-no-translate>
       <h1 class="page-title">${text.heading}</h1>
       <p class="lead">${text.intro}</p>
-      <p class="cat-food-shipping">${text.timing}</p>
+      <p class="cat-food-shipping">${timing}</p>
       <p class="cat-food-shipping">${shared.shipping}</p>
       <a class="text-link" href="${links('/#/info/delivery')}">${shared.details}</a>
     </header>
