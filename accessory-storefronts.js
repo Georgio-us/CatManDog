@@ -1,3 +1,4 @@
+import { catFountainsPath, catFountainCopy, catFountainSections } from './cat-fountain-storefront.js';
 import { catsAtelierProducts } from './cats-atelier-products.js';
 import { foodDeliveryCopy } from './cat-food-storefront.js';
 import { storefrontHref } from './storefront-language-routes.js';
@@ -88,12 +89,14 @@ const copy = {
 };
 
 export function accessoryPage(path, language) {
-  if (!Object.hasOwn(assortment, path)) return null;
-  const { toyTiming, [path]: text } = copy[language];
-  return { text, timing: text.timing ?? toyTiming, title: `${text.title} | CatManDog`, description: text.description };
+  if (path !== catFountainsPath && !Object.hasOwn(assortment, path)) return null;
+  const { toyTiming, [path]: accessoryText } = copy[language];
+  const text = path === catFountainsPath ? catFountainCopy[language] : accessoryText;
+  const timing = path === catFountainsPath ? null : text.timing ?? toyTiming;
+  return { path, text, timing, title: `${text.title} | CatManDog`, description: text.description };
 }
 
-export function accessoryRows(path, rows) {
+function accessoryRows(path, rows) {
   const available = new Map();
   const ids = assortment[path];
   for (const row of rows) {
@@ -104,27 +107,31 @@ export function accessoryRows(path, rows) {
 }
 
 export function accessoryFooterLinks(language) {
-  return Object.keys(assortment).map(path =>
-    `<a data-no-translate href="${storefrontHref(path, language)}">${copy[language][path].heading}</a>`).join('');
+  return [...Object.keys(assortment), catFountainsPath].map(path =>
+    `<a data-no-translate href="${storefrontHref(path, language)}">${accessoryPage(path, language).text.heading}</a>`).join('');
 }
 
 export function renderAccessoryPage(page, language, rows, renderCard) {
-  const { text, timing } = page;
+  const { path, text, timing } = page;
   const shared = foodDeliveryCopy(language);
   const links = path => storefrontHref(path, language);
-  const cards = rows.map(renderCard).join('');
+  const groups = path === catFountainsPath
+    ? catFountainSections(rows, text)
+    : [{ id: 'products', heading: copy[language].products, rows: accessoryRows(path, rows) }];
+  const sections = groups.filter(group => group.rows.length).map(group => `<section class="cat-food-shelf" aria-labelledby="accessory-${group.id}-title">
+    <div class="cat-food-shelf-heading" data-no-translate><h2${group.id === 'products' ? ' class="visually-hidden"' : ''} id="accessory-${group.id}-title">${group.heading}</h2></div>
+    ${group.note ? `<p class="cat-food-shipping" data-no-translate>${group.note}</p>` : ''}
+    <div class="product-grid">${group.rows.map(row => renderCard(row, group.status)).join('')}</div>
+  </section>`).join('');
   return `<div class="page cat-food-storefront">
     <div class="breadcrumbs" data-no-translate><a href="${links('/')}">${shared.home}</a><span>/</span><a href="${links('/catalogo')}">${shared.catalog}</a><span>/</span><span aria-current="page">${text.heading}</span></div>
     <header class="cat-food-intro" data-no-translate>
       <h1 class="page-title">${text.heading}</h1>
       <p class="lead">${text.intro}</p>
-      <p class="cat-food-shipping">${timing}</p>
+      ${timing ? `<p class="cat-food-shipping">${timing}</p>` : ''}
       <p class="cat-food-shipping">${shared.shipping}</p>
       <a class="text-link" href="${links('/#/info/delivery')}">${shared.details}</a>
     </header>
-    <section class="cat-food-shelf" aria-labelledby="accessory-products-title">
-      <h2 class="visually-hidden" data-no-translate id="accessory-products-title">${copy[language].products}</h2>
-      ${cards ? `<div class="product-grid">${cards}</div>` : `<p data-no-translate>${shared.empty}</p>`}
-    </section>
+    ${sections || `<p data-no-translate>${shared.empty}</p>`}
   </div>`;
 }

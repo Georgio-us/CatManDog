@@ -22,7 +22,7 @@ import { customerFacts, orderedVariants } from '../product-content.js';
 import { seoCategories, seoCategoryForPath } from '../seo-categories.js';
 import { isRetiredProductPath, seoProducts, seoProductForPath, seoProductForId } from '../seo-products.js';
 import { catFoodAssortment, catFoodCategoryPaths, catFoodNavigation, catFoodPage, renderCatFoodListingCard, renderCatFoodPage } from '../cat-food-storefront.js';
-import { accessoryPage, accessoryRows, accessoryFooterLinks, renderAccessoryPage } from '../accessory-storefronts.js';
+import { accessoryPage, accessoryFooterLinks, renderAccessoryPage } from '../accessory-storefronts.js';
 import { commercialFoodAssortment, commercialFoodLink, commercialFoodPage, footerShoppingLinks, renderCommercialFoodPage } from '../commercial-food-storefronts.js';
 import { litterDeliveryNotice } from '../delivery-page.js';
 import { seoPickForPath } from '../seo-picks.js';
@@ -200,8 +200,12 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const listingRows = rows.filter(row => seoProductForId(row.product_id))
       .map(row => ({ ...row, deliveryAvailable: row.delivery_available }));
     const renderCard = row => storefrontServerCard(row, language, money);
-    if (accessory) return { title: accessory.title, description: accessory.description,
-      content: renderAccessoryPage(accessory, language, accessoryRows(pathname, listingRows), renderCard) };
+    if (accessory) {
+      const currentRows = listingRows.map(row => ({ ...row, pickupAvailable: row.pickup_available,
+        saleStatus: row.sale_status, priceCents: row.price_accepted ? row.sale_price_cents : null }));
+      return { title: accessory.title, description: accessory.description,
+        content: renderAccessoryPage(accessory, language, currentRows, renderCard) };
+    }
     const page = catFood || commercialFood;
     const content = commercialFood
       ? renderCommercialFoodPage(page, language, commercialFoodAssortment(listingRows, page.dog), renderCard)

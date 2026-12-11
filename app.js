@@ -39,7 +39,8 @@ import { seoCategories, seoCategoryForPath, seoCategoryPath } from './seo-catego
 import { productHref as canonicalProductHref, seoProductForId, seoProductForPath } from './seo-products.js?v=rc-energy-4300-20261210';
 import { catFoodAssortment, catFoodCategoryPaths, catFoodNavigation, catFoodPage, renderCatFoodPage } from './cat-food-storefront.js';
 import { commercialFoodAssortment, commercialFoodLink, commercialFoodPage, renderCommercialFoodPage } from './commercial-food-storefronts.js';
-import { accessoryPage, accessoryRows, renderAccessoryPage } from './accessory-storefronts.js';
+import { accessoryPage, renderAccessoryPage } from './accessory-storefronts.js';
+import { catFountainsPath, isCatFountainRequest } from './cat-fountain-storefront.js';
 import { seoPickForPath } from './seo-picks.js';
 import { storefrontNavigationHref, storefrontRoute } from './storefront-language-routes.js';
 import { storefrontPageCopy } from './storefront-language-copy.js';
@@ -229,7 +230,7 @@ const checkout = createCheckoutUI({
         (item.configuration && copy?.cartLabel) || item.variantLabel || item.size,
       image: copy?.name && image && typeof image === 'object' ? { ...image, alt: copy.name } : image,
       qty: item.qty, price: cartUnitPrice(item), fulfillment: fulfillmentState(sku),
-      serverSourcingAvailability: sku?.serverSourcingAvailability,
+      serverSourcingAvailability: sku?.serverSourcingAvailability, pickupAvailable: sku?.pickupAvailable,
       serverAvailabilityStatus: sku?.serverAvailabilityStatus, configuration:item.configuration || null };
   }),
   isReady: () => checkoutCart().length > 0 && checkoutCart().every(item => {
@@ -373,7 +374,7 @@ function crumbs(title){
   const navigationLabel = { ru: 'Путь по каталогу', es: 'Ruta del catálogo', uk: 'Шлях каталогом' }[locale()] || 'Путь по каталогу';
   return `<nav class="product-navigation" aria-label="${navigationLabel}"><div class="breadcrumbs"><a href="/#/">Главная</a>${sourceCrumb}<span>/</span><span>${escape(title)}</span></div><a class="product-back-link" href="${escape(destination)}" data-product-return>${icon('arrow')}<span>${escape(back)}</span></a></nav>`;
 }
-function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect=''){
+function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect='',statusOverride=null){
   // Array.map passes its index as the second argument; only a real SKU enables pickup mode.
   const pickup=Boolean(pickupSku && typeof pickupSku === 'object' && pickupSku.id);
   if (!pickup) pickupSku = null;
@@ -388,7 +389,7 @@ function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect=''){
       canBuy(variant) ? (productDeliveryKind(p,variant)==='heybo' ? 'source_on_demand' : 'on_hand') : 'unavailable')
     : variant.saleStatus || variant.serverSourcingAvailability).filter(Boolean);
   const copy={ru:{stock:'В наличии',available:'Доступно к заказу',supplier:'Под заказ',mixed:'Доступно и под заказ',unavailable:'Недоступно'},es:{stock:'Disponible',available:'Disponible para pedir',supplier:'Por encargo',mixed:'Disponible y por encargo',unavailable:'No disponible'},uk:{stock:'У наявності',available:'Доступно для замовлення',supplier:'Під замовлення',mixed:'Доступно та під замовлення',unavailable:'Недоступно'}}[locale()]||{stock:'В наличии',available:'Доступно к заказу',supplier:'Под заказ',mixed:'Доступно и под заказ',unavailable:'Недоступно'};
-  const status=sourcingStates.includes('available')&&(sourcingStates.includes('preorder')||sourcingStates.includes('source_on_demand'))?'mixed':sourcingStates.includes('available')?'available':sourcingStates.includes('preorder')?'supplier':sourcingStates.includes('on_hand')&&sourcingStates.includes('source_on_demand')?'mixed':sourcingStates.includes('on_hand')?'stock':sourcingStates.includes('source_on_demand')?'supplier':sourcingStates.length?'unavailable':null;
+  const status=statusOverride??(sourcingStates.includes('available')&&(sourcingStates.includes('preorder')||sourcingStates.includes('source_on_demand'))?'mixed':sourcingStates.includes('available')?'available':sourcingStates.includes('preorder')?'supplier':sourcingStates.includes('on_hand')&&sourcingStates.includes('source_on_demand')?'mixed':sourcingStates.includes('on_hand')?'stock':sourcingStates.includes('source_on_demand')?'supplier':sourcingStates.length?'unavailable':null);
   const availabilityTag=pickup?'':status?`<span class="product-availability-tag product-availability-${status}">${escape(copy[status])}</span>`:'';
   const configure=family||p.gift||Boolean(p.configurationType)||!canBuy(sku);
   const actionLabel=pickup ? (configure ? {es:'Elegir formato',ru:'Выбрать вариант',uk:'Вибрати варіант'}[locale()] : {es:'Añadir a la cesta',ru:'Добавить в корзину',uk:'Додати до кошика'}[locale()]) : family ? 'Выбрать вариант' : p.gift ? 'Выбрать набор' : !canBuy(sku) ? 'К товару' : 'В корзину';
@@ -1030,7 +1031,7 @@ function commercialStorefront() {
   for (const row of storefrontRows) {
     const product = byId.get(row.product_id);
     const sku = product && resolveVariant(product, row.variant_id);
-    if (sku?.id === row.variant_id && canBuy(sku)) productsByVariant.set(row.variant_id, { product, sku });
+    if (sku?.id === row.variant_id && (canBuy(sku) || (pathname === catFountainsPath && isCatFountainRequest(row)))) productsByVariant.set(row.variant_id, { product, sku });
   }
   const rows = storefrontRows.filter(row => productsByVariant.has(row.variant_id));
   const renderCard = row => {
@@ -1038,7 +1039,10 @@ function commercialStorefront() {
     return card(product, null, sku);
   };
   if (accessory)
-    return renderAccessoryPage(accessory, language, accessoryRows(pathname, rows), renderCard);
+    return renderAccessoryPage(accessory, language, rows, (row, status) => {
+      const { product, sku } = productsByVariant.get(row.variant_id);
+      return card(product, null, sku, undefined, undefined, status);
+    });
   if (commercialFood)
     return renderCommercialFoodPage(commercialFood, language, commercialFoodAssortment(rows, commercialFood.dog), renderCard);
   return renderCatFoodPage({ ...catFood, collectionLink: commercialFoodLink(pathname, language) }, language,
@@ -1417,7 +1421,7 @@ if (['http:','https:'].includes(location.protocol)) {
     .then(data => {
       if (!data) throw new Error('Каталог недоступен');
       if (!applyServerCatalog(products, catalogProducts, data.variants)) throw new Error('Некорректный каталог');
-      storefrontRows = data.variants.filter(row => row.deliveryAvailable && seoProductForId(row.product_id));
+      storefrontRows = data.variants.filter(row => (row.deliveryAvailable || (pathname === catFountainsPath && isCatFountainRequest(row))) && seoProductForId(row.product_id));
       for (const product of catalogProducts) {
         const category = categoryKey(product);
         if (category && !categories.includes(category)) categories.push(category);

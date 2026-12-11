@@ -13,6 +13,7 @@ import { seoDocument, serveSeo } from '../server/seo.js';
 import { seoCategories, seoCategoryPath } from '../seo-categories.js';
 import { seoProducts, seoProductForPath, productHref } from '../seo-products.js';
 import { catFoodPath, valenciaCatFoodPath } from '../cat-food-storefront.js';
+import { catFountainsPath } from '../cat-fountain-storefront.js';
 import { catToysPath, catWindowShelvesPath, dogToysPath } from '../accessory-storefronts.js';
 import { dogFoodPath, dryDogFoodPath, kittenFoodPath } from '../commercial-food-storefronts.js';
 import { seoPicks } from '../seo-picks.js';
@@ -95,7 +96,7 @@ test('the sitemap contains released public pages and every localized journal rou
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(match => match[1]);
   assert.deepEqual(urls, ['https://catmandog.es/', 'https://catmandog.es/catalogo',
     ...seoPicks.map(pick => `https://catmandog.es${pick.path}`),
-    ...[catFoodPath, valenciaCatFoodPath, dogFoodPath, kittenFoodPath, catToysPath, catWindowShelvesPath, dogToysPath].map(path => `https://catmandog.es${path}`),
+    ...[catFoodPath, valenciaCatFoodPath, dogFoodPath, kittenFoodPath, catToysPath, catWindowShelvesPath, dogToysPath, catFountainsPath].map(path => `https://catmandog.es${path}`),
     ...seoCategories.filter(category => category.indexable).map(category => `https://catmandog.es${category.path}`),
     ...seoProducts.filter(product => product.indexable).map(product => `https://catmandog.es${product.path}`),
     ...journalLanguages.flatMap(lang => [null, ...journalIds].map(id => `https://catmandog.es${journalPath(lang, id)}`)),
@@ -824,5 +825,50 @@ test('toy and window shelf pages publish only buyable products for their intent 
       assert.match(html, price);
       if (path === catWindowShelvesPath) assert.doesNotMatch(html, /24-48|2-4/u);
     }
+  }
+});
+
+test('cat fountain storefront distinguishes stocked products, supplier orders, requests and filters', async () => {
+  const available = { pet: 'cat', price_confirmed: true, source_price_cents: 5490,
+    sale_status: 'available', availability: 'on_hand', stock_quantity: 0 };
+  const rows = [
+    { ...available, product_id: 'heybopet-hb-pwfs-s30s', variant_id: 'white-fountain',
+      name: 'HeyboPet fountain', stock_quantity: 2 },
+    { ...available, product_id: 'heybopet-hb-pwfs-s30s', variant_id: 'black-fountain', name: 'HeyboPet fountain' },
+    { ...available, product_id: 'heybopet-faucet-fountain', variant_id: 'request-fountain',
+      name: 'HeyboPet faucet', sale_status: 'preorder', source_price_cents: 3495 },
+    { ...available, product_id: 'heybopet-app-fountain', variant_id: 'unavailable-fountain',
+      name: 'HeyboPet app', sale_status: 'unavailable' },
+    { ...available, product_id: 'heybopet-pwf-filters-3', variant_id: 'heybo-filter',
+      name: 'HeyboPet PWF', source_price_cents: 699, stock_quantity: 3 },
+    { ...available, product_id: 'yagu-7815320', variant_id: 'ebi-filter',
+      name: 'EBI Mango / Cascade', source_price_cents: 720 },
+    { ...available, product_id: 'heybopet-feeder', variant_id: 'feeder', name: 'HeyboPet feeder' }
+  ];
+  const db = { async query(sql) {
+    return { rows: sql.includes('SELECT v.id AS variant_id,v.product_id,p.name') ? rows : [] };
+  } };
+  const sitemap = { writeHead() {}, end(body) { this.body = body; } };
+  await serveSeo({ method: 'GET' }, sitemap, '/sitemap.xml', db);
+
+  for (const language of ['es', 'ru', 'uk']) {
+    const path = storefrontHref(catFountainsPath, language);
+    const html = await seoDocument(path, db);
+    const home = await seoDocument(storefrontHref('/', language));
+    assert.ok(home.match(/<footer[\s\S]+?<\/footer>/u)?.[0].includes(`href="${path}"`), path);
+    assert.ok(!home.match(/<main[\s\S]+?<\/main>/u)?.[0].includes(`href="${path}"`), path);
+    assert.ok(html.includes(`rel="canonical" href="https://catmandog.es${path}"`));
+    assert.ok(sitemap.body.includes(`<loc>https://catmandog.es${path}</loc>`));
+    for (const alternate of ['es', 'ru', 'uk'])
+      assert.ok(html.includes(`hreflang="${alternate}" href="https://catmandog.es${storefrontHref(catFountainsPath, alternate)}"`));
+    const sections = [...html.matchAll(/<section class="cat-food-shelf" aria-labelledby="accessory-(\w+)-title">([\s\S]+?)<\/section>/gu)];
+    assert.deepEqual(sections.map(([, id, body]) => [id, [...body.matchAll(/variant=([^"]+)"/gu)].map(match => match[1])]), [
+      ['stock', ['white-fountain']], ['order', ['black-fountain']],
+      ['request', ['request-fountain']], ['filters', ['heybo-filter', 'ebi-filter']]
+    ]);
+    assert.doesNotMatch(html, /noindex|24-48|variant=unavailable-fountain|variant=feeder/u);
+    assert.match(sections[0][2], /54,90/u);
+    assert.match(sections[2][2], /34,95/u);
+    assert.match(sections[3][2], /6,99[\s\S]+7,20/u);
   }
 });

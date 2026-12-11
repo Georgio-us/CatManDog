@@ -25,3 +25,11 @@ test('delivery page explains exceptional lead times in all three languages', () 
     assert.doesNotMatch(deliveryTiming('heybo', language), /24-48/);
   }
 });
+
+test('supplier fountains show confirmation timing until their own stock is available', () => {
+  const cascade = { productId: 'yagu-7845778', pickupAvailable: false };
+  assert.equal(productDeliveryKind(cascade), 'supplier');
+  assert.equal(productDeliveryKind({ ...cascade, pickupAvailable: true }), 'standard');
+  assert.equal(cartDeliveryKind([cascade, { productId: 'heybopet-hb-pwfs-s30s', pickupAvailable: true }]), 'supplier');
+  assert.doesNotMatch(deliveryTiming('supplier'), /24-48/u);
+});
