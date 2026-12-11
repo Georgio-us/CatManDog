@@ -38,7 +38,9 @@ import { journalPath, journalRoute, legacyJournalId } from './journal-routes.js'
 import { seoCategories, seoCategoryForPath, seoCategoryPath } from './seo-categories.js';
 import { productHref as canonicalProductHref, seoProductForId, seoProductForPath } from './seo-products.js?v=rc-energy-4300-20261210';
 import { catFoodAssortment, catFoodCategoryPaths, catFoodNavigation, catFoodPage, renderCatFoodPage } from './cat-food-storefront.js';
-import { commercialFoodAssortment, commercialFoodLink, commercialFoodPage, homeShoppingLinks, renderCommercialFoodPage } from './commercial-food-storefronts.js';
+import { commercialFoodAssortment, commercialFoodLink, commercialFoodPage, renderCommercialFoodPage } from './commercial-food-storefronts.js';
+import { accessoryPage, renderAccessoryPage } from './accessory-storefronts.js';
+import { catFountainsPath, isCatFountainRequest } from './cat-fountain-storefront.js';
 import { seoPickForPath } from './seo-picks.js';
 import { storefrontNavigationHref, storefrontRoute } from './storefront-language-routes.js';
 import { storefrontPageCopy } from './storefront-language-copy.js';
@@ -228,7 +230,7 @@ const checkout = createCheckoutUI({
         (item.configuration && copy?.cartLabel) || item.variantLabel || item.size,
       image: copy?.name && image && typeof image === 'object' ? { ...image, alt: copy.name } : image,
       qty: item.qty, price: cartUnitPrice(item), fulfillment: fulfillmentState(sku),
-      serverSourcingAvailability: sku?.serverSourcingAvailability,
+      serverSourcingAvailability: sku?.serverSourcingAvailability, pickupAvailable: sku?.pickupAvailable,
       serverAvailabilityStatus: sku?.serverAvailabilityStatus, configuration:item.configuration || null };
   }),
   isReady: () => checkoutCart().length > 0 && checkoutCart().every(item => {
@@ -278,8 +280,8 @@ function updateHeader(){
   const count=cart.reduce((n,x)=>n+x.qty,0);document.querySelector('#cart-link').innerHTML=icon('bag')+(count?`<span class="cart-count">${count}</span>`:'');document.querySelector('#cart-link').setAttribute('aria-label',locale()==='es'?`Cesta: ${count} ${count===1?'producto':'productos'}`:`Корзина: ${itemCount(count)}`);}
 let storefrontRows = [];
 function route(){
-  if (!location.hash.startsWith('#/') && (catFoodPage(pathname, locale()) || commercialFoodPage(pathname, locale())))
-    return { path: '/food-storefront', params: new URLSearchParams(location.search) };
+  if (!location.hash.startsWith('#/') && (catFoodPage(pathname, locale()) || commercialFoodPage(pathname, locale()) || accessoryPage(pathname, locale())))
+    return { path: '/commercial-storefront', params: new URLSearchParams(location.search) };
   const journal=journalRoute(location.pathname);const category=seoCategoryForPath(pathname);const product=seoProductForPath(pathname);const pick=seoPickForPath(pathname);const cleanPath=product?`/product/${product.id}`:pick?`/picks/${pick.pet}`:(category||pathname==='/catalogo')?'/catalog':pathname==='/pet'?'/pet':pathname==='/recogida'?'/pickup':journal?(journal.id?`/journal/${journal.id}`:'/journal'):'/';const raw=location.hash.slice(1)||`${cleanPath}${location.search}`;const [path,query]=raw.split('?');const params=new URLSearchParams(query);if(category&&!location.hash){params.set('pet',category.pet);params.set('group',category.group);}return {path,params:normalizeCatalogParams(params)};}
 document.addEventListener('click', event => {
   const returnLink = event.target.closest('[data-product-return]');
@@ -301,7 +303,7 @@ document.addEventListener('click', event => {
     (href.startsWith('#/product/') ? href.slice('#/product/'.length).split('?')[0] : null);
   if (!id || route().path === `/product/${id}`) return;
   const sourcePath = route().path;
-  if (!['/', '/catalog', '/food-storefront', '/favorites', '/picks/cat', '/picks/dog', '/gift-boxes'].includes(sourcePath) &&
+  if (!['/', '/catalog', '/commercial-storefront', '/favorites', '/picks/cat', '/picks/dog', '/gift-boxes'].includes(sourcePath) &&
       !sourcePath.startsWith('/product/')) return;
   rememberProductOrigin(id, { url: location.pathname + location.search + location.hash,
     path: sourcePath, scrollY: window.scrollY,
@@ -372,7 +374,7 @@ function crumbs(title){
   const navigationLabel = { ru: 'Путь по каталогу', es: 'Ruta del catálogo', uk: 'Шлях каталогом' }[locale()] || 'Путь по каталогу';
   return `<nav class="product-navigation" aria-label="${navigationLabel}"><div class="breadcrumbs"><a href="/#/">Главная</a>${sourceCrumb}<span>/</span><span>${escape(title)}</span></div><a class="product-back-link" href="${escape(destination)}" data-product-return>${icon('arrow')}<span>${escape(back)}</span></a></nav>`;
 }
-function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect=''){
+function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect='',statusOverride=null){
   // Array.map passes its index as the second argument; only a real SKU enables pickup mode.
   const pickup=Boolean(pickupSku && typeof pickupSku === 'object' && pickupSku.id);
   if (!pickup) pickupSku = null;
@@ -387,7 +389,7 @@ function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect=''){
       canBuy(variant) ? (productDeliveryKind(p,variant)==='heybo' ? 'source_on_demand' : 'on_hand') : 'unavailable')
     : variant.saleStatus || variant.serverSourcingAvailability).filter(Boolean);
   const copy={ru:{stock:'В наличии',available:'Доступно к заказу',supplier:'Под заказ',mixed:'Доступно и под заказ',unavailable:'Недоступно'},es:{stock:'Disponible',available:'Disponible para pedir',supplier:'Por encargo',mixed:'Disponible y por encargo',unavailable:'No disponible'},uk:{stock:'У наявності',available:'Доступно для замовлення',supplier:'Під замовлення',mixed:'Доступно та під замовлення',unavailable:'Недоступно'}}[locale()]||{stock:'В наличии',available:'Доступно к заказу',supplier:'Под заказ',mixed:'Доступно и под заказ',unavailable:'Недоступно'};
-  const status=sourcingStates.includes('available')&&(sourcingStates.includes('preorder')||sourcingStates.includes('source_on_demand'))?'mixed':sourcingStates.includes('available')?'available':sourcingStates.includes('preorder')?'supplier':sourcingStates.includes('on_hand')&&sourcingStates.includes('source_on_demand')?'mixed':sourcingStates.includes('on_hand')?'stock':sourcingStates.includes('source_on_demand')?'supplier':sourcingStates.length?'unavailable':null;
+  const status=statusOverride??(sourcingStates.includes('available')&&(sourcingStates.includes('preorder')||sourcingStates.includes('source_on_demand'))?'mixed':sourcingStates.includes('available')?'available':sourcingStates.includes('preorder')?'supplier':sourcingStates.includes('on_hand')&&sourcingStates.includes('source_on_demand')?'mixed':sourcingStates.includes('on_hand')?'stock':sourcingStates.includes('source_on_demand')?'supplier':sourcingStates.length?'unavailable':null);
   const availabilityTag=pickup?'':status?`<span class="product-availability-tag product-availability-${status}">${escape(copy[status])}</span>`:'';
   const configure=family||p.gift||Boolean(p.configurationType)||!canBuy(sku);
   const actionLabel=pickup ? (configure ? {es:'Elegir formato',ru:'Выбрать вариант',uk:'Вибрати варіант'}[locale()] : {es:'Añadir a la cesta',ru:'Добавить в корзину',uk:'Додати до кошика'}[locale()]) : family ? 'Выбрать вариант' : p.gift ? 'Выбрать набор' : !canBuy(sku) ? 'К товару' : 'В корзину';
@@ -964,7 +966,7 @@ function home(){
   return `<section class="hero hero-studio-center">
     <picture><source media="(max-width: 760px)" srcset="/storefront-media/hero-studio-white-mobile.webp"><img src="/storefront-media/hero-studio-white-desktop.webp" alt="${imageAlt}" fetchpriority="high"></picture>
     <div class="hero-studio-right" aria-hidden="true"></div>
-    <div class="hero-copy"><h1 class="hero-title"><span>${headline[0]}</span><span>${headline[1]}</span></h1><p>${summary}</p><form class="hero-search search-combo" data-search-form="hero" role="search"><label class="visually-hidden" for="hero-search">Поиск товаров</label><div class="search-combo-field">${icon('search')}<input id="hero-search" data-search-input type="search" placeholder="Найти товар или бренд" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="hero-search-suggestions" aria-expanded="false"></div><div class="search-suggestions" id="hero-search-suggestions" hidden></div></form><div class="hero-actions"><a class="button hero-catalog-cta" href="#home-catalog"><span>В каталог</span><svg class="hero-catalog-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a></div></div></section>${quickBasket()}<section class="section home-categories"><div class="section-head"><h2>Категории товаров</h2><a class="text-link" href="#/catalog">Весь каталог</a></div><div class="categories">${categories.filter(c=>c!=='Подарочные наборы').map((c,i)=>`<a class="category" href="#/catalog?category=${encodeURIComponent(c)}"><div class="category-image" style="${categoryImageStyle(c)}"></div><span>${categoryLabel(c)}</span></a>`).join('')}</div>${homeShoppingLinks(locale())}</section>${homePromotions(icon,locale())}<section class="section home-catalog" id="home-catalog" aria-labelledby="home-catalog-title">${homeCatalog()}</section>${service()}<section class="section journal-section"><div class="section-head journal-section-head"><div><span class="eyebrow">Идеи для жизни вместе</span><h2>Журнал о питомцах</h2><p class="journal-intro">Про уютный дом, игры и поездки с питомцем</p></div><a class="text-link" href="${journalHref()}">Весь журнал</a></div><div class="journal-grid">${displayArticles.slice(0, 3).map(articleCard).join('')}</div></section>${homeUseful()}<section class="brand-story"><h2>Они делают нашу жизнь лучше<br>А мы - их</h2><div><p>CatManDog - про жизнь вместе Про утренние прогулки, тёплые носы и вещи, которые помогают заботиться каждый день</p><a class="text-link" href="#/about">Ближе познакомиться</a></div></section>`;}
+    <div class="hero-copy"><h1 class="hero-title"><span>${headline[0]}</span><span>${headline[1]}</span></h1><p>${summary}</p><form class="hero-search search-combo" data-search-form="hero" role="search"><label class="visually-hidden" for="hero-search">Поиск товаров</label><div class="search-combo-field">${icon('search')}<input id="hero-search" data-search-input type="search" placeholder="Найти товар или бренд" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="hero-search-suggestions" aria-expanded="false"></div><div class="search-suggestions" id="hero-search-suggestions" hidden></div></form><div class="hero-actions"><a class="button hero-catalog-cta" href="#home-catalog"><span>В каталог</span><svg class="hero-catalog-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a></div></div></section>${quickBasket()}<section class="section home-categories"><div class="section-head"><h2>Категории товаров</h2><a class="text-link" href="#/catalog">Весь каталог</a></div><div class="categories">${categories.filter(c=>c!=='Подарочные наборы').map((c,i)=>`<a class="category" href="#/catalog?category=${encodeURIComponent(c)}"><div class="category-image" style="${categoryImageStyle(c)}"></div><span>${categoryLabel(c)}</span></a>`).join('')}</div></section>${homePromotions(icon,locale())}<section class="section home-catalog" id="home-catalog" aria-labelledby="home-catalog-title">${homeCatalog()}</section>${service()}<section class="section journal-section"><div class="section-head journal-section-head"><div><span class="eyebrow">Идеи для жизни вместе</span><h2>Журнал о питомцах</h2><p class="journal-intro">Про уютный дом, игры и поездки с питомцем</p></div><a class="text-link" href="${journalHref()}">Весь журнал</a></div><div class="journal-grid">${displayArticles.slice(0, 3).map(articleCard).join('')}</div></section>${homeUseful()}<section class="brand-story"><h2>Они делают нашу жизнь лучше<br>А мы - их</h2><div><p>CatManDog - про жизнь вместе Про утренние прогулки, тёплые носы и вещи, которые помогают заботиться каждый день</p><a class="text-link" href="#/about">Ближе познакомиться</a></div></section>`;}
 function foodFilters(params){return `<div class="food-filters"><div class="food-types" aria-label="Тип корма">${[['','Весь корм'],['dry','Сухой'],['wet','Влажный']].map(([value,label])=>`<button class="pill ${(params.get('foodType')||'')===value?'active':''}" data-food-type="${value}" aria-pressed="${(params.get('foodType')||'')===value}">${label}</button>`).join('')}</div><label class="food-brand">Бренд <select id="food-brand"><option value="">Все бренды</option>${[...new Set(catalogProducts.filter(p=>p.isReal&&p.category==='Корм').map(p=>p.brand))].sort((a,b)=>a.localeCompare(b)).map(brand=>`<option value="${escape(brand)}" ${params.get('brand')===brand?'selected':''}>${escape(brand)}</option>`).join('')}</select></label></div>`;}
 function filteredProducts(params, matchedVariants) {
   return filterCatalog(catalogProducts, params, {
@@ -1019,22 +1021,28 @@ function catalogSelection(params){
 const foodCategoryShortcuts = seoCategories.filter(category =>
   category.indexable && ['dry-food', 'wet-food'].includes(category.group));
 
-function foodStorefront() {
+function commercialStorefront() {
   const language = locale();
   const catFood = catFoodPage(pathname, language);
   const commercialFood = commercialFoodPage(pathname, language);
+  const accessory = accessoryPage(pathname, language);
   const byId = new Map(catalogProducts.map(product => [product.id, product]));
   const productsByVariant = new Map();
   for (const row of storefrontRows) {
     const product = byId.get(row.product_id);
     const sku = product && resolveVariant(product, row.variant_id);
-    if (sku?.id === row.variant_id && canBuy(sku)) productsByVariant.set(row.variant_id, { product, sku });
+    if (sku?.id === row.variant_id && (canBuy(sku) || (pathname === catFountainsPath && isCatFountainRequest(row)))) productsByVariant.set(row.variant_id, { product, sku });
   }
   const rows = storefrontRows.filter(row => productsByVariant.has(row.variant_id));
   const renderCard = row => {
     const { product, sku } = productsByVariant.get(row.variant_id);
     return card(product, null, sku);
   };
+  if (accessory)
+    return renderAccessoryPage(accessory, language, rows, (row, status) => {
+      const { product, sku } = productsByVariant.get(row.variant_id);
+      return card(product, null, sku, undefined, undefined, status);
+    });
   if (commercialFood)
     return renderCommercialFoodPage(commercialFood, language, commercialFoodAssortment(rows, commercialFood.dog), renderCard);
   return renderCatFoodPage({ ...catFood, collectionLink: commercialFoodLink(pathname, language) }, language,
@@ -1222,7 +1230,7 @@ function render(){
     return;
   }
   app.removeAttribute('data-server-content');
-  let html;if(path==='/pet'||path==='/join'||path.startsWith('/account')||path==='/coupon')html=account.page(path,route().params);else if(path.startsWith('/useful'))html=useful.page(path,route().params);else if(path==='/')html=home();else if(path==='/catalog')html=catalog();else if(path==='/food-storefront')html=foodStorefront();else if(path==='/pickup')html=pickupPage();else if(path==='/pickup-cart')html=pickupBasketPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),cancelled:route().params.has('payment')});else if(path==='/pickup-checkout')html=pickupCheckoutPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),contact:pickupContact,error:pickupError,busy:pickupBusy});else if(path==='/pickup-confirmation')html=pickupConfirmationPage({language:locale(),state:pickupPayment,icon});else if(path==='/gifts'||path==='/gift-boxes')html=giftBoxLanding(products,{escape,money,language:locale(),productHref});else if(path==='/active-home')html=activeHomeLanding(giftHelpers);else if(path.startsWith('/picks/'))html=homeShortcutLanding(catalogProducts,path.split('/')[2],{...giftHelpers,language:locale()})||notFound();else if(path.startsWith('/product/'))html=detail(path.split('/')[2]);else if(path==='/availability-request')html=availabilityPage();else if(path==='/cart')html=cartPage();else if(path==='/checkout')html=checkout.page();else if(path==='/checkout/preview')html=checkout.previewPage();else if(path==='/checkout/confirmation')html=checkout.resultPage('accepted',route().params);else if(path==='/checkout/payment-error')html=checkout.resultPage('failed',route().params);else if(path==='/checkout/status')html=checkout.resultPage('status',route().params);else if(path==='/support')html=checkout.servicePage('support',route().params);else if(path==='/returns')html=checkout.servicePage('return',route().params);else if(path==='/favorites')html=favoritePage();else if(path==='/journal')html=journal();else if(path.startsWith('/journal/'))html=article(path.split('/')[2]);else if(path==='/about')html=about();else if(path.startsWith('/info/'))html=info(path.split('/')[2]);else html=notFound();app.innerHTML=html;
+  let html;if(path==='/pet'||path==='/join'||path.startsWith('/account')||path==='/coupon')html=account.page(path,route().params);else if(path.startsWith('/useful'))html=useful.page(path,route().params);else if(path==='/')html=home();else if(path==='/catalog')html=catalog();else if(path==='/commercial-storefront')html=commercialStorefront();else if(path==='/pickup')html=pickupPage();else if(path==='/pickup-cart')html=pickupBasketPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),cancelled:route().params.has('payment')});else if(path==='/pickup-checkout')html=pickupCheckoutPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),contact:pickupContact,error:pickupError,busy:pickupBusy});else if(path==='/pickup-confirmation')html=pickupConfirmationPage({language:locale(),state:pickupPayment,icon});else if(path==='/gifts'||path==='/gift-boxes')html=giftBoxLanding(products,{escape,money,language:locale(),productHref});else if(path==='/active-home')html=activeHomeLanding(giftHelpers);else if(path.startsWith('/picks/'))html=homeShortcutLanding(catalogProducts,path.split('/')[2],{...giftHelpers,language:locale()})||notFound();else if(path.startsWith('/product/'))html=detail(path.split('/')[2]);else if(path==='/availability-request')html=availabilityPage();else if(path==='/cart')html=cartPage();else if(path==='/checkout')html=checkout.page();else if(path==='/checkout/preview')html=checkout.previewPage();else if(path==='/checkout/confirmation')html=checkout.resultPage('accepted',route().params);else if(path==='/checkout/payment-error')html=checkout.resultPage('failed',route().params);else if(path==='/checkout/status')html=checkout.resultPage('status',route().params);else if(path==='/support')html=checkout.servicePage('support',route().params);else if(path==='/returns')html=checkout.servicePage('return',route().params);else if(path==='/favorites')html=favoritePage();else if(path==='/journal')html=journal();else if(path.startsWith('/journal/'))html=article(path.split('/')[2]);else if(path==='/about')html=about();else if(path.startsWith('/info/'))html=info(path.split('/')[2]);else html=notFound();app.innerHTML=html;
   if (path === '/picks/cat') {
     app.querySelector('h1')?.insertAdjacentHTML('afterend',
       `<div class="catalog-food-links">${catFoodNavigation(locale())}</div>`);
@@ -1231,7 +1239,7 @@ function render(){
     app.querySelector('h1')?.insertAdjacentHTML('afterend',
       `<div class="catalog-food-links">${commercialFoodLink(pathname, locale())}</div>`);
   }
-  if (path === '/food-storefront' && location.hash.startsWith('#cat-food-'))
+  if (path === '/commercial-storefront' && location.hash.startsWith('#cat-food-'))
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
   mountJournalFeedback(app, locale());
   const journalArticle = app.querySelector('[data-journal-article]');
@@ -1261,8 +1269,8 @@ function render(){
     const currentArticle = displayArticles.find(item => item.id === path.split('/')[2]);
     document.title = `${currentArticle?.seo?.title || currentArticle?.title || journalCopy(locale()).title} | CatManDog`;
   }
-  if (path === '/food-storefront')
-    document.title = (catFoodPage(pathname, locale()) || commercialFoodPage(pathname, locale())).title;
+  if (path === '/commercial-storefront')
+    document.title = (catFoodPage(pathname, locale()) || commercialFoodPage(pathname, locale()) || accessoryPage(pathname, locale())).title;
   if (path === '/') document.title = homeSeoCopy[locale()].title;
   if(path==='/pickup')document.title=`${{es:'Disponible para recogida',ru:'Доступно к самовывозу',uk:'Доступно для самовивозу'}[locale()]||'Доступно к самовывозу'} · CatManDog`;if(path==='/pickup-cart'||path==='/pickup-checkout')document.title=`${(pickupCopy[locale()]||pickupCopy.es)[path==='/pickup-cart'?'cart':'checkout']} · CatManDog`;const categoryPage=!location.hash?seoCategoryForPath(pathname):null;if(categoryPage&&locale()==='es')document.title=`${categoryPage.title} · CatManDog`;const productPage=!location.hash?seoProductForPath(pathname):null;
   const localizedProductTitle=productPage?.localizedTitles?.[locale()];
@@ -1399,7 +1407,7 @@ document.addEventListener('click',event=>{const link=event.target.closest('.hero
 document.addEventListener('click',event=>{const choice=event.target.closest('.search-suggestion');if(choice){closeSearchSuggestions(choice.closest('[data-search-form]'));document.querySelector('#search-form').hidden=true;}else if(!event.target.closest('[data-search-form], #search-toggle'))document.querySelectorAll('[data-search-form]').forEach(closeSearchSuggestions);});
 document.querySelector('#mobile-toggle').addEventListener('click',()=>{const open=document.querySelector('nav').classList.toggle('open');document.querySelector('#mobile-toggle').setAttribute('aria-expanded',String(open));});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(route().path==='/availability-request'){const variantId=route().params.get('variant');const product=products.find(item=>snapshots(item).some(variant=>variant.id===variantId));if(product){location.assign(`${productHref(product.id)}?variant=${encodeURIComponent(variantId)}`);return;}}account.escapeChoices();document.querySelector('#search-form').hidden=true;document.querySelectorAll('[data-search-form]').forEach(closeSearchSuggestions);document.querySelector('nav').classList.remove('open');document.querySelector('#mobile-toggle').setAttribute('aria-expanded','false');}});
-window.addEventListener('hashchange',()=>{if(route().path==='/food-storefront')return;if(route().path==='/'&&quickBasketScroll)restoreQuickBasketOnRender=true;if(route().path==='/pickup-confirmation'){pickupPayment=null;void checkPickupPayment();}if((seoProductForPath(pathname)||seoPickForPath(pathname))&&location.hash){location.replace(localizedHref('/'+location.hash));return;}document.querySelector('#search-form').hidden=true;render();account.handleLink();window.scrollTo(0,0);});
+window.addEventListener('hashchange',()=>{if(route().path==='/commercial-storefront')return;if(route().path==='/'&&quickBasketScroll)restoreQuickBasketOnRender=true;if(route().path==='/pickup-confirmation'){pickupPayment=null;void checkPickupPayment();}if((seoProductForPath(pathname)||seoPickForPath(pathname))&&location.hash){location.replace(localizedHref('/'+location.hash));return;}document.querySelector('#search-form').hidden=true;render();account.handleLink();window.scrollTo(0,0);});
 const legacyJournal = legacyJournalId(location.hash);
 if (legacyJournal) {
   const query = new URLSearchParams(location.search);
@@ -1413,7 +1421,7 @@ if (['http:','https:'].includes(location.protocol)) {
     .then(data => {
       if (!data) throw new Error('Каталог недоступен');
       if (!applyServerCatalog(products, catalogProducts, data.variants)) throw new Error('Некорректный каталог');
-      storefrontRows = data.variants.filter(row => row.deliveryAvailable && seoProductForId(row.product_id));
+      storefrontRows = data.variants.filter(row => (row.deliveryAvailable || (pathname === catFountainsPath && isCatFountainRequest(row))) && seoProductForId(row.product_id));
       for (const product of catalogProducts) {
         const category = categoryKey(product);
         if (category && !categories.includes(category)) categories.push(category);

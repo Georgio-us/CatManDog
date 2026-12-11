@@ -22,7 +22,8 @@ import { customerFacts, orderedVariants } from '../product-content.js';
 import { seoCategories, seoCategoryForPath } from '../seo-categories.js';
 import { isRetiredProductPath, seoProducts, seoProductForPath, seoProductForId } from '../seo-products.js';
 import { catFoodAssortment, catFoodCategoryPaths, catFoodNavigation, catFoodPage, renderCatFoodListingCard, renderCatFoodPage } from '../cat-food-storefront.js';
-import { commercialFoodAssortment, commercialFoodLink, commercialFoodPage, homeShoppingLinks, renderCommercialFoodPage } from '../commercial-food-storefronts.js';
+import { accessoryPage, accessoryFooterLinks, renderAccessoryPage } from '../accessory-storefronts.js';
+import { commercialFoodAssortment, commercialFoodLink, commercialFoodPage, footerShoppingLinks, renderCommercialFoodPage } from '../commercial-food-storefronts.js';
 import { litterDeliveryNotice } from '../delivery-page.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot, storefrontCatalogRows } from './catalog.js';
@@ -193,11 +194,18 @@ async function pageData(pathname, rows, selectedVariantId, language) {
   }
   const catFood = catFoodPage(pathname, language);
   const commercialFood = commercialFoodPage(pathname, language);
-  if (catFood || commercialFood) {
+  const accessory = accessoryPage(pathname, language);
+  if (catFood || commercialFood || accessory) {
     const money = new Intl.NumberFormat(intlLocale(language), { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol' });
     const listingRows = rows.filter(row => seoProductForId(row.product_id))
       .map(row => ({ ...row, deliveryAvailable: row.delivery_available }));
     const renderCard = row => storefrontServerCard(row, language, money);
+    if (accessory) {
+      const currentRows = listingRows.map(row => ({ ...row, pickupAvailable: row.pickup_available,
+        saleStatus: row.sale_status, priceCents: row.price_accepted ? row.sale_price_cents : null }));
+      return { title: accessory.title, description: accessory.description,
+        content: renderAccessoryPage(accessory, language, currentRows, renderCard) };
+    }
     const page = catFood || commercialFood;
     const content = commercialFood
       ? renderCommercialFoodPage(page, language, commercialFoodAssortment(listingRows, page.dog), renderCard)
@@ -336,7 +344,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const { pathname, language } = storefrontRoute(requestPath);
   const published = seoProductForPath(pathname);
   const catFood = catFoodPage(pathname, language);
-  const snapshot = db && (pathname === '/catalogo' || published || catFood || commercialFoodPage(pathname, language))
+  const snapshot = db && (pathname === '/catalogo' || published || catFood || commercialFoodPage(pathname, language) || accessoryPage(pathname, language))
     ? await catalogSnapshot(db) : [];
   const rows = published ? snapshot.filter(row => row.product_id === published.id) : snapshot;
   const journal = journalPage(requestPath);
@@ -418,7 +426,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const imageSizeMarkup = data.imageWidth && data.imageHeight
     ? `<meta property="og:image:width" content="${data.imageWidth}"><meta property="og:image:height" content="${data.imageHeight}">` : '';
   const html = template
-    .replace('<!-- home-shopping-links -->', isHome ? homeShoppingLinks(language) : '')
+    .replace('<!-- footer-shopping-links -->', footerShoppingLinks(language) + accessoryFooterLinks(language))
     .replace(/<title>[^<]*<\/title>/u, `<title>${escapeHtml(data.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/u,
       `<meta name="description" content="${escapeHtml(data.description)}">`)

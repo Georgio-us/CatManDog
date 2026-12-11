@@ -1024,27 +1024,6 @@ button:hover:not(:disabled) {
   margin-bottom: 16px;
 }
 
-.home-shopping-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin-top: 16px;
-}
-
-.home-shopping-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: .25em;
-}
-
-.hero + .home-shopping-links {
-  padding-inline: var(--gutter);
-}
-
 .catalog-toolbar {
   display: flex;
   gap: 12px;
