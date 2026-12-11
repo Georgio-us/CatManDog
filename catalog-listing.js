@@ -12,20 +12,28 @@ export function catalogShownCount(params, total) {
   return Math.min(total, Number.isSafeInteger(requested) ? Math.max(catalogBatchSize, requested) : catalogBatchSize);
 }
 
+export function catalogBrandFilterValue(brand, pet) {
+  return pet === 'dog' && brand === 'Orijen' ? 'ORIJEN' : brand;
+}
+
 export function normalizeCatalogParams(params) {
   if (['Игрушки', 'Аксессуары'].includes(params.get('category'))) params.set('category', 'Игрушки и аксессуары');
   if (['Лотки', 'Лотки и гигиена'].includes(params.get('category'))) params.set('category', 'Наполнитель');
+  const brand = params.get('brand');
+  const filterBrand = catalogBrandFilterValue(brand, params.get('pet'));
+  if (filterBrand !== brand) params.set('brand', filterBrand);
   return params;
 }
 
 export function filterCatalog(items, params, { translate, language, priceLimit = Infinity, matchedVariants }) {
   const { pet, category, group, brand, feature, maxPrice, foodType, q = '', sort } = Object.fromEntries(params);
+  const filterBrand = catalogBrandFilterValue(brand, pet);
   const popular = !sort || sort === 'popular';
   let list = items.filter(product =>
     (!pet || product.pet === pet || product.pet === 'both') &&
     (!category || categoryKey(product) === category) &&
     (!group || homeGroupForProduct(product) === group) &&
-    (!(group || category === 'Корм') || !brand || product.brand === brand) &&
+    (!(group || category === 'Корм') || !filterBrand || catalogBrandFilterValue(product.brand, pet) === filterBrand) &&
     (!group || !feature || matchesHomeFeature(product, group, feature)) &&
     (category !== 'Корм' || !foodType || product.foodType === foodType) &&
     (maxPrice ? matchesHomePrice(product, maxPrice) : (displayedMinPrice(product) ?? 0) <= priceLimit));
