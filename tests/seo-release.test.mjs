@@ -13,7 +13,7 @@ import { seoDocument, serveSeo } from '../server/seo.js';
 import { seoCategories, seoCategoryPath } from '../seo-categories.js';
 import { seoProducts, seoProductForPath, productHref } from '../seo-products.js';
 import { catFoodPath, valenciaCatFoodPath } from '../cat-food-storefront.js';
-import { catToysPath, catWindowShelvesPath } from '../cat-accessory-storefronts.js';
+import { catToysPath, catWindowShelvesPath, dogToysPath } from '../accessory-storefronts.js';
 import { dogFoodPath, dryDogFoodPath, kittenFoodPath } from '../commercial-food-storefronts.js';
 import { seoPicks } from '../seo-picks.js';
 import { catalogEditorialCats } from '../catalog-editorial-cats.js';
@@ -95,7 +95,7 @@ test('the sitemap contains released public pages and every localized journal rou
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(match => match[1]);
   assert.deepEqual(urls, ['https://catmandog.es/', 'https://catmandog.es/catalogo',
     ...seoPicks.map(pick => `https://catmandog.es${pick.path}`),
-    ...[catFoodPath, valenciaCatFoodPath, dogFoodPath, kittenFoodPath, catToysPath, catWindowShelvesPath].map(path => `https://catmandog.es${path}`),
+    ...[catFoodPath, valenciaCatFoodPath, dogFoodPath, kittenFoodPath, catToysPath, catWindowShelvesPath, dogToysPath].map(path => `https://catmandog.es${path}`),
     ...seoCategories.filter(category => category.indexable).map(category => `https://catmandog.es${category.path}`),
     ...seoProducts.filter(product => product.indexable).map(product => `https://catmandog.es${product.path}`),
     ...journalLanguages.flatMap(lang => [null, ...journalIds].map(id => `https://catmandog.es${journalPath(lang, id)}`)),
@@ -775,10 +775,16 @@ test('dog food and Royal Canin kitten storefronts expose localized, buyable sele
   }
 });
 
-test('cat toy and window shelf pages publish only buyable products for their intent in all languages', async () => {
+test('toy and window shelf pages publish only buyable products for their intent in all languages', async () => {
   const available = { pet: 'cat', price_confirmed: true,
     source_price_cents: 1590, sale_status: 'available', availability: 'on_hand', stock_quantity: 0 };
   const rows = [
+    { ...available, pet: 'dog', product_id: 'yagu-7514503-activity', variant_id: 'dog-ball', name: 'Duvo+ ball',
+      source_price_cents: 500 },
+    { ...available, pet: 'dog', product_id: 'yagu-7571307-studio', variant_id: 'dog-unavailable', name: 'Duvo+ bull',
+      sale_status: 'unavailable' },
+    { ...available, pet: 'dog', product_id: 'dog-yagu-harness-blue', variant_id: 'dog-harness', name: 'Yagu harness' },
+    { ...available, pet: 'dog', product_id: 'yagu-7515987-studio', variant_id: 'dog-lick-mat', name: 'Duvo+ lick mat' },
     { ...available, product_id: 'yagu-7517019', variant_id: 'cat-mice', name: 'Duvo+ mice' },
     { ...available, product_id: 'yagu-7517019', variant_id: 'cat-mice-second', name: 'Duvo+ mice' },
     { ...available, product_id: 'yagu-7517046', variant_id: 'cat-unavailable', name: 'Duvo+ wand', sale_status: 'unavailable' },
@@ -798,9 +804,10 @@ test('cat toy and window shelf pages publish only buyable products for their int
   for (const language of ['es', 'ru', 'uk']) {
     const home = await seoDocument(storefrontHref('/', language));
     const [main, footer] = ['main', 'footer'].map(tag => home.match(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, 'u'))[0]);
-    for (const [path, included, excluded, timing] of [
-      [catToysPath, /variant=cat-mice"/u, /cat-mice-second|cat-unavailable|cat-bed|window-75|balcony-net/u, /24-48/u],
-      [catWindowShelvesPath, /variant=window-75"/u, /cat-mice|cat-unavailable|cat-bed|balcony-net|wall-shelf|shelf-cover/u, /4-6|4 a 6/u]
+    for (const [path, included, excluded, timing, price] of [
+      [catToysPath, /variant=cat-mice"/u, /cat-mice-second|cat-unavailable|cat-bed|window-75|balcony-net|dog-ball/u, /24-48/u, /15,90/u],
+      [catWindowShelvesPath, /variant=window-75"/u, /cat-mice|cat-unavailable|cat-bed|balcony-net|wall-shelf|shelf-cover|dog-ball/u, /4-6|4 a 6/u, /155,00/u],
+      [dogToysPath, /variant=dog-ball"/u, /dog-unavailable|dog-harness|dog-lick-mat|cat-mice|window-75/u, /24-48/u, /5,00/u]
     ]) {
       const current = storefrontHref(path, language);
       const html = await seoDocument(current, db);
@@ -814,7 +821,8 @@ test('cat toy and window shelf pages publish only buyable products for their int
       assert.match(html, included);
       assert.doesNotMatch(html, excluded);
       assert.match(html, timing);
-      assert.match(html, path === catToysPath ? /15,90/u : /155,00/u);
+      assert.match(html, price);
+      if (path === catWindowShelvesPath) assert.doesNotMatch(html, /24-48|2-4/u);
     }
   }
 });

@@ -39,7 +39,7 @@ import { seoCategories, seoCategoryForPath, seoCategoryPath } from './seo-catego
 import { productHref as canonicalProductHref, seoProductForId, seoProductForPath } from './seo-products.js?v=rc-energy-4300-20261210';
 import { catFoodAssortment, catFoodCategoryPaths, catFoodNavigation, catFoodPage, renderCatFoodPage } from './cat-food-storefront.js';
 import { commercialFoodAssortment, commercialFoodLink, commercialFoodPage, renderCommercialFoodPage } from './commercial-food-storefronts.js';
-import { catAccessoryPage, catAccessoryRows, renderCatAccessoryPage } from './cat-accessory-storefronts.js';
+import { accessoryPage, accessoryRows, renderAccessoryPage } from './accessory-storefronts.js';
 import { seoPickForPath } from './seo-picks.js';
 import { storefrontNavigationHref, storefrontRoute } from './storefront-language-routes.js';
 import { storefrontPageCopy } from './storefront-language-copy.js';
@@ -279,7 +279,7 @@ function updateHeader(){
   const count=cart.reduce((n,x)=>n+x.qty,0);document.querySelector('#cart-link').innerHTML=icon('bag')+(count?`<span class="cart-count">${count}</span>`:'');document.querySelector('#cart-link').setAttribute('aria-label',locale()==='es'?`Cesta: ${count} ${count===1?'producto':'productos'}`:`Корзина: ${itemCount(count)}`);}
 let storefrontRows = [];
 function route(){
-  if (!location.hash.startsWith('#/') && (catFoodPage(pathname, locale()) || commercialFoodPage(pathname, locale()) || catAccessoryPage(pathname, locale())))
+  if (!location.hash.startsWith('#/') && (catFoodPage(pathname, locale()) || commercialFoodPage(pathname, locale()) || accessoryPage(pathname, locale())))
     return { path: '/commercial-storefront', params: new URLSearchParams(location.search) };
   const journal=journalRoute(location.pathname);const category=seoCategoryForPath(pathname);const product=seoProductForPath(pathname);const pick=seoPickForPath(pathname);const cleanPath=product?`/product/${product.id}`:pick?`/picks/${pick.pet}`:(category||pathname==='/catalogo')?'/catalog':pathname==='/pet'?'/pet':pathname==='/recogida'?'/pickup':journal?(journal.id?`/journal/${journal.id}`:'/journal'):'/';const raw=location.hash.slice(1)||`${cleanPath}${location.search}`;const [path,query]=raw.split('?');const params=new URLSearchParams(query);if(category&&!location.hash){params.set('pet',category.pet);params.set('group',category.group);}return {path,params:normalizeCatalogParams(params)};}
 document.addEventListener('click', event => {
@@ -1024,7 +1024,7 @@ function commercialStorefront() {
   const language = locale();
   const catFood = catFoodPage(pathname, language);
   const commercialFood = commercialFoodPage(pathname, language);
-  const accessory = catAccessoryPage(pathname, language);
+  const accessory = accessoryPage(pathname, language);
   const byId = new Map(catalogProducts.map(product => [product.id, product]));
   const productsByVariant = new Map();
   for (const row of storefrontRows) {
@@ -1038,7 +1038,7 @@ function commercialStorefront() {
     return card(product, null, sku);
   };
   if (accessory)
-    return renderCatAccessoryPage(accessory, language, catAccessoryRows(pathname, rows), renderCard);
+    return renderAccessoryPage(accessory, language, accessoryRows(pathname, rows), renderCard);
   if (commercialFood)
     return renderCommercialFoodPage(commercialFood, language, commercialFoodAssortment(rows, commercialFood.dog), renderCard);
   return renderCatFoodPage({ ...catFood, collectionLink: commercialFoodLink(pathname, language) }, language,
@@ -1266,7 +1266,7 @@ function render(){
     document.title = `${currentArticle?.seo?.title || currentArticle?.title || journalCopy(locale()).title} | CatManDog`;
   }
   if (path === '/commercial-storefront')
-    document.title = (catFoodPage(pathname, locale()) || commercialFoodPage(pathname, locale()) || catAccessoryPage(pathname, locale())).title;
+    document.title = (catFoodPage(pathname, locale()) || commercialFoodPage(pathname, locale()) || accessoryPage(pathname, locale())).title;
   if (path === '/') document.title = homeSeoCopy[locale()].title;
   if(path==='/pickup')document.title=`${{es:'Disponible para recogida',ru:'Доступно к самовывозу',uk:'Доступно для самовивозу'}[locale()]||'Доступно к самовывозу'} · CatManDog`;if(path==='/pickup-cart'||path==='/pickup-checkout')document.title=`${(pickupCopy[locale()]||pickupCopy.es)[path==='/pickup-cart'?'cart':'checkout']} · CatManDog`;const categoryPage=!location.hash?seoCategoryForPath(pathname):null;if(categoryPage&&locale()==='es')document.title=`${categoryPage.title} · CatManDog`;const productPage=!location.hash?seoProductForPath(pathname):null;
   const localizedProductTitle=productPage?.localizedTitles?.[locale()];
