@@ -1025,7 +1025,24 @@ button:hover:not(:disabled) {
 }
 
 .home-shopping-links {
-  padding: 24px var(--gutter) 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 16px;
+}
+
+.home-shopping-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.hero + .home-shopping-links {
+  padding-inline: var(--gutter);
 }
 
 .catalog-toolbar {
@@ -5014,20 +5031,6 @@ details .text-link {
 }
 
 @media (min-width: 960px) {
-  .quick-basket .quick-basket-panel {
-    max-width: 480px;
-    margin-inline: auto;
-    padding: 16px 20px;
-  }
-
-  .quick-basket .quick-basket-panel.is-expanded {
-    max-width: 740px;
-  }
-
-  .quick-basket .quick-basket-panel:has(.quick-basket-products) {
-    max-width: 960px;
-  }
-
   .quick-basket-pets,
   .quick-basket-search {
     width: min(100%, 390px);
@@ -5166,7 +5169,7 @@ details .text-link {
   margin: 0;
 }
 
-.hero + .quick-basket {
+.quick-basket {
   padding-top: 28px;
 }
 
@@ -5316,12 +5319,11 @@ details .text-link {
     display: inline;
   }
 
-  .hero + .quick-basket {
+  .quick-basket {
     padding-block: 20px 24px;
   }
 
-  .hero + .quick-basket .quick-basket-panel {
-    max-width: none;
+  .quick-basket .quick-basket-panel {
     grid-template-columns: minmax(0, 1fr) minmax(280px, 390px);
     column-gap: 24px;
     row-gap: 6px;

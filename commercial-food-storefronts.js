@@ -93,9 +93,9 @@ function categoryLink(path, label, language) {
 
 export function homeShoppingLinks(language) {
   const text = copy[language];
-  return `<nav class="home-shopping-links catalog-food-links" data-no-translate aria-label="${text.categories}">${[
+  return `<nav class="home-shopping-links" data-no-translate aria-label="${text.categories}">${[
     [catFoodPath, text.cat], [dogFoodPath, text.dog.heading], [litterPath, text.litter]
-  ].map(([path, label]) => categoryLink(path, label, language)).join('')}</nav>`;
+  ].map(([path, label]) => `<a href="${storefrontHref(path, language)}">${label}</a>`).join('')}</nav>`;
 }
 
 export function commercialFoodLink(path, language) {
