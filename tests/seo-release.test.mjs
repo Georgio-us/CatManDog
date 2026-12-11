@@ -882,3 +882,32 @@ test('cat fountain storefront distinguishes stocked products, supplier orders, r
     assert.match(sections[3][2], /6,99[\s\S]+7,20/u);
   }
 });
+
+test('both dog ORIJEN filter URLs show the same complete list in each locale', async () => {
+  const available = { category: 'Корм', food_type: 'dry', price_confirmed: true, source_price_cents: 2499,
+    sale_status: 'available', availability: 'on_hand', stock_quantity: 0 };
+  const rows = [
+    { ...available, product_id: 'dog-orijen-original', variant_id: 'original-variant',
+      name: 'Orijen Original Dog', pet: 'dog', brand: 'Orijen' },
+    { ...available, product_id: 'cmd-source-6d56f8fb416a81c4', variant_id: 'red-variant',
+      name: 'ORIJEN Regional Red', pet: 'dog', brand: 'ORIJEN' },
+    { ...available, product_id: 'acana-adult-dog', variant_id: 'acana-variant',
+      name: 'ACANA Adult Dog', pet: 'dog', brand: 'ACANA' },
+    { ...available, product_id: 'orijen-original', variant_id: 'cat-variant',
+      name: 'Orijen Original Cat', pet: 'cat', brand: 'Orijen' }
+  ];
+  const db = { async query(sql) {
+    return { rows: sql.includes('SELECT v.id AS variant_id,v.product_id,p.name') ? rows : [] };
+  } };
+  for (const language of ['es', 'ru', 'uk']) {
+    const path = storefrontHref('/catalogo', language);
+    const cardIds = async params => [...(await seoDocument(path, db, null, params))
+      .matchAll(/class="cat-food-ssr-product" data-product-id="([^"]+)"/gu)]
+      .map(match => match[1]).sort();
+    const expected = ['cmd-source-6d56f8fb416a81c4', 'dog-orijen-original'];
+    assert.deepEqual(await cardIds('pet=dog&group=dry-food&brand=Orijen'), expected);
+    assert.deepEqual(await cardIds('pet=dog&group=dry-food&brand=ORIJEN'), expected);
+    assert.deepEqual(await cardIds('pet=dog&group=dry-food&brand=ACANA'), ['acana-adult-dog']);
+    assert.deepEqual(await cardIds('pet=cat&group=dry-food&brand=Orijen'), ['orijen-original']);
+  }
+});
