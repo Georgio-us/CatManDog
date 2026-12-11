@@ -751,11 +751,19 @@ test('dog food and Royal Canin kitten storefronts expose localized, buyable sele
         assert.ok(html.includes(`href="${href(dryDogFoodPath)}"`));
       }
     }
-    const home = await seoDocument(href('/'));
-    const links = home.match(/<nav class="home-shopping-links[^>]*>[\s\S]+?<\/nav>/u)?.[0];
-    assert.ok(links, language);
-    for (const target of [catFoodPath, dogFoodPath, '/catalogo/gatos/arena'])
-      assert.ok(links.includes(`href="${href(target)}"`), target);
+    for (const path of ['/', '/catalogo']) {
+      const html = await seoDocument(href(path), db);
+      const footer = html.match(/<footer class="footer">[\s\S]+?<\/footer>/u)?.[0];
+      assert.ok(footer, href(path));
+      for (const target of [catFoodPath, dogFoodPath, '/catalogo/gatos/arena'])
+        assert.ok(footer.includes(`href="${href(target)}"`), `${href(path)} → ${href(target)}`);
+      if (path === '/') {
+        const main = html.match(/<main id="app">[\s\S]+?<\/main>/u)?.[0];
+        assert.ok(main, href(path));
+        for (const target of [catFoodPath, dogFoodPath, '/catalogo/gatos/arena'])
+          assert.ok(!main.includes(`href="${href(target)}"`), href(target));
+      }
+    }
     for (const [page, target] of [
       [catFoodPath, kittenFoodPath], [dryDogFoodPath, dogFoodPath], ['/catalogo', dogFoodPath],
       ['/selecciones/perros', dogFoodPath], [journalPath(language, 'choosing-cat-food'), catFoodPath]

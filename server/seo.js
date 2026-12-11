@@ -22,7 +22,7 @@ import { customerFacts, orderedVariants } from '../product-content.js';
 import { seoCategories, seoCategoryForPath } from '../seo-categories.js';
 import { isRetiredProductPath, seoProducts, seoProductForPath, seoProductForId } from '../seo-products.js';
 import { catFoodAssortment, catFoodCategoryPaths, catFoodNavigation, catFoodPage, renderCatFoodListingCard, renderCatFoodPage } from '../cat-food-storefront.js';
-import { commercialFoodAssortment, commercialFoodLink, commercialFoodPage, homeShoppingLinks, renderCommercialFoodPage } from '../commercial-food-storefronts.js';
+import { commercialFoodAssortment, commercialFoodLink, commercialFoodPage, footerShoppingLinks, renderCommercialFoodPage } from '../commercial-food-storefronts.js';
 import { litterDeliveryNotice } from '../delivery-page.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot, storefrontCatalogRows } from './catalog.js';
@@ -418,7 +418,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const imageSizeMarkup = data.imageWidth && data.imageHeight
     ? `<meta property="og:image:width" content="${data.imageWidth}"><meta property="og:image:height" content="${data.imageHeight}">` : '';
   const html = template
-    .replace('<!-- home-shopping-links -->', isHome ? homeShoppingLinks(language) : '')
+    .replace('<!-- footer-shopping-links -->', footerShoppingLinks(language))
     .replace(/<title>[^<]*<\/title>/u, `<title>${escapeHtml(data.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/u,
       `<meta name="description" content="${escapeHtml(data.description)}">`)

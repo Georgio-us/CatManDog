@@ -14,7 +14,7 @@ const kittenFamilies = new Set([
 
 const copy = {
   es: {
-    categories: 'Categorías de compra', cat: 'Comida para gatos', litter: 'Arena para gatos',
+    cat: 'Comida para gatos', litter: 'Arena para gatos',
     dog: {
       heading: 'Comida para perros', title: 'Comprar comida para perros online en España',
       description: 'Compra pienso seco y comida húmeda para perros. Compara precios y formatos con envío en España y entrega en Valencia.',
@@ -30,7 +30,7 @@ const copy = {
     }
   },
   ru: {
-    categories: 'Категории товаров', cat: 'Корм для кошек', litter: 'Наполнители для кошачьих лотков',
+    cat: 'Корм для кошек', litter: 'Наполнители для кошачьих лотков',
     dog: {
       heading: 'Корм для собак', title: 'Купить корм для собак с доставкой по Испании',
       description: 'Сухой и влажный корм для собак с доставкой по Испании, включая Валенсию. Сравните цены и фасовки.',
@@ -46,7 +46,7 @@ const copy = {
     }
   },
   uk: {
-    categories: 'Категорії товарів', cat: 'Корм для котів', litter: 'Наповнювачі для котячих лотків',
+    cat: 'Корм для котів', litter: 'Наповнювачі для котячих лотків',
     dog: {
       heading: 'Корм для собак', title: 'Купити корм для собак із доставкою по Іспанії',
       description: 'Сухий і вологий корм для собак із доставкою по Іспанії, зокрема у Валенсії. Порівняйте ціни й фасування.',
@@ -91,11 +91,11 @@ function categoryLink(path, label, language) {
   return `<a class="pill" data-no-translate href="${storefrontHref(path, language)}">${label}</a>`;
 }
 
-export function homeShoppingLinks(language) {
+export function footerShoppingLinks(language) {
   const text = copy[language];
-  return `<nav class="home-shopping-links" data-no-translate aria-label="${text.categories}">${[
+  return [
     [catFoodPath, text.cat], [dogFoodPath, text.dog.heading], [litterPath, text.litter]
-  ].map(([path, label]) => `<a href="${storefrontHref(path, language)}">${label}</a>`).join('')}</nav>`;
+  ].map(([path, label]) => `<a data-no-translate href="${storefrontHref(path, language)}">${label}</a>`).join('');
 }
 
 export function commercialFoodLink(path, language) {
