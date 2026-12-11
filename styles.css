@@ -5447,15 +5447,19 @@ details .text-link {
 .giftbox-builder > h2 { margin: 0; font-size: 21px; }
 .giftbox-builder > p { margin: 5px 0 13px; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .giftbox-component { border-top: 1px solid #e0e1dd; padding: 10px 0; }
-.giftbox-component-head { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 60px; padding: 4px 0; border: 0; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.giftbox-component-head, .giftbox-component-fixed { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 60px; padding: 5px 8px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ink); text-align: left; font: inherit; }
+.giftbox-component-head { cursor: pointer; }
 .giftbox-component-head:hover { background: var(--surface); }
-.giftbox-component-head svg { width: 20px; height: 20px; flex: 0 0 20px; transition: transform 160ms ease; }
-.giftbox-component-head[aria-expanded="true"] svg { transform: rotate(90deg); }
-.giftbox-component-head > img { width: 50px; height: 52px; flex: 0 0 50px; object-fit: contain; border-radius: 6px; background: #e4e7eb; }
-.giftbox-component-head > span { display: grid; gap: 2px; min-width: 0; flex: 1; }
-.giftbox-component-head small { color: var(--muted); font-size: 12px; }
-.giftbox-component-head strong { font-size: 13px; line-height: 1.3; }
-.giftbox-component-head:focus-visible, .giftbox-other-set:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.giftbox-component-head:focus-visible { outline: none; border-color: var(--lime); box-shadow: inset 0 0 0 1px var(--lime); }
+.giftbox-component-head > img, .giftbox-component-fixed > img { width: 50px; height: 52px; flex: 0 0 50px; object-fit: contain; border-radius: 6px; background: #e4e7eb; }
+.giftbox-component-value { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.giftbox-component-value small { color: var(--muted); font-size: 12px; }
+.giftbox-component-value strong { font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.giftbox-edit-action { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 12px; font-weight: 700; }
+.giftbox-component-head:hover .giftbox-edit-action { border-color: var(--muted); }
+.giftbox-edit-action svg { width: 15px; height: 15px; flex: 0 0 15px; }
+.giftbox-component-head[aria-expanded="true"] .giftbox-edit-action svg { transform: rotate(180deg); }
+.giftbox-other-set:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .giftbox-component .giftbox-options { margin-top: 10px; }
 .giftbox-component .giftbox-help { margin: 8px 0 0; }
 .giftbox-flavor-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0; }

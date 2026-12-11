@@ -9,7 +9,8 @@ const wet = ['royal', 'kittenJelly', 'kittenGravy', 'persianPate',
   'leonardo-wet-senior-chicken', 'leonardo-wet-senior-beef',
   'leonardo-wet-trout-catnip', 'leonardo-wet-beef-vegetables',
   'leonardo-wet-venison-blueberries'];
-const toys = ['mice', 'fish', 'mouse'];
+export const churuGiftToy = 'mice';
+const toys = [churuGiftToy, 'fish', 'mouse'];
 const invalid = () => { throw new Error('Проверьте наполнение подарочного домика'); };
 
 export function giftBoxSelection(productId, configuration) {
@@ -26,5 +27,8 @@ export function giftBoxSelection(productId, configuration) {
   const options = Object.fromEntries(flavors.map(key => [key, configuration[key]]));
   if (Object.values(options).some(value => !Number.isInteger(value) || value < 0 || value > 12) ||
       Object.values(options).reduce((sum, value) => sum + value, 0) !== 12) invalid();
-  return { options, label: flavors.filter(key => options[key]).map(key => `${key} ${options[key]}`).join('; ') };
+  const flavorLabel = flavors.filter(key => options[key]).map(key => `${key} ${options[key]}`).join('; ');
+  // The mouse is fixed and recorded in the fulfilment label. Cart identity
+  // remains the selected flavours, including for carts saved before this release.
+  return { options, label: `${flavorLabel}; juguete: 1 ratón Duvo+ (${churuGiftToy})` };
 }
