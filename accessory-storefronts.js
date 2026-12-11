@@ -5,6 +5,7 @@ import { storefrontHref } from './storefront-language-routes.js';
 
 export const dogToysPath = '/catalogo/perros/juguetes';
 export const catToysPath = '/catalogo/gatos/juguetes';
+export const catGroomingPath = '/catalogo/gatos/cuidado-pelo-y-unas';
 export const catWindowShelvesPath = '/catalogo/gatos/estantes-ventana';
 
 const windowShelves = new Set(catsAtelierProducts
@@ -24,11 +25,21 @@ const dogToys = new Set([
   'cmd-market-005', 'cmd-market-006', 'cmd-market-007', 'cmd-market-011', 'cmd-market-042',
   'cmd-market-043', 'cmd-market-044', 'cmd-market-045', 'cmd-market-046'
 ]);
-const assortment = { [catToysPath]: catToys, [catWindowShelvesPath]: windowShelves, [dogToysPath]: dogToys };
+const catGrooming = new Set(['yagu-M0295-studio', 'yagu-7510082-studio']);
+const assortment = {
+  [catToysPath]: catToys, [catWindowShelvesPath]: windowShelves, [dogToysPath]: dogToys,
+  [catGroomingPath]: catGrooming
+};
 const copy = {
   es: {
     products: 'Productos',
-    toyTiming: 'Plazos habituales tras el pago: 24-48 horas en València y Xirivella y 2-4 días laborables en la península',
+    standardTiming: 'Plazos habituales tras el pago: 24-48 horas en València y Xirivella y 2-4 días laborables en la península',
+    [catGroomingPath]: {
+      heading: 'Cuidado del pelo y las uñas de gatos',
+      title: 'Comprar productos para el pelo y las uñas de gatos en España',
+      description: 'Compra champú suave para gatos Menforsan y tijeras para uñas Duvo+ Beauty. Consulta tamaños, precios y condiciones de entrega en España.',
+      intro: 'Elige un champú suave para el baño o unas tijeras para recortar las uñas. Consulta el formato y el tamaño en la ficha de cada producto.'
+    },
     [dogToysPath]: {
       heading: 'Juguetes para perros', title: 'Comprar juguetes para perros online en España',
       description: 'Compra pelotas, juguetes de cuerda, peluches y juguetes dispensadores de premios para perros. Compara precios y pide con envío en España.',
@@ -48,7 +59,13 @@ const copy = {
   },
   ru: {
     products: 'Товары',
-    toyTiming: 'Обычные сроки после оплаты: 24-48 часов в Валенсии и Ширивелье, 2-4 рабочих дня по материковой Испании',
+    standardTiming: 'Обычные сроки после оплаты: 24-48 часов в Валенсии и Ширивелье, 2-4 рабочих дня по материковой Испании',
+    [catGroomingPath]: {
+      heading: 'Уход за шерстью и когтями кошек',
+      title: 'Купить средства для ухода за шерстью и когтями кошек в Испании',
+      description: 'Мягкий шампунь Menforsan и ножницы для когтей Duvo+ Beauty. Посмотрите размеры, цены и условия доставки по Испании.',
+      intro: 'Выберите мягкий шампунь для купания или ножницы для когтей. Объём и размеры указаны в карточках товаров.'
+    },
     [dogToysPath]: {
       heading: 'Игрушки для собак', title: 'Купить игрушки для собак с доставкой по Испании',
       description: 'Мячи, канатные и мягкие игрушки для собак, а также игрушки для выдачи лакомств. Сравните цены и закажите с доставкой по Испании.',
@@ -68,7 +85,13 @@ const copy = {
   },
   uk: {
     products: 'Товари',
-    toyTiming: 'Звичайні строки після оплати: 24-48 годин у Валенсії та Ширивельї, 2-4 робочі дні в материковій Іспанії',
+    standardTiming: 'Звичайні строки після оплати: 24-48 годин у Валенсії та Ширивельї, 2-4 робочі дні в материковій Іспанії',
+    [catGroomingPath]: {
+      heading: 'Догляд за шерстю та кігтями котів',
+      title: 'Купити засоби для догляду за шерстю та кігтями котів в Іспанії',
+      description: 'М’який шампунь Menforsan і ножиці для кігтів Duvo+ Beauty. Перегляньте розміри, ціни й умови доставки по Іспанії.',
+      intro: 'Оберіть м’який шампунь для купання або ножиці для кігтів. Об’єм і розміри вказано на сторінках товарів.'
+    },
     [dogToysPath]: {
       heading: 'Іграшки для собак', title: 'Купити іграшки для собак із доставкою по Іспанії',
       description: 'М’ячі, канатні й м’які іграшки для собак, а також іграшки для видавання ласощів. Порівняйте ціни й замовте з доставкою по Іспанії.',
@@ -90,9 +113,9 @@ const copy = {
 
 export function accessoryPage(path, language) {
   if (path !== catFountainsPath && !Object.hasOwn(assortment, path)) return null;
-  const { toyTiming, [path]: accessoryText } = copy[language];
+  const { standardTiming, [path]: accessoryText } = copy[language];
   const text = path === catFountainsPath ? catFountainCopy[language] : accessoryText;
-  const timing = path === catFountainsPath ? null : text.timing ?? toyTiming;
+  const timing = path === catFountainsPath ? null : text.timing ?? standardTiming;
   return { path, text, timing, title: `${text.title} | CatManDog`, description: text.description };
 }
 

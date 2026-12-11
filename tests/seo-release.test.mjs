@@ -14,7 +14,7 @@ import { seoCategories, seoCategoryPath } from '../seo-categories.js';
 import { seoProducts, seoProductForPath, productHref } from '../seo-products.js';
 import { catFoodPath, valenciaCatFoodPath } from '../cat-food-storefront.js';
 import { catFountainsPath } from '../cat-fountain-storefront.js';
-import { catToysPath, catWindowShelvesPath, dogToysPath } from '../accessory-storefronts.js';
+import { catGroomingPath, catToysPath, catWindowShelvesPath, dogToysPath } from '../accessory-storefronts.js';
 import { dogFoodPath, dryDogFoodPath, kittenFoodPath } from '../commercial-food-storefronts.js';
 import { seoPicks } from '../seo-picks.js';
 import { catalogEditorialCats } from '../catalog-editorial-cats.js';
@@ -96,7 +96,7 @@ test('the sitemap contains released public pages and every localized journal rou
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(match => match[1]);
   assert.deepEqual(urls, ['https://catmandog.es/', 'https://catmandog.es/catalogo',
     ...seoPicks.map(pick => `https://catmandog.es${pick.path}`),
-    ...[catFoodPath, valenciaCatFoodPath, dogFoodPath, kittenFoodPath, catToysPath, catWindowShelvesPath, dogToysPath, catFountainsPath].map(path => `https://catmandog.es${path}`),
+    ...[catFoodPath, valenciaCatFoodPath, dogFoodPath, kittenFoodPath, catToysPath, catWindowShelvesPath, dogToysPath, catFountainsPath, catGroomingPath].map(path => `https://catmandog.es${path}`),
     ...seoCategories.filter(category => category.indexable).map(category => `https://catmandog.es${category.path}`),
     ...seoProducts.filter(product => product.indexable).map(product => `https://catmandog.es${product.path}`),
     ...journalLanguages.flatMap(lang => [null, ...journalIds].map(id => `https://catmandog.es${journalPath(lang, id)}`)),
@@ -776,10 +776,18 @@ test('dog food and Royal Canin kitten storefronts expose localized, buyable sele
   }
 });
 
-test('toy and window shelf pages publish only buyable products for their intent in all languages', async () => {
+test('toy, window shelf and cat grooming pages publish only buyable products for their intent in all languages', async () => {
   const available = { pet: 'cat', price_confirmed: true,
     source_price_cents: 1590, sale_status: 'available', availability: 'on_hand', stock_quantity: 0 };
   const rows = [
+    { ...available, product_id: 'yagu-M0295-studio', variant_id: 'cat-shampoo',
+      name: 'Menforsan shampoo', source_price_cents: 791 },
+    { ...available, product_id: 'yagu-7510082-studio', variant_id: 'cat-nail-scissors',
+      name: 'Duvo+ nail scissors', source_price_cents: 1299 },
+    { ...available, pet: 'dog', product_id: 'yagu-7510074-studio', variant_id: 'dog-nail-clippers',
+      name: 'Duvo+ dog nail clippers' },
+    { ...available, product_id: 'tc-84ace3f3f7', variant_id: 'cat-malt-paste', name: 'GimCat Malt-Soft' },
+    { ...available, product_id: 'cmd-market-009', variant_id: 'textile-lint-roller', name: 'Lint roller' },
     { ...available, pet: 'dog', product_id: 'yagu-7514503-activity', variant_id: 'dog-ball', name: 'Duvo+ ball',
       source_price_cents: 500 },
     { ...available, pet: 'dog', product_id: 'yagu-7571307-studio', variant_id: 'dog-unavailable', name: 'Duvo+ bull',
@@ -808,7 +816,9 @@ test('toy and window shelf pages publish only buyable products for their intent 
     for (const [path, included, excluded, timing, price] of [
       [catToysPath, /variant=cat-mice"/u, /cat-mice-second|cat-unavailable|cat-bed|window-75|balcony-net|dog-ball/u, /24-48/u, /15,90/u],
       [catWindowShelvesPath, /variant=window-75"/u, /cat-mice|cat-unavailable|cat-bed|balcony-net|wall-shelf|shelf-cover|dog-ball/u, /4-6|4 a 6/u, /155,00/u],
-      [dogToysPath, /variant=dog-ball"/u, /dog-unavailable|dog-harness|dog-lick-mat|cat-mice|window-75/u, /24-48/u, /5,00/u]
+      [dogToysPath, /variant=dog-ball"/u, /dog-unavailable|dog-harness|dog-lick-mat|cat-mice|window-75/u, /24-48/u, /5,00/u],
+      [catGroomingPath, /variant=cat-shampoo"[\s\S]*variant=cat-nail-scissors"/u,
+        /dog-nail-clippers|cat-malt-paste|textile-lint-roller|variant=dog-ball/u, /24-48/u, /7,91[\s\S]+12,99/u]
     ]) {
       const current = storefrontHref(path, language);
       const html = await seoDocument(current, db);
