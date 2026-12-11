@@ -13,6 +13,7 @@ import { seoDocument, serveSeo } from '../server/seo.js';
 import { seoCategories, seoCategoryPath } from '../seo-categories.js';
 import { seoProducts, seoProductForPath, productHref } from '../seo-products.js';
 import { catFoodPath, valenciaCatFoodPath } from '../cat-food-storefront.js';
+import { catToysPath, catWindowShelvesPath } from '../cat-accessory-storefronts.js';
 import { dogFoodPath, dryDogFoodPath, kittenFoodPath } from '../commercial-food-storefronts.js';
 import { seoPicks } from '../seo-picks.js';
 import { catalogEditorialCats } from '../catalog-editorial-cats.js';
@@ -94,7 +95,7 @@ test('the sitemap contains released public pages and every localized journal rou
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(match => match[1]);
   assert.deepEqual(urls, ['https://catmandog.es/', 'https://catmandog.es/catalogo',
     ...seoPicks.map(pick => `https://catmandog.es${pick.path}`),
-    ...[catFoodPath, valenciaCatFoodPath, dogFoodPath, kittenFoodPath].map(path => `https://catmandog.es${path}`),
+    ...[catFoodPath, valenciaCatFoodPath, dogFoodPath, kittenFoodPath, catToysPath, catWindowShelvesPath].map(path => `https://catmandog.es${path}`),
     ...seoCategories.filter(category => category.indexable).map(category => `https://catmandog.es${category.path}`),
     ...seoProducts.filter(product => product.indexable).map(product => `https://catmandog.es${product.path}`),
     ...journalLanguages.flatMap(lang => [null, ...journalIds].map(id => `https://catmandog.es${journalPath(lang, id)}`)),
@@ -770,6 +771,50 @@ test('dog food and Royal Canin kitten storefronts expose localized, buyable sele
     ]) {
       const html = await seoDocument(href(page), db);
       assert.ok(html.includes(`href="${href(target)}"`), page);
+    }
+  }
+});
+
+test('cat toy and window shelf pages publish only buyable products for their intent in all languages', async () => {
+  const available = { pet: 'cat', price_confirmed: true,
+    source_price_cents: 1590, sale_status: 'available', availability: 'on_hand', stock_quantity: 0 };
+  const rows = [
+    { ...available, product_id: 'yagu-7517019', variant_id: 'cat-mice', name: 'Duvo+ mice' },
+    { ...available, product_id: 'yagu-7517019', variant_id: 'cat-mice-second', name: 'Duvo+ mice' },
+    { ...available, product_id: 'yagu-7517046', variant_id: 'cat-unavailable', name: 'Duvo+ wand', sale_status: 'unavailable' },
+    { ...available, product_id: 'yagu-misi-pana', variant_id: 'cat-bed', name: 'Yagu Misi Pana' },
+    { ...available, product_id: 'cats-atelier-sh-w-f75-g', variant_id: 'window-75', name: 'Cat’s Atelier Flat 75',
+      source_price_cents: 15500 },
+    { ...available, product_id: 'cats-atelier-sh-m-da100', variant_id: 'wall-shelf', name: 'Cat’s Atelier wall shelf' },
+    { ...available, product_id: 'cats-atelier-co-m-60', variant_id: 'shelf-cover', name: 'Cat’s Atelier shelf cover' },
+    { ...available, product_id: 'yagu-duvo-balcony-net', variant_id: 'balcony-net', name: 'Duvo+ balcony net' }
+  ];
+  const db = { async query(sql) {
+    return { rows: sql.includes('SELECT v.id AS variant_id,v.product_id,p.name') ? rows : [] };
+  } };
+  const sitemap = { writeHead() {}, end(body) { this.body = body; } };
+  await serveSeo({ method: 'GET' }, sitemap, '/sitemap.xml', db);
+
+  for (const language of ['es', 'ru', 'uk']) {
+    const home = await seoDocument(storefrontHref('/', language));
+    const [main, footer] = ['main', 'footer'].map(tag => home.match(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, 'u'))[0]);
+    for (const [path, included, excluded, timing] of [
+      [catToysPath, /variant=cat-mice"/u, /cat-mice-second|cat-unavailable|cat-bed|window-75|balcony-net/u, /24-48/u],
+      [catWindowShelvesPath, /variant=window-75"/u, /cat-mice|cat-unavailable|cat-bed|balcony-net|wall-shelf|shelf-cover/u, /4-6|4 a 6/u]
+    ]) {
+      const current = storefrontHref(path, language);
+      const html = await seoDocument(current, db);
+      assert.ok(footer.includes(`href="${current}"`), current);
+      assert.ok(!main.includes(`href="${current}"`), current);
+      assert.ok(html.includes(`rel="canonical" href="https://catmandog.es${current}"`), current);
+      assert.ok(sitemap.body.includes(`<loc>https://catmandog.es${current}</loc>`), current);
+      for (const alternate of ['es', 'ru', 'uk'])
+        assert.ok(html.includes(`hreflang="${alternate}" href="https://catmandog.es${storefrontHref(path, alternate)}"`));
+      assert.doesNotMatch(html, /noindex/u);
+      assert.match(html, included);
+      assert.doesNotMatch(html, excluded);
+      assert.match(html, timing);
+      assert.match(html, path === catToysPath ? /15,90/u : /155,00/u);
     }
   }
 });
