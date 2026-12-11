@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { products } from '../data.js';
-import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState } from '../gift-box-ui.js';
+import { giftBoxDetail, giftBoxLanding, normalizeGiftBoxState, replaceGiftBoxFlavor } from '../gift-box-ui.js';
 import { giftBoxProducts } from '../gift-box-products.js';
 
 const helpers = {
@@ -71,10 +71,22 @@ test('12 stick set starts as a complete mix and exposes four flavors and one-tap
   assert.equal(state.tuna + state.chicken + state.cheese + state.scallop, 12);
   const ready = giftBoxDetail(product, state, helpers);
   assert.doesNotMatch(ready, /data-giftbox-count=/);
+  assert.deepEqual([...ready.matchAll(/class="giftbox-component-head" data-giftbox-edit="([^"]+)"/g)]
+    .map(match => match[1]), ['flavor-tuna', 'flavor-chicken', 'toy']);
+  assert.doesNotMatch(ready, /giftbox-selection-items|Sabores del set/);
+  const flavorEditing = giftBoxDetail(product,
+    normalizeGiftBoxState('churu_only', { ...state, editField: 'flavor-tuna' }), helpers);
+  assert.equal((flavorEditing.match(/data-giftbox-choice="flavor-tuna"/g) || []).length, 4);
+  const changedFlavor = replaceGiftBoxFlavor({ ...state, toy:'fish' }, 'tuna', 'scallop');
+  assert.equal(changedFlavor.tuna, 0);
+  assert.equal(changedFlavor.scallop, 6);
+  assert.equal(changedFlavor.chicken, 6);
+  assert.equal(changedFlavor.toy, 'fish');
+  assert.equal(replaceGiftBoxFlavor(state, 'tuna', 'chicken').chicken, 12);
   for (const [language, action, toy] of [
-    ['es', 'Cambiar sabores', '1 ratón Duvo+'],
-    ['ru', 'Изменить вкусы', '1 мышка Duvo+'],
-    ['uk', 'Змінити смаки', '1 мишка Duvo+']
+    ['es', 'Cambiar sabor', '1 ratón Duvo+'],
+    ['ru', 'Изменить вкус', '1 мышка Duvo+'],
+    ['uk', 'Змінити смак', '1 мишка Duvo+']
   ]) {
     const html = giftBoxDetail(product, state, { ...helpers, language });
     assert.ok(html.includes(`class="giftbox-edit-action">${action}`));

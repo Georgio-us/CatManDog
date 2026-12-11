@@ -24,9 +24,9 @@ const text = {
     churuHelp: 'Упаковка из 4 стиков', wetHelp: 'Выберите два пауча по отдельности', toyHelp: 'Одна небольшая игрушка',
     stickHelp: 'Выбирайте любые вкусы. Для набора нужно 12 стиков',
     stickCount: 'Выбрано', stickCountOf: 'из 12',
-    changeFlavor: 'Изменить вкус', changeFlavors: 'Изменить вкусы', changePouch: 'Заменить пауч', changeToy: 'Заменить игрушку', close: 'Свернуть',
+    changeFlavor: 'Изменить вкус', changeCounts: 'Изменить количество стиков', changePouch: 'Заменить пауч', changeToy: 'Заменить игрушку', close: 'Свернуть',
     includedMouse: '1 мышка Duvo+',
-    otherSet: 'Посмотреть другой набор', flavorMix: 'Вкусы в наборе',
+    otherSet: 'Посмотреть другой набор',
     oneFlavor: '12 одного вкуса',
     countError: 'Для этого набора нужно выбрать ровно 12 стиков',
     specifications: 'Подробнее о наборе', more: 'Другие фотографии'
@@ -49,9 +49,9 @@ const text = {
     churuHelp: 'Un paquete de 4 sticks', wetHelp: 'Elige cada sobre por separado', toyHelp: 'Un juguete pequeño',
     stickHelp: 'Combina los sabores que quieras. El set lleva 12 sticks',
     stickCount: 'Elegidos', stickCountOf: 'de 12',
-    changeFlavor: 'Cambiar sabor', changeFlavors: 'Cambiar sabores', changePouch: 'Cambiar sobre', changeToy: 'Cambiar juguete', close: 'Cerrar',
+    changeFlavor: 'Cambiar sabor', changeCounts: 'Cambiar cantidades', changePouch: 'Cambiar sobre', changeToy: 'Cambiar juguete', close: 'Cerrar',
     includedMouse: '1 ratón Duvo+',
-    otherSet: 'Ver el otro set', flavorMix: 'Sabores del set',
+    otherSet: 'Ver el otro set',
     oneFlavor: '12 de un sabor',
     countError: 'Este set debe contener exactamente 12 sticks',
     specifications: 'Más sobre el set', more: 'Más fotos'
@@ -74,9 +74,9 @@ const text = {
     churuHelp: 'Упаковка з 4 стіків', wetHelp: 'Оберіть кожен пауч окремо', toyHelp: 'Одна невелика іграшка',
     stickHelp: 'Поєднуйте будь-які смаки. Для набору потрібно 12 стіків',
     stickCount: 'Обрано', stickCountOf: 'із 12',
-    changeFlavor: 'Змінити смак', changeFlavors: 'Змінити смаки', changePouch: 'Замінити пауч', changeToy: 'Замінити іграшку', close: 'Згорнути',
+    changeFlavor: 'Змінити смак', changeCounts: 'Змінити кількість стіків', changePouch: 'Замінити пауч', changeToy: 'Замінити іграшку', close: 'Згорнути',
     includedMouse: '1 мишка Duvo+',
-    otherSet: 'Переглянути інший набір', flavorMix: 'Смаки в наборі',
+    otherSet: 'Переглянути інший набір',
     oneFlavor: '12 одного смаку',
     countError: 'Для цього набору потрібно обрати рівно 12 стіків',
     specifications: 'Докладніше про набір', more: 'Інші фотографії'
@@ -140,7 +140,7 @@ export function normalizeGiftBoxState(type, input = {}) {
     const scallop = Number.isInteger(input.scallop) ? Math.max(0, Math.min(12, input.scallop)) : 0;
     return { type, photoIndex, tuna, chicken, cheese, scallop,
       toy: toyIds.includes(input.toy) ? input.toy : churuGiftToy,
-      editField: ['flavors', 'toy'].includes(input.editField) ? input.editField : '' };
+      editField: ['flavors', 'toy', ...flavorIds.map(id => `flavor-${id}`)].includes(input.editField) ? input.editField : '' };
   }
   return {
     type,
@@ -151,6 +151,13 @@ export function normalizeGiftBoxState(type, input = {}) {
     toy: toyIds.includes(input.toy) ? input.toy : 'mice',
     editField: ['churu', 'wetOne', 'wetTwo', 'toy'].includes(input.editField) ? input.editField : ''
   };
+}
+
+export function replaceGiftBoxFlavor(state, from, to) {
+  if (state.type !== 'churu_only' || !flavorIds.includes(from) || !flavorIds.includes(to) ||
+      !state[from] || (from !== to && state[from] + state[to] > 12)) return state;
+  return normalizeGiftBoxState('churu_only', from === to ? { ...state, editField: '' } :
+    { ...state, [from]: 0, [to]: state[from] + state[to], editField: '' });
 }
 
 const productImages = {
@@ -176,11 +183,11 @@ function optionImage(id, products, sticks = false) {
     : product?.image?.src || variant?.image?.src || fallbackImage;
 }
 
-function optionCards(field, ids, state, copy, products, escape) {
-  return `<div class="giftbox-options" role="group" aria-label="${escape(copy[field] || copy.churuFlavor)}">${ids.map(id => {
-    const image = optionImage(id, products);
+function optionCards(field, ids, selected, groupLabel, copy, products, escape, sticks) {
+  return `<div class="giftbox-options" role="group" aria-label="${escape(groupLabel)}">${ids.map(id => {
+    const image = optionImage(id, products, sticks);
     const label = copy[id] || products?.find(item => item.id === id)?.name || id;
-    return `<button type="button" class="giftbox-option" data-giftbox-choice="${field}" data-giftbox-value="${id}" aria-pressed="${state[field] === id}">${image ? `<img src="${escape(image)}" alt="" loading="lazy">` : ''}<span>${escape(label)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>`;
+    return `<button type="button" class="giftbox-option" data-giftbox-choice="${field}" data-giftbox-value="${id}" aria-pressed="${selected === id}">${image ? `<img src="${escape(image)}" alt="" loading="lazy">` : ''}<span>${escape(label)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>`;
   }).join('')}</div>`;
 }
 
@@ -195,12 +202,12 @@ function editRow(field, label, selected, image, state, action, copy, escape) {
   return `<button type="button" class="giftbox-component-head" data-giftbox-edit="${field}" aria-expanded="${open}">${componentValue(label, selected, image, escape)}<span class="giftbox-edit-action">${escape(open ? copy.close : action)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>`;
 }
 
-function selectionRow(field, label, ids, state, copy, products, escape) {
-  const id = state[field];
-  const image = optionImage(id, products);
+function selectionRow(field, label, ids, state, copy, products, escape, stickFlavor = null) {
+  const id = stickFlavor || state[field];
+  const image = optionImage(id, products, Boolean(stickFlavor));
   const selectedLabel = copy[id] || products?.find(item => item.id === id)?.name || id;
-  const action = field === 'churu' ? copy.changeFlavor : field === 'toy' ? copy.changeToy : copy.changePouch;
-  return `<section class="giftbox-component">${editRow(field, label, selectedLabel, image, state, action, copy, escape)}${state.editField === field ? optionCards(field, ids, state, copy, products, escape) : ''}</section>`;
+  const action = stickFlavor || field === 'churu' ? copy.changeFlavor : field === 'toy' ? copy.changeToy : copy.changePouch;
+  return `<section class="giftbox-component">${editRow(field, label, selectedLabel, image, state, action, copy, escape)}${state.editField === field ? optionCards(field, ids, id, label, copy, products, escape, Boolean(stickFlavor)) : ''}</section>`;
 }
 
 const availableWetIds = products => wetIds.filter(id => !id.startsWith('leonardo-wet-') ||
@@ -222,17 +229,23 @@ export function giftBoxDetail(product, state, helpers) {
   const current = photos[Math.min(state.photoIndex, photos.length - 1)];
   const churuOnly = product.giftBoxType === 'churu_only';
   const chosenCount = flavorIds.reduce((sum, id) => sum + state[id], 0);
-  const flavorSummary = flavorIds.filter(id => state[id]).map(id => `${copy[id]} ${state[id]}`).join(' · ');
-  const flavorPreviews = churuOnly && state.editField !== 'flavors' ? flavorIds.filter(id => state[id]).map(id =>
-    `<span class="giftbox-selection-item"><img src="${escape(productImages[id][3])}" alt="" loading="lazy"><span>${escape(`${copy[id]} · ${state[id]} ${stickUnit(state[id], language)}`)}</span></span>`
-  ).join('') : '';
-  const fields = churuOnly
-    ? `<section class="giftbox-component">${editRow('flavors', copy.flavorMix, flavorSummary, null, state, copy.changeFlavors, copy, escape)}${state.editField === 'flavors' ? `<p class="giftbox-help">${escape(copy.stickHelp)}</p><p class="giftbox-count-total" aria-live="polite">${escape(copy.stickCount)} ${chosenCount} ${escape(copy.stickCountOf)}</p><div class="giftbox-flavor-presets" role="group" aria-label="${escape(copy.oneFlavor)}">${flavorIds.map(id => `<button type="button" data-giftbox-preset="${id}">${escape(copy[id])} × 12</button>`).join('')}</div><div class="giftbox-counts">${flavorIds.map(id => {
+  const toyRow = selectionRow('toy', copy.toy, toyIds, state,
+    churuOnly ? { ...copy, [churuGiftToy]: copy.includedMouse } : copy, products, escape);
+  const fields = churuOnly ? flavorIds.filter(id => state[id] > 0).map(id => {
+    const label = `${copy.churuFlavor} · ${state[id]} ${stickUnit(state[id], language)}`;
+    const alternatives = flavorIds.filter(other => other === id || state[id] + state[other] <= 12);
+    return selectionRow(`flavor-${id}`, label, alternatives, state, copy, products, escape, id);
+  }).join('') : [
+    selectionRow('churu', copy.churuFlavor, flavorIds, state, copy, products, escape),
+    selectionRow('wetOne', copy.wetOne, availableWetIds(products), state, copy, products, escape),
+    selectionRow('wetTwo', copy.wetTwo, availableWetIds(products), state, copy, products, escape)
+  ].join('');
+  const adjustCounts = churuOnly ? `<div class="giftbox-adjust-counts">
+    <button type="button" class="giftbox-adjust-counts-button" data-giftbox-edit="flavors" aria-expanded="${state.editField === 'flavors'}">${escape(state.editField === 'flavors' ? copy.close : copy.changeCounts)}</button>
+    ${state.editField === 'flavors' ? `<p class="giftbox-help">${escape(copy.stickHelp)}</p><p class="giftbox-count-total" aria-live="polite">${escape(copy.stickCount)} ${chosenCount} ${escape(copy.stickCountOf)}</p><div class="giftbox-flavor-presets" role="group" aria-label="${escape(copy.oneFlavor)}">${flavorIds.map(id => `<button type="button" data-giftbox-preset="${id}">${escape(copy[id])} × 12</button>`).join('')}</div><div class="giftbox-counts">${flavorIds.map(id => {
       const image = productImages[id]?.[3];
       return `<div class="giftbox-count-card">${image ? `<img src="${escape(image)}" alt="" loading="lazy">` : ''}<span class="giftbox-count-name">${escape(copy[id])}</span><div class="giftbox-count-controls"><button type="button" data-giftbox-count="${id}" data-giftbox-delta="-1" aria-label="${escape(copy[id])} -" ${state[id] === 0 ? 'disabled' : ''}>${stepIcon('minus')}</button><strong aria-live="polite">${state[id]}</strong><button type="button" data-giftbox-count="${id}" data-giftbox-delta="1" aria-label="${escape(copy[id])} +" ${state[id] === 12 ? 'disabled' : ''}>${stepIcon('plus')}</button></div></div>`;
-    }).join('')}</div>` : flavorPreviews ? `<div class="giftbox-selection-items">${flavorPreviews}</div>` : ''}</section>
-      ${selectionRow('toy', copy.toy, toyIds, state, { ...copy, [churuGiftToy]: copy.includedMouse }, products, escape)}`
-    : `${selectionRow('churu', copy.churuFlavor, flavorIds, state, copy, products, escape)}${selectionRow('wetOne', copy.wetOne, availableWetIds(products), state, copy, products, escape)}${selectionRow('wetTwo', copy.wetTwo, availableWetIds(products), state, copy, products, escape)}${selectionRow('toy', copy.toy, toyIds, state, copy, products, escape)}`;
+    }).join('')}</div>` : ''}</div>` : '';
   const countError = churuOnly && chosenCount !== 12
     ? `<p class="giftbox-error" role="alert">${escape(copy.countError)}</p>` : '';
   const siblingId = churuOnly ? 'cmd-gift-box-mix' : 'cmd-gift-box-churu-12';
@@ -248,7 +261,7 @@ export function giftBoxDetail(product, state, helpers) {
         <span class="eyebrow">CatManDog</span>
         <h1>${escape(product.localized?.[language]?.name || product.name)}</h1>
         <div class="giftbox-price-line"><div class="detail-price">${money(product.price)}</div><span class="giftbox-status">${escape(canBuy?.(product) === false ? copy.unavailable : copy.draft)}</span></div>
-        <div class="giftbox-builder"><h2>${escape(copy.start)}</h2><div class="giftbox-fields">${fields}</div>${countError}</div>
+        <div class="giftbox-builder"><h2>${escape(copy.start)}</h2><div class="giftbox-fields">${fields}${toyRow}</div>${adjustCounts}${countError}</div>
         <div class="giftbox-purchase-actions">
           <button type="button" class="button giftbox-buy" data-giftbox-buy="${escape(product.id)}" ${churuOnly && chosenCount !== 12 || canBuy?.(product) === false ? 'disabled' : ''}>${escape(copy.buy)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16l-1.5 13h-13L4 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg></button>
           <a class="giftbox-other-set" href="${escape(productHref(siblingId))}">${escape(copy.otherSet)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
