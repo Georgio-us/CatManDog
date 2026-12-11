@@ -15,11 +15,11 @@ test('gift landing shows both fillings before the customer opens a set', () => {
   assert.match(landing, /churu-house-side-spill-light-v4\.webp/);
   assert.match(landing, /4 sticks Churu · 2 sobres · juguete/);
   assert.match(landing, /Surtido Churu/);
-  assert.match(landing, /12 sticks · 4 sabores a elegir · ratón de juguete/);
+  assert.match(landing, /12 sticks · 4 sabores a elegir · juguete/);
   assert.match(landing, /Sobre 1.*Sobre 2.*Juguete/);
   assert.match(landing, /Atún.*Pollo.*Queso.*Vieira/);
   assert.equal((landing.match(/Elegir el contenido/g) || []).length, 2);
-  assert.equal((landing.match(/class="giftbox-landing-preview-item"/g) || []).length, 8);
+  assert.equal((landing.match(/class="giftbox-landing-preview-item"/g) || []).length, 9);
   for (const flavor of ['tuna', 'chicken', 'cheese', 'scallop']) {
     assert.match(landing, new RegExp(`churu-${flavor}-stick-gray-v2\\.webp`));
   }
@@ -70,7 +70,7 @@ test('12 stick set starts as a complete mix and exposes four flavors and one-tap
   const state = normalizeGiftBoxState('churu_only');
   assert.equal(state.tuna + state.chicken + state.cheese + state.scallop, 12);
   const ready = giftBoxDetail(product, state, helpers);
-  assert.doesNotMatch(ready, /data-giftbox-count=|data-giftbox-edit="toy"/);
+  assert.doesNotMatch(ready, /data-giftbox-count=/);
   for (const [language, action, toy] of [
     ['es', 'Cambiar sabores', '1 ratón Duvo+'],
     ['ru', 'Изменить вкусы', '1 мышка Duvo+'],
@@ -84,6 +84,10 @@ test('12 stick set starts as a complete mix and exposes four flavors and one-tap
   assert.equal((editing.match(/data-giftbox-preset=/g) || []).length, 4);
   assert.equal((editing.match(/data-giftbox-count=/g) || []).length, 8);
   assert.match(editing, /1 ratón Duvo\+/);
+  const toyEditing = giftBoxDetail(product, normalizeGiftBoxState('churu_only', { ...state, toy:'fish', editField:'toy' }), helpers);
+  assert.equal((toyEditing.match(/data-giftbox-choice="toy"/g) || []).length, 3);
+  assert.match(toyEditing, /data-giftbox-value="fish" aria-pressed="true"/);
+  assert.match(toyEditing, /giftbox-purchase-actions/);
   const changing = giftBoxDetail(product, normalizeGiftBoxState('churu_only', { tuna: 7, chicken: 6, cheese: 0, scallop: 0, editField: 'flavors' }), helpers);
   assert.match(changing, /Elegidos 13 de 12/);
   assert.match(changing, /exactamente 12 sticks/);

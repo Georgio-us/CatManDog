@@ -5381,6 +5381,7 @@ details .text-link {
 .giftbox-landing-preview { display: block; width: 100%; min-width: 0; margin-top: 8px; }
 .giftbox-landing-preview-title { display: block; margin-bottom: 7px; color: var(--muted); font-size: 12px; }
 .giftbox-landing-preview-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.giftbox-landing-preview-items-churu { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .giftbox-landing-preview-item { display: block; min-width: 0; color: var(--ink); font-size: 10px; line-height: 1.25; text-align: center; }
 .giftbox-landing-preview-item img { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 4px; border-radius: 7px; background: #e4e7eb; object-fit: cover; }
 .giftbox-landing-preview-item > span { display: block; overflow-wrap: anywhere; }
@@ -5413,7 +5414,7 @@ details .text-link {
 .giftbox-format img { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 6px; object-fit: cover; }
 .giftbox-fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
 .giftbox-fieldset legend { padding: 0; font-size: 22px; font-weight: 700; margin-bottom: 15px; }
-.giftbox-fields { display: grid; gap: 22px; }
+.giftbox-fields { display: grid; }
 .giftbox-step { min-width: 0; }
 .giftbox-step-heading { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
 .giftbox-step-number { display: grid; place-items: center; flex: 0 0 25px; height: 25px; border: 1px solid #c7c9c5; border-radius: 7px; font-size: 13px; font-weight: 700; }
@@ -5447,11 +5448,11 @@ details .text-link {
 .giftbox-builder > h2 { margin: 0; font-size: 21px; }
 .giftbox-builder > p { margin: 5px 0 13px; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .giftbox-component { border-top: 1px solid #e0e1dd; padding: 10px 0; }
-.giftbox-component-head, .giftbox-component-fixed { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 60px; padding: 5px 8px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ink); text-align: left; font: inherit; }
+.giftbox-component-head { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 60px; padding: 5px 8px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ink); text-align: left; font: inherit; }
 .giftbox-component-head { cursor: pointer; }
 .giftbox-component-head:hover { background: var(--surface); }
 .giftbox-component-head:focus-visible { outline: none; border-color: var(--lime); box-shadow: inset 0 0 0 1px var(--lime); }
-.giftbox-component-head > img, .giftbox-component-fixed > img { width: 50px; height: 52px; flex: 0 0 50px; object-fit: contain; border-radius: 6px; background: #e4e7eb; }
+.giftbox-component-head > img { width: 50px; height: 52px; flex: 0 0 50px; object-fit: contain; border-radius: 6px; background: #e4e7eb; }
 .giftbox-component-value { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .giftbox-component-value small { color: var(--muted); font-size: 12px; }
 .giftbox-component-value strong { font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
@@ -5465,9 +5466,10 @@ details .text-link {
 .giftbox-flavor-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0; }
 .giftbox-flavor-presets button { min-height: 36px; padding: 6px 9px; border: 1px solid #c9cbc6; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
 .giftbox-flavor-presets button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.giftbox-other-set { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 18px; color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.giftbox-purchase-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; margin: 20px 0 24px; }
+.giftbox-other-set { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .giftbox-other-set svg { width: 17px; height: 17px; }
-.giftbox-builder .giftbox-selection-items { display: flex; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e0e1dd; }
+.giftbox-builder .giftbox-selection-items { display: flex; flex-wrap: wrap; margin: 8px 8px 4px; }
 .giftbox-builder .giftbox-selection-item { width: 67px; }
 @media (max-width: 800px) {
   .home-shortcuts .promo-holiday { flex-direction: column; min-height: 0; }
@@ -5495,6 +5497,7 @@ details .text-link {
   .giftbox-landing-card-copy { padding: 17px 19px 20px; }
   .giftbox-detail .detail-grid { display: flex; flex-direction: column; gap: 18px; }
   .giftbox-copy h1 { font-size: 28px; line-height: 1.15; }
+  .giftbox-purchase-actions { flex-direction: column; align-items: flex-start; gap: 12px; margin-block: 20px 24px; }
   .giftbox-option { min-height: 72px; }
   .giftbox-option img { width: 48px; height: 54px; flex-basis: 48px; }
   .giftbox-thumbnails { gap: 6px; }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { giftBoxSelection } from '../gift-box-configuration.js';
+import { giftBoxSelection, sameCartConfiguration } from '../gift-box-configuration.js';
 import { giftBoxQuantity, giftBoxRemaining } from '../server/gift-box-stock.js';
 import { priceQuote } from '../server/pricing.js';
 import { seoProducts } from '../seo-products.js';
@@ -16,7 +16,14 @@ test('Churu set saves the exact 12-stick mix and rejects missing or invalid quan
   const quote = priceQuote([{productId:row.product_id,variantId:row.variant_id,qty:1,configuration}], [row]);
   assert.equal(quote.orderable,true);
   assert.equal(quote.subtotalCents,1499);
-  assert.deepEqual(quote.items[0].configuration,configuration);
+  assert.deepEqual(quote.items[0].configuration,{...configuration, toy:'mice'});
+  assert.equal(sameCartConfiguration(row.product_id, configuration, {toy:'mice', ...configuration}), true);
+  assert.equal(sameCartConfiguration(row.product_id, configuration, {...configuration, toy:'fish'}), false);
+  const fishQuote = priceQuote([{productId:row.product_id,variantId:row.variant_id,qty:1,
+    configuration:{...configuration,toy:'fish'}}], [row]);
+  assert.equal(fishQuote.items[0].configuration.toy, 'fish');
+  assert.match(fishQuote.items[0].variantLabel, /1 pez Duvo\+/);
+  assert.throws(() => giftBoxSelection(row.product_id, {...configuration, toy:'unknown'}), /наполнение/);
   assert.match(quote.items[0].variantLabel,/tuna 3.*1 ratón Duvo\+/u);
   assert.throws(() => priceQuote([{productId:row.product_id,variantId:row.variant_id,qty:1,
     configuration:{...configuration,scallop:2}}], [row]), /наполнение/);
@@ -45,7 +52,7 @@ test('gift page is indexable and Merchant omits GTIN and bundle without a main p
   const path = '/producto/catmandog-casita-regalo-gato-12-sticks-churu';
   const html = await seoDocument(path);
   assert.doesNotMatch(html, /name="robots" content="noindex/u);
-  assert.match(html, /ratón de juguete Duvo\+/u);
+  assert.match(html, /juguete Duvo\+/u);
   assert.match(html, new RegExp(`<link rel="canonical" href="https://catmandog.es${path}">`, 'u'));
   const response = { body:'', writeHead() {}, end(value) { this.body=value; } };
   const db = { query: async sql => ({ rows: sql.includes('FROM catalog_variants v JOIN catalog_products p')
@@ -54,6 +61,6 @@ test('gift page is indexable and Merchant omits GTIN and bundle without a main p
   await serveMerchantFeed({method:'GET'},response,'/google-products.xml',db);
   assert.doesNotMatch(response.body, /<g:is_bundle>yes<\/g:is_bundle>/u);
   assert.match(response.body, /<g:identifier_exists>no<\/g:identifier_exists>/u);
-  assert.match(response.body, /ratón de juguete Duvo\+/u);
+  assert.match(response.body, /juguete Duvo\+/u);
   assert.doesNotMatch(response.body, /<g:gtin>/u);
 });

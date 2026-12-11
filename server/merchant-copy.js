@@ -54,7 +54,7 @@ export const merchantCopyOverrides = Object.freeze({
   },
   "cmd-gift-box-churu-12": {
     "title": "Casita regalo para gatos CatManDog con 12 sticks Churu",
-    "description": "Una caja de regalo con forma de casita preparada por CatManDog. Contiene 12 sticks Churu individuales y un ratón de juguete Duvo+. Puedes combinar cuatro sabores."
+    "description": "Una caja de regalo con forma de casita preparada por CatManDog. Contiene 12 sticks Churu individuales y un juguete Duvo+ a elegir. Puedes combinar cuatro sabores."
   },
   "cmd-gift-box-mix": {
     "title": "Casita regalo para gatos CatManDog con Churu, sobres y juguete",
