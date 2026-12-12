@@ -397,3 +397,7 @@ nav{flex-wrap:wrap}
 .manual-line .manual-tax-status{display:flex;align-items:center;grid-column:2/-1;grid-row:auto}
 .manual-line .manual-tax-status input{width:auto}
 .manual-line:has(.manual-tax-status)>button{grid-column:-2;grid-row:1}
+
+.admin-card .external-correction>form{display:grid;max-width:780px;align-items:start;gap:12px}
+.external-correction-line{min-width:0;margin:0 0 8px;padding:10px;border:1px solid #e0e3db;border-radius:8px}
+.external-correction-line .manual-fields{margin-top:8px}

@@ -247,11 +247,52 @@ function externalCostReviewForm(saleId, item) {
   if (!item.canConfirmCost) return '';
   return `<details><summary>Сверить себестоимость</summary>
     <form data-external-item-cost="${escape(saleId)}" data-variant-id="${escape(item.variantId)}">
-      <label>Фактическая сумма за ${item.quantity} шт, €<input name="purchaseCost" inputmode="decimal" required></label>
+      <label>Фактическая сумма за ${item.physicalQuantity ?? item.quantity} шт, €<input name="purchaseCost" inputmode="decimal" required></label>
       <label>Номер или ссылка на документ<input name="documentRef" maxlength="300" required></label>
       <label><input type="checkbox" name="taxesConfirmed" required> Сумма включает все начисленные налоги</label>
       <button type="submit">Подтвердить себестоимость</button>
     </form></details>`;
+}
+function externalCorrectionLine(item) {
+  const physical = item.physicalQuantity ?? item.quantity;
+  return `<fieldset class="external-correction-line" data-correction-line="${escape(item.variantId)}" ${item.isNew ? 'data-new-correction-line' : ''}>
+    <legend>${escape(item.name)} · ${escape(item.variantId)}</legend>
+    <span>На руках у покупателя: ${physical} шт</span>
+    <div class="manual-fields">
+      <label>Шт в продаже<input name="quantity" type="number" min="0" max="999" value="${item.quantity}" required></label>
+      <label>Цена продажи за шт, €<input name="price" inputmode="decimal" value="${item.unitPriceCents == null ? '' : (item.unitPriceCents / 100).toFixed(2)}" required></label>
+      <label>Дополнительно выдали, шт<input name="handedOver" type="number" min="0" max="999" value="0" required></label>
+      <label>Фактически вернули на склад, шт<input name="returned" type="number" min="0" max="${physical}" value="0" required></label>
+    </div></fieldset>`;
+}
+function externalCorrectionForm(sale) {
+  if (!sale.canCorrect) return '';
+  const pending = sale.paymentStatus === 'pending';
+  return `<details class="external-correction"><summary data-correction-choices>Исправить продажу</summary>
+    <form data-external-correction="${escape(sale.id)}" data-version="${sale.correctionVersion}">
+      <input type="hidden" name="correctionKey" value="${crypto.randomUUID()}">
+      <p class="admin-muted">Укажите новое количество в продаже. Для исключения позиции поставьте 0. Отдельно укажите только фактически выданные и возвращённые единицы</p>
+      <div data-correction-lines>${sale.items.map(externalCorrectionLine).join('')}</div>
+      <div class="manual-fields"><label>Добавить товар<select name="newVariant"><option value="">Выберите SKU</option></select></label>
+      <button type="button" data-correction-add>Добавить позицию</button></div>
+      ${sale.giftDescription || sale.giftWriteoffId ? '' : '<label>Уже списанный подарок<select name="existingGift"><option value="">Не выбран</option></select></label>'}
+      <div class="manual-fields">
+        <label>Оплата<select name="paymentStatus"><option value="paid"${pending ? '' : ' selected'}>Получена</option><option value="pending"${pending ? ' selected' : ''}>Ожидается</option></select></label>
+        <label>Сумма оплаты, €<input name="amount" inputmode="decimal" value="${((pending ? sale.expectedCents : sale.grossCents) / 100).toFixed(2)}" required></label>
+        <label>Способ оплаты<select name="payment">${externalPaymentOptions(sale.paymentChannel)}</select></label>
+      </div>
+      <label>Причина исправления<textarea name="reason" minlength="3" maxlength="300" required></textarea></label>
+      <button type="submit">Сохранить исправление</button>
+    </form></details>`;
+}
+function externalCorrectionHistory(corrections) {
+  if (!corrections?.length) return '';
+  const snapshot = record => `<p>${record.payment_status === 'paid' ? 'Получено' : 'К оплате'} ${euros(record.payment_status === 'paid' ? record.gross_cents : record.expected_cents)} · ${escape(salePaymentLabel(record.payment_channel))}${record.gift_description ? ` · Подарок: ${escape(record.gift_description)}` : ''}</p>
+    <ul>${record.items.map(item => `<li>${escape(item.variant_id)} · ${item.quantity} шт по ${euros(item.unit_price_cents)} · вне склада ${item.physical_quantity} шт · закупка ${item.purchase_cost_cents == null ? 'не внесена' : euros(item.purchase_cost_cents)}</li>`).join('')}</ul>`;
+  return `<details><summary>История исправлений · ${corrections.length}</summary>${corrections.map(entry => `
+    <details><summary>${escape(cartTime(entry.date))} · ${escape(entry.actor || 'Сотрудник')} · ${escape(entry.reason)}</summary>
+    <strong>До</strong>${snapshot(entry.before)}<strong>После</strong>${snapshot(entry.after)}
+    ${entry.movements.length ? `<p>Изменения склада: ${entry.movements.map(item => `${escape(item.variantId)} ${item.delta > 0 ? '+' : ''}${item.delta} шт`).join(' · ')}</p>` : ''}</details>`).join('')}</details>`;
 }
 function externalSaleCard(sale) {
   const day = String(sale.saleDate || '').slice(0, 10).split('-').reverse().join('.');
@@ -264,11 +305,12 @@ function externalSaleCard(sale) {
     <h2>${escape(sale.customerNote || sale.reference)} · продажа вне сайта</h2>
     <p class="admin-muted">${escape(day)} · ${escape(channel)} · ${sale.paymentStatus === 'paid' ? 'Оплата получена' : pending ? 'Оплата ожидается' : 'Оплата возвращена'} · ${sale.fulfillmentStatus === 'paid_pending_delivery' ? 'Ожидает передачи' : 'Передано покупателю'}</p>
     </div><strong>${euros(sale.grossCents)}</strong></div>
-    <ul class="admin-items">${sale.items.map(item => `<li><strong>${escape(item.name)}</strong> · ${item.quantity} шт × ${euros(item.unitPriceCents)}
-      <br><span class="admin-muted">Закупка этой строки: ${externalPurchaseCost(item)}${item.purchaseDocumentRef ? ` · ${escape(item.purchaseDocumentRef)}` : ''}${item.variantId ? ` · SKU ${escape(item.variantId)} · склад списан` : ' · замена товара, каталожный склад не изменён'}</span>${externalCostReviewForm(sale.id, item)}</li>`).join('')}</ul>
+    <ul class="admin-items">${sale.items.filter(item => item.quantity > 0 || item.physicalQuantity > 0).map(item => `<li><strong>${escape(item.name)}</strong> · ${item.quantity} шт × ${euros(item.unitPriceCents)}
+      <br><span class="admin-muted">Закупка этой строки: ${externalPurchaseCost(item)}${item.purchaseDocumentRef ? ` · ${escape(item.purchaseDocumentRef)}` : ''}${item.variantId ? ` · SKU ${escape(item.variantId)} · вне склада ${item.physicalQuantity ?? item.quantity} шт` : ' · замена товара, каталожный склад не изменён'}</span>${externalCostReviewForm(sale.id, item)}</li>`).join('')}</ul>
     <p>Получено: ${euros(pending ? 0 : sale.grossCents)}${pending && sale.expectedCents !== null ? ` · К оплате: ${euros(sale.expectedCents)}` : ''}${!pending && sale.extraReceivedCents ? ` · Сверх стоимости товаров: ${euros(sale.extraReceivedCents)}` : ''} · Закупка товаров: ${sale.productCostCents == null ? 'Себестоимость не внесена' : euros(sale.productCostCents)} · Подарки: ${euros(sale.giftCostCents)}${sale.giftDescription ? ` (${escape(sale.giftDescription)})` : ''} · Упаковка: ${pendingCosts.includes('packaging') ? 'Уточняется' : euros(sale.packagingCostCents)} · Транспорт: ${pendingCosts.includes('delivery') ? 'Уточняется' : euros(sale.deliveryCostCents)}${sale.marginCents != null ? ` · ${pendingCosts.length ? 'Предварительная маржа' : 'Маржа'}: <strong>${euros(sale.marginCents)}</strong>` : ''}</p>
     ${pendingCosts.length ? `<p class="admin-muted">Уточняются: ${pendingCosts.map(cost => externalPendingCostLabel[cost]).filter(Boolean).join(', ')}</p>` : ''}
     ${pending && sale.expectedCents != null ? `<form data-external-payment="${escape(sale.id)}"><label>Фактически получено, €<input name="received" inputmode="decimal" value="${(sale.expectedCents / 100).toFixed(2)}" required></label><label>Способ оплаты<select name="payment" required>${externalPaymentOptions(sale.paymentChannel)}</select></label><button type="submit">Подтвердить оплату</button></form>` : ''}
+    ${externalCorrectionForm(sale)}${externalCorrectionHistory(sale.corrections)}
     <p class="admin-muted">Документ по продаже: ${sale.documentationStatus === 'recorded' ? 'оформление отмечено' : 'вид и номер не указаны, оформление не отмечено'} · ${escape(sale.note || '')} Склад по этой продаже повторно не списывать.</p></article>`;
 }
 const reviewStatusLabels = { pending: 'На проверке', published: 'Опубликован', hidden: 'Скрыт' };
@@ -1888,6 +1930,37 @@ $('admin-content').addEventListener('click', async event => {
     return;
   }
 
+  const correctionChoices = event.target.closest('[data-correction-choices]');
+  if (correctionChoices) {
+    const form = correctionChoices.parentElement.querySelector('form');
+    if (!form.correctionChoices && !form.dataset.loadingChoices) {
+      form.dataset.loadingChoices = 'true';
+      try {
+        const choices = await api('/api/admin/manual-operation/choices');
+        form.correctionChoices = new Map(choices.variants.map(item => [item.variantId,item]));
+        const existing = new Set([...form.querySelectorAll('[data-correction-line]')].map(row => row.dataset.correctionLine));
+        form.elements.newVariant.insertAdjacentHTML('beforeend',choices.variants.filter(item => !existing.has(item.variantId)).map(item =>
+          `<option value="${escape(item.variantId)}">${escape(item.name)} · ${escape(item.label || '')} · ${escape(item.variantId)}</option>`).join(''));
+        form.elements.existingGift?.insertAdjacentHTML('beforeend',(choices.giftWriteoffs || []).map(item =>
+          `<option value="${escape(item.id)}">${escape([shortDate(item.created_at),item.name,item.label,`${item.quantity} шт`,item.note].filter(Boolean).join(' · '))}</option>`).join(''));
+      } catch (error) { message(error.message); }
+      finally { delete form.dataset.loadingChoices; }
+    }
+    return;
+  }
+  const addCorrectionItem = event.target.closest('[data-correction-add]');
+  if (addCorrectionItem) {
+    const form = addCorrectionItem.form;
+    const picker = form.elements.newVariant;
+    const item = form.correctionChoices?.get(picker.value);
+    if (!item) return;
+    form.querySelector('[data-correction-lines]').insertAdjacentHTML('beforeend', externalCorrectionLine({
+      ...item, quantity: 1, physicalQuantity: 0, unitPriceCents: item.priceCents, isNew: true
+    }));
+    picker.selectedOptions[0].remove();
+    picker.selectedIndex = 0;
+    return;
+  }
   const manualOpen = event.target.closest('[data-manual-open]');
   if (manualOpen) {
     manualMode = manualOpen.dataset.manualOpen;
@@ -2398,6 +2471,25 @@ $('admin-content').addEventListener('submit', async event => {
       await load();
       message(result.alreadyRecorded ? 'Операция уже записана, остатки не списаны повторно' :
         manualMode === 'sale' ? 'Продажа записана, остатки и расходы обновлены' : 'Личный расход записан, остатки обновлены');
+      return;
+    }
+    if (form.dataset.externalCorrection) {
+      const items = [...form.querySelectorAll('[data-correction-line]')]
+        .filter(row => !row.hasAttribute('data-new-correction-line') || Number(row.querySelector('[name=quantity]').value) > 0)
+        .map(row => ({
+        variantId: row.dataset.correctionLine,
+        quantity: Number(row.querySelector('[name=quantity]').value),
+        unitPriceCents: eurosInputCents(row.querySelector('[name=price]').value, true),
+        handedOverQuantity: Number(row.querySelector('[name=handedOver]').value),
+        returnedQuantity: Number(row.querySelector('[name=returned]').value)
+      }));
+      const result = await api(`/api/admin/external-sales/${encodeURIComponent(form.dataset.externalCorrection)}/correction`, 'POST', {
+        items, version: Number(form.dataset.version), idempotencyKey: values.get('correctionKey'), reason: values.get('reason'),
+        amountCents: eurosInputCents(values.get('amount')), paymentStatus: values.get('paymentStatus'),
+        paymentChannel: values.get('payment'), giftWriteoffId: values.get('existingGift') || null
+      });
+      await load();
+      message(result.alreadyRecorded ? 'Исправление уже сохранено' : 'Исправление сохранено');
       return;
     }
     if (form.dataset.externalItemCost) {
