@@ -34,6 +34,23 @@ test('additional handoff must be explicit and adds only new units at their actua
   assert.equal(unknown.taxes, null);
 });
 
+test('a partial return from mixed-cost batches leaves the remaining cost for document review', () => {
+  const added = planExternalSaleLine(line({ quantity: 3, handedOverQuantity: 1 }), prior, variant);
+  assert.equal(added.cost,5119);
+  assert.equal(added.costsMixed,true);
+  const mixed = { physical_quantity: added.physical, purchase_cost_cents: added.cost,
+    purchase_taxes_confirmed: added.taxes, purchase_document_ref: added.documentRef,
+    purchase_costs_mixed: added.costsMixed };
+  const returned = planExternalSaleLine(line({ quantity: 2, returnedQuantity: 1 }),mixed,variant);
+  assert.equal(returned.delta,1);
+  assert.equal(returned.physical,2);
+  assert.equal(returned.cost,null);
+  assert.equal(returned.taxes,null);
+  const fullyReturned = planExternalSaleLine(line({ quantity: 0, returnedQuantity: 3 }),mixed,variant);
+  assert.equal(fullyReturned.cost,0);
+  assert.equal(fullyReturned.costsMixed,false);
+});
+
 const saleId = '11111111-2222-4333-8444-555555555555';
 const body = { idempotencyKey: '22222222-2222-4222-8222-222222222222', version: 0,
   paymentStatus: 'pending', amountCents: 2500, reason: 'Исправлена отметка оплаты', items: [line()] };

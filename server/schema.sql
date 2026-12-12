@@ -564,6 +564,7 @@ ALTER TABLE external_sale_items ADD COLUMN IF NOT EXISTS purchase_taxes_confirme
 ALTER TABLE external_sales ADD COLUMN IF NOT EXISTS correction_version integer NOT NULL DEFAULT 0;
 ALTER TABLE external_sale_items ADD COLUMN IF NOT EXISTS corrected_quantity integer CHECK (corrected_quantity >= 0);
 ALTER TABLE external_sale_items ADD COLUMN IF NOT EXISTS physical_quantity integer CHECK (physical_quantity >= 0);
+ALTER TABLE external_sale_items ADD COLUMN IF NOT EXISTS purchase_costs_mixed boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS external_sale_correction_audit_idx ON admin_audit_events(target_id,created_at)
   WHERE action='external_sale_corrected';
 CREATE INDEX IF NOT EXISTS external_sales_sale_date_idx

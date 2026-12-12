@@ -41,16 +41,21 @@ export function planExternalSaleLine(item, prior, variant) {
     fail(`Нельзя вернуть больше фактически выданного остатка по SKU ${item.variantId}`);
   const retained = beforePhysical - item.returnedQuantity;
   const physical = retained + outbound;
-  const retainedCost = retained === 0 ? 0 : prior.purchase_cost_cents === null ? null :
+  // A partial return from units with different costs needs the actual cost of the units still out.
+  const mixedReturn = retained > 0 && item.returnedQuantity > 0 && prior.purchase_costs_mixed;
+  const retainedCost = retained === 0 ? 0 : mixedReturn || prior.purchase_cost_cents === null ? null :
     Math.round(prior.purchase_cost_cents * retained / beforePhysical);
   const newCost = outbound === 0 ? 0 : variant.verified_quantity > 0
     ? Math.round(variant.verified_cost_cents * outbound / variant.verified_quantity) : null;
   const cost = retainedCost === null || newCost === null ? null : retainedCost + newCost;
   const taxes = cost === null ? null : retained > 0 && prior.purchase_taxes_confirmed === false ? false
     : retained > 0 && prior.purchase_taxes_confirmed === null ? null : true;
-  const documents = [...new Set([retained > 0 ? prior.purchase_document_ref : null,
+  const costsMixed = retained > 0 && (prior.purchase_costs_mixed === true || outbound > 0 &&
+    (retainedCost === null || newCost === null ||
+      retainedCost * outbound !== newCost * retained || prior.purchase_document_ref !== variant.document_ref));
+  const documents = [...new Set([retained > 0 && !mixedReturn ? prior.purchase_document_ref : null,
     outbound > 0 && newCost !== null ? variant.document_ref : null].filter(Boolean))];
-  return { ...item, physical, cost, taxes, documentRef: documents.join(' + ').slice(0,300) || null,
+  return { ...item, physical, cost, taxes, costsMixed, documentRef: documents.join(' + ').slice(0,300) || null,
     delta: item.returnedQuantity - outbound };
 }
 
@@ -76,7 +81,7 @@ export async function correctExternalSale(db, staffId, saleId, body) {
     if (sale.correction_version !== change.version) fail('Продажа уже изменилась. Обновите карточку перед исправлением', 409);
     const { rows: beforeItems } = await client.query(`SELECT variant_id,coalesce(corrected_quantity,quantity) AS quantity,
       coalesce(physical_quantity,quantity) AS physical_quantity,unit_price_cents,purchase_cost_cents,
-      purchase_taxes_confirmed,purchase_document_ref FROM external_sale_items
+      purchase_taxes_confirmed,purchase_document_ref,purchase_costs_mixed FROM external_sale_items
       WHERE sale_id=$1 ORDER BY variant_id FOR UPDATE`, [saleId]);
     const priorById = new Map(beforeItems.map(item => [item.variant_id,item]));
     const linesById = new Map(change.items.map(item => [item.variantId,item]));
@@ -130,8 +135,8 @@ export async function correctExternalSale(db, staffId, saleId, body) {
       }
       if (priorById.has(line.variantId)) await client.query(`UPDATE external_sale_items SET
         corrected_quantity=$3,physical_quantity=$4,unit_price_cents=$5,purchase_cost_cents=$6,
-        purchase_document_ref=$7,purchase_taxes_confirmed=$8 WHERE sale_id=$1 AND variant_id=$2`,
-      [saleId,line.variantId,line.quantity,line.physical,line.unitPriceCents,line.cost,line.documentRef,line.taxes]);
+        purchase_document_ref=$7,purchase_taxes_confirmed=$8,purchase_costs_mixed=$9 WHERE sale_id=$1 AND variant_id=$2`,
+      [saleId,line.variantId,line.quantity,line.physical,line.unitPriceCents,line.cost,line.documentRef,line.taxes,line.costsMixed]);
       else await client.query(`INSERT INTO external_sale_items
         (sale_id,variant_id,quantity,unit_price_cents,purchase_cost_cents,stock_movement_id,
          purchase_document_ref,purchase_taxes_confirmed) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
@@ -154,7 +159,7 @@ export async function correctExternalSale(db, staffId, saleId, body) {
       before: { ...sale, items: beforeItems }, after: { ...after, items: lines.map(line => ({
         variant_id: line.variantId, quantity: line.quantity, physical_quantity: line.physical,
         unit_price_cents: line.unitPriceCents, purchase_cost_cents: line.cost,
-        purchase_document_ref: line.documentRef, purchase_taxes_confirmed: line.taxes
+        purchase_document_ref: line.documentRef, purchase_taxes_confirmed: line.taxes, purchase_costs_mixed: line.costsMixed
       })) }, movements
     }]);
     await client.query('COMMIT');
