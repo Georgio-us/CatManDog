@@ -43,7 +43,7 @@ import { activatePaperCoupon, normalizeBuyerPhone, resolvePromo,
 import { churuRepackOptions } from '../churu-retail-formats.js';
 import { salePriceDecision } from './sale-price-policy.js';
 import { sendTelegramReviewAlert, sendTelegramVisitAlert, telegramReady } from './telegram.js';
-import { recordSiteVisit, deleteSiteVisitor } from './visit-analytics.js';
+import { recordSiteVisit, deleteSiteVisitor, orderVisitAttribution } from './visit-analytics.js';
 import { listCampaignClicks } from './campaign-links.js';
 import { isStaging } from './environment.js';
 import { checkoutReviewOffer } from './google-customer-reviews.js';
@@ -2072,6 +2072,13 @@ async function adminRoute(db, req, res, path) {
     const body = await readJson(req, 512);
     await (kind === 'store' ? moderateStoreReview : moderateProductReview)(db, id, body?.status);
     return json(res, 200, { ok: true });
+  }
+  const orderAttribution = path.match(/^\/api\/admin\/orders\/([a-f0-9-]+)\/visit-attribution$/);
+  if (orderAttribution && req.method === 'GET') {
+    if (!fullAdmin) bad('Доступ закрыт', 403);
+    if (!validUuid(orderAttribution[1])) bad('Заказ не найден', 404);
+    res.setHeader('Cache-Control', 'no-store');
+    return json(res, 200, await orderVisitAttribution(db, orderAttribution[1]));
   }
   if (path === '/api/admin/orders' && req.method === 'GET') {
     return json(res, 200, { orders: await loadAdminOrders(db) });
