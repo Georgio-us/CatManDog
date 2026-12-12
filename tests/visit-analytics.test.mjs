@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { visitAttribution, visitCampaign, recordSiteVisit, deleteSiteVisitor } from '../server/visit-analytics.js';
+import { visitAttribution, visitCampaign, recordSiteVisit, deleteSiteVisitor, orderVisitAttribution } from '../server/visit-analytics.js';
 
 const cartId = '641c5edb-152a-4788-9053-e880270a023e';
 const visitId = '241c5edb-152a-4788-9053-e880270a023e';
@@ -70,4 +70,33 @@ test('withdrawing analytics deletes the browser and its visit history', async ()
   } };
   assert.equal(await deleteSiteVisitor(db, cartId), true);
   assert.equal(await deleteSiteVisitor(db, 'invalid'), false);
+});
+
+
+test('order attribution exposes summaries only for its linked consenting browser before the order', async () => {
+  const db = { async query(sql, params) {
+    assert.equal(params[0], visitId);
+    assert.match(sql, /o\.id=\$1 AND o\.is_test=false/);
+    assert.match(sql, /LEFT JOIN observed_carts c ON c\.id=o\.cart_session_id/);
+    assert.match(sql, /v\.cart_id=c\.id AND v\.created_at<o\.created_at/);
+    assert.match(sql, /interval '7 days',now\(\)-interval '30 days'/);
+    assert.match(sql, /previous\.cart_session_id=c\.id/);
+    assert.doesNotMatch(sql, /email|phone|stripe|customer_id/);
+    assert.ok(!params[1].includes('unknown') && !params[1].includes('internal'));
+    return { rows: [{ visit_count: 2, first_source: 'search', last_source: 'direct',
+      campaign_id: 'arbitrary text', cart_id: cartId }] };
+  } };
+  assert.deepEqual(await orderVisitAttribution(db,visitId), {
+    visitCount: 2, firstSource: 'search', lastSource: 'direct', campaignId: null
+  });
+});
+
+test('order attribution distinguishes absent visits from a recorded direct visit', async () => {
+  const db = { async query() { return { rows: [{ visit_count: 0, first_source: null,
+    last_source: null, campaign_id: null }] }; } };
+  assert.deepEqual(await orderVisitAttribution(db,visitId), {
+    visitCount: 0, firstSource: null, lastSource: null, campaignId: null
+  });
+  await assert.rejects(orderVisitAttribution({ async query() { return { rows: [] }; } },visitId),
+    error => error.status === 404);
 });

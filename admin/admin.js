@@ -171,6 +171,27 @@ function salesMarginNote(margin) {
   return margin.pendingCosts.length ? `Уточняются: ${escape(margin.pendingCosts.join(', '))}` : '';
 }
 
+const visitSourceLabel = { direct:'Прямой заход', search:'Поиск', social:'Соцсети', other:'Другой сайт',
+  instagram:'Instagram', facebook:'Facebook', tiktok:'TikTok', youtube:'YouTube', pinterest:'Pinterest', telegram:'Telegram' };
+async function loadOrderVisitAttribution(details) {
+  const result = details.querySelector('[data-order-visit-result]');
+  const request = String(Number(details.dataset.request || 0) + 1);
+  details.dataset.request = request;
+  result.textContent = 'Загружаю данные';
+  try {
+    const data = await api(`/api/admin/orders/${encodeURIComponent(details.dataset.orderVisitAttribution)}/visit-attribution`);
+    if (details.dataset.request !== request || !details.open) return;
+    result.textContent = data.visitCount ? [
+      `Визитов за 7 дней до заказа: ${data.visitCount}`,
+      `Первый известный источник: ${visitSourceLabel[data.firstSource] || 'нет данных'}`,
+      `Последний известный источник: ${visitSourceLabel[data.lastSource] || 'нет данных'}`,
+      ...(data.campaignId ? [`Кампания: ${data.campaignId}`] : [])
+    ].join(' · ') : 'Нет данных о визитах, связанных с заказом';
+  } catch (error) {
+    if (details.dataset.request === request && details.open) result.textContent = error.message;
+  }
+}
+
 function orderCard(order) {
   const address = order.delivery_address || {};
   const delivery = order.delivery_preference || {};
@@ -231,6 +252,7 @@ function orderCard(order) {
         ? `Магазин: ${reviewStatusLabels[order.store_review_status] || 'оценки нет'} · оценок товаров: ${order.review_count}, на проверке: ${order.review_pending_count}`
         : order.review_invited ? 'Ссылка создана · отзыв ещё не получен' : 'Ссылка на отзыв ещё не создана'}</span>
       <label hidden>Ссылка покупателю<input class="wide-input" data-review-link readonly aria-label="Ссылка покупателю"></label></div>` : ''}
+    ${!order.is_test ? `<details data-order-visit-attribution="${escape(order.id)}"><summary>Визиты перед заказом</summary><p class="admin-muted" data-order-visit-result role="status">Загружаю данные</p></details>` : ''}
     <form data-order-id="${escape(order.id)}"><label>Статус<select name="status">${(pickup ? ['received','packing','delivered','cancelled'] : ['received','packing','delivering','delivered','cancelled']).map(status =>
       `<option value="${status}" ${status === order.status ? 'selected' : ''}>${(pickup ? {received:'Получен',packing:'Готов к выдаче',delivered:'Выдан',cancelled:'Отменён'} : {received:'Получен',packing:'Собираем',delivering:'Везём',delivered:'Доставлен',cancelled:'Отменён'})[status]}</option>`).join('')}</select></label>
     <label>Заметка<input name="note" maxlength="300" class="wide-input" placeholder="Необязательно"></label><button>Сохранить статус</button></form></article>`;
@@ -1606,6 +1628,11 @@ document.querySelectorAll('[data-tab]').forEach(button => button.addEventListene
   document.querySelectorAll('[data-tab]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
   load();
 }));
+$('admin-content').addEventListener('toggle', event => {
+  const details = event.target;
+  if (details.matches('details[data-order-visit-attribution]') && details.open)
+    void loadOrderVisitAttribution(details);
+}, true);
 $('admin-content').addEventListener('input', event => {
   if (event.target.name === 'deliveryEuros' && event.target.form?.dataset.urgentOffer) {
     const form = event.target.form;
