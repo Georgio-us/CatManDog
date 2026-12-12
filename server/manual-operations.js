@@ -13,7 +13,25 @@ const fail = (message, status = 400) => { throw Object.assign(new Error(message)
 const integer = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 const uuid = value => /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value || '');
 
-const paymentChannels = ['cash','bank_transfer','card_terminal','privatbank_ua','uah_card_transfer','other'];
+export const paymentChannels = ['cash','bank_transfer','card_terminal','privatbank_ua','uah_card_transfer','other'];
+
+export async function readUnlinkedGiftWriteoff(client, giftWriteoffId) {
+  const { rows } = await client.query(`SELECT p.name,-m.delta_on_hand AS quantity,
+    c.quantity AS verified_quantity,c.total_cost_cents AS verified_cost_cents
+    FROM inventory_movements m JOIN catalog_variants v ON v.id=m.variant_id
+    JOIN catalog_products p ON p.id=v.product_id
+    LEFT JOIN verified_purchase_costs c ON c.variant_id=m.variant_id
+    WHERE m.id=$1 AND m.reason='marketing_expense' AND m.delta_on_hand<0 FOR UPDATE OF m`, [giftWriteoffId]);
+  if (!rows.length) fail('Списание подарка не найдено', 404);
+  const linked = await client.query(`SELECT id FROM external_sales WHERE gift_writeoff_id=$1
+    UNION ALL SELECT id FROM owner_expenses WHERE stock_movement_id=$1`, [giftWriteoffId]);
+  if (linked.rows.length) fail('Подарок уже учтён в другой операции', 409);
+  const writeoff = rows[0];
+  if (!(writeoff.verified_quantity > 0)) fail('Внесите подтверждённую себестоимость списанного подарка');
+  const giftCost = Math.round(writeoff.verified_cost_cents * writeoff.quantity / writeoff.verified_quantity);
+  const giftDescription = `${writeoff.name} × ${writeoff.quantity}`;
+  return { giftCost, giftDescription };
+}
 
 export async function manualOperationChoices(db) {
   const { rows } = await db.query(`SELECT v.id AS variant_id,v.label,v.stock_quantity,
@@ -136,22 +154,7 @@ export async function recordManualOperation(db, staffId, body) {
       fail('Сумма оплаты слишком отличается от стоимости товаров');
     let giftCost = giftLine?.lineCost ?? 0;
     let giftDescription = giftLine?.row.name ?? null;
-    if (giftWriteoffId) {
-      const { rows } = await client.query(`SELECT p.name,-m.delta_on_hand AS quantity,
-        c.quantity AS verified_quantity,c.total_cost_cents AS verified_cost_cents
-        FROM inventory_movements m JOIN catalog_variants v ON v.id=m.variant_id
-        JOIN catalog_products p ON p.id=v.product_id
-        LEFT JOIN verified_purchase_costs c ON c.variant_id=m.variant_id
-        WHERE m.id=$1 AND m.reason='marketing_expense' AND m.delta_on_hand<0 FOR UPDATE OF m`, [giftWriteoffId]);
-      if (!rows.length) fail('Списание подарка не найдено', 404);
-      const linked = await client.query(`SELECT id FROM external_sales WHERE gift_writeoff_id=$1
-        UNION ALL SELECT id FROM owner_expenses WHERE stock_movement_id=$1`, [giftWriteoffId]);
-      if (linked.rows.length) fail('Подарок уже учтён в другой операции', 409);
-      const writeoff = rows[0];
-      if (!(writeoff.verified_quantity > 0)) fail('Внесите подтверждённую себестоимость списанного подарка');
-      giftCost = Math.round(writeoff.verified_cost_cents * writeoff.quantity / writeoff.verified_quantity);
-      giftDescription = `${writeoff.name} × ${writeoff.quantity}`;
-    }
+    if (giftWriteoffId) ({ giftCost, giftDescription } = await readUnlinkedGiftWriteoff(client, giftWriteoffId));
     const saleId = randomUUID();
     const reference = `admin-${key}`;
     const productCost = saleLines.some(line => line.lineCost === null) ? null :
@@ -232,7 +235,7 @@ export async function confirmExternalSalePayment(db, staffId, saleId, body) {
   try {
     await client.query('BEGIN');
     const { rows: [sale] } = await client.query(`SELECT payment_status,payment_channel,gross_cents,
-      expected_cents FROM external_sales
+      expected_cents,correction_version FROM external_sales
       WHERE id=$1 AND expected_cents IS NOT NULL AND fulfillment_status='handed_over' FOR UPDATE`, [saleId]);
     if (!sale) fail('Выданная продажа с ожидаемой оплатой не найдена', 404);
     if (sale.payment_status === 'paid' && sale.gross_cents === received && sale.payment_channel === payment) {
@@ -240,9 +243,12 @@ export async function confirmExternalSalePayment(db, staffId, saleId, body) {
       return { alreadyRecorded: true };
     }
     if (sale.payment_status !== 'pending') fail('Статус оплаты уже изменён', 409);
+    if (body.version !== sale.correction_version)
+      fail('Продажа уже изменилась. Обновите карточку перед подтверждением оплаты', 409);
     if (received !== sale.expected_cents) fail('Полученная сумма должна совпасть с суммой к оплате');
     await client.query(`UPDATE external_sales SET payment_status='paid',payment_channel=$2,
-      gross_cents=$3,paid_on=(now() AT TIME ZONE 'Europe/Madrid')::date WHERE id=$1`,
+      gross_cents=$3,paid_on=(now() AT TIME ZONE 'Europe/Madrid')::date,
+      correction_version=correction_version+1 WHERE id=$1`,
     [saleId,payment,received]);
     await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
       VALUES($1,$2,'external_sale_payment_received',$3,$4)`, [randomUUID(),staffId,saleId,{ received, payment }]);
@@ -262,15 +268,16 @@ export async function confirmExternalSaleItemCost(db, staffId, saleId, body) {
   const client = await db.connect();
   try {
     await client.query('BEGIN');
-    const { rows: [sale] } = await client.query(`SELECT id FROM external_sales
+    const { rows: [sale] } = await client.query(`SELECT id,correction_version FROM external_sales
       WHERE id=$1 AND left(reference,6)='admin-' AND fulfillment_status='handed_over'
         AND payment_status IN ('pending','paid') FOR UPDATE`, [saleId]);
     if (!sale) fail('Выданная ручная продажа не найдена', 404);
     const { rows: [line] } = await client.query(`SELECT quantity,purchase_cost_cents,purchase_document_ref,
+      coalesce(physical_quantity,quantity) AS cost_quantity,
       purchase_taxes_confirmed FROM external_sale_items WHERE sale_id=$1 AND variant_id=$2 FOR UPDATE`,
     [saleId,variantId]);
     if (!line) fail('Товар в продаже не найден', 404);
-    if (!integer(cost, 0, Math.min(1000000 * line.quantity, 999000000))) fail('Проверьте сумму за всю строку');
+    if (!integer(cost, 0, Math.min(1000000 * (line.cost_quantity ?? line.quantity), 999000000))) fail('Проверьте сумму за всю строку');
     if (line.purchase_cost_cents !== null && line.purchase_taxes_confirmed !== false) {
       if (line.purchase_cost_cents === cost && line.purchase_document_ref === documentRef &&
           line.purchase_taxes_confirmed === true) {
@@ -279,15 +286,17 @@ export async function confirmExternalSaleItemCost(db, staffId, saleId, body) {
       }
       fail('Себестоимость этой строки уже подтверждена', 409);
     }
+    if (body.version !== sale.correction_version)
+      fail('Продажа уже изменилась. Обновите карточку перед досверкой', 409);
     await client.query(`UPDATE external_sale_items SET purchase_cost_cents=$3,
       purchase_document_ref=$4,purchase_taxes_confirmed=true WHERE sale_id=$1 AND variant_id=$2`,
     [saleId,variantId,cost,documentRef]);
     await client.query(`UPDATE external_sales SET product_cost_cents=(SELECT
       CASE WHEN count(*)=count(purchase_cost_cents) THEN sum(purchase_cost_cents) END
-      FROM external_sale_items WHERE sale_id=$1) WHERE id=$1`, [saleId]);
+      FROM external_sale_items WHERE sale_id=$1), correction_version=correction_version+1 WHERE id=$1`, [saleId]);
     await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
       VALUES($1,$2,'external_sale_item_cost_confirmed',$3,$4)`, [randomUUID(),staffId,saleId,{
-      variantId, quantity: line.quantity, previousCostCents: line.purchase_cost_cents,
+      variantId, quantity: line.cost_quantity ?? line.quantity, previousCostCents: line.purchase_cost_cents,
       previousTaxesConfirmed: line.purchase_taxes_confirmed, previousDocumentRef: line.purchase_document_ref,
       purchaseCostCents: cost, documentRef
     }]);

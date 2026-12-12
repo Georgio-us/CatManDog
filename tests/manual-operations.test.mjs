@@ -96,7 +96,7 @@ test('a handoff with unknown cost records the stock movement without inventing a
 
 test('confirming offsite payment twice records one payment and never changes stock', async () => {
   const saleId = '22222222-2222-4222-8222-222222222222';
-  const sale = { payment_status: 'pending', payment_channel: 'not_recorded', gross_cents: 0, expected_cents: 12456 };
+  const sale = { payment_status: 'pending', payment_channel: 'not_recorded', gross_cents: 0, expected_cents: 12456, correction_version: 0 };
   const writes = [];
   const db = { async connect() { return { release() {}, async query(sql, params) {
     if (sql.includes('FOR UPDATE')) return { rows: [{ ...sale }] };
@@ -106,7 +106,11 @@ test('confirming offsite payment twice records one payment and never changes sto
     } else assert.doesNotMatch(sql, /inventory_movements|catalog_variants/);
     return { rows: [] };
   } }; } };
-  const payment = { paymentChannel: 'bank_transfer', receivedCents: 12456 };
+  const payment = { paymentChannel: 'bank_transfer', receivedCents: 12456, version: 0 };
+  await assert.rejects(confirmExternalSalePayment(db, 'owner-1', saleId,
+    { ...payment, version: 1 }), /Продажа уже изменилась/);
+  await assert.rejects(confirmExternalSalePayment(db, 'owner-1', saleId,
+    { ...payment, version: undefined }), /Продажа уже изменилась/);
   await assert.rejects(confirmExternalSalePayment(db, 'owner-1', saleId,
     { ...payment, receivedCents: 12455 }), /должна совпасть/);
   assert.equal(sale.gross_cents, 0);
@@ -127,9 +131,11 @@ test('item cost reconciliation retains missing costs until every line is priced 
   ]);
   const audit = [];
   let productCost = null;
+  let version = 0;
   const db = { async connect() { return { release() {}, async query(sql, params) {
     assert.doesNotMatch(sql, /inventory_movements|catalog_variants|SET payment_status|SET gross_cents/);
-    if (sql.includes('SELECT id FROM external_sales')) return { rows: [{ id: saleId }] };
+    if (sql.includes('SELECT id,correction_version FROM external_sales'))
+      return { rows: [{ id: saleId, correction_version: version }] };
     if (sql.includes('SELECT quantity,purchase_cost_cents')) {
       const line = lines.get(params[1]);
       return { rows: line ? [{ ...line }] : [] };
@@ -138,20 +144,23 @@ test('item cost reconciliation retains missing costs until every line is priced 
       purchase_cost_cents: params[2], purchase_document_ref: params[3], purchase_taxes_confirmed: true
     });
     if (sql.includes('UPDATE external_sales')) {
+      assert.match(sql, /correction_version=correction_version\+1/);
+      version++;
       const costs = [...lines.values()].map(line => line.purchase_cost_cents);
       productCost = costs.includes(null) ? null : costs.reduce((total, cost) => total + cost, 0);
     }
     if (sql.includes('INSERT INTO admin_audit_events')) audit.push(params[3]);
     return { rows: [] };
   } }; } };
-  const unknown = { variantId: 'food-1', purchaseCostCents: 1700, documentRef: ' FACT-1 ', taxesConfirmed: true };
-  const estimate = { variantId: 'food-2', purchaseCostCents: 590, documentRef: 'FACT-2', taxesConfirmed: true };
+  const unknown = { variantId: 'food-1', purchaseCostCents: 1700, documentRef: ' FACT-1 ', taxesConfirmed: true, version: 1 };
+  const estimate = { variantId: 'food-2', purchaseCostCents: 590, documentRef: 'FACT-2', taxesConfirmed: true, version: 0 };
   const confirm = body => confirmExternalSaleItemCost(db, 'owner-1', saleId, body);
   await assert.rejects(confirm({ ...estimate, taxesConfirmed: false }), /подтвердите налоги/);
   await assert.rejects(confirm({ ...estimate, purchaseCostCents: null }), /Укажите сумму/);
   await assert.rejects(confirm({ ...estimate, documentRef: ' ' }), /номер или ссылку/);
   assert.deepEqual(await confirm(estimate), { alreadyRecorded: false });
   assert.equal(productCost, null);
+  await assert.rejects(confirm({ ...unknown, version: 0 }), /Продажа уже изменилась/);
   assert.deepEqual(await confirm(unknown), { alreadyRecorded: false });
   assert.equal(productCost, 3090);
   assert.deepEqual(await confirm(unknown), { alreadyRecorded: true });
