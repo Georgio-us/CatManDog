@@ -75,3 +75,19 @@ test('dashboard reports a known Stripe fee even when purchase cost is missing', 
   assert.equal(result.totals.stripeFeeCents, 42);
   assert.equal(result.totals.cashResultCents, null);
 });
+
+test('preliminary dashboard margin uses recorded fees and revenue only from covered sales', () => {
+  const paid = { payment_status: 'paid', status: 'received', is_test: false,
+    total_cents: 3000, purchaseTotalCents: 2400, packagingCostCents: 100, items: [] };
+  const result = buildSalesDashboard([
+    { ...paid, id: 'known', stripe_fee_cents: 65 },
+    { ...paid, id: 'awaiting-fee' },
+    { ...paid, id: 'unknown-purchase', purchaseTotalCents: null }
+  ], [], { site_count: 3, external_count: 0, site_gross_cents: 9000 });
+  assert.deepEqual(result.totals.margin, {
+    saleCount: 2, revenueCents: 6000, resultCents: 935, preliminary: true
+  });
+  assert.equal(result.sales[0].salesMargin.resultCents, 435);
+  assert.equal(result.sales[1].salesMargin.resultCents, 500);
+  assert.equal(result.sales[2].salesMargin.resultCents, null);
+});

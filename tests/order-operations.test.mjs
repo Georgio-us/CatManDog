@@ -118,3 +118,29 @@ test('purchase list shows only the uncovered part of paid demand', async () => {
   const rows = await loadOpenOrderDemand(db);
   assert.deepEqual(rows.map(row => [row.variant_id, row.stock_position]), [['short', -1]]);
 });
+
+test('preliminary margin uses the saved purchase price and lists outstanding costs', () => {
+  const paid = { ...order, subtotal_cents: 3000, total_cents: 3399, stripe_fee_cents: 65 };
+  const item = line({ purchase_price_cents: 2014, catalog_cost_cents: null });
+  const result = summarizeOrder(paid, [item]);
+  assert.equal(result.purchaseTotalCents, null);
+  assert.deepEqual(result.salesMargin, {
+    purchaseCostCents: 2014, resultCents: 1320, missingItems: [],
+    pendingCosts: ['налоги и полная стоимость закупки', 'упаковка', 'расходы на доставку']
+  });
+  const recorded = summarizeOrder({ ...paid, packaging_cost_1e4: 10000, delivery_cost_cents: 300 },
+    [{ ...item, verified_total_cost_cents: 2200, verified_quantity: 1 }]);
+  assert.equal(recorded.salesMargin.resultCents, 734);
+  assert.deepEqual(recorded.salesMargin.pendingCosts, []);
+});
+
+test('an exact EUR supplier quote can support a preliminary result, even without a saved purchase price', () => {
+  const result = summarizeOrder(order, [line({ purchase_price_cents: null,
+    catalog_cost_cents: null, tax_rate_bps: null,
+    purchase_quote: { supplier: 'Royal Canin', amountExVat: 20, currency: 'EUR', taxRatePercent: 10 } })]);
+  assert.equal(result.purchaseTotalCents, 2200);
+  assert.equal(result.salesMargin.resultCents, 1535);
+  assert.deepEqual(result.salesMargin.pendingCosts, [
+    'фактическая стоимость закупки', 'упаковка', 'расходы на доставку', 'комиссия Stripe'
+  ]);
+});
