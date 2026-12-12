@@ -251,3 +251,48 @@ export async function confirmExternalSalePayment(db, staffId, saleId, body) {
   } catch (error) { await client.query('ROLLBACK'); throw error; }
   finally { client.release(); }
 }
+
+export async function confirmExternalSaleItemCost(db, staffId, saleId, body) {
+  const variantId = body?.variantId;
+  const cost = body?.purchaseCostCents;
+  const documentRef = typeof body?.documentRef === 'string' ? body.documentRef.trim() : '';
+  if (!uuid(saleId) || typeof variantId !== 'string' || !variantId.trim() || variantId.length > 200 ||
+    !integer(cost, 0, 999000000) || body?.taxesConfirmed !== true || !documentRef || documentRef.length > 300)
+    fail('Укажите сумму за всю строку, номер или ссылку на документ и подтвердите налоги');
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows: [sale] } = await client.query(`SELECT id FROM external_sales
+      WHERE id=$1 AND left(reference,6)='admin-' AND fulfillment_status='handed_over'
+        AND payment_status IN ('pending','paid') FOR UPDATE`, [saleId]);
+    if (!sale) fail('Выданная ручная продажа не найдена', 404);
+    const { rows: [line] } = await client.query(`SELECT quantity,purchase_cost_cents,purchase_document_ref,
+      purchase_taxes_confirmed FROM external_sale_items WHERE sale_id=$1 AND variant_id=$2 FOR UPDATE`,
+    [saleId,variantId]);
+    if (!line) fail('Товар в продаже не найден', 404);
+    if (!integer(cost, 0, Math.min(1000000 * line.quantity, 999000000))) fail('Проверьте сумму за всю строку');
+    if (line.purchase_cost_cents !== null && line.purchase_taxes_confirmed !== false) {
+      if (line.purchase_cost_cents === cost && line.purchase_document_ref === documentRef &&
+          line.purchase_taxes_confirmed === true) {
+        await client.query('COMMIT');
+        return { alreadyRecorded: true };
+      }
+      fail('Себестоимость этой строки уже подтверждена', 409);
+    }
+    await client.query(`UPDATE external_sale_items SET purchase_cost_cents=$3,
+      purchase_document_ref=$4,purchase_taxes_confirmed=true WHERE sale_id=$1 AND variant_id=$2`,
+    [saleId,variantId,cost,documentRef]);
+    await client.query(`UPDATE external_sales SET product_cost_cents=(SELECT
+      CASE WHEN count(*)=count(purchase_cost_cents) THEN sum(purchase_cost_cents) END
+      FROM external_sale_items WHERE sale_id=$1) WHERE id=$1`, [saleId]);
+    await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
+      VALUES($1,$2,'external_sale_item_cost_confirmed',$3,$4)`, [randomUUID(),staffId,saleId,{
+      variantId, quantity: line.quantity, previousCostCents: line.purchase_cost_cents,
+      previousTaxesConfirmed: line.purchase_taxes_confirmed, previousDocumentRef: line.purchase_document_ref,
+      purchaseCostCents: cost, documentRef
+    }]);
+    await client.query('COMMIT');
+    return { alreadyRecorded: false };
+  } catch (error) { await client.query('ROLLBACK'); throw error; }
+  finally { client.release(); }
+}

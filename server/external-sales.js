@@ -62,6 +62,11 @@ export async function listExternalSales(db) {
     });
   }
   for (const sale of sales.values()) {
+    if (sale.reference.startsWith('admin-') && sale.fulfillmentStatus === 'handed_over' &&
+      ['pending','paid'].includes(sale.paymentStatus)) {
+      for (const item of sale.items) item.canConfirmCost = Boolean(item.variantId) &&
+        (item.purchaseCostCents === null || item.purchaseTaxesConfirmed === false);
+    }
     if (!sale.pendingCosts.includes('purchase_taxes') && sale.items.some(item => item.purchaseTaxesConfirmed === false)) sale.pendingCosts.push('purchase_taxes');
   }
   return [...sales.values()];

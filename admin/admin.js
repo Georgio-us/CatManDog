@@ -243,6 +243,16 @@ const externalPaymentOptions = (selected = '') => `<option value="">Не ука�
   ['cash','Наличные'],['bank_transfer','Банковский перевод'],['card_terminal','Терминал'],
   ['uah_card_transfer','Перевод гривны на карту'],['privatbank_ua','PrivatBank'],['other','Другое']
 ].map(([value,label]) => `<option value="${value}"${selected === value ? ' selected' : ''}>${label}</option>`).join('')}`;
+function externalCostReviewForm(saleId, item) {
+  if (!item.canConfirmCost) return '';
+  return `<details><summary>Сверить себестоимость</summary>
+    <form data-external-item-cost="${escape(saleId)}" data-variant-id="${escape(item.variantId)}">
+      <label>Фактическая сумма за ${item.quantity} шт, €<input name="purchaseCost" inputmode="decimal" required></label>
+      <label>Номер или ссылка на документ<input name="documentRef" maxlength="300" required></label>
+      <label><input type="checkbox" name="taxesConfirmed" required> Сумма включает все начисленные налоги</label>
+      <button type="submit">Подтвердить себестоимость</button>
+    </form></details>`;
+}
 function externalSaleCard(sale) {
   const day = String(sale.saleDate || '').slice(0, 10).split('-').reverse().join('.');
   const channel = { privatbank_ua:'Украинская карта · PrivatBank',
@@ -255,7 +265,7 @@ function externalSaleCard(sale) {
     <p class="admin-muted">${escape(day)} · ${escape(channel)} · ${sale.paymentStatus === 'paid' ? 'Оплата получена' : pending ? 'Оплата ожидается' : 'Оплата возвращена'} · ${sale.fulfillmentStatus === 'paid_pending_delivery' ? 'Ожидает передачи' : 'Передано покупателю'}</p>
     </div><strong>${euros(sale.grossCents)}</strong></div>
     <ul class="admin-items">${sale.items.map(item => `<li><strong>${escape(item.name)}</strong> · ${item.quantity} шт × ${euros(item.unitPriceCents)}
-      <br><span class="admin-muted">Закупка этой строки: ${externalPurchaseCost(item)}${item.purchaseDocumentRef ? ` · ${escape(item.purchaseDocumentRef)}` : ''}${item.variantId ? ` · SKU ${escape(item.variantId)} · склад списан` : ' · замена товара, каталожный склад не изменён'}</span></li>`).join('')}</ul>
+      <br><span class="admin-muted">Закупка этой строки: ${externalPurchaseCost(item)}${item.purchaseDocumentRef ? ` · ${escape(item.purchaseDocumentRef)}` : ''}${item.variantId ? ` · SKU ${escape(item.variantId)} · склад списан` : ' · замена товара, каталожный склад не изменён'}</span>${externalCostReviewForm(sale.id, item)}</li>`).join('')}</ul>
     <p>Получено: ${euros(pending ? 0 : sale.grossCents)}${pending && sale.expectedCents !== null ? ` · К оплате: ${euros(sale.expectedCents)}` : ''}${!pending && sale.extraReceivedCents ? ` · Сверх стоимости товаров: ${euros(sale.extraReceivedCents)}` : ''} · Закупка товаров: ${sale.productCostCents == null ? 'Себестоимость не внесена' : euros(sale.productCostCents)} · Подарки: ${euros(sale.giftCostCents)}${sale.giftDescription ? ` (${escape(sale.giftDescription)})` : ''} · Упаковка: ${pendingCosts.includes('packaging') ? 'Уточняется' : euros(sale.packagingCostCents)} · Транспорт: ${pendingCosts.includes('delivery') ? 'Уточняется' : euros(sale.deliveryCostCents)}${sale.marginCents != null ? ` · ${pendingCosts.length ? 'Предварительная маржа' : 'Маржа'}: <strong>${euros(sale.marginCents)}</strong>` : ''}</p>
     ${pendingCosts.length ? `<p class="admin-muted">Уточняются: ${pendingCosts.map(cost => externalPendingCostLabel[cost]).filter(Boolean).join(', ')}</p>` : ''}
     ${pending && sale.expectedCents != null ? `<form data-external-payment="${escape(sale.id)}"><label>Фактически получено, €<input name="received" inputmode="decimal" value="${(sale.expectedCents / 100).toFixed(2)}" required></label><label>Способ оплаты<select name="payment" required>${externalPaymentOptions(sale.paymentChannel)}</select></label><button type="submit">Подтвердить оплату</button></form>` : ''}
@@ -2388,6 +2398,16 @@ $('admin-content').addEventListener('submit', async event => {
       await load();
       message(result.alreadyRecorded ? 'Операция уже записана, остатки не списаны повторно' :
         manualMode === 'sale' ? 'Продажа записана, остатки и расходы обновлены' : 'Личный расход записан, остатки обновлены');
+      return;
+    }
+    if (form.dataset.externalItemCost) {
+      const result = await api(`/api/admin/external-sales/${encodeURIComponent(form.dataset.externalItemCost)}/item-cost`, 'POST', {
+        variantId: form.dataset.variantId,
+        purchaseCostCents: eurosInputCents(String(values.get('purchaseCost')).trim(), true),
+        documentRef: values.get('documentRef'), taxesConfirmed: values.has('taxesConfirmed')
+      });
+      await load();
+      message(result.alreadyRecorded ? 'Себестоимость уже подтверждена' : 'Себестоимость подтверждена');
       return;
     }
     if (form.dataset.externalPayment) {
