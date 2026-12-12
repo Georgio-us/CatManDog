@@ -80,8 +80,7 @@ test('order attribution exposes summaries only for its linked consenting browser
     assert.match(sql, /LEFT JOIN observed_carts c ON c\.id=o\.cart_session_id/);
     assert.match(sql, /v\.cart_id=c\.id AND v\.created_at<o\.created_at/);
     assert.match(sql, /interval '7 days',now\(\)-interval '30 days'/);
-    assert.match(sql, /previous\.cart_session_id=c\.id/);
-    assert.doesNotMatch(sql, /email|phone|stripe|customer_id/);
+    assert.doesNotMatch(sql, /email|phone|stripe|customer_id|previous\.|payment_status/);
     assert.ok(!params[1].includes('unknown') && !params[1].includes('internal'));
     return { rows: [{ visit_count: 2, first_source: 'search', last_source: 'direct',
       campaign_id: 'arbitrary text', cart_id: cartId }] };
@@ -99,4 +98,18 @@ test('order attribution distinguishes absent visits from a recorded direct visit
   });
   await assert.rejects(orderVisitAttribution({ async query() { return { rows: [] }; } },visitId),
     error => error.status === 404);
+});
+
+
+test('a previous purchase does not shorten the seven-day count for a repeat order', async () => {
+  const db = { async query(sql) {
+    assert.match(sql, /v\.created_at<o\.created_at/);
+    assert.match(sql, /o\.created_at-interval '7 days'/);
+    assert.doesNotMatch(sql, /previous|payment_status/);
+    return { rows: [{ visit_count: 3, first_source: 'search', last_source: 'direct',
+      campaign_id: 'tg-vlc-01-w1' }] };
+  } };
+  assert.deepEqual(await orderVisitAttribution(db,visitId), {
+    visitCount: 3, firstSource: 'search', lastSource: 'direct', campaignId: 'tg-vlc-01-w1'
+  });
 });

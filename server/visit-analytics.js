@@ -72,9 +72,7 @@ export async function orderVisitAttribution(db, orderId) {
           FILTER (WHERE v.source='telegram' AND v.campaign_id IS NOT NULL))[1] AS campaign_id
       FROM site_visit_events v WHERE v.cart_id=c.id AND v.created_at<o.created_at
         AND v.created_at>=greatest(o.created_at-interval '7 days',now()-interval '30 days')
-        AND v.created_at>coalesce((SELECT max(previous.created_at) FROM orders previous
-          WHERE previous.cart_session_id=c.id AND previous.created_at<o.created_at
-          AND previous.payment_status IN ('paid','refunded') AND previous.is_test=false),'-infinity'::timestamptz)
+
     ) history ON true`, [orderId,knownSources]);
   if (!row) throw Object.assign(new Error('Заказ не найден'), { status: 404 });
   return {
