@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recordManualOperation, manualOperationChoices } from '../server/manual-operations.js';
+import { confirmExternalSaleItemCost, confirmExternalSalePayment, recordManualOperation, manualOperationChoices } from '../server/manual-operations.js';
 
 const key = '11111111-1111-4111-8111-111111111111';
 function database() {
@@ -22,7 +22,8 @@ function database() {
       state.stock -= params[0];
       return { rows: [{ stock_quantity: state.stock, reserved_quantity: 0 }] };
     }
-    if (sql.includes('INSERT INTO external_sales')) state.sale = params[0];
+    if (sql.includes('INSERT INTO external_sales')) { state.sale = params[0]; state.saleRecord = params; }
+    if (sql.includes('INSERT INTO external_sale_items')) state.saleLine = params;
     if (sql.includes('INSERT INTO owner_expenses')) state.personal = params[0];
     if (sql.includes('INSERT INTO inventory_movements')) state.movements++;
     if (sql.includes('INSERT INTO sale_packaging_items')) state.packaging.push(params);
@@ -68,7 +69,7 @@ test('manual choices show only stock available after reservations with separate 
   assert.equal(choices.packaging.length, 5);
 });
 
-test('sale with unknown real purchase cost cannot invent a margin', async () => {
+test('a handoff with unknown cost records the stock movement without inventing a purchase price', async () => {
   const { db, state } = database();
   const original = db.connect;
   db.connect = async () => {
@@ -81,8 +82,85 @@ test('sale with unknown real purchase cost cannot invent a margin', async () => 
       : query(sql, params);
     return client;
   };
-  await assert.rejects(recordManualOperation(db, 'owner-1', { kind: 'sale', idempotencyKey: key,
-    customer: 'Сосед', paymentChannel: 'cash', receivedCents: 999,
-    items: [{ variantId: 'food-1', quantity: 1 }] }), /фактическую закупку/);
-  assert.equal(state.stock, 2);
+  await recordManualOperation(db, 'owner-1', { kind: 'sale', idempotencyKey: key,
+    customer: 'Сосед', paymentStatus: 'pending', expectedCents: 999,
+    items: [{ variantId: 'food-1', quantity: 1 }] });
+  assert.equal(state.stock, 1);
+  assert.equal(state.saleRecord[5], null);
+  assert.equal(state.saleLine[4], null);
+  assert.equal(state.saleRecord[4], 0);
+  assert.equal(state.saleRecord[10], 'pending');
+  assert.equal(state.saleRecord[11], 999);
+});
+
+
+test('confirming offsite payment twice records one payment and never changes stock', async () => {
+  const saleId = '22222222-2222-4222-8222-222222222222';
+  const sale = { payment_status: 'pending', payment_channel: 'not_recorded', gross_cents: 0, expected_cents: 12456 };
+  const writes = [];
+  const db = { async connect() { return { release() {}, async query(sql, params) {
+    if (sql.includes('FOR UPDATE')) return { rows: [{ ...sale }] };
+    if (sql.startsWith('UPDATE external_sales')) {
+      writes.push(sql);
+      Object.assign(sale, { payment_status: 'paid', payment_channel: params[1], gross_cents: params[2] });
+    } else assert.doesNotMatch(sql, /inventory_movements|catalog_variants/);
+    return { rows: [] };
+  } }; } };
+  const payment = { paymentChannel: 'bank_transfer', receivedCents: 12456 };
+  await assert.rejects(confirmExternalSalePayment(db, 'owner-1', saleId,
+    { ...payment, receivedCents: 12455 }), /должна совпасть/);
+  assert.equal(sale.gross_cents, 0);
+  assert.deepEqual(await confirmExternalSalePayment(db, 'owner-1', saleId, payment), { alreadyRecorded: false });
+  assert.deepEqual(await confirmExternalSalePayment(db, 'owner-1', saleId, payment), { alreadyRecorded: true });
+  await assert.rejects(confirmExternalSalePayment(db, 'owner-1', saleId, { ...payment, paymentChannel: 'cash' }), /Статус оплаты уже изменён/);
+  assert.equal(writes.length, 1);
+  assert.equal(sale.gross_cents, 12456);
+});
+
+
+test('item cost reconciliation retains missing costs until every line is priced and protects a confirmed fact', async () => {
+  const saleId = '22222222-2222-4222-8222-222222222222';
+  const lines = new Map([
+    ['food-1', { quantity: 2, purchase_cost_cents: null, purchase_document_ref: null, purchase_taxes_confirmed: null }],
+    ['food-2', { quantity: 1, purchase_cost_cents: 500, purchase_document_ref: null, purchase_taxes_confirmed: false }],
+    ['legacy', { quantity: 1, purchase_cost_cents: 800, purchase_document_ref: null, purchase_taxes_confirmed: null }]
+  ]);
+  const audit = [];
+  let productCost = null;
+  const db = { async connect() { return { release() {}, async query(sql, params) {
+    assert.doesNotMatch(sql, /inventory_movements|catalog_variants|SET payment_status|SET gross_cents/);
+    if (sql.includes('SELECT id FROM external_sales')) return { rows: [{ id: saleId }] };
+    if (sql.includes('SELECT quantity,purchase_cost_cents')) {
+      const line = lines.get(params[1]);
+      return { rows: line ? [{ ...line }] : [] };
+    }
+    if (sql.includes('UPDATE external_sale_items')) Object.assign(lines.get(params[1]), {
+      purchase_cost_cents: params[2], purchase_document_ref: params[3], purchase_taxes_confirmed: true
+    });
+    if (sql.includes('UPDATE external_sales')) {
+      const costs = [...lines.values()].map(line => line.purchase_cost_cents);
+      productCost = costs.includes(null) ? null : costs.reduce((total, cost) => total + cost, 0);
+    }
+    if (sql.includes('INSERT INTO admin_audit_events')) audit.push(params[3]);
+    return { rows: [] };
+  } }; } };
+  const unknown = { variantId: 'food-1', purchaseCostCents: 1700, documentRef: ' FACT-1 ', taxesConfirmed: true };
+  const estimate = { variantId: 'food-2', purchaseCostCents: 590, documentRef: 'FACT-2', taxesConfirmed: true };
+  const confirm = body => confirmExternalSaleItemCost(db, 'owner-1', saleId, body);
+  await assert.rejects(confirm({ ...estimate, taxesConfirmed: false }), /подтвердите налоги/);
+  await assert.rejects(confirm({ ...estimate, purchaseCostCents: null }), /Укажите сумму/);
+  await assert.rejects(confirm({ ...estimate, documentRef: ' ' }), /номер или ссылку/);
+  assert.deepEqual(await confirm(estimate), { alreadyRecorded: false });
+  assert.equal(productCost, null);
+  assert.deepEqual(await confirm(unknown), { alreadyRecorded: false });
+  assert.equal(productCost, 3090);
+  assert.deepEqual(await confirm(unknown), { alreadyRecorded: true });
+  await assert.rejects(confirm({ ...unknown, purchaseCostCents: 1600 }), /уже подтверждена/);
+  await assert.rejects(confirm({ ...unknown, documentRef: 'FACT-3' }), /уже подтверждена/);
+  await assert.rejects(confirm({ ...unknown, variantId: 'legacy' }), /уже подтверждена/);
+  assert.equal(audit.length, 2);
+  assert.equal(audit[0].previousCostCents, 500);
+  assert.equal(audit[1].previousCostCents, null);
+  assert.equal(audit[1].documentRef, 'FACT-1');
+  assert.equal(productCost, 3090);
 });

@@ -91,3 +91,15 @@ test('preliminary dashboard margin uses recorded fees and revenue only from cove
   assert.equal(result.sales[1].salesMargin.resultCents, 500);
   assert.equal(result.sales[2].salesMargin.resultCents, null);
 });
+
+
+test('an offsite handoff stays outside cash totals and an unknown purchase cost does not become profit', () => {
+  const result = buildSalesDashboard([], [
+    { paymentStatus: 'pending', expectedCents: 12456, grossCents: 0 },
+    { paymentStatus: 'paid', grossCents: 900, productCostCents: null, marginCents: null }
+  ], { external_count: 1, external_gross_cents: 900 });
+  assert.equal(result.totals.purchases, 1);
+  assert.equal(result.totals.receivedCents, 900);
+  assert.equal(result.totals.margin.resultCents, null);
+  assert.equal(result.sales[0].productCostCents, null);
+});

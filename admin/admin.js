@@ -50,6 +50,7 @@ let deliveryDraft = null;
 let deliveryVariants = [];
 let manualChoices = [];
 let manualPackaging = [];
+let manualGiftWriteoffs = [];
 let manualMode = '';
 let manualLines = [];
 let manualGift = null;
@@ -235,18 +236,39 @@ function orderCard(order) {
       `<option value="${status}" ${status === order.status ? 'selected' : ''}>${(pickup ? {received:'Получен',packing:'Готов к выдаче',delivered:'Выдан',cancelled:'Отменён'} : {received:'Получен',packing:'Собираем',delivering:'Везём',delivered:'Доставлен',cancelled:'Отменён'})[status]}</option>`).join('')}</select></label>
     <label>Заметка<input name="note" maxlength="300" class="wide-input" placeholder="Необязательно"></label><button>Сохранить статус</button></form></article>`;
 }
+const externalPendingCostLabel = { packaging:'упаковка', delivery:'транспорт', other:'другие расходы', purchase_taxes:'налоги по закупке' };
+const externalPurchaseCost = item => item.purchaseCostCents == null ? 'Себестоимость не внесена' :
+  `${euros(item.purchaseCostCents)}${item.purchaseTaxesConfirmed === false ? ' · Налоги не подтверждены' : ''}`;
+const externalPaymentOptions = (selected = '') => `<option value="">Не указан</option>${[
+  ['cash','Наличные'],['bank_transfer','Банковский перевод'],['card_terminal','Терминал'],
+  ['uah_card_transfer','Перевод гривны на карту'],['privatbank_ua','PrivatBank'],['other','Другое']
+].map(([value,label]) => `<option value="${value}"${selected === value ? ' selected' : ''}>${label}</option>`).join('')}`;
+function externalCostReviewForm(saleId, item) {
+  if (!item.canConfirmCost) return '';
+  return `<details><summary>Сверить себестоимость</summary>
+    <form data-external-item-cost="${escape(saleId)}" data-variant-id="${escape(item.variantId)}">
+      <label>Фактическая сумма за ${item.quantity} шт, €<input name="purchaseCost" inputmode="decimal" required></label>
+      <label>Номер или ссылка на документ<input name="documentRef" maxlength="300" required></label>
+      <label><input type="checkbox" name="taxesConfirmed" required> Сумма включает все начисленные налоги</label>
+      <button type="submit">Подтвердить себестоимость</button>
+    </form></details>`;
+}
 function externalSaleCard(sale) {
   const day = String(sale.saleDate || '').slice(0, 10).split('-').reverse().join('.');
   const channel = { privatbank_ua:'Украинская карта · PrivatBank',
     uah_card_transfer:'Перевод гривны на карту',
-    mono_ua:'Перевод на Mono', bank_transfer:'Банковский перевод', cash:'Наличные' }[sale.paymentChannel] || sale.paymentChannel;
+    mono_ua:'Перевод на Mono', bank_transfer:'Банковский перевод', cash:'Наличные' }[sale.paymentChannel] || salePaymentLabel(sale.paymentChannel);
+  const pending = sale.paymentStatus === 'pending';
+  const pendingCosts = sale.pendingCosts || [];
   return `<article class="admin-card order-card"><div class="admin-variant-top"><div>
     <h2>${escape(sale.customerNote || sale.reference)} · продажа вне сайта</h2>
-    <p class="admin-muted">${escape(day)} · ${escape(channel)} · ${sale.paymentStatus === 'paid' ? 'Оплата получена' : 'Оплата ожидается'} · ${sale.fulfillmentStatus === 'paid_pending_delivery' ? 'Ожидает передачи' : 'Передано покупателю'}</p>
+    <p class="admin-muted">${escape(day)} · ${escape(channel)} · ${sale.paymentStatus === 'paid' ? 'Оплата получена' : pending ? 'Оплата ожидается' : 'Оплата возвращена'} · ${sale.fulfillmentStatus === 'paid_pending_delivery' ? 'Ожидает передачи' : 'Передано покупателю'}</p>
     </div><strong>${euros(sale.grossCents)}</strong></div>
     <ul class="admin-items">${sale.items.map(item => `<li><strong>${escape(item.name)}</strong> · ${item.quantity} шт × ${euros(item.unitPriceCents)}
-      <br><span class="admin-muted">Закупка этой строки: ${euros(item.purchaseCostCents)}${item.variantId ? ` · SKU ${escape(item.variantId)} · склад списан` : ' · замена товара, каталожный склад не изменён'}</span></li>`).join('')}</ul>
-    <p>Получено: ${euros(sale.grossCents)}${sale.extraReceivedCents ? ` · Сверх стоимости товаров: ${euros(sale.extraReceivedCents)}` : ''} · Закупка товаров: ${euros(sale.productCostCents)} · Подарки: ${euros(sale.giftCostCents)}${sale.giftCostCents ? ` (${escape(sale.giftDescription || 'подарок не указан')})` : ''} · Упаковка: ${euros(sale.packagingCostCents)} · Разница: <strong>${euros(sale.marginCents)}</strong></p>
+      <br><span class="admin-muted">Закупка этой строки: ${externalPurchaseCost(item)}${item.purchaseDocumentRef ? ` · ${escape(item.purchaseDocumentRef)}` : ''}${item.variantId ? ` · SKU ${escape(item.variantId)} · склад списан` : ' · замена товара, каталожный склад не изменён'}</span>${externalCostReviewForm(sale.id, item)}</li>`).join('')}</ul>
+    <p>Получено: ${euros(pending ? 0 : sale.grossCents)}${pending && sale.expectedCents !== null ? ` · К оплате: ${euros(sale.expectedCents)}` : ''}${!pending && sale.extraReceivedCents ? ` · Сверх стоимости товаров: ${euros(sale.extraReceivedCents)}` : ''} · Закупка товаров: ${sale.productCostCents == null ? 'Себестоимость не внесена' : euros(sale.productCostCents)} · Подарки: ${euros(sale.giftCostCents)}${sale.giftDescription ? ` (${escape(sale.giftDescription)})` : ''} · Упаковка: ${pendingCosts.includes('packaging') ? 'Уточняется' : euros(sale.packagingCostCents)} · Транспорт: ${pendingCosts.includes('delivery') ? 'Уточняется' : euros(sale.deliveryCostCents)}${sale.marginCents != null ? ` · ${pendingCosts.length ? 'Предварительная маржа' : 'Маржа'}: <strong>${euros(sale.marginCents)}</strong>` : ''}</p>
+    ${pendingCosts.length ? `<p class="admin-muted">Уточняются: ${pendingCosts.map(cost => externalPendingCostLabel[cost]).filter(Boolean).join(', ')}</p>` : ''}
+    ${pending && sale.expectedCents != null ? `<form data-external-payment="${escape(sale.id)}"><label>Фактически получено, €<input name="received" inputmode="decimal" value="${(sale.expectedCents / 100).toFixed(2)}" required></label><label>Способ оплаты<select name="payment" required>${externalPaymentOptions(sale.paymentChannel)}</select></label><button type="submit">Подтвердить оплату</button></form>` : ''}
     <p class="admin-muted">Документ по продаже: ${sale.documentationStatus === 'recorded' ? 'оформление отмечено' : 'вид и номер не указаны, оформление не отмечено'} · ${escape(sale.note || '')} Склад по этой продаже повторно не списывать.</p></article>`;
 }
 const reviewStatusLabels = { pending: 'На проверке', published: 'Опубликован', hidden: 'Скрыт' };
@@ -1330,7 +1352,8 @@ async function loadFinancePreview(button) {
 }
 const salePaymentLabel = channel => ({ Stripe: 'Stripe', cash: 'Наличные',
   privatbank_ua: 'PrivatBank', uah_card_transfer: 'Перевод гривны на карту',
-  bank_transfer: 'Банковский перевод' })[channel] || channel || 'Не указан';
+  bank_transfer: 'Банковский перевод', card_terminal: 'Терминал',
+  not_recorded: 'Способ оплаты не указан', other: 'Другое' })[channel] || channel || 'Не указан';
 function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, sales: [] }) {
   const realRecurringDue = recurringDue.filter(plan => !plan.isTest).length;
   const { totals = {}, sales = [], personalExpenses = [] } = salesDashboard;
@@ -1339,7 +1362,7 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
   const knownResult = estimate?.resultCents ?? null;
   const margin = knownResult !== null && estimate.revenueCents > 0
     ? `${Math.round(knownResult / estimate.revenueCents * 1000) / 10}%` : 'Нет данных';
-  const missingCosts = sales.filter(sale => sale.kind === 'site' && sale.salesMargin?.resultCents === null);
+  const missingCosts = sales.filter(sale => sale.kind === 'site' ? sale.salesMargin?.resultCents === null : sale.spreadCents === null);
   const resultNotes = [
     ...(estimate && estimate.saleCount < totals.purchases ? [`В расчёте ${estimate.saleCount} из ${totals.purchases} оплаченных продаж`] : []),
     ...(missingCosts.length ? [`Нет закупочных цен по ${missingCosts.map(sale => escape(sale.reference)).join(', ')}`] : []),
@@ -1374,7 +1397,8 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
     ${totals.missingPaymentChannel ? `<div class="sales-home-alert"><strong>У ${totals.missingPaymentChannel} продажи не записан способ оплаты</strong><span>Сумма получена; канал платежа ещё нужно уточнить</span></div>` : ''}
     ${totals.externalDocumentsPending ? `<p class="admin-muted">По ${totals.externalDocumentsPending} ${countNoun(totals.externalDocumentsPending,'продаже','продажам','продажам')} вне сайта вид, номер и оформление документа не записаны. Оплата и списание склада учитываются отдельно</p>` : ''}
     <h3>Покупки</h3><div class="sales-home-list">${sales.length ? sales.map(sale => {
-      const marginNote = salesMarginNote(sale.salesMargin);
+      const marginNote = salesMarginNote(sale.salesMargin) ||
+        (sale.pendingCosts?.length ? `Уточняются: ${sale.pendingCosts.map(cost => externalPendingCostLabel[cost]).filter(Boolean).join(', ')}` : '');
       const saleResult = sale.kind === 'site' ? sale.salesMargin?.resultCents : sale.spreadCents;
       const purchaseCost = sale.productCostCents ?? sale.salesMargin?.purchaseCostCents;
       return `<details class="admin-card sales-home-sale"><summary class="sales-home-sale-head"><span><strong>${escape(sale.customer)}</strong><small>${sale.kind === 'site' ? `${escape(sale.reference)} · ` : ''}${escape(shortDate(sale.date))}${sale.dateBasis === 'confirmation' ? ' · дата сообщения' : ''} · ${sale.kind === 'site' ? 'Сайт' : 'Вне сайта'} · ${escape(salePaymentLabel(sale.paymentChannel))}</small></span><span><strong>${euros(sale.grossCents)}</strong>${disclosureIcon}</span></summary>
@@ -1382,10 +1406,10 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
       <div class="sales-home-sale-costs"><div><span>Получено</span><strong>${euros(sale.grossCents)}</strong></div>${sale.extraReceivedCents ? `<div><span>Сверх стоимости товаров</span><strong>${euros(sale.extraReceivedCents)}</strong></div>` : ''}
       ${sale.discountCents ? `<div><span>Скидка уже учтена в оплате</span><strong>${euros(sale.discountCents)}</strong></div>` : ''}
       ${sale.deliveryRevenueCents ? `<div><span>Получено за доставку</span><strong>${euros(sale.deliveryRevenueCents)}</strong></div>` : ''}
-      <div><span>Закупка товаров</span><strong>${purchaseCost == null ? 'Нет себестоимости' : euros(purchaseCost)}${purchaseCost != null && sale.productCostCents === null ? ' · предварительно' : ''}</strong></div><div><span>Упаковка</span><strong>${sale.salesMargin?.pendingCosts.includes('упаковка') ? 'Не внесена' : euros(sale.packagingCostCents)}</strong></div><div><span>Подарки</span><strong>${euros(sale.giftCostCents)}</strong></div>
+      <div><span>Закупка товаров</span><strong>${purchaseCost == null ? 'Нет себестоимости' : euros(purchaseCost)}${purchaseCost != null && sale.productCostCents === null ? ' · предварительно' : ''}</strong></div><div><span>Упаковка</span><strong>${(sale.salesMargin?.pendingCosts.includes('упаковка') || sale.pendingCosts?.includes('packaging')) ? 'Не внесена' : euros(sale.packagingCostCents)}</strong></div><div><span>Подарки</span><strong>${euros(sale.giftCostCents)}</strong></div>
       ${sale.deliveryCostCents ? `<div><span>Оплаченная доставка</span><strong>${euros(sale.deliveryCostCents)}</strong></div>` : ''}${sale.otherCostCents ? `<div><span>Другие расходы</span><strong>${euros(sale.otherCostCents)}</strong></div>` : ''}
       ${sale.kind === 'site' ? `<div><span>Комиссия Stripe</span><strong>${sale.stripeFeeCents === null ? 'Нет данных' : euros(sale.stripeFeeCents)}</strong></div>` : ''}
-      <div class="sales-home-sale-result"><span>${sale.salesMargin?.pendingCosts.length ? 'Предварительная маржа' : 'Результат после затрат'}</span><strong>${saleResult == null ? 'Нет закупочной цены' : euros(saleResult)}</strong></div></div>
+      <div class="sales-home-sale-result"><span>${(sale.salesMargin?.pendingCosts.length || sale.pendingCosts?.length) ? 'Предварительная маржа' : 'Результат после затрат'}</span><strong>${saleResult == null ? 'Нет закупочной цены' : euros(saleResult)}</strong></div></div>
       ${marginNote ? `<p class="admin-muted">${marginNote}</p>` : ''}
       ${sale.packagingItems.length ? `<p class="sales-home-extras"><strong>Упаковка:</strong> ${sale.packagingItems.map(item => `${escape(item.name)} × ${item.quantity}`).join(' · ')}</p>` : ''}
       ${sale.giftItems.length ? `<p class="sales-home-extras"><strong>Подарки:</strong> ${sale.giftItems.map(item => `${escape(item.name)} × ${item.quantity}`).join(' · ')}</p>` : ''}
@@ -1403,7 +1427,8 @@ function manualLineHtml(item, index, gift = false) {
     <div><strong>${escape(item.name)}</strong><small>${escape(item.label)} · ${escape(item.variantId)} · на складе ${item.available} шт</small></div>
     <label>Шт<input name="quantity" type="number" min="1" max="${item.available}" value="${item.quantity || 1}" required></label>
     ${manualMode === 'sale' && !gift ? `<label>Цена продажи, €<input name="price" inputmode="decimal" value="${item.priceCents === null ? '' : (item.priceCents / 100).toFixed(2)}" placeholder="Укажите цену" required></label>` : ''}
-    <label>Закупка с налогами, €/шт<input name="cost" inputmode="decimal" value="${item.costCents === null ? '' : (item.costCents / 100).toFixed(2)}" placeholder="Укажите стоимость" required></label>
+    <label>Себестоимость, €/шт<input name="cost" inputmode="decimal" value="${item.costCents === null ? '' : (item.costCents / 100).toFixed(2)}" placeholder="Не внесена" ${manualMode !== 'sale' || gift ? 'required' : ''}></label>
+    ${manualMode === 'sale' && !gift ? `<label class="manual-tax-status"><input type="checkbox" name="taxesConfirmed" ${item.taxesConfirmed ? 'checked' : ''}> IVA и recargo учтены</label>` : ''}
     <button type="button" data-manual-remove="${gift ? 'gift' : index}" aria-label="Убрать товар"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>`;
 }
 function renderManualResults() {
@@ -1418,27 +1443,32 @@ function renderManualPanel() {
   const host = $('manual-operation-panel');
   if (!host) return;
   host.hidden = false;
-  host.innerHTML = `<div class="manual-head"><div><h2>${manualMode === 'sale' ? 'Продажа вне сайта' : 'Покупка для себя'}</h2><p class="admin-muted">${manualMode === 'sale' ? 'Запишите уже полученную оплату и фактически выданные товары' : 'Запишите товары, взятые со склада для себя'}</p></div><button type="button" data-manual-close aria-label="Закрыть">Закрыть</button></div>
+  host.innerHTML = `<div class="manual-head"><div><h2>${manualMode === 'sale' ? 'Продажа вне сайта' : 'Покупка для себя'}</h2><p class="admin-muted">${manualMode === 'sale' ? 'Запишите фактически выданные товары и укажите статус оплаты' : 'Запишите товары, взятые со склада для себя'}</p></div><button type="button" data-manual-close aria-label="Закрыть">Закрыть</button></div>
     <label class="manual-search-label">Найти товар<input id="manual-search" type="search" autocomplete="off" placeholder="Название или SKU"></label><div id="manual-search-results" class="manual-results"></div>
     <form id="manual-operation-form"><input type="hidden" name="idempotencyKey" value="${crypto.randomUUID()}">
       <h3>Товары</h3><div class="manual-lines">${manualLines.map((item,index) => manualLineHtml(item,index)).join('') || '<p class="admin-muted">Пока не выбраны</p>'}</div>
-      ${manualMode === 'sale' ? `<h3>Покупатель и оплата</h3><div class="manual-fields"><label>Покупатель<input name="customer" maxlength="140" placeholder="Имя или контакт" required></label><label>Получено, €<input name="received" inputmode="decimal" value="${(manualLines.reduce((sum,item) => sum + (item.priceCents || 0) * (item.quantity || 1),0) / 100).toFixed(2)}" required></label><label>Способ оплаты<select name="payment"><option value="cash">Наличные</option><option value="bank_transfer">Банковский перевод</option><option value="card_terminal">Терминал</option><option value="uah_card_transfer">Перевод гривны на карту</option><option value="privatbank_ua">PrivatBank</option><option value="other">Другое</option></select></label></div>
-      <h3>Выданная упаковка</h3><div class="manual-materials">${manualPackaging.map(item => `<label>${escape(item.name)} <small>${euros(Math.round(item.cost1e4 / 100))}/шт</small><input name="material-${escape(item.code)}" type="number" min="0" max="999" value="0"></label>`).join('')}</div>
+      ${manualMode === 'sale' ? `<h3>Покупатель и оплата</h3><div class="manual-fields"><label>Покупатель<input name="customer" maxlength="140" placeholder="Имя или контакт" required></label><label>Оплата<select name="paymentStatus"><option value="pending">Ожидается</option><option value="paid">Получена</option></select></label><label>Сумма оплаты, €<input name="received" inputmode="decimal" value="${(manualLines.reduce((sum,item) => sum + (item.priceCents || 0) * (item.quantity || 1),0) / 100).toFixed(2)}" required></label><label>Способ оплаты<select name="payment">${externalPaymentOptions()}</select></label></div>
+      <h3>Выданная упаковка</h3><label><input type="checkbox" name="unknown-packaging"> Упаковка уточняется</label><div class="manual-materials">${manualPackaging.map(item => `<label>${escape(item.name)} <small>${euros(Math.round(item.cost1e4 / 100))}/шт</small><input name="material-${escape(item.code)}" type="number" min="0" max="999" value="0"></label>`).join('')}</div>
       <h3>Подарок товаром</h3><div class="manual-lines">${manualGift ? manualLineHtml(manualGift,0,true) : '<p class="admin-muted">Если подарок был, найдите его выше и нажмите «Подарок»</p>'}</div>
-      <h3>Фактически оплаченные расходы</h3><div class="manual-fields"><label>Транспорт, €<input name="deliveryCost" inputmode="decimal" placeholder="Если был"></label><label>Другой расход<input name="otherDescription" maxlength="140" placeholder="Что оплачено"></label><label>Сумма другого расхода, €<input name="otherCost" inputmode="decimal" placeholder="Если был"></label></div>` : ''}
-      <p id="manual-summary" class="manual-summary"></p><button type="submit" class="manual-save">${manualMode === 'sale' ? 'Подтвердить полученную оплату и сохранить' : 'Записать личный расход'}</button></form>`;
+      ${manualGiftWriteoffs.length ? `<label>Уже списанный подарок<select name="giftWriteoffId"><option value="">Не выбран</option>${manualGiftWriteoffs.map(item => `<option value="${escape(item.id)}">${escape([shortDate(item.created_at),item.name,item.label,`${item.quantity} шт`,item.note].filter(Boolean).join(' · '))}</option>`).join('')}</select></label>` : ''}
+      <h3>Фактически оплаченные расходы</h3><label><input type="checkbox" name="unknown-delivery"> Транспорт уточняется</label><label><input type="checkbox" name="unknown-other"> Другие расходы уточняются</label><div class="manual-fields"><label>Транспорт, €<input name="deliveryCost" inputmode="decimal" placeholder="Если был"></label><label>Другой расход<input name="otherDescription" maxlength="140" placeholder="Что оплачено"></label><label>Сумма другого расхода, €<input name="otherCost" inputmode="decimal" placeholder="Если был"></label></div>` : ''}
+      <p id="manual-summary" class="manual-summary"></p><button type="submit" class="manual-save">${manualMode === 'sale' ? 'Записать выдачу' : 'Записать личный расход'}</button></form>`;
   renderManualResults();
   updateManualSummary();
 }
-function captureManualLines() {
+function captureManualLines(strict = false) {
   document.querySelectorAll('.manual-line').forEach(row => {
     const item = row.dataset.manualLine === 'gift' ? manualGift : manualLines[Number(row.dataset.manualLine)];
     if (!item) return;
     item.quantity = Number(row.querySelector('[name=quantity]')?.value || 1);
     const price = row.querySelector('[name=price]');
     const cost = row.querySelector('[name=cost]');
+    item.taxesConfirmed = row.querySelector('[name=taxesConfirmed]')?.checked ?? item.taxesConfirmed;
     if (price) { try { item.priceCents = eurosInputCents(price.value, true); } catch { item.priceCents = null; } }
-    if (cost) { try { item.costCents = eurosInputCents(cost.value, true); } catch { item.costCents = null; } }
+    if (cost) {
+      try { item.costCents = eurosInputCents(cost.value, true); }
+      catch (error) { if (strict) throw error; item.costCents = null; }
+    }
   });
 }
 function updateManualRows() {
@@ -1464,7 +1494,8 @@ function updateManualSummary() {
   const difference = received === null ? '' : received < merchandise
     ? ` · скидка ${euros(merchandise - received)}` : received > merchandise
       ? ` · сверх цены товаров ${euros(received - merchandise)}` : '';
-  host.textContent = `Товары ${euros(merchandise)} · получено ${received === null ? 'уточняется' : euros(received)}${difference}`;
+  const pending = document.querySelector('#manual-operation-form [name=paymentStatus]')?.value === 'pending';
+  host.textContent = `Товары ${euros(merchandise)} · ${pending ? 'к оплате' : 'получено'} ${received === null ? 'уточняется' : euros(received)}${difference}`;
 }
 async function load() {
   message('Загружаю данные');
@@ -1866,6 +1897,7 @@ $('admin-content').addEventListener('click', async event => {
       const choices = await api('/api/admin/manual-operation/choices');
       manualChoices = choices.variants;
       manualPackaging = choices.packaging;
+      manualGiftWriteoffs = choices.giftWriteoffs || [];
       renderManualPanel();
       $('manual-search')?.focus();
     } catch (error) { message(error.message); }
@@ -1886,7 +1918,7 @@ $('admin-content').addEventListener('click', async event => {
     } else {
       const existing = manualLines.find(line => line.variantId === variantId);
       if (existing) existing.quantity = Math.min(item.available, existing.quantity + 1);
-      else manualLines.push({ ...item, quantity: 1 });
+      else manualLines.push({ ...item, quantity: 1, taxesConfirmed: item.costCents !== null });
     }
     updateManualRows();
     return;
@@ -2302,7 +2334,10 @@ $('admin-content').addEventListener('input', event => {
   if (event.target.id === 'manual-search') renderManualResults();
   if (event.target.name === 'received') event.target.dataset.touched = '1';
   if (event.target.closest('#manual-operation-panel') && event.target.id !== 'manual-search') {
-    if (event.target.closest('.manual-line')) {
+    const row = event.target.closest('.manual-line');
+    if (row) {
+      const taxStatus = row.querySelector('[name=taxesConfirmed]');
+      if (event.target.name === 'cost' && taxStatus) taxStatus.checked = false;
       captureManualLines();
       if (!document.querySelector('#manual-operation-form [name=received]')?.dataset.touched) {
         const received = document.querySelector('#manual-operation-form [name=received]');
@@ -2323,16 +2358,16 @@ $('admin-content').addEventListener('submit', async event => {
   try {
     let formResultMessage = '';
     if (form.id === 'manual-operation-form') {
-      captureManualLines();
+      captureManualLines(true);
       if (!manualLines.length) throw new Error('Добавьте хотя бы один товар');
       const toLine = item => {
         if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > item.available)
           throw new Error(`Проверьте количество: ${item.name}`);
-        if (!Number.isInteger(item.costCents)) throw new Error(`Укажите фактическую закупку с налогами: ${item.name}`);
+        if ((manualMode !== 'sale' || item === manualGift) && !Number.isInteger(item.costCents)) throw new Error(`Укажите фактическую закупку с налогами: ${item.name}`);
         if (manualMode === 'sale' && item !== manualGift && !Number.isInteger(item.priceCents))
           throw new Error(`Укажите цену продажи: ${item.name}`);
         return { variantId: item.variantId, quantity: item.quantity,
-          unitCostCents: item.costCents,
+          ...(item.costCents === null ? {} : {unitCostCents: item.costCents, taxesConfirmed: item.taxesConfirmed === true}),
           ...(item === manualGift ? {} : manualMode === 'sale' ? { unitPriceCents: item.priceCents } : {}) };
       };
       const body = { kind: manualMode, idempotencyKey: values.get('idempotencyKey'),
@@ -2340,7 +2375,12 @@ $('admin-content').addEventListener('submit', async event => {
       if (manualMode === 'sale') {
         body.customer = values.get('customer');
         body.paymentChannel = values.get('payment');
-        body.receivedCents = eurosInputCents(values.get('received'));
+        body.paymentStatus = values.get('paymentStatus');
+        const amount = eurosInputCents(values.get('received'));
+        if (body.paymentStatus === 'pending') body.expectedCents = amount;
+        else body.receivedCents = amount;
+        body.unconfirmedCosts = ['packaging','delivery','other'].filter(cost => values.has(`unknown-${cost}`));
+        if (values.get('giftWriteoffId')) body.giftWriteoffId = values.get('giftWriteoffId');
         body.packaging = Object.fromEntries(manualPackaging.map(item =>
           [item.code, Number(values.get(`material-${item.code}`) || 0)]));
         if (manualGift) body.gift = toLine(manualGift);
@@ -2358,6 +2398,24 @@ $('admin-content').addEventListener('submit', async event => {
       await load();
       message(result.alreadyRecorded ? 'Операция уже записана, остатки не списаны повторно' :
         manualMode === 'sale' ? 'Продажа записана, остатки и расходы обновлены' : 'Личный расход записан, остатки обновлены');
+      return;
+    }
+    if (form.dataset.externalItemCost) {
+      const result = await api(`/api/admin/external-sales/${encodeURIComponent(form.dataset.externalItemCost)}/item-cost`, 'POST', {
+        variantId: form.dataset.variantId,
+        purchaseCostCents: eurosInputCents(String(values.get('purchaseCost')).trim(), true),
+        documentRef: values.get('documentRef'), taxesConfirmed: values.has('taxesConfirmed')
+      });
+      await load();
+      message(result.alreadyRecorded ? 'Себестоимость уже подтверждена' : 'Себестоимость подтверждена');
+      return;
+    }
+    if (form.dataset.externalPayment) {
+      await api(`/api/admin/external-sales/${encodeURIComponent(form.dataset.externalPayment)}/payment`, 'POST', {
+        paymentChannel: values.get('payment'), receivedCents: eurosInputCents(values.get('received'))
+      });
+      await load();
+      message('Оплата подтверждена');
       return;
     }
     if (form.dataset.saleExpense) {

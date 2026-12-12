@@ -36,27 +36,27 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
     })),
     ...outside.map(sale => ({
       kind: 'external', id: sale.id, reference: sale.reference,
-      customer: sale.customerNote || 'Покупатель не указан', date: sale.saleDate,
+      customer: sale.customerNote || 'Покупатель не указан', date: sale.expectedCents != null ? sale.paidOn || sale.saleDate : sale.saleDate,
       grossCents: money(sale.grossCents),
       merchandiseCents: money(sale.grossCents) - money(sale.extraReceivedCents),
       discountCents: money(sale.discountCents), deliveryRevenueCents: 0,
       stripeFeeCents: 0,
       extraReceivedCents: money(sale.extraReceivedCents),
-      productCostCents: money(sale.productCostCents),
+      productCostCents: sale.productCostCents,
       packagingCostCents: money(sale.packagingCostCents),
       giftCostCents: money(sale.giftCostCents),
       deliveryCostCents: money(sale.deliveryCostCents),
       otherCostCents: money(sale.otherCostCents),
       cashExpenses: sale.cashExpenses || [],
-      spreadCents: money(sale.marginCents), status: sale.fulfillmentStatus || 'handed_over',
+      spreadCents: sale.marginCents, pendingCosts: sale.pendingCosts || [], status: sale.fulfillmentStatus || 'handed_over',
       paymentChannel: sale.paymentChannel,
       dateBasis: sale.dateBasis || 'sale',
       packagingItems: sale.packagingItems || [],
       giftItems: sale.giftCostCents ? [{
         name: sale.giftDescription || 'Подарок не указан', quantity: 1 }] : [],
       items: (sale.items || []).map(item => ({ name: item.name, variant: '',
-        quantity: item.quantity, unitPriceCents: item.unitPriceCents,
-        imagePath: item.imagePath || '' }))
+        quantity: item.quantity, unitPriceCents: item.unitPriceCents, purchaseCostCents: item.purchaseCostCents,
+        purchaseTaxesConfirmed: item.purchaseTaxesConfirmed, imagePath: item.imagePath || '' }))
     }))
   ].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   const expectedCount = money(totals.site_count) + money(totals.external_count);
@@ -64,13 +64,13 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
     sales.every(sale => sale.spreadCents !== null);
   const feeCoverageComplete = sales.length === expectedCount &&
     sales.every(sale => sale.stripeFeeCents !== null);
-  const covered = sales.filter(sale => sale.kind === 'external' || sale.salesMargin.resultCents !== null);
+  const covered = sales.filter(sale => sale.kind === 'external' ? sale.spreadCents !== null : sale.salesMargin.resultCents !== null);
   const margin = {
     saleCount: covered.length,
     revenueCents: covered.reduce((sum, sale) => sum + sale.grossCents, 0),
     resultCents: covered.length ? covered.reduce((sum, sale) =>
       sum + (sale.kind === 'site' ? sale.salesMargin.resultCents : sale.spreadCents), 0) : null,
-    preliminary: covered.length !== expectedCount || covered.some(sale => sale.salesMargin?.pendingCosts.length)
+    preliminary: covered.length !== expectedCount || covered.some(sale => sale.salesMargin?.pendingCosts.length || sale.pendingCosts?.length)
   };
   return {
     totals: {

@@ -553,6 +553,14 @@ CREATE TABLE IF NOT EXISTS external_sale_items (
   stock_movement_id uuid NOT NULL UNIQUE REFERENCES inventory_movements(id),
   PRIMARY KEY(sale_id,variant_id)
 );
+ALTER TABLE external_sales ALTER COLUMN product_cost_cents DROP NOT NULL;
+ALTER TABLE external_sale_items ALTER COLUMN purchase_cost_cents DROP NOT NULL;
+ALTER TABLE external_sales ADD COLUMN IF NOT EXISTS expected_cents integer CHECK (expected_cents > 0);
+ALTER TABLE external_sales ADD COLUMN IF NOT EXISTS unconfirmed_costs text[] NOT NULL DEFAULT '{}';
+ALTER TABLE external_sales ADD COLUMN IF NOT EXISTS gift_writeoff_id uuid REFERENCES inventory_movements(id);
+CREATE UNIQUE INDEX IF NOT EXISTS external_sales_gift_writeoff_idx ON external_sales(gift_writeoff_id);
+ALTER TABLE external_sale_items ADD COLUMN IF NOT EXISTS purchase_document_ref text;
+ALTER TABLE external_sale_items ADD COLUMN IF NOT EXISTS purchase_taxes_confirmed boolean;
 CREATE INDEX IF NOT EXISTS external_sales_sale_date_idx
   ON external_sales(sale_date DESC,created_at DESC);
 
