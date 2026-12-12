@@ -4,6 +4,12 @@ export async function listExternalSales(db) {
     s.date_basis,s.extra_received_cents,s.discount_cents,
     s.gift_cost_cents,s.gift_description,s.documentation_status,s.note,s.created_at,
     s.fulfillment_status,s.item_snapshot,s.expected_cents,s.unconfirmed_costs,
+    s.correction_version,s.gift_writeoff_id,
+    (SELECT json_agg(json_build_object('actor',coalesce(nullif(staff.name,''),staff.email,a.details->>'actorId',a.staff_id::text),
+      'date',a.created_at,'reason',a.details->>'reason','before',a.details->'before',
+      'after',a.details->'after','movements',a.details->'movements') ORDER BY a.created_at DESC)
+      FROM admin_audit_events a LEFT JOIN staff_accounts staff ON staff.id=a.staff_id
+      WHERE a.target_id=s.id::text AND a.action='external_sale_corrected') AS correction_history,
     coalesce((SELECT sum(p.quantity*p.unit_cost_1e4) FROM sale_packaging_items p
       WHERE p.external_sale_id=s.id),0)::integer AS packaging_cost_1e4,
     coalesce((SELECT json_agg(json_build_object('name',p.material_name,
@@ -16,7 +22,8 @@ export async function listExternalSales(db) {
     coalesce((SELECT json_agg(json_build_object('kind',e.kind,'name',e.description,
       'amountCents',e.amount_cents) ORDER BY e.created_at) FROM sale_cash_expenses e
       WHERE e.external_sale_id=s.id),'[]'::json) AS cash_expenses,
-    i.variant_id,i.quantity,i.unit_price_cents,i.purchase_cost_cents AS item_cost_cents,
+    i.variant_id,coalesce(i.corrected_quantity,i.quantity) AS quantity,
+    coalesce(i.physical_quantity,i.quantity) AS physical_quantity,i.unit_price_cents,i.purchase_cost_cents AS item_cost_cents,
     i.stock_movement_id,i.purchase_document_ref,i.purchase_taxes_confirmed,p.name AS product_name,
     coalesce(v.image_path,p.image_path,'') AS image_path
     FROM external_sales s
@@ -32,7 +39,8 @@ export async function listExternalSales(db) {
       customerNote: row.customer_note, paymentChannel: row.payment_channel,
       paymentStatus: row.payment_status, paidOn: row.paid_on,
       grossCents: row.gross_cents, expectedCents: row.expected_cents ?? null,
-      pendingCosts: row.unconfirmed_costs || [], productCostCents: row.product_cost_cents,
+      correctionVersion: row.correction_version ?? 0, giftWriteoffId: row.gift_writeoff_id,
+      corrections: row.correction_history || [], pendingCosts: row.unconfirmed_costs || [], productCostCents: row.product_cost_cents,
       dateBasis: row.date_basis || 'sale',
       extraReceivedCents: row.extra_received_cents || 0,
       discountCents: row.discount_cents || 0,
@@ -56,7 +64,7 @@ export async function listExternalSales(db) {
     if (row.variant_id) sales.get(row.id).items.push({
       variantId: row.variant_id, name: row.product_name || row.variant_id,
       imagePath: row.image_path || '',
-      quantity: row.quantity, unitPriceCents: row.unit_price_cents,
+      quantity: row.quantity, physicalQuantity: row.physical_quantity ?? row.quantity, unitPriceCents: row.unit_price_cents,
       purchaseCostCents: row.item_cost_cents, stockMovementId: row.stock_movement_id,
       purchaseDocumentRef: row.purchase_document_ref, purchaseTaxesConfirmed: row.purchase_taxes_confirmed
     });
@@ -64,7 +72,8 @@ export async function listExternalSales(db) {
   for (const sale of sales.values()) {
     if (sale.reference.startsWith('admin-') && sale.fulfillmentStatus === 'handed_over' &&
       ['pending','paid'].includes(sale.paymentStatus)) {
-      for (const item of sale.items) item.canConfirmCost = Boolean(item.variantId) &&
+      sale.canCorrect = sale.items.length > 0 && sale.items.every(item => Boolean(item.variantId));
+      for (const item of sale.items) item.canConfirmCost = Boolean(item.variantId) && item.physicalQuantity > 0 &&
         (item.purchaseCostCents === null || item.purchaseTaxesConfirmed === false);
     }
     if (!sale.pendingCosts.includes('purchase_taxes') && sale.items.some(item => item.purchaseTaxesConfirmed === false)) sale.pendingCosts.push('purchase_taxes');

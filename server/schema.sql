@@ -489,7 +489,7 @@ CREATE TABLE IF NOT EXISTS inventory_movements (
   idempotency_key text,
   reason text NOT NULL CHECK (reason IN ('receipt','adjustment','order_reserved',
     'order_released','order_fulfilled','legacy_order_cancelled','repack_out','repack_in',
-    'marketing_expense','personal_expense','manual_sale')),
+    'marketing_expense','personal_expense','manual_sale','manual_sale_correction')),
   delta_on_hand integer NOT NULL DEFAULT 0,
   delta_reserved integer NOT NULL DEFAULT 0,
   on_hand_after integer,
@@ -509,7 +509,7 @@ ALTER TABLE inventory_movements DROP CONSTRAINT IF EXISTS inventory_movements_re
 ALTER TABLE inventory_movements ADD CONSTRAINT inventory_movements_reason_check
   CHECK (reason IN ('receipt','adjustment','order_reserved','order_released',
     'order_fulfilled','legacy_order_cancelled','repack_out','repack_in',
-    'marketing_expense','personal_expense','manual_sale'));
+    'marketing_expense','personal_expense','manual_sale','manual_sale_correction'));
 CREATE UNIQUE INDEX IF NOT EXISTS inventory_movements_idempotency_idx
   ON inventory_movements(idempotency_key) WHERE idempotency_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS inventory_movements_variant_idx
@@ -561,6 +561,12 @@ ALTER TABLE external_sales ADD COLUMN IF NOT EXISTS gift_writeoff_id uuid REFERE
 CREATE UNIQUE INDEX IF NOT EXISTS external_sales_gift_writeoff_idx ON external_sales(gift_writeoff_id);
 ALTER TABLE external_sale_items ADD COLUMN IF NOT EXISTS purchase_document_ref text;
 ALTER TABLE external_sale_items ADD COLUMN IF NOT EXISTS purchase_taxes_confirmed boolean;
+ALTER TABLE external_sales ADD COLUMN IF NOT EXISTS correction_version integer NOT NULL DEFAULT 0;
+ALTER TABLE external_sale_items ADD COLUMN IF NOT EXISTS corrected_quantity integer CHECK (corrected_quantity >= 0);
+ALTER TABLE external_sale_items ADD COLUMN IF NOT EXISTS physical_quantity integer CHECK (physical_quantity >= 0);
+ALTER TABLE external_sale_items ADD COLUMN IF NOT EXISTS purchase_costs_mixed boolean NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS external_sale_correction_audit_idx ON admin_audit_events(target_id,created_at)
+  WHERE action='external_sale_corrected';
 CREATE INDEX IF NOT EXISTS external_sales_sale_date_idx
   ON external_sales(sale_date DESC,created_at DESC);
 

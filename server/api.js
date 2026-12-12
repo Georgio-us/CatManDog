@@ -22,6 +22,7 @@ import { currentStaff, currentVisitStaff, createStaffSession, staffCookie, clear
   revokeStaffSession, bootstrapOwner } from './staff.js';
 import { financePreview } from './finance.js';
 import { listExternalSales } from './external-sales.js';
+import { correctExternalSale } from './external-sale-corrections.js';
 import { confirmExternalSaleItemCost, confirmExternalSalePayment, manualOperationChoices, recordManualOperation } from './manual-operations.js';
 import { recordUrgentExternalSale } from './urgent-external-sale.js';
 import { loadSalesDashboard } from './sales-dashboard.js';
@@ -2084,6 +2085,11 @@ async function adminRoute(db, req, res, path) {
   }
   if (path === '/api/admin/external-sales' && req.method === 'GET')
     return json(res, 200, { sales: await listExternalSales(db) });
+  const externalCorrection = path.match(/^\/api\/admin\/external-sales\/([a-f0-9-]+)\/correction$/);
+  if (externalCorrection && req.method === 'POST') {
+    rateLimit(req, 'admin-external-sale-correction', 30, 15);
+    return json(res, 200, await correctExternalSale(db, operator.id, externalCorrection[1], await readJson(req)));
+  }
   const externalPayment = path.match(/^\/api\/admin\/external-sales\/([a-f0-9-]+)\/payment$/);
   if (externalPayment && req.method === 'POST') {
     if (!fullAdmin) bad('Доступ закрыт', 403);
