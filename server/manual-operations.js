@@ -235,7 +235,7 @@ export async function confirmExternalSalePayment(db, staffId, saleId, body) {
   try {
     await client.query('BEGIN');
     const { rows: [sale] } = await client.query(`SELECT payment_status,payment_channel,gross_cents,
-      expected_cents FROM external_sales
+      expected_cents,correction_version FROM external_sales
       WHERE id=$1 AND expected_cents IS NOT NULL AND fulfillment_status='handed_over' FOR UPDATE`, [saleId]);
     if (!sale) fail('Выданная продажа с ожидаемой оплатой не найдена', 404);
     if (sale.payment_status === 'paid' && sale.gross_cents === received && sale.payment_channel === payment) {
@@ -243,6 +243,8 @@ export async function confirmExternalSalePayment(db, staffId, saleId, body) {
       return { alreadyRecorded: true };
     }
     if (sale.payment_status !== 'pending') fail('Статус оплаты уже изменён', 409);
+    if (body.version !== sale.correction_version)
+      fail('Продажа уже изменилась. Обновите карточку перед подтверждением оплаты', 409);
     if (received !== sale.expected_cents) fail('Полученная сумма должна совпасть с суммой к оплате');
     await client.query(`UPDATE external_sales SET payment_status='paid',payment_channel=$2,
       gross_cents=$3,paid_on=(now() AT TIME ZONE 'Europe/Madrid')::date,
@@ -266,7 +268,7 @@ export async function confirmExternalSaleItemCost(db, staffId, saleId, body) {
   const client = await db.connect();
   try {
     await client.query('BEGIN');
-    const { rows: [sale] } = await client.query(`SELECT id FROM external_sales
+    const { rows: [sale] } = await client.query(`SELECT id,correction_version FROM external_sales
       WHERE id=$1 AND left(reference,6)='admin-' AND fulfillment_status='handed_over'
         AND payment_status IN ('pending','paid') FOR UPDATE`, [saleId]);
     if (!sale) fail('Выданная ручная продажа не найдена', 404);
@@ -284,6 +286,8 @@ export async function confirmExternalSaleItemCost(db, staffId, saleId, body) {
       }
       fail('Себестоимость этой строки уже подтверждена', 409);
     }
+    if (body.version !== sale.correction_version)
+      fail('Продажа уже изменилась. Обновите карточку перед досверкой', 409);
     await client.query(`UPDATE external_sale_items SET purchase_cost_cents=$3,
       purchase_document_ref=$4,purchase_taxes_confirmed=true WHERE sale_id=$1 AND variant_id=$2`,
     [saleId,variantId,cost,documentRef]);
