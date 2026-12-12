@@ -13,6 +13,8 @@ const fail = (message, status = 400) => { throw Object.assign(new Error(message)
 const integer = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 const uuid = value => /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value || '');
 
+const paymentChannels = ['cash','bank_transfer','card_terminal','privatbank_ua','uah_card_transfer','other'];
+
 export async function manualOperationChoices(db) {
   const { rows } = await db.query(`SELECT v.id AS variant_id,v.label,v.stock_quantity,
     v.reserved_quantity,v.source_price_cents,v.price_override_cents,v.price_confirmed,
@@ -22,7 +24,14 @@ export async function manualOperationChoices(db) {
     LEFT JOIN verified_purchase_costs verified ON verified.variant_id=v.id
     WHERE v.active=true AND p.active=true AND coalesce(v.stock_quantity,0)>v.reserved_quantity
     ORDER BY p.name,v.label`);
-  return { variants: rows.map(row => {
+  const { rows: giftWriteoffs } = await db.query(`SELECT m.id,p.name,v.label,-m.delta_on_hand AS quantity,
+    m.note,m.created_at FROM inventory_movements m
+    JOIN catalog_variants v ON v.id=m.variant_id JOIN catalog_products p ON p.id=v.product_id
+    WHERE m.reason='marketing_expense' AND m.delta_on_hand<0 AND NOT EXISTS
+      (SELECT 1 FROM external_sales s WHERE s.gift_writeoff_id=m.id)
+    AND NOT EXISTS (SELECT 1 FROM owner_expenses e WHERE e.stock_movement_id=m.id)
+    ORDER BY m.created_at DESC LIMIT 50`);
+  return { giftWriteoffs, variants: rows.map(row => {
     const retail = salePriceDecision(row);
     return { variantId: row.variant_id, name: row.name, label: row.label,
       imagePath: row.image_path || '', available: row.stock_quantity - row.reserved_quantity,
@@ -54,11 +63,20 @@ export async function recordManualOperation(db, staffId, body) {
   if (kind === 'personal' && (body.gift || body.packaging || body.expenses))
     fail('Личный расход не содержит продажи и упаковки');
   const customer = String(body.customer || '').trim().slice(0, 140);
-  const payment = String(body.paymentChannel || '').trim();
-  const received = body.receivedCents;
-  if (kind === 'sale' && (!customer || !['cash','bank_transfer','card_terminal',
-    'privatbank_ua','uah_card_transfer','other'].includes(payment) ||
-    !integer(received, 1, 100000000))) fail('Укажите покупателя, оплату и полученную сумму');
+  const paymentStatus = body.paymentStatus ?? 'paid';
+  const pending = paymentStatus === 'pending';
+  const payment = pending ? (body.paymentChannel || 'not_recorded') : body.paymentChannel;
+  const amount = pending ? body.expectedCents : body.receivedCents;
+  if (kind === 'sale' && (!customer || !['pending','paid'].includes(paymentStatus) ||
+    !(paymentChannels.includes(payment) || pending && payment === 'not_recorded') ||
+    !integer(amount, 1, 100000000))) fail('Укажите покупателя, статус и сумму оплаты');
+  const giftWriteoffId = body.giftWriteoffId;
+  if (giftWriteoffId && (kind !== 'sale' || gift || !uuid(giftWriteoffId)))
+    fail('Выберите один способ учёта подарка');
+  const unconfirmed = body.unconfirmedCosts ?? [];
+  if (kind === 'sale' && (!Array.isArray(unconfirmed) ||
+      unconfirmed.some(cost => !['packaging','delivery','other'].includes(cost))))
+    fail('Проверьте статус расходов');
   const materials = body.packaging || {};
   if (kind === 'sale' && (typeof materials !== 'object' || Array.isArray(materials) ||
     Object.entries(materials).some(([code, qty]) =>
@@ -85,7 +103,7 @@ export async function recordManualOperation(db, staffId, body) {
     const locked = await client.query(`SELECT v.id,v.stock_quantity,v.reserved_quantity,
       v.source_price_cents,v.price_override_cents,v.price_confirmed,v.source AS price_source,
       v.purchase_price_cents,p.name,
-      verified.quantity AS verified_quantity,verified.total_cost_cents AS verified_cost_cents
+      verified.quantity AS verified_quantity,verified.total_cost_cents AS verified_cost_cents,verified.document_ref
       FROM catalog_variants v JOIN catalog_products p ON p.id=v.product_id
       LEFT JOIN verified_purchase_costs verified ON verified.variant_id=v.id
       WHERE v.id=ANY($1::text[]) AND v.active=true AND p.active=true
@@ -99,31 +117,57 @@ export async function recordManualOperation(db, staffId, body) {
       const verifiedCost = row.verified_quantity > 0
         ? Math.round(row.verified_cost_cents / row.verified_quantity) : null;
       const cost = item.unitCostCents ?? verifiedCost;
-      if (!integer(cost, 0, 1000000)) fail(`Укажите фактическую закупку с налогами: ${row.name}`);
+      if ((kind === 'personal' || item === gift) && !integer(cost, 0, 1000000))
+        fail(`Укажите фактическую закупку с налогами: ${row.name}`);
+      const verified = verifiedCost !== null && (item.unitCostCents === undefined || item.unitCostCents === verifiedCost);
+      const lineCost = verified && kind === 'sale' ? Math.round(row.verified_cost_cents * item.quantity / row.verified_quantity)
+        : cost === null ? null : cost * item.quantity;
+      const taxesConfirmed = cost === null ? null : verified || item.taxesConfirmed === true;
       const retail = salePriceDecision({ ...row, variant_id: row.id });
       const price = item.unitPriceCents ?? (retail.accepted ? retail.priceCents : null);
       if (kind === 'sale' && item !== gift && !integer(price, 0, 1000000))
         fail(`Укажите цену продажи: ${row.name}`);
-      return { ...item, row, cost, price };
+      return { ...item, row, cost, price, lineCost, taxesConfirmed, documentRef: verified ? row.document_ref : null };
     });
     const saleLines = lines.slice(0, items.length);
     const giftLine = gift ? lines.at(-1) : null;
     const merchandise = saleLines.reduce((sum, line) => sum + line.price * line.quantity, 0);
-    if (kind === 'sale' && received > merchandise + 1000000)
-      fail('Полученная сумма слишком отличается от стоимости товаров');
+    if (kind === 'sale' && amount > merchandise + 1000000)
+      fail('Сумма оплаты слишком отличается от стоимости товаров');
+    let giftCost = giftLine?.lineCost ?? 0;
+    let giftDescription = giftLine?.row.name ?? null;
+    if (giftWriteoffId) {
+      const { rows } = await client.query(`SELECT p.name,-m.delta_on_hand AS quantity,
+        c.quantity AS verified_quantity,c.total_cost_cents AS verified_cost_cents
+        FROM inventory_movements m JOIN catalog_variants v ON v.id=m.variant_id
+        JOIN catalog_products p ON p.id=v.product_id
+        LEFT JOIN verified_purchase_costs c ON c.variant_id=m.variant_id
+        WHERE m.id=$1 AND m.reason='marketing_expense' AND m.delta_on_hand<0 FOR UPDATE OF m`, [giftWriteoffId]);
+      if (!rows.length) fail('Списание подарка не найдено', 404);
+      const linked = await client.query(`SELECT id FROM external_sales WHERE gift_writeoff_id=$1
+        UNION ALL SELECT id FROM owner_expenses WHERE stock_movement_id=$1`, [giftWriteoffId]);
+      if (linked.rows.length) fail('Подарок уже учтён в другой операции', 409);
+      const writeoff = rows[0];
+      if (!(writeoff.verified_quantity > 0)) fail('Внесите подтверждённую себестоимость списанного подарка');
+      giftCost = Math.round(writeoff.verified_cost_cents * writeoff.quantity / writeoff.verified_quantity);
+      giftDescription = `${writeoff.name} × ${writeoff.quantity}`;
+    }
     const saleId = randomUUID();
     const reference = `admin-${key}`;
+    const productCost = saleLines.some(line => line.lineCost === null) ? null :
+      saleLines.reduce((sum, line) => sum + line.lineCost, 0);
     if (kind === 'sale') await client.query(`INSERT INTO external_sales
       (id,reference,sale_date,customer_note,payment_channel,payment_status,paid_on,
        gross_cents,product_cost_cents,gift_cost_cents,documentation_status,
-       extra_received_cents,gift_description,discount_cents)
-      VALUES($1,$2,(now() AT TIME ZONE 'Europe/Madrid')::date,$3,$4,'paid',
-        (now() AT TIME ZONE 'Europe/Madrid')::date,$5,$6,$7,'pending',$8,$9,$10)`,
-    [saleId, reference, customer, payment, received,
-      saleLines.reduce((sum, line) => sum + line.cost * line.quantity, 0),
-      giftLine ? giftLine.cost * giftLine.quantity : 0,
-      Math.max(0, received - merchandise), giftLine?.row.name || null,
-      Math.max(0, merchandise - received)]);
+       extra_received_cents,gift_description,discount_cents,expected_cents,unconfirmed_costs,gift_writeoff_id)
+      VALUES($1,$2,(now() AT TIME ZONE 'Europe/Madrid')::date,$3,$4,$11,
+        CASE WHEN $11='paid' THEN (now() AT TIME ZONE 'Europe/Madrid')::date END,
+        $5,$6,$7,'pending',$8,$9,$10,$12,$13,$14)`,
+    [saleId, reference, customer, payment, pending ? 0 : amount, productCost, giftCost,
+      Math.max(0, amount - merchandise), giftDescription, Math.max(0, merchandise - amount),
+      paymentStatus, pending ? amount : null,
+      [...new Set([...unconfirmed, ...(giftLine?.taxesConfirmed === false ? ['purchase_taxes'] : [])])],
+      giftWriteoffId || null]);
     for (const line of lines) {
       const movementId = randomUUID();
       const changed = await client.query(`UPDATE catalog_variants SET
@@ -135,22 +179,22 @@ export async function recordManualOperation(db, staffId, body) {
       await client.query(`INSERT INTO inventory_movements
         (id,variant_id,staff_id,unit_cost_cents,idempotency_key,reason,delta_on_hand,
          on_hand_after,reserved_after,note,unit_cost_includes_iva)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true)`, [movementId,line.variantId,staffId,
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, [movementId,line.variantId,staffId,
         line.cost,`${key}-${line.variantId}${line === giftLine ? '-gift' : ''}`, kind === 'personal' || line === giftLine
           ? 'personal_expense' : 'manual_sale', -line.quantity,
         changed.rows[0].stock_quantity,changed.rows[0].reserved_quantity,
         kind === 'personal' ? 'Для себя' : line === giftLine ? `Подарок к продаже ${reference}` :
-          `Продажа вне сайта ${reference}`]);
+          `Продажа вне сайта ${reference}`, kind === 'personal' ? true : line.taxesConfirmed]);
       if (kind === 'sale' && line !== giftLine) await client.query(`INSERT INTO external_sale_items
-        (sale_id,variant_id,quantity,unit_price_cents,purchase_cost_cents,stock_movement_id)
-        VALUES($1,$2,$3,$4,$5,$6)`, [saleId,line.variantId,line.quantity,line.price,
-          line.cost * line.quantity,movementId]);
+        (sale_id,variant_id,quantity,unit_price_cents,purchase_cost_cents,stock_movement_id,purchase_document_ref,purchase_taxes_confirmed)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, [saleId,line.variantId,line.quantity,line.price,
+          line.lineCost,movementId,line.documentRef ?? null,line.taxesConfirmed]);
       if (kind === 'personal' || line === giftLine) await client.query(`INSERT INTO owner_expenses
         (id,reference,expense_date,item_name,variant_id,quantity,total_cost_cents,
          category,recipient,stock_movement_id,related_sale_reference)
         VALUES($1,$2,(now() AT TIME ZONE 'Europe/Madrid')::date,$3,$4,$5,$6,$7,$8,$9,$10)`, [randomUUID(),
           kind === 'personal' ? `personal-${key}-${line.variantId}` : `gift-${key}`,
-          line.row.name,line.variantId,line.quantity,line.cost * line.quantity,
+          line.row.name,line.variantId,line.quantity,line.lineCost,
           kind === 'personal' ? 'personal' : 'welcome_gift',
           kind === 'personal' ? 'Владелец' : customer,movementId,
           kind === 'personal' ? null : reference]);
@@ -175,6 +219,35 @@ export async function recordManualOperation(db, staffId, body) {
         kind === 'sale' ? saleId : key,{ reference, items: ids, customer: kind === 'sale' ? customer : null }]);
     await client.query('COMMIT');
     return { ok: true, alreadyRecorded: false, reference };
+  } catch (error) { await client.query('ROLLBACK'); throw error; }
+  finally { client.release(); }
+}
+
+export async function confirmExternalSalePayment(db, staffId, saleId, body) {
+  const received = body?.receivedCents;
+  const payment = body?.paymentChannel;
+  if (!uuid(saleId) || !paymentChannels.includes(payment) || !integer(received, 1, 100000000))
+    fail('Укажите фактически полученную сумму и способ оплаты');
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows: [sale] } = await client.query(`SELECT payment_status,payment_channel,gross_cents,
+      expected_cents FROM external_sales
+      WHERE id=$1 AND expected_cents IS NOT NULL AND fulfillment_status='handed_over' FOR UPDATE`, [saleId]);
+    if (!sale) fail('Выданная продажа с ожидаемой оплатой не найдена', 404);
+    if (sale.payment_status === 'paid' && sale.gross_cents === received && sale.payment_channel === payment) {
+      await client.query('COMMIT');
+      return { alreadyRecorded: true };
+    }
+    if (sale.payment_status !== 'pending') fail('Статус оплаты уже изменён', 409);
+    if (received !== sale.expected_cents) fail('Полученная сумма должна совпасть с суммой к оплате');
+    await client.query(`UPDATE external_sales SET payment_status='paid',payment_channel=$2,
+      gross_cents=$3,paid_on=(now() AT TIME ZONE 'Europe/Madrid')::date WHERE id=$1`,
+    [saleId,payment,received]);
+    await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
+      VALUES($1,$2,'external_sale_payment_received',$3,$4)`, [randomUUID(),staffId,saleId,{ received, payment }]);
+    await client.query('COMMIT');
+    return { alreadyRecorded: false };
   } catch (error) { await client.query('ROLLBACK'); throw error; }
   finally { client.release(); }
 }
