@@ -1,4 +1,4 @@
-import { loadAdminOrders } from './order-operations.js';
+import { estimateOrderMargin, loadAdminOrders } from './order-operations.js';
 import { listExternalSales } from './external-sales.js';
 import { syncMissingStripeFees } from './stripe-fees.js';
 
@@ -11,6 +11,7 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
   const sales = [
     ...site.map(order => ({
       kind: 'site', id: order.id, reference: order.number,
+      salesMargin: order.salesMargin || estimateOrderMargin(order),
       customer: order.customer_name || 'Покупатель не указан',
       date: order.paid_at || order.created_at, grossCents: money(order.total_cents),
       merchandiseCents: money(order.merchandiseGrossCents),
@@ -63,15 +64,24 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
     sales.every(sale => sale.spreadCents !== null);
   const feeCoverageComplete = sales.length === expectedCount &&
     sales.every(sale => sale.stripeFeeCents !== null);
+  const covered = sales.filter(sale => sale.kind === 'external' || sale.salesMargin.resultCents !== null);
+  const margin = {
+    saleCount: covered.length,
+    revenueCents: covered.reduce((sum, sale) => sum + sale.grossCents, 0),
+    resultCents: covered.length ? covered.reduce((sum, sale) =>
+      sum + (sale.kind === 'site' ? sale.salesMargin.resultCents : sale.spreadCents), 0) : null,
+    preliminary: covered.length !== expectedCount || covered.some(sale => sale.salesMargin?.pendingCosts.length)
+  };
   return {
     totals: {
       purchases: expectedCount,
+      margin,
       sitePurchases: money(totals.site_count),
       externalPurchases: money(totals.external_count),
       receivedCents: money(totals.site_gross_cents) + money(totals.external_gross_cents),
-      deliveryRevenueCents: costCoverageComplete ? sales.reduce((sum, sale) =>
+      deliveryRevenueCents: sales.length === expectedCount ? sales.reduce((sum, sale) =>
         sum + sale.deliveryRevenueCents, 0) : null,
-      discountCents: costCoverageComplete ? sales.reduce((sum, sale) =>
+      discountCents: sales.length === expectedCount ? sales.reduce((sum, sale) =>
         sum + sale.discountCents, 0) : null,
       productCostCents: costCoverageComplete ? sales.reduce((sum, sale) =>
         sum + sale.productCostCents, 0) : null,

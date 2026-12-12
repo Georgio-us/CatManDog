@@ -15,8 +15,13 @@ function purchaseCost(item) {
   const quote = item.purchase_quote;
   const quoteUnits = Number.isInteger(quote?.unitsPerPurchase) && quote.unitsPerPurchase > 0
     ? quote.unitsPerPurchase : 1;
-  const quotedUnitCost = Number.isInteger(quote?.priceCents) && quote.priceCents > 0
-    ? Math.round(quote.priceCents / quoteUnits) : null;
+  const quotedPrice = quote?.priceCents ??
+    (quote?.currency === 'EUR' && Number.isFinite(quote.amountExVat)
+      ? Math.round(quote.amountExVat * 100) : null);
+  const quotedBasis = quote?.taxBasis ?? (quote?.amountExVat > 0 ? 'excludes_iva' : null);
+  const quotedUnitCost = (!quote?.currency || quote.currency === 'EUR') &&
+    Number.isInteger(quotedPrice) && quotedPrice > 0
+    ? Math.round(quotedPrice / quoteUnits) : null;
   let cents = null;
   let basis = 'unknown';
   let source = '';
@@ -29,8 +34,8 @@ function purchaseCost(item) {
       basis = item.offer_vat_included ? 'includes_iva' : 'excludes_iva';
       source = item.offer_supplier || '';
     } else if (manual === quotedUnitCost &&
-        ['includes_iva', 'excludes_iva'].includes(quote.taxBasis)) {
-      basis = quote.taxBasis;
+        ['includes_iva', 'excludes_iva'].includes(quotedBasis)) {
+      basis = quotedBasis;
       source = quote.supplier || '';
     } else source = 'Цена в карточке SKU';
   } else if (offer !== null && offer !== undefined) {
@@ -41,8 +46,14 @@ function purchaseCost(item) {
     cents = catalog;
     basis = item.catalog_tax_basis;
     source = item.catalog_supplier || '';
+  } else if (quotedUnitCost !== null && quote.orderable !== false) {
+    cents = quotedUnitCost;
+    basis = quotedBasis || 'unknown';
+    source = quote.supplier || '';
   }
-  const rate = item.tax_rate_bps ?? item.current_tax_rate_bps;
+  const rate = item.tax_rate_bps ?? item.current_tax_rate_bps ??
+    (cents === quotedUnitCost && Number.isFinite(quote?.taxRatePercent)
+      ? Math.round(quote.taxRatePercent * 100) : null);
   const grossCents = cents === null ? null : basis === 'includes_iva' ? cents :
     basis === 'excludes_iva' && Number.isInteger(rate)
       ? Math.round(cents * (1 + rate / 10000)) : null;
@@ -72,11 +83,11 @@ export function summarizeOrder(order, items, demandByVariant = new Map()) {
       stockPosition, orderStockDelta: !order.is_test && order.payment_status === 'paid' &&
         activeStatuses.has(order.status) ? -item.quantity : 0 };
   });
-  const completeCost = lines.every(line => line.purchaseCostGrossCents !== null);
+  const completeCost = lines.length > 0 && lines.every(line => line.purchaseCostGrossCents !== null);
   const purchaseTotalCents = completeCost ? lines.reduce((sum, line) =>
     sum + line.purchaseCostGrossCents * line.qty, 0) : null;
   const merchandiseGrossCents = order.subtotal_cents - order.discount_cents;
-  return { ...order, items: lines, merchandiseGrossCents, purchaseTotalCents,
+  const summary = { ...order, items: lines, merchandiseGrossCents, purchaseTotalCents,
     merchandiseSpreadCents: purchaseTotalCents === null ? null :
       merchandiseGrossCents - purchaseTotalCents,
     packagingCostCents: Math.round(Number(order.packaging_cost_1e4 || 0) / 100),
@@ -91,6 +102,28 @@ export function summarizeOrder(order, items, demandByVariant = new Map()) {
     deliveryTaxCents: tax?.delivery.taxCents ?? null,
     missingCostCount: lines.filter(line => line.purchaseCostGrossCents === null).length,
     costIsEstimate: lines.some(line => line.purchaseCostBasis === 'excludes_iva') };
+  return { ...summary, salesMargin: estimateOrderMargin(summary) };
+}
+
+export function estimateOrderMargin(order) {
+  const lines = order.items || [];
+  const unitCost = line => line.purchaseCostGrossCents ?? line.purchaseCostCents;
+  const missingItems = lines.filter(line => !Number.isInteger(unitCost(line)))
+    .map(line => [line.name, line.variantLabel].filter(Boolean).join(' · ') || line.variantId);
+  const purchaseCostCents = order.purchaseTotalCents ?? (lines.length && !missingItems.length
+    ? lines.reduce((sum, line) => sum + unitCost(line) * line.qty, 0) : null);
+  const pendingCosts = [];
+  if (lines.some(line => Number.isInteger(unitCost(line)) && line.purchaseCostBasis !== 'verified_landed'))
+    pendingCosts.push(order.purchaseTotalCents == null && purchaseCostCents !== null
+      ? 'налоги и полная стоимость закупки' : 'фактическая стоимость закупки');
+  if (!order.packagingItems?.length && !order.packagingCostCents) pendingCosts.push('упаковка');
+  if (order.delivery_preference?.mode !== 'pickup' && !order.deliveryCostCents)
+    pendingCosts.push('расходы на доставку');
+  if (!Number.isInteger(order.stripe_fee_cents)) pendingCosts.push('комиссия Stripe');
+  const resultCents = purchaseCostCents === null ? null : order.total_cents - purchaseCostCents -
+    (order.packagingCostCents || 0) - (order.giftCostCents || 0) - (order.deliveryCostCents || 0) -
+    (order.otherCostCents || 0) - (order.stripe_fee_cents || 0);
+  return { purchaseCostCents, resultCents, missingItems, pendingCosts };
 }
 
 export async function loadAdminOrders(db) {
