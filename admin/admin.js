@@ -458,7 +458,9 @@ function variantCard(variant) {
   return `<article class="admin-card stock-card"><div class="admin-variant-top"><div><h2>${escape(variant.name)}</h2>
     <span class="admin-muted">${escape(variant.label)} · ${escape(variant.variant_id)}</span></div>
     <span>${price ? euros(price) : 'Без цены'}</span></div>
-    <p class="admin-muted">Фактическая стоимость партии: ${verified ? `${euros(verified.total_cost_cents)} за ${verified.quantity} шт · ${escape(verified.document_ref)}` : 'Не связана с SKU'}${verified?.nominal_cost_cents === 1 ? ' · бонус: условная закупочная цена 0,01 €' : ''}</p>
+    <p class="admin-muted">${verified?.invoice_total_cents != null
+      ? `По фактуре ${euros(verified.invoice_total_cents)} · после распределения бонуса `
+      : 'Фактическая стоимость партии: ' } ${verified ? `${euros(verified.total_cost_cents)} за ${verified.quantity} шт · ${escape(verified.document_ref)}` : 'Не связана с SKU'}${verified?.nominal_cost_cents === 1 ? ' · бонус: условная закупочная цена 0,01 €' : ''}</p>
     <div class="stock-balance"><strong class="${position < 0 ? 'stock-shortage' : ''}">${position < 0 ? `Купить для заказов: ${-position} шт` : `Можно продать со склада: ${position} шт`}</strong>
       <span>Физически есть: ${variant.stock_quantity ?? 0} шт · Оплачено, ещё не выдано: ${activePaid} шт</span></div>
     <div class="stock-balance" aria-label="Доступность по каналам">
@@ -1428,6 +1430,36 @@ const salePaymentLabel = channel => ({ Stripe: 'Stripe', cash: 'Наличные
   privatbank_ua: 'PrivatBank', uah_card_transfer: 'Перевод гривны на карту',
   bank_transfer: 'Банковский перевод', card_terminal: 'Терминал',
   not_recorded: 'Способ оплаты не указан', other: 'Другое' })[channel] || channel || 'Не указан';
+function capitalPanel(data) {
+  if (!data) return '';
+  const percent = row => row.bought ? Math.round(row.sold * 1000 / row.bought) / 10 : 0;
+  const columns = [['bought','Закуплено'],['sold','Продано'],['written','Списано'],
+    ...(data.pending ? [['pending','Ждём оплату']] : []),['left','На складе']];
+  const values = row => columns.map(([key,title]) =>
+    `<span><small>${title}</small>${euros(row[key])}</span>`).join('');
+  const grid = data.pending ? 'capital-row has-pending' : 'capital-row';
+  const groups = data.groups.map(g => `<details class="capital-group">
+    <summary class="${grid}"><span>${disclosureIcon}<b>${escape(g.name)}</b>
+      <small>${percent(g).toLocaleString('ru-RU')}% продано</small>
+      <progress aria-label="Продано по себестоимости" value="${g.sold}" max="${g.bought}"></progress>
+    </span>${values(g)}</summary>
+    ${g.items.map(item => `<div class="${grid} capital-item"><span>${escape(item.name)}
+      <small>${escape(item.id)} · осталось ${item.stock} шт</small></span>${values(item)}</div>`).join('')}
+    </details>`).join('');
+  const issues = [...data.gaps.map(i => `${escape(i.name)} · ${escape(i.reason)}. Исключено из итогов`),
+    ...data.differences.map(i => `${escape(i.name)} · в продаже закупка ${euros(i.recorded)}, по партии ${euros(i.cost)}`)];
+  return `<section class="capital" aria-label="Капитал в товаре">
+    <h3>Капитал в товаре</h3>
+    <p>Только товар для продажи, по закупке с налогами. Резерв остаётся на складе${data.gaps.length ? '. Итоги неполные' : ''}</p>
+    <div class="capital-summary">${[columns.at(-1), ...columns.slice(0,-1)].map(([key,title]) =>
+      `<div><span>${title}</span><strong>${euros(data[key])}</strong></div>`).join('')}</div>
+    ${issues.length ? `<details class="capital-warnings"><summary>Проверить расхождения · ${issues.length}</summary><ul>${issues.map(i=>`<li>${i}</li>`).join('')}</ul></details>` : ''}
+    <div class="${grid} capital-labels"><span>Поставщик</span>${columns.map(([,title])=>`<span>${title}</span>`).join('')}</div>
+    ${groups || '<p>Нет подтверждённых закупок для расчёта</p>'}
+    <p>Продано - себестоимость оплаченного и выданного товара. Списано - подарки и личный расход со склада</p>
+  </section>`;
+}
+
 function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, sales: [] }) {
   const realRecurringDue = recurringDue.filter(plan => !plan.isTest).length;
   const { totals = {}, sales = [], personalExpenses = [] } = salesDashboard;
@@ -1471,6 +1503,7 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
     ${totals.fulfillmentToConfirm ? `<div class="sales-home-alert"><strong>${totals.fulfillmentToConfirm} ${countNoun(totals.fulfillmentToConfirm,'заказ','заказа','заказов')} в системе не отмечено завершённым</strong><span>Если заказ уже передан покупателю, откройте «Продажи» и сохраните статус «Доставлен» или «Выдан»</span></div>` : ''}
     ${totals.missingPaymentChannel ? `<div class="sales-home-alert"><strong>У ${totals.missingPaymentChannel} продажи не записан способ оплаты</strong><span>Сумма получена; канал платежа ещё нужно уточнить</span></div>` : ''}
     ${totals.externalDocumentsPending ? `<p class="admin-muted">По ${totals.externalDocumentsPending} ${countNoun(totals.externalDocumentsPending,'продаже','продажам','продажам')} вне сайта вид, номер и оформление документа не записаны. Оплата и списание склада учитываются отдельно</p>` : ''}
+    ${capitalPanel(salesDashboard.capital)}
     <h3>Покупки</h3><div class="sales-home-list">${sales.length ? sales.map(sale => {
       const marginNote = salesMarginNote(sale.salesMargin) ||
         (sale.pendingCosts?.length ? `Уточняются: ${sale.pendingCosts.map(cost => externalPendingCostLabel[cost]).filter(Boolean).join(', ')}` : '');
