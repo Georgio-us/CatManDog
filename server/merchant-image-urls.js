@@ -1,5 +1,8 @@
 // Each public copy preserves the source pixels and adds IPTC provenance.
 const taggedImages = new Map(Object.entries({
+  "https://img.catmandog.es/assets/market/angelpet-2026-12-13/3-rolls-studio-v1.webp": "https://img.catmandog.es/assets/merchant/angelpet-2026-12-13/3-rolls.webp",
+  "https://img.catmandog.es/assets/market/angelpet-2026-12-13/8-rolls-studio-v1.webp": "https://img.catmandog.es/assets/merchant/angelpet-2026-12-13/8-rolls.webp",
+  "https://img.catmandog.es/assets/market/2026-12-01/test-049.webp": "https://img.catmandog.es/assets/merchant/angelpet-2026-12-13/16-rolls.webp",
   "/media/acana-orijen-selected-2026-11-09/acana-adult-dog-11-4kg.webp": "https://img.catmandog.es/assets/merchant/ai-origin-v1/acana-adult-dog-11-4kg-e60f52bc.webp",
   "/media/acana-orijen-selected-2026-11-09/acana-classics-red-meat-9-7kg.webp": "https://img.catmandog.es/assets/merchant/ai-origin-v1/acana-classics-red-meat-9-7kg-d115488e.webp",
   "/media/acana-orijen-selected-2026-11-09/acana-classics-wild-coast-9-7kg.webp": "https://img.catmandog.es/assets/merchant/ai-origin-v1/acana-classics-wild-coast-9-7kg-68073552.webp",

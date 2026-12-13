@@ -1,6 +1,10 @@
 // Owner-approved catalog intake, 2026-12-05; see docs/merchant-availability.md.
 // An explicit null means no verified retail GTIN was established for this unit.
 const deliveryAssortment = new Map([
+  // Angelpet retail packs, approved 2026-12-13
+  ['cmd-market-050', '8435335646890'],
+  ['cmd-market-angelpet-8', '8435335646876'],
+  ['cmd-market-049', '8435335646883'],
   ['rc-energy-4300-15kg', '3182550837958'],
   ["acana-grasslands-1800g", "064992714710"],
   ["acana-pacifica-340g", "064992714628"],
