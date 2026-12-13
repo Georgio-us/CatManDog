@@ -20,7 +20,7 @@ const releasedByCategory = {
     'cmd-market-036', 'cmd-market-037', 'cmd-market-038', 'cmd-market-039',
     'cmd-market-040', 'cmd-market-041', 'cmd-market-042', 'cmd-market-043',
     'cmd-market-044', 'cmd-market-045', 'cmd-market-046', 'cmd-market-047',
-    'cmd-market-048', 'cmd-market-049', 'cmd-market-050', 'cmd-market-051',
+    'cmd-market-048', 'cmd-market-049', 'cmd-market-angelpet-8', 'cmd-market-050', 'cmd-market-051',
     'cmd-market-052', 'cmd-market-053', 'cmd-market-056', 'cmd-market-057',
     'cmd-market-058', 'cmd-market-059', 'cmd-market-060', 'cmd-market-061',
     'cmd-market-062', 'cmd-market-063', 'cmd-market-064', 'cmd-market-065',

@@ -9,14 +9,15 @@ import { seoProducts } from '../seo-products.js';
 import { accessoryDetail } from '../accessory-ui.js';
 
 test('approved market assortment has sellable prices, exact images and no bowls', () => {
-  assert.equal(marketProducts.length, 56);
-  assert.equal(marketProducts.reduce((total, product) => total + product.variants.length, 0), 60);
-  assert.equal(catalogRows().filter(row => row.product.id.startsWith('cmd-market-')).length, 60);
+  assert.equal(marketProducts.length, 57);
+  assert.equal(marketProducts.reduce((total, product) => total + product.variants.length, 0), 61);
+  assert.equal(catalogRows().filter(row => row.product.id.startsWith('cmd-market-')).length, 61);
   assert.ok(marketProducts.every(product => product.brand !== 'Pet Bowls'));
   assert.ok(marketProducts.every(product => catalogProducts.some(item => item.id === product.id)));
   assert.ok(marketProducts.every(product => seoProducts.some(item => item.id === product.id)));
   for (const product of marketProducts) {
-    assert.ok(product.image.src.startsWith('https://img.catmandog.es/assets/market/2026-12-01/'));
+    const series = ['cmd-market-050', 'cmd-market-angelpet-8'].includes(product.id) ? 'angelpet-2026-12-13' : '2026-12-01';
+    assert.ok(product.image.src.startsWith('https://img.catmandog.es/assets/market/' + series + '/'));
     assert.equal(product.image.presentation, 'editorial');
     assert.ok(marketEs[product.name], product.id);
     assert.ok(marketUk[product.name], product.id);
@@ -55,7 +56,7 @@ test('market variant displays the selected size label in Ukrainian', () => {
 
 test('market cards explain approximate dimensions without changing orderable sizes', () => {
   const approximate = marketProducts.filter(product => product.approximateSize);
-  assert.equal(approximate.length, 41);
+  assert.equal(approximate.length, 40);
   const helpers = { crumbs: () => '', imageBlock: () => '', escape: String,
     icon: () => '', favorites: [], goodTogether: () => '', money: String, language: 'es' };
   const ball = marketProducts.find(item => item.id === 'cmd-market-046');
@@ -67,4 +68,24 @@ test('market cards explain approximate dimensions without changing orderable siz
   }
   assert.doesNotMatch(accessoryDetail(bed, helpers), /Medidas aproximadas/u);
   assert.equal(bed.variants.length, 3);
+});
+
+test('Angelpet bags have separate, localized cards and exact pack counts', () => {
+  for (const [id, rolls, ean, price] of [
+    ['cmd-market-050', 3, '8435335646890', 1.79],
+    ['cmd-market-angelpet-8', 8, '8435335646876', 4.49],
+    ['cmd-market-049', 16, '8435335646883', 8.49]
+  ]) {
+    const product = marketProducts.find(item => item.id === id);
+    assert.equal(product.variants.length, 1);
+    const [variant] = product.variants;
+    assert.equal(variant.id, id);
+    assert.equal(variant.ean, ean);
+    assert.equal(variant.price, price);
+    assert.equal(product.approximateSize, false);
+    for (const dict of [marketEs, marketUk]) {
+      assert.ok(dict[variant.label].includes('15'));
+      assert.ok(dict[product.description].includes(String(rolls * 15)));
+    }
+  }
 });
