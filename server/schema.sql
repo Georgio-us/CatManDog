@@ -861,3 +861,11 @@ CREATE TABLE IF NOT EXISTS journal_feedback (
 
 ALTER TABLE journal_feedback ADD COLUMN IF NOT EXISTS article_id text NOT NULL DEFAULT 'cat-neutering';
 CREATE INDEX IF NOT EXISTS journal_feedback_article_idx ON journal_feedback(article_id);
+
+-- Historical issues already excluded from a later stock valuation.
+-- Keep their invoice basis separate from the sale's recorded cost.
+ALTER TABLE inventory_movements ADD COLUMN IF NOT EXISTS capital_cost_cents integer
+  CHECK (capital_cost_cents >= 0);
+ALTER TABLE verified_purchase_costs ADD COLUMN IF NOT EXISTS supplier_label text;
+ALTER TABLE verified_purchase_costs ADD COLUMN IF NOT EXISTS invoice_total_cents integer
+  CHECK (invoice_total_cents >= 0);

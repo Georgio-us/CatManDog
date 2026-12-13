@@ -1,3 +1,4 @@
+import { preserveCapitalIssues } from './inventory-capital.js';
 import { skuPassport } from './sku-passport.js';
 import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
 import { journalIds } from '../journal-routes.js';
@@ -1550,7 +1551,8 @@ async function adminRoute(db, req, res, path) {
     const byId = new Map(snapshot.map(item => [item.variant_id,item]));
     return json(res, 200, { variants: rows.map(({ price_source, ...row }) => {
       const price = salePriceDecision({ ...row, price_source });
-      const cost = row.purchase_price_cents ?? row.supplier_cost_cents;
+      const cost = row.cost_quantity > 0 ? Math.round(row.total_cost_cents / row.cost_quantity)
+        : row.purchase_price_cents ?? row.supplier_cost_cents;
       const result = { ...row, price_accepted: price.accepted, price_basis: price.basis,
         price_review: price.review, sale_price_cents: price.accepted ? price.priceCents : null,
         gross_spread_cents: Number.isInteger(cost) && price.accepted
@@ -1952,17 +1954,25 @@ async function adminRoute(db, req, res, path) {
         if (Number(current.stock_quantity || 0) !== item.quantity)
           bad(`Остаток ${item.variantId} изменился. Повторите сверку`, 409);
       }
+      await preserveCapitalIssues(client, [...ids]);
       for (const item of items) {
-        await client.query(`INSERT INTO verified_purchase_costs
+        const saved = await client.query(`INSERT INTO verified_purchase_costs
           (variant_id,document_ref,quantity,total_cost_cents,nominal_cost_cents,note,created_by)
           VALUES($1,$2,$3,$4,$5,$6,$7)
           ON CONFLICT (variant_id) DO UPDATE SET
             document_ref=excluded.document_ref,quantity=excluded.quantity,
             total_cost_cents=excluded.total_cost_cents,
             nominal_cost_cents=excluded.nominal_cost_cents,note=excluded.note,
-            created_by=excluded.created_by,updated_at=now()`,
+            created_by=excluded.created_by,updated_at=now(),
+            invoice_total_cents=CASE WHEN verified_purchase_costs.document_ref=excluded.document_ref
+              THEN verified_purchase_costs.invoice_total_cents END
+          WHERE verified_purchase_costs.invoice_total_cents IS NULL
+            OR verified_purchase_costs.document_ref<>excluded.document_ref
+            OR (verified_purchase_costs.total_cost_cents=excluded.total_cost_cents
+              AND verified_purchase_costs.quantity=excluded.quantity)`,
         [item.variantId, item.documentRef.trim(), item.quantity,item.totalCostCents,
           item.nominalCostCents ?? null,cap(item.note,300),operator.id]);
+        if (!saved.rowCount) bad('Бонус партии уже распределён. Проверьте стоимость всей партии', 409);
       }
       await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
         VALUES($1,$2,'verified_purchase_costs_saved',$3,$4)`,
@@ -2188,7 +2198,7 @@ async function adminRoute(db, req, res, path) {
         WHERE o.payment_status='paid' AND o.is_test=false
           AND o.status IN ('received','packing','delivering')
         GROUP BY i.variant_id`),
-      db.query(`SELECT variant_id,document_ref,quantity,total_cost_cents,nominal_cost_cents
+      db.query(`SELECT variant_id,document_ref,quantity,total_cost_cents,nominal_cost_cents,invoice_total_cents
         FROM verified_purchase_costs`)
     ]);
     const activeByVariant = new Map(activeDemand.rows.map(row => [row.variant_id, row.quantity]));

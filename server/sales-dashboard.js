@@ -1,3 +1,4 @@
+import { capitalQuery, inventoryCapital } from './inventory-capital.js';
 import { estimateOrderMargin, loadAdminOrders } from './order-operations.js';
 import { listExternalSales } from './external-sales.js';
 import { syncMissingStripeFees } from './stripe-fees.js';
@@ -122,7 +123,7 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
 
 export async function loadSalesDashboard(db) {
   await syncMissingStripeFees(db);
-  const [orders, externalSales, totals, personal] = await Promise.all([
+  const [orders, externalSales, totals, personal, capital] = await Promise.all([
     loadAdminOrders(db), listExternalSales(db),
     db.query(`SELECT
       (SELECT count(*)::integer FROM orders WHERE is_test=false AND
@@ -134,7 +135,9 @@ export async function loadSalesDashboard(db) {
         WHERE payment_status='paid') AS external_gross_cents`),
     db.query(`SELECT item_name,quantity,total_cost_cents,expense_date
       FROM owner_expenses WHERE category='personal'
-      ORDER BY expense_date DESC,created_at DESC`)
+      ORDER BY expense_date DESC,created_at DESC`),
+    db.query(capitalQuery)
   ]);
-  return buildSalesDashboard(orders, externalSales, totals.rows[0], personal.rows);
+  return { ...buildSalesDashboard(orders, externalSales, totals.rows[0], personal.rows),
+    capital:inventoryCapital(capital.rows) };
 }
