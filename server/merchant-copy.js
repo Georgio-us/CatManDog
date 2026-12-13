@@ -1,19 +1,19 @@
 // Merchant copy overrides: describe only the exact existing offer and pack.
 export const merchantCopyOverrides = Object.freeze({
   "cmd-market-050": {
-    "title": "Angelpet - Bolsas para excrementos de perro, 3 rollos de 15 (45 bolsas)",
-    "ruTitle": "Angelpet - Пакеты для уборки за собакой, 3 рулона по 15 (45 пакетов)",
-    "ukTitle": "Angelpet - Пакети для прибирання за собакою, 3 рулони по 15 (45 пакетів)"
+    "title": "Angelpet - Bolsas biodegradables para excrementos de perro, 3 rollos de 15 (45 bolsas)",
+    "ruTitle": "Angelpet - Биоразлагаемые пакеты для уборки за собакой, 3 рулона по 15 (45 пакетов)",
+    "ukTitle": "Angelpet - Біорозкладні пакети для прибирання за собакою, 3 рулони по 15 (45 пакетів)"
   },
   "cmd-market-angelpet-8": {
-    "title": "Angelpet - Bolsas para excrementos de perro, 8 rollos de 15 (120 bolsas)",
-    "ruTitle": "Angelpet - Пакеты для уборки за собакой, 8 рулонов по 15 (120 пакетов)",
-    "ukTitle": "Angelpet - Пакети для прибирання за собакою, 8 рулонів по 15 (120 пакетів)"
+    "title": "Angelpet - Bolsas biodegradables para excrementos de perro, 8 rollos de 15 (120 bolsas)",
+    "ruTitle": "Angelpet - Биоразлагаемые пакеты для уборки за собакой, 8 рулонов по 15 (120 пакетов)",
+    "ukTitle": "Angelpet - Біорозкладні пакети для прибирання за собакою, 8 рулонів по 15 (120 пакетів)"
   },
   "cmd-market-049": {
-    "title": "Angelpet - Bolsas para excrementos de perro, 16 rollos de 15 (240 bolsas)",
-    "ruTitle": "Angelpet - Пакеты для уборки за собакой, 16 рулонов по 15 (240 пакетов)",
-    "ukTitle": "Angelpet - Пакети для прибирання за собакою, 16 рулонів по 15 (240 пакетів)"
+    "title": "Angelpet - Bolsas biodegradables para excrementos de perro, 16 rollos de 15 (240 bolsas)",
+    "ruTitle": "Angelpet - Биоразлагаемые пакеты для уборки за собакой, 16 рулонов по 15 (240 пакетов)",
+    "ukTitle": "Angelpet - Біорозкладні пакети для прибирання за собакою, 16 рулонів по 15 (240 пакетів)"
   },
   "acana-homestead-1800g": {
     "title": "Pienso para gatos adultos ACANA Homestead Harvest, 1,8 kg",

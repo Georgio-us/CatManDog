@@ -1705,30 +1705,45 @@ const items = [
   {
     "id": "cmd-market-049",
     "sourceCode": "TEST-049",
-    "name": "Пакеты для уборки за собакой - 16 рулонов",
+    "name": "Angelpet - биоразлагаемые пакеты для уборки за собакой, 16 рулонов",
     "brand": "Angelpet",
     "category": "Уход",
     "pet": "dog",
-    "description": "В коробке 240 пакетов для уборки за собакой. В каждом рулоне по 15 пакетов.",
+    "description": "В картонной коробке 16 рулонов по 15 пакетов, всего 240 штук",
     "details": [
-      "Всего 240 пакетов"
+      "Бренд: Angelpet",
+      "Количество рулонов: 16",
+      "Пакетов в рулоне: 15",
+      "Всего пакетов: 240",
+      "Тип упаковки: картонная коробка",
+      "EAN: 8435335646883"
     ],
     "slug": "angelpet-caja-de-bolsas-para-excrementos-dog-poop-bags-049",
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-049.webp",
     "marketReference": "IMG_3880.HEIC",
     "localized": {
       "es": {
-        "name": "Bolsas para excrementos de perro - 16 rollos",
-        "description": "La caja contiene 240 bolsas para recoger los excrementos de tu perro. Cada rollo incluye 15 bolsas.",
+        "name": "Angelpet - Bolsas biodegradables para excrementos de perro, 16 rollos",
+        "description": "La caja de cartón contiene 16 rollos de 15 bolsas, 240 en total",
         "details": [
-          "240 bolsas en total"
+          "Marca: Angelpet",
+          "Número de rollos: 16",
+          "Bolsas por rollo: 15",
+          "Total de bolsas: 240",
+          "Tipo de envase: caja de cartón",
+          "EAN: 8435335646883"
         ]
       },
       "uk": {
-        "name": "Пакети для прибирання за собакою - 16 рулонів",
-        "description": "У коробці 240 пакетів для прибирання за собакою. У кожному рулоні по 15 пакетів.",
+        "name": "Angelpet - біорозкладні пакети для прибирання за собакою, 16 рулонів",
+        "description": "У картонній коробці 16 рулонів по 15 пакетів, усього 240 штук",
         "details": [
-          "Усього 240 пакетів"
+          "Бренд: Angelpet",
+          "Кількість рулонів: 16",
+          "Пакетів у рулоні: 15",
+          "Усього пакетів: 240",
+          "Тип упаковки: картонна коробка",
+          "EAN: 8435335646883"
         ]
       }
     },
@@ -1746,30 +1761,45 @@ const items = [
   {
     "id": "cmd-market-050",
     "sourceCode": "TEST-050",
-    "name": "Пакеты для уборки за собакой - 3 рулона",
+    "name": "Angelpet - биоразлагаемые пакеты для уборки за собакой, 3 рулона",
     "brand": "Angelpet",
     "category": "Уход",
     "pet": "dog",
-    "description": "В упаковке 45 зелёных пакетов с рисунком лапок для прогулок с собакой",
+    "description": "Зелёные пакеты с рисунком лапок. В прозрачной пластиковой упаковке 3 рулона по 15 пакетов, всего 45 штук.",
     "details": [
-      "Всего 45 пакетов"
+      "Бренд: Angelpet",
+      "Количество рулонов: 3",
+      "Пакетов в рулоне: 15",
+      "Всего пакетов: 45",
+      "Тип упаковки: прозрачная пластиковая упаковка",
+      "EAN: 8435335646890"
     ],
     "slug": "angelpet-rollos-verdes-de-bolsas-para-excrementos-050",
     "image": "https://img.catmandog.es/assets/market/angelpet-2026-12-13/3-rolls-studio-v1.webp",
     "marketReference": "IMG_4930.HEIC",
     "localized": {
       "es": {
-        "name": "Bolsas para excrementos de perro - 3 rollos",
-        "description": "El paquete contiene 45 bolsas verdes con huellas para recoger los excrementos de tu perro",
+        "name": "Angelpet - Bolsas biodegradables para excrementos de perro, 3 rollos",
+        "description": "Bolsas verdes con estampado de huellas. El envase de plástico transparente contiene 3 rollos de 15 bolsas, 45 en total.",
         "details": [
-          "45 bolsas en total"
+          "Marca: Angelpet",
+          "Número de rollos: 3",
+          "Bolsas por rollo: 15",
+          "Total de bolsas: 45",
+          "Tipo de envase: plástico transparente",
+          "EAN: 8435335646890"
         ]
       },
       "uk": {
-        "name": "Пакети для прибирання за собакою - 3 рулони",
-        "description": "В упаковці 45 зелених пакетів із малюнком лапок для прогулянок із собакою",
+        "name": "Angelpet - біорозкладні пакети для прибирання за собакою, 3 рулони",
+        "description": "Зелені пакети з малюнком лапок. У прозорій пластиковій упаковці 3 рулони по 15 пакетів, усього 45 штук.",
         "details": [
-          "Усього 45 пакетів"
+          "Бренд: Angelpet",
+          "Кількість рулонів: 3",
+          "Пакетів у рулоні: 15",
+          "Усього пакетів: 45",
+          "Тип упаковки: прозора пластикова упаковка",
+          "EAN: 8435335646890"
         ]
       }
     },
@@ -1787,30 +1817,45 @@ const items = [
   {
     "id": "cmd-market-angelpet-8",
     "sourceCode": "TEST-4687",
-    "name": "Пакеты для уборки за собакой - 8 рулонов",
+    "name": "Angelpet - биоразлагаемые пакеты для уборки за собакой, 8 рулонов",
     "brand": "Angelpet",
     "category": "Уход",
     "pet": "dog",
-    "description": "В коробке 120 пакетов для уборки за собакой. В каждом рулоне по 15 пакетов.",
+    "description": "В картонной коробке 8 рулонов по 15 пакетов, всего 120 штук",
     "details": [
-      "Всего 120 пакетов"
+      "Бренд: Angelpet",
+      "Количество рулонов: 8",
+      "Пакетов в рулоне: 15",
+      "Всего пакетов: 120",
+      "Тип упаковки: картонная коробка",
+      "EAN: 8435335646876"
     ],
     "slug": "angelpet-bolsas-para-excrementos-8-rollos",
     "image": "https://img.catmandog.es/assets/market/angelpet-2026-12-13/8-rolls-studio-v1.webp",
     "marketReference": "IMG_4927.HEIC",
     "localized": {
       "es": {
-        "name": "Bolsas para excrementos de perro - 8 rollos",
-        "description": "La caja contiene 120 bolsas para recoger los excrementos de tu perro. Cada rollo incluye 15 bolsas.",
+        "name": "Angelpet - Bolsas biodegradables para excrementos de perro, 8 rollos",
+        "description": "La caja de cartón contiene 8 rollos de 15 bolsas, 120 en total",
         "details": [
-          "120 bolsas en total"
+          "Marca: Angelpet",
+          "Número de rollos: 8",
+          "Bolsas por rollo: 15",
+          "Total de bolsas: 120",
+          "Tipo de envase: caja de cartón",
+          "EAN: 8435335646876"
         ]
       },
       "uk": {
-        "name": "Пакети для прибирання за собакою - 8 рулонів",
-        "description": "У коробці 120 пакетів для прибирання за собакою. У кожному рулоні по 15 пакетів.",
+        "name": "Angelpet - біорозкладні пакети для прибирання за собакою, 8 рулонів",
+        "description": "У картонній коробці 8 рулонів по 15 пакетів, усього 120 штук",
         "details": [
-          "Усього 120 пакетів"
+          "Бренд: Angelpet",
+          "Кількість рулонів: 8",
+          "Пакетів у рулоні: 15",
+          "Усього пакетів: 120",
+          "Тип упаковки: картонна коробка",
+          "EAN: 8435335646876"
         ]
       }
     },
