@@ -126,7 +126,7 @@ test('preliminary margin uses the saved purchase price and lists outstanding cos
   assert.equal(result.purchaseTotalCents, null);
   assert.deepEqual(result.salesMargin, {
     purchaseCostCents: 2014, resultCents: 1320, missingItems: [],
-    pendingCosts: ['налоги и полная стоимость закупки', 'упаковка', 'расходы на доставку']
+    pendingCosts: ['налоги и полная стоимость закупки']
   });
   const recorded = summarizeOrder({ ...paid, packaging_cost_1e4: 10000, delivery_cost_cents: 300 },
     [{ ...item, verified_total_cost_cents: 2200, verified_quantity: 1 }]);
@@ -141,6 +141,17 @@ test('an exact EUR supplier quote can support a preliminary result, even without
   assert.equal(result.purchaseTotalCents, 2200);
   assert.equal(result.salesMargin.resultCents, 1535);
   assert.deepEqual(result.salesMargin.pendingCosts, [
-    'фактическая стоимость закупки', 'упаковка', 'расходы на доставку', 'комиссия Stripe'
+    'фактическая стоимость закупки', 'комиссия Stripe'
   ]);
+});
+
+test('zero delivery and packaging cost is valid, including before handover', () => {
+  const items = [line({ verified_total_cost_cents: 2200, verified_quantity: 1 })];
+  const paid = { ...order, status: 'delivered', stripe_fee_cents: 81, delivery_cost_cents: 0 };
+  const completed = summarizeOrder(paid, items).salesMargin;
+  assert.deepEqual(completed.pendingCosts, []);
+  assert.equal(completed.resultCents, paid.total_cents - 2200 - 81);
+  const waiting = summarizeOrder({ ...order, stripe_fee_cents: null }, items).salesMargin;
+  assert.deepEqual(waiting.pendingCosts, ['комиссия Stripe']);
+  assert.equal(waiting.resultCents, order.total_cents - 2200);
 });
