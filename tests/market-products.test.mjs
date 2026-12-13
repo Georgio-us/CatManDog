@@ -86,6 +86,10 @@ test('Angelpet bags have separate, localized cards and exact pack counts', () =>
     for (const dict of [marketEs, marketUk]) {
       assert.ok(dict[variant.label].includes('15'));
       assert.ok(dict[product.description].includes(String(rolls * 15)));
+      assert.equal(product.details.length, 6);
+      assert.ok(product.details.includes('EAN: ' + ean));
+      assert.ok(product.details.every(detail => dict[detail]));
+      assert.match(dict[product.name], /biodegradables|біорозкладні/u);
     }
   }
 });

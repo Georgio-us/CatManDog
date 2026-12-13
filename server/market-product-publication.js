@@ -60,10 +60,25 @@ export async function publishMarketProducts(client) {
 export async function publishAngelpetBags(client) {
   const key = 'angelpet_bags_2026_12_13';
   const added = await client.query('INSERT INTO catalog_migrations(name) VALUES($1) ON CONFLICT DO NOTHING RETURNING name', [key]);
-  if (!added.rowCount) return;
+  const copy = await client.query('INSERT INTO catalog_migrations(name) VALUES($1) ON CONFLICT DO NOTHING RETURNING name', ['angelpet_pack_details_2026_12_13']);
+  if (!added.rowCount && !copy.rowCount) return;
   for (const id of ['cmd-market-049', 'cmd-market-050', 'cmd-market-angelpet-8']) {
     const product = marketProducts.find(item => item.id === id);
     const [variant] = product.variants;
+    if (!added.rowCount) {
+      // Existing retail prices, images and stock are managed independently of copy.
+      const fields = ({ name, description, details }) => ({ name, description, details });
+      const familyCopy = { ...fields(product), localized: product.localized,
+        image: product.image, variants: product.variants };
+      const family = await client.query(`UPDATE catalog_products SET name=$2,
+        description=$3,details=$4::jsonb,source=source || $5::jsonb WHERE id=$1`,
+        [id, product.name, product.description, JSON.stringify(product.details), JSON.stringify(familyCopy)]);
+      const pack = await client.query(`UPDATE catalog_variants SET description=$2,
+        details=$3::jsonb,source=source || $4::jsonb,updated_at=now() WHERE id=$1 AND product_id=$1`,
+        [id, variant.description, JSON.stringify(variant.details), JSON.stringify({ ...fields(variant), image: variant.image })]);
+      if (family.rowCount !== 1 || pack.rowCount !== 1) throw new Error('Missing Angelpet pack ' + id);
+      continue;
+    }
     const updated = await client.query(`UPDATE catalog_products SET active=true,
       name=$2,image_path=$3,description=$4,details=$5::jsonb,source=source || $6::jsonb
       WHERE id=$1`, [id, product.name, product.image.src, product.description,
