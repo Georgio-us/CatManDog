@@ -116,9 +116,7 @@ export function estimateOrderMargin(order) {
   if (lines.some(line => Number.isInteger(unitCost(line)) && line.purchaseCostBasis !== 'verified_landed'))
     pendingCosts.push(order.purchaseTotalCents == null && purchaseCostCents !== null
       ? 'налоги и полная стоимость закупки' : 'фактическая стоимость закупки');
-  if (!order.packagingItems?.length && !order.packagingCostCents) pendingCosts.push('упаковка');
-  if (order.delivery_preference?.mode !== 'pickup' && !order.deliveryCostCents)
-    pendingCosts.push('расходы на доставку');
+  // Packaging and delivery are expenses only when recorded. A zero cost is valid.
   if (!Number.isInteger(order.stripe_fee_cents)) pendingCosts.push('комиссия Stripe');
   const resultCents = purchaseCostCents === null ? null : order.total_cents - purchaseCostCents -
     (order.packagingCostCents || 0) - (order.giftCostCents || 0) - (order.deliveryCostCents || 0) -

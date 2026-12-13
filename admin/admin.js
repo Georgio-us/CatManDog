@@ -169,7 +169,7 @@ function salesMarginNote(margin) {
   if (!margin) return '';
   if (margin.missingItems.length)
     return `Закупочная цена отсутствует: ${escape(margin.missingItems.join(', '))}`;
-  return margin.pendingCosts.length ? `Уточняются: ${escape(margin.pendingCosts.join(', '))}` : '';
+  return margin.pendingCosts.length ? `Нет данных: ${escape(margin.pendingCosts.join(', '))}` : '';
 }
 
 const visitSourceLabel = { direct:'Прямой заход', search:'Поиск', social:'Соцсети', other:'Другой сайт',
@@ -218,7 +218,7 @@ function orderCard(order) {
       <div><span>Товары</span><strong>${euros(order.merchandiseGrossCents)}</strong></div>
       <div><span>Закупка товаров</span><strong>${cost}</strong></div>
       <div><span>Разница по товарам</span><strong>${spread}</strong></div>
-      ${margin ? `<div><span>${margin.pendingCosts.length ? 'Предварительная маржа' : 'Маржа после записанных затрат'}</span><strong>${margin.resultCents === null ? 'Нет закупочной цены' : euros(margin.resultCents)}</strong></div>` : ''}
+      ${margin ? `<div><span>Осталось</span><strong>${margin.resultCents === null ? 'Нет закупочной цены' : euros(margin.resultCents)}</strong></div>` : ''}
       <div><span>IVA в заказе</span><strong>${order.taxComplete ? euros(order.taxTotalCents) : 'Не рассчитана полностью'}</strong></div></div>
     ${marginNote ? `<p class="admin-muted">${marginNote}</p>` : ''}
     <p class="admin-muted">${costBasisNote} Разница по товарам не учитывает расходы на доставку покупателю, эквайринг и упаковку${order.missingCostCount ? ` · Позиций без полной себестоимости: ${order.missingCostCount}` : ''}${order.is_test ? ' · Тестовый заказ не создаёт потребность в закупке' : ''}</p>
@@ -329,7 +329,7 @@ function externalSaleCard(sale) {
     </div><strong>${euros(sale.grossCents)}</strong></div>
     <ul class="admin-items">${sale.items.filter(item => item.quantity > 0 || item.physicalQuantity > 0).map(item => `<li><strong>${escape(item.name)}</strong> · ${item.quantity} шт × ${euros(item.unitPriceCents)}
       <br><span class="admin-muted">Закупка этой строки: ${externalPurchaseCost(item)}${item.purchaseDocumentRef ? ` · ${escape(item.purchaseDocumentRef)}` : ''}${item.variantId ? ` · SKU ${escape(item.variantId)} · вне склада ${item.physicalQuantity ?? item.quantity} шт` : ' · замена товара, каталожный склад не изменён'}</span>${externalCostReviewForm(sale, item)}</li>`).join('')}</ul>
-    <p>Получено: ${euros(pending ? 0 : sale.grossCents)}${pending && sale.expectedCents !== null ? ` · К оплате: ${euros(sale.expectedCents)}` : ''}${!pending && sale.extraReceivedCents ? ` · Сверх стоимости товаров: ${euros(sale.extraReceivedCents)}` : ''} · Закупка товаров: ${sale.productCostCents == null ? 'Себестоимость не внесена' : euros(sale.productCostCents)} · Подарки: ${euros(sale.giftCostCents)}${sale.giftDescription ? ` (${escape(sale.giftDescription)})` : ''} · Упаковка: ${pendingCosts.includes('packaging') ? 'Уточняется' : euros(sale.packagingCostCents)} · Транспорт: ${pendingCosts.includes('delivery') ? 'Уточняется' : euros(sale.deliveryCostCents)}${sale.marginCents != null ? ` · ${pendingCosts.length ? 'Предварительная маржа' : 'Маржа'}: <strong>${euros(sale.marginCents)}</strong>` : ''}</p>
+    <p>Получено: ${euros(pending ? 0 : sale.grossCents)}${pending && sale.expectedCents !== null ? ` · К оплате: ${euros(sale.expectedCents)}` : ''}${!pending && sale.extraReceivedCents ? ` · Сверх стоимости товаров: ${euros(sale.extraReceivedCents)}` : ''} · Закупка товаров: ${sale.productCostCents == null ? 'Себестоимость не внесена' : euros(sale.productCostCents)} · Подарки: ${euros(sale.giftCostCents)}${sale.giftDescription ? ` (${escape(sale.giftDescription)})` : ''} · Упаковка: ${pendingCosts.includes('packaging') ? 'Уточняется' : euros(sale.packagingCostCents)} · Транспорт: ${pendingCosts.includes('delivery') ? 'Уточняется' : euros(sale.deliveryCostCents)}${sale.marginCents != null ? ` · Осталось: <strong>${euros(sale.marginCents)}</strong>` : ''}</p>
     ${pendingCosts.length ? `<p class="admin-muted">Уточняются: ${pendingCosts.map(cost => externalPendingCostLabel[cost]).filter(Boolean).join(', ')}</p>` : ''}
     ${pending && sale.expectedCents != null ? `<form data-external-payment="${escape(sale.id)}" data-version="${sale.correctionVersion}"><label>Фактически получено, €<input name="received" inputmode="decimal" value="${(sale.expectedCents / 100).toFixed(2)}" required></label><label>Способ оплаты<select name="payment" required>${externalPaymentOptions(sale.paymentChannel)}</select></label><button type="submit">Подтвердить оплату</button></form>` : ''}
     ${externalCorrectionForm(sale)}${externalCorrectionHistory(sale.corrections)}
@@ -358,10 +358,9 @@ function saleSummary(item, outside) {
     shortDate(item.paid_at || item.created_at);
   const amount = outside ? payment === 'pending' ? item.expectedCents : item.grossCents : item.total_cents;
   const margin = outside ? item.marginCents : item.salesMargin?.resultCents;
-  const pending = outside ? item.pendingCosts?.length : item.salesMargin?.preliminary || item.salesMargin?.pendingCosts?.length;
   const paid = payment === 'paid' && status !== 'cancelled';
   const state = ({paid:'Оплачено', refunded:'Возврат', failed:'Платёж не прошёл'})[payment] || 'Ждём оплату';
-  const result = !paid ? '' : margin == null ? 'Расходы уточняются' : (pending ? 'Предварительно ' : 'Осталось ') + euros(margin);
+  const result = !paid ? '' : margin == null ? 'Расходы уточняются' : 'Осталось ' + euros(margin);
   return `<details class="admin-card compact-sale"><summary><div><strong>${escape(name)}</strong>
     <small>${escape(date)}${item.dateBasis === 'confirmation' ? ' · дата сообщения' : ''} · ${state} · ${status === 'cancelled' ? 'Отменено' : fulfillmentText(status)}</small></div>
     <div><strong>${amount == null ? '—' : euros(amount)}</strong><small>${result}</small></div>${disclosureIcon}</summary>
@@ -1474,7 +1473,6 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
     ...(missingCosts.length ? [`Нет закупочных цен по ${missingCosts.map(sale => escape(sale.reference)).join(', ')}`] : []),
     ...(missingFees.length ? [`Нет суммы комиссии Stripe по ${missingFees.map(sale => escape(sale.reference)).join(', ')}`] : [])
   ];
-  if (estimate?.preliminary) resultNotes.push('Учтены известные затраты. Детали указаны в каждом заказе');
   $('admin-content').innerHTML = `<section class="sales-home"><div class="sales-home-heading"><div><h2>Продажи магазина</h2>
     <p class="admin-muted">Все оплаченные покупки через сайт и вне сайта, без тестов</p></div>
     <div class="sales-home-actions"><button type="button" data-manual-open="sale">${plusIcon} Продажа</button><button type="button" data-manual-open="personal">${plusIcon} Покупка для себя</button></div></div>
@@ -1482,10 +1480,11 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
     <div class="audit-overview overview-grid sales-home-metrics">
       <div><strong>${totals.purchases ?? 0}</strong><span>Покупки всего · ${totals.sitePurchases ?? 0} на сайте, ${totals.externalPurchases ?? 0} вне сайта</span></div>
       <div><strong>${euros(totals.receivedCents || 0)}</strong><span>Получено от покупателей</span></div>
-      <div><strong>${knownResult === null ? 'Нет данных' : euros(knownResult)}</strong><span>${estimate?.preliminary ? 'Предварительный результат' : 'Результат после записанных затрат'}</span></div>
-      <div><strong>${margin}</strong><span>${estimate?.preliminary ? 'Предварительная маржа' : 'Маржа после записанных затрат'}</span></div>
+      <div><strong>${knownResult === null ? 'Нет данных' : euros(knownResult)}</strong><span>Осталось после расходов</span></div>
+      <div><strong>${margin}</strong><span>Маржа</span></div>
     </div>
-    <details class="sales-calculation"><summary>Как получился результат</summary><p class="admin-muted sales-home-caveat">${resultNotes.length ? `${resultNotes.join('. ')}. ` : ''}В закупке проданных товаров не учитываются непроданные остатки склада. IVA отдельно сейчас не выделяем. Записаны имена ${totals.knownBuyers ?? 0} покупателей${totals.unknownBuyerPurchases ? `; у ${totals.unknownBuyerPurchases} ${countNoun(totals.unknownBuyerPurchases,'покупки','покупок','покупок')} имя не уточнено` : ''}</p>
+    ${resultNotes.length ? `<details class="capital-warnings"><summary>Расхождения по продажам · ${resultNotes.length}</summary><ul>${resultNotes.map(note => `<li>${note}</li>`).join('')}</ul></details>` : ''}
+    <details class="sales-calculation"><summary>Как получился результат</summary><p class="admin-muted sales-home-caveat">В закупке проданных товаров не учитываются непроданные остатки склада. IVA отдельно сейчас не выделяем. Записаны имена ${totals.knownBuyers ?? 0} покупателей${totals.unknownBuyerPurchases ? `; у ${totals.unknownBuyerPurchases} ${countNoun(totals.unknownBuyerPurchases,'покупки','покупок','покупок')} имя не уточнено` : ''}</p>
     <section class="sales-home-breakdown"><div class="sales-home-breakdown-grid">
       <div><span>Получено от покупателей</span><strong>${euros(totals.receivedCents || 0)}</strong></div>
       <div><span>В том числе за доставку</span><strong>${euros(totals.deliveryRevenueCents || 0)}</strong></div>
@@ -1509,15 +1508,15 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
         (sale.pendingCosts?.length ? `Уточняются: ${sale.pendingCosts.map(cost => externalPendingCostLabel[cost]).filter(Boolean).join(', ')}` : '');
       const saleResult = sale.kind === 'site' ? sale.salesMargin?.resultCents : sale.spreadCents;
       const purchaseCost = sale.productCostCents ?? sale.salesMargin?.purchaseCostCents;
-      return `<details class="admin-card sales-home-sale"><summary class="sales-home-sale-head"><span><strong>${escape(sale.customer)}</strong><small>${escape(shortDate(sale.date))}${sale.dateBasis === 'confirmation' ? ' · дата сообщения' : ''} · Оплачено · ${fulfillmentText(sale.status)}</small></span><span><strong>${euros(sale.grossCents)}</strong><small>${saleResult == null ? 'Расходы уточняются' : (marginNote || sale.salesMargin?.preliminary ? 'Предварительно ' : 'Осталось ') + euros(saleResult)}</small>${disclosureIcon}</span></summary>
+      return `<details class="admin-card sales-home-sale"><summary class="sales-home-sale-head"><span><strong>${escape(sale.customer)}</strong><small>${escape(shortDate(sale.date))}${sale.dateBasis === 'confirmation' ? ' · дата сообщения' : ''} · Оплачено · ${fulfillmentText(sale.status)}</small></span><span><strong>${euros(sale.grossCents)}</strong><small>${saleResult == null ? 'Расходы уточняются' : 'Осталось ' + euros(saleResult)}</small>${disclosureIcon}</span></summary>
       <div class="sales-home-sale-body"><p class="admin-muted">${escape(sale.reference)} · ${sale.kind === 'site' ? 'Сайт' : 'Вне сайта'} · ${escape(salePaymentLabel(sale.paymentChannel))}</p><div class="sales-home-products">${sale.items.map(item => `<div class="sales-home-product">${item.imagePath ? `<img src="${escape(item.imagePath)}" alt="" loading="lazy">` : '<span class="sales-home-no-image"></span>'}<span><strong>${escape(item.name)}</strong><small>${escape(item.variant || '')} · ${item.quantity} шт × ${euros(item.unitPriceCents)}</small></span></div>`).join('')}</div>
       <div class="sales-home-sale-costs"><div><span>Получено</span><strong>${euros(sale.grossCents)}</strong></div>${sale.extraReceivedCents ? `<div><span>Сверх стоимости товаров</span><strong>${euros(sale.extraReceivedCents)}</strong></div>` : ''}
       ${sale.discountCents ? `<div><span>Скидка уже учтена в оплате</span><strong>${euros(sale.discountCents)}</strong></div>` : ''}
       ${sale.deliveryRevenueCents ? `<div><span>Получено за доставку</span><strong>${euros(sale.deliveryRevenueCents)}</strong></div>` : ''}
-      <div><span>Закупка товаров</span><strong>${purchaseCost == null ? 'Нет себестоимости' : euros(purchaseCost)}${purchaseCost != null && sale.productCostCents === null ? ' · предварительно' : ''}</strong></div><div><span>Упаковка</span><strong>${(sale.salesMargin?.pendingCosts.includes('упаковка') || sale.pendingCosts?.includes('packaging')) ? 'Не внесена' : euros(sale.packagingCostCents)}</strong></div><div><span>Подарки</span><strong>${euros(sale.giftCostCents)}</strong></div>
+      <div><span>Закупка товаров</span><strong>${purchaseCost == null ? 'Нет себестоимости' : euros(purchaseCost)}${purchaseCost != null && sale.productCostCents === null ? ' · предварительно' : ''}</strong></div><div><span>Упаковка</span><strong>${sale.pendingCosts?.includes('packaging') ? 'Не внесена' : euros(sale.packagingCostCents)}</strong></div><div><span>Подарки</span><strong>${euros(sale.giftCostCents)}</strong></div>
       ${sale.deliveryCostCents ? `<div><span>Оплаченная доставка</span><strong>${euros(sale.deliveryCostCents)}</strong></div>` : ''}${sale.otherCostCents ? `<div><span>Другие расходы</span><strong>${euros(sale.otherCostCents)}</strong></div>` : ''}
       ${sale.kind === 'site' ? `<div><span>Комиссия Stripe</span><strong>${sale.stripeFeeCents === null ? 'Нет данных' : euros(sale.stripeFeeCents)}</strong></div>` : ''}
-      <div class="sales-home-sale-result"><span>${(sale.salesMargin?.pendingCosts.length || sale.pendingCosts?.length) ? 'Предварительная маржа' : 'Результат после затрат'}</span><strong>${saleResult == null ? 'Нет закупочной цены' : euros(saleResult)}</strong></div></div>
+      <div class="sales-home-sale-result"><span>Осталось</span><strong>${saleResult == null ? 'Нет закупочной цены' : euros(saleResult)}</strong></div></div>
       ${marginNote ? `<p class="admin-muted">${marginNote}</p>` : ''}
       ${sale.packagingItems.length ? `<p class="sales-home-extras"><strong>Упаковка:</strong> ${sale.packagingItems.map(item => `${escape(item.name)} × ${item.quantity}`).join(' · ')}</p>` : ''}
       ${sale.giftItems.length ? `<p class="sales-home-extras"><strong>Подарки:</strong> ${sale.giftItems.map(item => `${escape(item.name)} × ${item.quantity}`).join(' · ')}</p>` : ''}
