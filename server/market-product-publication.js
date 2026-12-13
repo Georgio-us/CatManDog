@@ -29,6 +29,7 @@ export async function publishMarketProducts(client) {
   if (done.rowCount) return 0;
   let published = 0;
   for (const product of marketProducts) {
+    if (product.id === 'cmd-market-angelpet-8') continue;
     const family = await client.query(`UPDATE catalog_products SET active=true,
       image_path=$2,brand=$3,category=$4,pet=$5,
       description=$6,details=$7::jsonb,source=$8::jsonb
@@ -53,4 +54,28 @@ export async function publishMarketProducts(client) {
   if (published !== 60) throw new Error(`Expected 60 market variants, got ${published}`);
   await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [migration]);
   return published;
+}
+
+// Preserve warehouse movements, existing pickup eligibility and manual feed decisions.
+export async function publishAngelpetBags(client) {
+  const key = 'angelpet_bags_2026_12_13';
+  const added = await client.query('INSERT INTO catalog_migrations(name) VALUES($1) ON CONFLICT DO NOTHING RETURNING name', [key]);
+  if (!added.rowCount) return;
+  for (const id of ['cmd-market-049', 'cmd-market-050', 'cmd-market-angelpet-8']) {
+    const product = marketProducts.find(item => item.id === id);
+    const [variant] = product.variants;
+    const updated = await client.query(`UPDATE catalog_products SET active=true,
+      name=$2,image_path=$3,description=$4,details=$5::jsonb,source=source || $6::jsonb
+      WHERE id=$1`, [id, product.name, product.image.src, product.description,
+      JSON.stringify(product.details), JSON.stringify(product)]);
+    const sku = await client.query(`UPDATE catalog_variants SET
+      label=$2,image_path=NULL,description=$3,details=$4::jsonb,
+      source_price_cents=$5,price_override_cents=$5,price_confirmed=true,
+      source_orderable=true,sale_status='available',tax_rate_bps=2100,
+      display_priority=greatest(display_priority,1),
+      source=source || $6::jsonb,updated_at=now()
+      WHERE id=$1 AND product_id=$1`, [id, variant.label, variant.description,
+      JSON.stringify(variant.details), Math.round(variant.price * 100), JSON.stringify(variant)]);
+    if (updated.rowCount !== 1 || sku.rowCount !== 1) throw new Error('Missing Angelpet product ' + id);
+  }
 }

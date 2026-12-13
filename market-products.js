@@ -1705,33 +1705,30 @@ const items = [
   {
     "id": "cmd-market-049",
     "sourceCode": "TEST-049",
-    "name": "Коробка пакетов для уборки Dog Poop Bags",
+    "name": "Пакеты для уборки за собакой - 16 рулонов",
     "brand": "Angelpet",
     "category": "Уход",
     "pet": "dog",
-    "description": "Коробка Dog Poop Bags с 16 рулонами по 15 пакетов. Всего в упаковке 240 пакетов для уборки за собакой.",
+    "description": "В коробке 240 пакетов для уборки за собакой. В каждом рулоне по 15 пакетов.",
     "details": [
-      "Размер: 16 рулонов × 15 пакетов",
-      "Упаковка: 16 рулонов × 15 пакетов = 240 пакетов"
+      "Всего 240 пакетов"
     ],
     "slug": "angelpet-caja-de-bolsas-para-excrementos-dog-poop-bags-049",
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-049.webp",
     "marketReference": "IMG_3880.HEIC",
     "localized": {
       "es": {
-        "name": "Caja de bolsas para excrementos Dog Poop Bags",
-        "description": "Caja Dog Poop Bags con 16 rollos de 15 bolsas cada uno. En total contiene 240 bolsas para recoger los excrementos del perro.",
+        "name": "Bolsas para excrementos de perro - 16 rollos",
+        "description": "La caja contiene 240 bolsas para recoger los excrementos de tu perro. Cada rollo incluye 15 bolsas.",
         "details": [
-          "Medidas: 16 rollos × 15 bolsas",
-          "Envase: 16 rollos × 15 bolsas = 240 bolsas"
+          "240 bolsas en total"
         ]
       },
       "uk": {
-        "name": "Коробка пакетів для прибирання Dog Poop Bags",
-        "description": "Коробка Dog Poop Bags із 16 рулонами по 15 пакетів. Загалом містить 240 пакетів для прибирання за собакою.",
+        "name": "Пакети для прибирання за собакою - 16 рулонів",
+        "description": "У коробці 240 пакетів для прибирання за собакою. У кожному рулоні по 15 пакетів.",
         "details": [
-          "Розмір: 16 рулонів × 15 пакетів",
-          "Упаковка: 16 рулонів × 15 пакетів = 240 пакетів"
+          "Усього 240 пакетів"
         ]
       }
     },
@@ -1740,38 +1737,39 @@ const items = [
         "id": "cmd-market-049",
         "sourceCode": "TEST-049",
         "label": "16 рулонов × 15 пакетов",
-        "price": 8.95,
-        "sizeSourceKind": "photo"
+        "price": 8.49,
+        "sizeSourceKind": "confirmed"
       }
-    ]
+    ],
+    "ean": "8435335646883"
   },
   {
     "id": "cmd-market-050",
     "sourceCode": "TEST-050",
-    "name": "Зелёные рулоны пакетов для уборки",
+    "name": "Пакеты для уборки за собакой - 3 рулона",
     "brand": "Angelpet",
     "category": "Уход",
     "pet": "dog",
-    "description": "Набор зелёных рулонов пакетов для уборки за собакой. На упаковке указана маркировка biodegradable.",
+    "description": "В упаковке 45 зелёных пакетов с рисунком лапок для прогулок с собакой",
     "details": [
-      "Размер: 3 рулона"
+      "Всего 45 пакетов"
     ],
     "slug": "angelpet-rollos-verdes-de-bolsas-para-excrementos-050",
-    "image": "https://img.catmandog.es/assets/market/2026-12-01/test-050.webp",
-    "marketReference": "IMG_3882.HEIC",
+    "image": "https://img.catmandog.es/assets/market/angelpet-2026-12-13/3-rolls-studio-v1.webp",
+    "marketReference": "IMG_4930.HEIC",
     "localized": {
       "es": {
-        "name": "Rollos verdes de bolsas para excrementos",
-        "description": "Juego de rollos verdes de bolsas para recoger los excrementos del perro. El envase lleva la indicación biodegradable.",
+        "name": "Bolsas para excrementos de perro - 3 rollos",
+        "description": "El paquete contiene 45 bolsas verdes con huellas para recoger los excrementos de tu perro",
         "details": [
-          "Medidas: 3 rollos"
+          "45 bolsas en total"
         ]
       },
       "uk": {
-        "name": "Зелені рулони пакетів для прибирання",
-        "description": "Набір зелених рулонів пакетів для прибирання за собакою. На упаковці є маркування biodegradable.",
+        "name": "Пакети для прибирання за собакою - 3 рулони",
+        "description": "В упаковці 45 зелених пакетів із малюнком лапок для прогулянок із собакою",
         "details": [
-          "Розмір: 3 рулони"
+          "Усього 45 пакетів"
         ]
       }
     },
@@ -1779,12 +1777,53 @@ const items = [
       {
         "id": "cmd-market-050",
         "sourceCode": "TEST-050",
-        "label": "3 рулона",
-        "approximateSize": true,
-        "price": 3.45,
-        "sizeSourceKind": "photo-shelf"
+        "label": "3 рулона × 15 пакетов",
+        "price": 1.79,
+        "sizeSourceKind": "confirmed"
       }
-    ]
+    ],
+    "ean": "8435335646890"
+  },
+  {
+    "id": "cmd-market-angelpet-8",
+    "sourceCode": "TEST-4687",
+    "name": "Пакеты для уборки за собакой - 8 рулонов",
+    "brand": "Angelpet",
+    "category": "Уход",
+    "pet": "dog",
+    "description": "В коробке 120 пакетов для уборки за собакой. В каждом рулоне по 15 пакетов.",
+    "details": [
+      "Всего 120 пакетов"
+    ],
+    "slug": "angelpet-bolsas-para-excrementos-8-rollos",
+    "image": "https://img.catmandog.es/assets/market/angelpet-2026-12-13/8-rolls-studio-v1.webp",
+    "marketReference": "IMG_4927.HEIC",
+    "localized": {
+      "es": {
+        "name": "Bolsas para excrementos de perro - 8 rollos",
+        "description": "La caja contiene 120 bolsas para recoger los excrementos de tu perro. Cada rollo incluye 15 bolsas.",
+        "details": [
+          "120 bolsas en total"
+        ]
+      },
+      "uk": {
+        "name": "Пакети для прибирання за собакою - 8 рулонів",
+        "description": "У коробці 120 пакетів для прибирання за собакою. У кожному рулоні по 15 пакетів.",
+        "details": [
+          "Усього 120 пакетів"
+        ]
+      }
+    },
+    "variants": [
+      {
+        "id": "cmd-market-angelpet-8",
+        "sourceCode": "TEST-4687",
+        "label": "8 рулонов × 15 пакетов",
+        "price": 4.49,
+        "sizeSourceKind": "confirmed"
+      }
+    ],
+    "ean": "8435335646876"
   },
   {
     "id": "cmd-market-051",
@@ -2322,17 +2361,17 @@ const items = [
 export const marketProducts = items.map(item => {
   const image = { src: item.image, alt: item.name, generated: true, presentation: 'editorial' };
   const base = {
-    id: item.id, name: item.name, brand: item.brand, category: item.category,
+    id: item.id, ...(item.ean && {ean: item.ean}), name: item.name, brand: item.brand, category: item.category,
     pet: item.pet, isReal: true, isNew: true, line: item.brand,
     description: item.description, details: item.details, image,
     sizes: item.variants.map(variant => variant.label), optionLabel: 'Размер',
     localized: item.localized, approximateSize: item.variants.some(variant => variant.approximateSize),
     marketReference: item.marketReference,
-    marketSource: { kind: 'in_person_wholesale_market', ownerConfirmedAt: '2026-12-01' },
+    marketSource: { kind: 'in_person_wholesale_market', ownerConfirmedAt: item.ean ? '2026-12-13' : '2026-12-01' },
     marketDraftCode: item.sourceCode, slug: item.slug
   };
   const variants = item.variants.map(variant => ({
-    id: variant.id, label: variant.label, name: item.name, brand: item.brand,
+    id: variant.id, ...(item.ean && {ean: item.ean}), label: variant.label, name: item.name, brand: item.brand,
     category: item.category, pet: item.pet, image, isReal: true,
     description: item.description, details: item.details,
     price: variant.price, priceStatus: 'confirmed',
