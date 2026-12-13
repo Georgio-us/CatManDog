@@ -360,3 +360,31 @@ test('Merchant keeps catalogue-size alternatives and pickup claims out of exact 
     if (!suffix) assert.doesNotMatch(description(cases[1].variant_id), /recogerse|recogida/iu);
   }
 });
+
+test('Angelpet bags are three separate retail packs in each feed', async () => {
+  const packs = [
+    ['cmd-market-050', 3, 179, '8435335646890'],
+    ['cmd-market-angelpet-8', 8, 449, '8435335646876'],
+    ['cmd-market-049', 16, 849, '8435335646883']
+  ];
+  const rows = packs.map(([id, n, cents]) => ({ ...stocked, product_id:id, variant_id:id,
+    brand:'Angelpet', category:'Уход', pet:'dog', label:n === 3 ? '3 рулона × 15 пакетов' : n + ' рулонов × 15 пакетов',
+    source_price_cents:cents, price_override_cents:cents, source_orderable:true,
+    image_path:'https://img.catmandog.es/assets/market/' + (n === 16 ? '2026-12-01/test-049.webp' : 'angelpet-2026-12-13/' + n + '-rolls-studio-v1.webp')
+  }));
+  for (const [suffix, word] of [['','bolsas'], ['-ru','пакетов'], ['-uk','пакетів']]) {
+    const response = feedResponse();
+    await serveMerchantFeed({method:'GET'},response,'/google-products'+suffix+'.xml',dbWith(rows));
+    const items = itemsById(response.body);
+    assert.equal(items.size, 3);
+    for (const [id,n,cents,ean] of packs) {
+      const item = items.get(id);
+      assert.ok(item.includes('<g:gtin>'+ean+'</g:gtin>'));
+      assert.ok(item.includes((cents/100).toFixed(2)+' EUR'));
+      assert.ok(item.includes(n*15+' '+word));
+      assert.ok(item.includes('merchant/angelpet-2026-12-13/'+n+'-rolls.webp'));
+      assert.ok(item.includes('variant='+id));
+      assert.doesNotMatch(item, /<g:item_group_id>/);
+    }
+  }
+});
