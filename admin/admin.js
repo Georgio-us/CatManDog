@@ -350,6 +350,23 @@ function reviewList(reviews, kind) {
   </section>`;
 }
 
+function saleSummary(item, outside) {
+  const name = outside ? item.customerNote || item.reference : item.customer_name || item.number;
+  const payment = outside ? item.paymentStatus : item.payment_status;
+  const status = outside ? item.fulfillmentStatus : item.status;
+  const date = outside ? String(item.saleDate).slice(0,10).split('-').reverse().join('.') :
+    shortDate(item.paid_at || item.created_at);
+  const amount = outside ? payment === 'pending' ? item.expectedCents : item.grossCents : item.total_cents;
+  const margin = outside ? item.marginCents : item.salesMargin?.resultCents;
+  const pending = outside ? item.pendingCosts?.length : item.salesMargin?.preliminary || item.salesMargin?.pendingCosts?.length;
+  const paid = payment === 'paid' && status !== 'cancelled';
+  const state = ({paid:'Оплачено', refunded:'Возврат', failed:'Платёж не прошёл'})[payment] || 'Ждём оплату';
+  const result = !paid ? '' : margin == null ? 'Расходы уточняются' : (pending ? 'Предварительно ' : 'Осталось ') + euros(margin);
+  return `<details class="admin-card compact-sale"><summary><div><strong>${escape(name)}</strong>
+    <small>${escape(date)}${item.dateBasis === 'confirmation' ? ' · дата сообщения' : ''} · ${state} · ${status === 'cancelled' ? 'Отменено' : fulfillmentText(status)}</small></div>
+    <div><strong>${amount == null ? '—' : euros(amount)}</strong><small>${result}</small></div>${disclosureIcon}</summary>
+    ${outside ? externalSaleCard(item) : orderCard(item)}</details>`;
+}
 function renderOrders(orders, externalSales, reviews, storeReviews, journalFeedback) {
   const real = orders.filter(order => !order.is_test);
   const tests = orders.filter(order => order.is_test);
@@ -358,7 +375,15 @@ function renderOrders(orders, externalSales, reviews, storeReviews, journalFeedb
   const externalReceived = externalSales.filter(sale => sale.paymentStatus === 'paid')
     .reduce((sum, sale) => sum + Number(sale.grossCents || 0), 0);
   $('admin-content').innerHTML = `<section class="admin-section-head"><div><h2>Продажи и оплаты</h2><p class="admin-muted">Заказы сайта и продажи вне сайта показаны отдельно</p></div></section>
-    <div id="reviews">${reviewList(storeReviews, 'store')}${reviewList(reviews, 'product')}</div>
+    <section class="admin-card"><h2>Получено по показанным продажам</h2><div class="audit-overview overview-grid">
+      <div><strong>${euros(stripeReceived)}</strong><span>Сайт · Stripe</span></div>
+      <div><strong>${euros(externalReceived)}</strong><span>Вне сайта · другие способы</span></div>
+    </div></section>
+    <section class="admin-section-head"><div><h2>Продажи вне сайта</h2><p class="admin-muted">Откройте продажу для просмотра или изменения</p></div></section>
+    ${externalSales.length ? externalSales.map(item => saleSummary(item,true)).join('') : '<p class="admin-card">Продаж вне сайта пока нет</p>'}
+    <section class="admin-section-head"><div><h2>Заказы сайта · Stripe</h2><p class="admin-muted">Оплаченные и ожидающие обработки заказы магазина</p></div></section>
+    ${real.length ? real.map(item => saleSummary(item,false)).join('') : '<p class="admin-card">Заказов покупателей пока нет</p>'}
+    <details class="admin-card" id="reviews" ${location.hash === '#reviews' ? 'open' : ''}><summary>Отзывы · На проверке ${[...reviews,...storeReviews].filter(r=>r.status==='pending').length}</summary>${reviewList(storeReviews, 'store')}${reviewList(reviews, 'product')}</details>
     ${journalFeedback ? `<details class="admin-card"><summary>Обратная связь по журналу</summary>
       ${journalFeedback.articles.length ? `<ul>${journalFeedback.articles.map(item =>
         `<li><strong>${escape(item.article_id)}</strong> · Помогла разобраться: ${item.yes} из ${item.total}</li>`).join('')}</ul>`
@@ -367,14 +392,6 @@ function renderOrders(orders, externalSales, reviews, storeReviews, journalFeedb
         `<li><strong>${escape(item.article_id)} · ${escape(item.language.toUpperCase())}</strong> · ${escape(item.note)}</li>`).join('')}</ul>`
         : '<p class="admin-muted">Текстовые ответы появятся здесь</p>'}</details>` : ''}
 
-    <section class="admin-card"><h2>Получено по каналам</h2><div class="audit-overview overview-grid">
-      <div><strong>${euros(stripeReceived)}</strong><span>Сайт · Stripe</span></div>
-      <div><strong>${euros(externalReceived)}</strong><span>Вне сайта · другие способы</span></div>
-    </div></section>
-    <section class="admin-section-head"><div><h2>Продажи вне сайта</h2><p class="admin-muted">Фактическая продажа, способ оплаты и расход склада</p></div></section>
-    ${externalSales.length ? externalSales.map(externalSaleCard).join('') : '<p class="admin-card">Продаж вне сайта пока нет</p>'}
-    <section class="admin-section-head"><div><h2>Заказы сайта · Stripe</h2><p class="admin-muted">Оплаченные и ожидающие обработки заказы магазина</p></div></section>
-    ${real.length ? real.map(orderCard).join('') : '<p class="admin-card">Заказов покупателей пока нет</p>'}
     ${tests.length ? `<details class="admin-card admin-test-history" ${showTestOrders ? 'open' : ''}><summary>История тестовых заказов · ${tests.length}${disclosureIcon}</summary>
       <p class="admin-muted">Тестовые заказы не входят в выручку и потребность в закупке</p>${tests.map(orderCard).join('')}</details>` : ''}`;
 }
@@ -621,33 +638,39 @@ function renderVariants() {
   renderVariantList();
 }
 const shortDate = value => value ? new Date(value).toLocaleDateString('ru-RU') : 'Нет';
+const fulfillmentText = status => ({received:'Ожидает сборки',packing:'Собираем',delivering:'В пути',
+  delivered:'Передано',handed_over:'Передано',paid_pending_delivery:'Ожидает передачи'})[status] || 'Уточнить выдачу';
 function customerCard(customer) {
+  const hasSale = Boolean(customer.last_order_at);
+  const paid = customer.payment_status === 'paid';
+  const date = hasSale ? new Date(customer.last_order_at).toLocaleDateString('ru-RU',{timeZone:'Europe/Madrid'}) : 'Без покупок';
   const methods = [customer.has_password && 'Почта', customer.google_linked && 'Google'].filter(Boolean).join(' + ') || 'Не указан';
-  return `<article class="admin-card customer-card"><details data-customer-id="${escape(customer.id)}"><summary>
-    <div><strong>${escape(customer.name || customer.email)}</strong><small>${escape(customer.email)}${customer.contact_phone ? ` · ${escape(customer.contact_phone)}` : ''}</small></div>
-    <div><strong>${customer.pet_count}</strong><small>Питомцев</small></div>
-    <div><strong>${customer.order_count}</strong><small>Заказов</small></div>
-    <div><strong>${euros(customer.paid_total_cents)}</strong><small>Оплачено</small></div>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-    <p class="admin-muted">Вход: ${escape(methods)} · Email ${customer.email_verified_at ? 'подтверждён' : 'не подтверждён'} · Аккаунт с ${escape(shortDate(customer.created_at))}</p>
-    <div class="customer-detail" aria-live="polite"></div></details></article>`;
+  return `<article class="admin-card customer-card"><details ${customer.external ? '' : `data-customer-id="${escape(customer.id)}"`}><summary>
+    <div><strong>${escape(customer.name || customer.email || 'Покупатель не указан')}</strong><small>${customer.external ? 'Вне сайта · ' + escape(customer.reference) : escape(customer.email)}</small></div>
+    <div><strong>${date}</strong><small>${customer.external ? customer.date_basis === 'confirmation' ? 'Дата сообщения' : 'Продажа' : 'Последняя покупка'}</small></div>
+    <div><strong>${customer.last_amount == null ? '—' : euros(customer.last_amount)}</strong><small>${hasSale ? paid ? 'Оплачено' : 'Ждём оплату' : ''}</small></div>
+    <div><strong>${hasSale ? fulfillmentText(customer.status) : 'Аккаунт'}</strong></div>
+    ${disclosureIcon}</summary>
+    ${customer.external ? '<p class="admin-muted">Отдельная продажа без связи с аккаунтом. Состав и история доступны в разделе «Продажи».</p>' :
+    `<p class="admin-muted">${escape(customer.contact_phone || '')} · Заказов ${customer.order_count} · Оплачено ${euros(customer.paid_total_cents)} · Питомцев ${customer.pet_count} · Вход ${escape(methods)} · Email ${customer.email_verified_at ? 'подтверждён' : 'не подтверждён'} · Аккаунт с ${escape(shortDate(customer.created_at))}</p>
+    <div class="customer-detail" aria-live="polite"></div>`}</details></article>`;
 }
 async function loadCustomers() {
   const serial = ++customerLoadSerial;
   if (!$('customer-list')) $('admin-content').innerHTML = `<div class="audit-toolbar customer-toolbar">
-    <label>Найти аккаунт<input id="customer-search" value="${escape(customerSearch)}" placeholder="Имя, email или телефон" autocomplete="off"></label>
+    <label>Найти покупателя<input id="customer-search" value="${escape(customerSearch)}" placeholder="Имя, email, телефон или номер продажи" autocomplete="off"></label>
     <span id="customer-count"></span></div><div id="customer-list"></div><div id="customer-pages" class="customer-pages"></div>`;
   $('customer-count').textContent = 'Загружаю';
   const params = new URLSearchParams({ q: customerSearch, page: String(customerPage) });
   const data = await api(`/api/admin/customers?${params}`);
   if (serial !== customerLoadSerial || tab !== 'customers') return;
   $('customer-list').innerHTML = data.customers.length ? data.customers.map(customerCard).join('')
-    : '<p class="admin-muted">Аккаунты не найдены</p>';
+    : '<p class="admin-muted">Покупатели не найдены</p>';
   $('customer-count').textContent = `Показано: ${data.customers.length}`;
   $('customer-pages').innerHTML = `<button type="button" data-customer-page="${customerPage - 1}" ${customerPage === 0 ? 'disabled' : ''}>Назад</button>
     <span>Страница ${customerPage + 1}</span>
     <button type="button" data-customer-page="${customerPage + 1}" ${data.hasMore ? '' : 'disabled'}>Дальше</button>`;
-  message('Зарегистрированные аккаунты · наличие аккаунта не означает покупку');
+  message('Сначала свежие покупки. Продажи вне сайта показаны отдельно от аккаунтов');
 }
 async function loadCustomerDetail(details) {
   const host = details.querySelector('.customer-detail');
@@ -659,48 +682,38 @@ async function loadCustomerDetail(details) {
     host.innerHTML = `<div class="customer-detail-grid"><section><h3>Питомцы</h3>
       ${data.pets.length ? `<ul>${data.pets.map(pet => `<li>${escape(pet.name)} · ${pet.species === 'dog' ? pet.sex === 'male' ? 'пёс' : pet.sex === 'female' ? 'собака' : 'собака, пол не указан' : pet.sex === 'male' ? 'кот' : pet.sex === 'female' ? 'кошка' : 'кот или кошка, пол не указан'}</li>`).join('')}</ul>` : '<p>Питомцы не добавлены</p>'}</section>
       <section><h3>Заказы аккаунта</h3>${data.orders.length ? `<ul>${data.orders.map(order => `<li><strong>${escape(order.number)}</strong> · ${escape(shortDate(order.created_at))} · ${euros(order.total_cents)}
-        <small>${escape(({received:'Получен',packing:'Собираем',delivering:'Везём',delivered:'Доставлен',cancelled:'Отменён'})[order.status] || order.status)} · ${escape(order.payment_status === 'paid' ? 'Оплачен' : 'Не оплачен')}</small></li>`).join('')}</ul>` : '<p>Заказов пока нет</p>'}</section></div>`;
+        <small>${escape(({received:'Получен',packing:'Собираем',delivering:'Везём',delivered:'Доставлен',cancelled:'Отменён'})[order.status] || order.status)} · ${escape(order.payment_status === 'paid' ? 'Оплачен' : order.payment_status === 'refunded' ? 'Возврат' : 'Не оплачен')}</small></li>`).join('')}</ul>` : '<p>Заказов пока нет</p>'}</section></div>`;
     host.dataset.loaded = 'true';
   } catch (error) { host.textContent = error.message; }
 }
-function auditRow(row) {
-  const sale = row.price_override_cents ?? row.source_price_cents;
-  const cost = row.purchase_price_cents ?? row.supplier_cost_cents;
-  const needs = [!row.price_accepted && 'Цена', cost === null && 'Закупка',
-    row.tax_rate_bps === null && 'IVA',
-    !row.supplier_name && 'Основной поставщик'].filter(Boolean).join(', ');
-  return `<article class="audit-row" data-search="${escape([row.name,row.brand,row.label,row.variant_id,row.supplier_name,row.documented_supplier_name].join(' ').toLowerCase())}"
-    data-issues="${escape(needs.toLowerCase())}" data-pet="${escape(row.pet)}">
-    <div class="audit-identity"><strong>${escape(row.name)}</strong><small>${escape(row.brand || '')} · ${escape(row.label)} · ${escape(row.variant_id)}</small>
-      <small>На складе: ${row.stock_quantity ?? 'не указано'} · Резерв: ${row.reserved_quantity || 0}</small></div>
-    <div><small>Продажа</small><strong>${sale ? euros(sale) : 'Нет цены'}</strong>${row.price_review ? `<small>${escape(row.price_review)}</small>` : ''}${row.gross_spread_cents !== null && row.gross_spread_cents <= 0 ? '<small>Цена не покрывает закупку; доставка, упаковка и эквайринг считаются отдельно</small>' : ''}</div>
-    <div><small>Закупка</small><strong>${cost === null ? 'Не подтверждена' : euros(cost)}</strong>
-      ${cost === null && row.purchase_quote ? `<small>${purchaseQuoteHtml(row.purchase_quote)}</small>` : ''}</div>
-    <div><small>Основной поставщик</small><strong>${escape(row.supplier_name || 'Не закреплён')}</strong>${row.documented_supplier_name ? `<small>В исходных данных: ${escape(row.documented_supplier_name)}</small>` : ''}</div>
-    <div><small>IVA</small><strong>${row.tax_rate_bps === null ? 'Не указана' : `${row.tax_rate_bps / 100}%`}</strong></div>
-    <div><small>Ревизия</small><strong class="${needs ? 'audit-warning' : 'audit-ready'}">${escape(needs || 'Данные заполнены')}</strong></div>
-    <details class="audit-details"><summary>Проверить SKU</summary>
+function auditRow(row, index) {
+  const p = row.passport;
+  const issues = Object.values(p.issues);
+  const supplier = p.suppliers.join(', ');
+  return `<article class="audit-row passport" data-search="${escape([row.name,row.brand,row.label,row.variant_id,supplier,p.article,p.publication?.gtin,row.document_ref].join(' ').toLowerCase())}" data-pet="${escape(row.pet)}">
+    <div class="audit-identity"><strong>${escape(row.name)}</strong><small>${escape(row.label)} · ${escape(row.variant_id)}</small></div>
+    <div><small>Розница</small><strong>${row.sale_price_cents == null ? 'Нет данных' : euros(row.sale_price_cents)}</strong>${row.price_review ? `<small>${escape(row.price_review)}</small>` : ''}</div>
+    <div><small>Источники закупки</small><strong>${escape(supplier || 'Нет данных')}</strong><small>${escape(p.checkedAt || '')}</small></div>
+    <div><small>${issues.length ? 'Проверить' : 'Проверка полей'}</small><strong class="${issues.length ? 'audit-warning' : 'audit-ready'}">${escape(issues.join(' · ') || 'Пропусков не найдено')}</strong></div>
+    <details class="audit-details"><summary>Паспорт товара</summary>
+      <div data-passport="${index}"></div>
+      <details><summary>Заметка и приоритет</summary>
       <form data-review-id="${escape(row.variant_id)}" class="audit-edit"><label>Приоритет SKU
         <input type="number" name="priority" min="0" max="999" value="${row.display_priority ?? 0}"></label>
         <label>Заметка по SKU<input name="note" maxlength="500" value="${escape(row.review_note || '')}" placeholder="Что нужно проверить"></label>
-        <button type="submit">Сохранить ревизию</button></form>
+        <button type="submit">Сохранить ревизию</button></form></details>
       <details data-offers-id="${escape(row.variant_id)}"><summary>Предложения поставщиков</summary><div class="offer-content">Загружаю</div></details>
       <details data-stock-id="${escape(row.variant_id)}"><summary>Приёмка и история остатков</summary><div class="stock-content">Загружаю</div></details>
     </details></article>`;
 }
 function renderAudit() {
-  const missingPrice = auditRows.filter(row => !row.price_accepted).length;
-  const missingCost = auditRows.filter(row => row.purchase_price_cents === null && row.supplier_cost_cents === null).length;
-  const missingSupplier = auditRows.filter(row => !row.supplier_name).length;
-  const missingTax = auditRows.filter(row => row.tax_rate_bps === null).length;
-  $('admin-content').innerHTML = `<div class="audit-intro"><h2>Проверка данных товаров</h2><p>Здесь видны фасовки без установленной цены продажи и внутренние замечания к расчётам. Закупка, IVA и поставщик учитываются отдельно и сами по себе не блокируют оформление. Доставка, упаковка и эквайринг проверяются при оценке доходности заказа.</p></div><div class="audit-overview"><div><strong>${auditRows.length}</strong><span>SKU в каталоге</span></div>
-    <div><strong>${missingPrice}</strong><span>Без цены для оплаты</span></div><div><strong>${missingCost}</strong><span>Без закупочной цены</span></div>
-    <div><strong>${missingSupplier}</strong><span>Без поставщика</span></div>
-    <div><strong>${missingTax}</strong><span>Без ставки IVA</span></div></div>
-    <div class="audit-toolbar"><label>Поиск SKU<input id="audit-search" type="search" placeholder="Название, бренд или артикул"></label>
-      <label>Показать<select id="audit-filter"><option value="all">Все варианты</option><option value="price">Без цены для оплаты</option>
-        <option value="cost">Нет закупочной цены</option><option value="supplier">Нет поставщика</option>
-        <option value="tax">Нет ставки IVA</option></select></label>
+  const options = {all:'Все товары',any:'Есть замечания',price:'Розница',supplier:'Поставщик',cost:'Закупка',
+    tax:'IVA и recargo',document:'Документ стоимости',copy:'Переводы',content:'Название и категория',
+    image:'Фото',page:'Страница',feed:'Фид',gtin:'GTIN',margin:'Себестоимость выше или равна цене'};
+  $('admin-content').innerHTML = `<div class="audit-intro"><h2>Проверка SKU</h2>
+    <p>${auditRows.filter(r => Object.keys(r.passport.issues).length).length} из ${auditRows.length} вариантов требуют внимания. Статусы рассчитаны по данным магазина. Принятие в Google и качество текстов проверяются отдельно.</p></div>
+    <div class="audit-toolbar"><label>Поиск<input id="audit-search" type="search" placeholder="Товар, SKU, поставщик, GTIN или документ"></label>
+      <label>Показать<select id="audit-filter">${Object.entries(options).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
       <label>Питомец<select id="audit-pet"><option value="all">Кошки и собаки</option><option value="cat">Кошки</option><option value="dog">Собаки</option></select></label></div>
     <p id="audit-visible" class="admin-muted"></p><div class="audit-list">${auditRows.map(auditRow).join('')}</div>`;
   $('audit-search').value = auditFilters.search;
@@ -718,10 +731,7 @@ function filterAudit() {
     const row = auditRows[index];
     const visible = (!query || element.dataset.search.includes(query)) &&
       (pet === 'all' || row.pet === pet) &&
-      (filter === 'all' || (filter === 'price' && !row.price_accepted) ||
-      (filter === 'cost' && row.purchase_price_cents === null && row.supplier_cost_cents === null) ||
-      (filter === 'supplier' && !row.supplier_name) ||
-      (filter === 'tax' && row.tax_rate_bps === null));
+      (filter === 'all' || (filter === 'any' ? Object.keys(row.passport.issues).length > 0 : Object.hasOwn(row.passport.issues,filter)));
     element.hidden = !visible;
     if (visible) count++;
   });
@@ -1374,7 +1384,7 @@ function renderFinance(data) {
     <section><h2>Расчёты заказов покупателей</h2>
     ${realOrders.length ? `<div class="finance-orders">${realOrders.map(order => `<article class="admin-card finance-order">
       <div><strong>${escape(order.number)}</strong><small>${escape(order.customer_name)} · ${escape(shortDate(order.created_at))}</small></div>
-      <div><strong>${euros(order.total_cents)}</strong><small>${escape(order.payment_status === 'paid' ? 'Оплачен' : 'Не оплачен')} · ${order.lines_without_tax || order.delivery_tax_missing ? 'Ставки IVA требуют проверки' : 'Ставки IVA сохранены'}</small></div>
+      <div><strong>${euros(order.total_cents)}</strong><small>${escape(order.payment_status === 'paid' ? 'Оплачен' : order.payment_status === 'refunded' ? 'Возврат' : 'Не оплачен')} · ${order.lines_without_tax || order.delivery_tax_missing ? 'Ставки IVA требуют проверки' : 'Ставки IVA сохранены'}</small></div>
       <button type="button" data-finance-order="${escape(order.id)}">Проверить расчёт</button>
       <div class="finance-preview" id="finance-preview-${escape(order.id)}" hidden></div></article>`).join('')}</div>` : '<p class="admin-card">Реальных заказов пока нет</p>'}</section>
     <details class="admin-card finance-settings-panel"><summary>Реквизиты и IVA для будущих счетов${disclosureIcon}</summary>
@@ -1391,7 +1401,7 @@ function renderFinance(data) {
       <label>IVA доставки, %<input name="deliveryTaxPercent" type="number" min="0" max="100" step="0.01" value="${profile.delivery_tax_rate_bps === null || profile.delivery_tax_rate_bps === undefined ? '' : profile.delivery_tax_rate_bps / 100}" placeholder="После проверки"></label>
       <button type="submit">Сохранить данные</button></form>
     <p class="admin-muted">Новые ставки применяются к будущим заказам. Ставки товаров задаются в разделе «Цены и остатки»</p></details>
-    ${testOrders.length ? `<details class="admin-card finance-test-history"><summary>История тестовых платежей · ${testOrders.length}${disclosureIcon}</summary><p class="admin-muted">${totals.test_paid_orders || 0} оплаченных тестовых заказов на ${euros(totals.test_paid_total_cents || 0)} не входят в выручку магазина</p><ul>${testOrders.map(order => `<li>${escape(order.number)} · ${euros(order.total_cents)} · ${escape(order.payment_status === 'paid' ? 'Оплачен' : 'Не оплачен')}</li>`).join('')}</ul></details>` : ''}`;
+    ${testOrders.length ? `<details class="admin-card finance-test-history"><summary>История тестовых платежей · ${testOrders.length}${disclosureIcon}</summary><p class="admin-muted">${totals.test_paid_orders || 0} оплаченных тестовых заказов на ${euros(totals.test_paid_total_cents || 0)} не входят в выручку магазина</p><ul>${testOrders.map(order => `<li>${escape(order.number)} · ${euros(order.total_cents)} · ${escape(order.payment_status === 'paid' ? 'Оплачен' : order.payment_status === 'refunded' ? 'Возврат' : 'Не оплачен')}</li>`).join('')}</ul></details>` : ''}`;
 }
 async function loadFinancePreview(button) {
   const host = document.getElementById(`finance-preview-${button.dataset.financeOrder}`);
@@ -1443,8 +1453,8 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
       <div><strong>${knownResult === null ? 'Нет данных' : euros(knownResult)}</strong><span>${estimate?.preliminary ? 'Предварительный результат' : 'Результат после записанных затрат'}</span></div>
       <div><strong>${margin}</strong><span>${estimate?.preliminary ? 'Предварительная маржа' : 'Маржа после записанных затрат'}</span></div>
     </div>
-    <p class="admin-muted sales-home-caveat">${resultNotes.length ? `${resultNotes.join('. ')}. ` : ''}В закупке проданных товаров не учитываются непроданные остатки склада. IVA отдельно сейчас не выделяем. Записаны имена ${totals.knownBuyers ?? 0} покупателей${totals.unknownBuyerPurchases ? `; у ${totals.unknownBuyerPurchases} ${countNoun(totals.unknownBuyerPurchases,'покупки','покупок','покупок')} имя не уточнено` : ''}</p>
-    <section class="sales-home-breakdown"><h3>Как получился результат</h3><div class="sales-home-breakdown-grid">
+    <details class="sales-calculation"><summary>Как получился результат</summary><p class="admin-muted sales-home-caveat">${resultNotes.length ? `${resultNotes.join('. ')}. ` : ''}В закупке проданных товаров не учитываются непроданные остатки склада. IVA отдельно сейчас не выделяем. Записаны имена ${totals.knownBuyers ?? 0} покупателей${totals.unknownBuyerPurchases ? `; у ${totals.unknownBuyerPurchases} ${countNoun(totals.unknownBuyerPurchases,'покупки','покупок','покупок')} имя не уточнено` : ''}</p>
+    <section class="sales-home-breakdown"><div class="sales-home-breakdown-grid">
       <div><span>Получено от покупателей</span><strong>${euros(totals.receivedCents || 0)}</strong></div>
       <div><span>В том числе за доставку</span><strong>${euros(totals.deliveryRevenueCents || 0)}</strong></div>
       <div><span>Закупка проданных товаров</span><strong>${totals.productCostCents === null ? 'Нет данных по части продаж' : euros(totals.productCostCents)}</strong></div>
@@ -1457,6 +1467,7 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
       <div><span>До комиссии Stripe</span><strong>${totals.calculatedSpreadCents === null ? 'Нет данных по части продаж' : euros(totals.calculatedSpreadCents)}</strong></div>
     </div><p class="admin-muted">Скидки уже уменьшают полученную сумму и не вычитаются второй раз. В расходах на доставку показаны внесённые суммы</p></section>
     <section class="sales-home-personal"><h3>Личный расход владельца · вне результата продаж</h3><strong>${euros(totals.personalExpenseCents || 0)}</strong><ul>${personalExpenses.map(item => `<li>${escape(item.name)} · ${item.quantity} шт · ${euros(item.costCents)}</li>`).join('') || '<li>Личных расходов в реестре пока нет</li>'}</ul></section>
+    </details>
     ${totals.fulfillmentToConfirm ? `<div class="sales-home-alert"><strong>${totals.fulfillmentToConfirm} ${countNoun(totals.fulfillmentToConfirm,'заказ','заказа','заказов')} в системе не отмечено завершённым</strong><span>Если заказ уже передан покупателю, откройте «Продажи» и сохраните статус «Доставлен» или «Выдан»</span></div>` : ''}
     ${totals.missingPaymentChannel ? `<div class="sales-home-alert"><strong>У ${totals.missingPaymentChannel} продажи не записан способ оплаты</strong><span>Сумма получена; канал платежа ещё нужно уточнить</span></div>` : ''}
     ${totals.externalDocumentsPending ? `<p class="admin-muted">По ${totals.externalDocumentsPending} ${countNoun(totals.externalDocumentsPending,'продаже','продажам','продажам')} вне сайта вид, номер и оформление документа не записаны. Оплата и списание склада учитываются отдельно</p>` : ''}
@@ -1465,8 +1476,8 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
         (sale.pendingCosts?.length ? `Уточняются: ${sale.pendingCosts.map(cost => externalPendingCostLabel[cost]).filter(Boolean).join(', ')}` : '');
       const saleResult = sale.kind === 'site' ? sale.salesMargin?.resultCents : sale.spreadCents;
       const purchaseCost = sale.productCostCents ?? sale.salesMargin?.purchaseCostCents;
-      return `<details class="admin-card sales-home-sale"><summary class="sales-home-sale-head"><span><strong>${escape(sale.customer)}</strong><small>${sale.kind === 'site' ? `${escape(sale.reference)} · ` : ''}${escape(shortDate(sale.date))}${sale.dateBasis === 'confirmation' ? ' · дата сообщения' : ''} · ${sale.kind === 'site' ? 'Сайт' : 'Вне сайта'} · ${escape(salePaymentLabel(sale.paymentChannel))}</small></span><span><strong>${euros(sale.grossCents)}</strong>${disclosureIcon}</span></summary>
-      <div class="sales-home-sale-body">${sale.kind === 'external' ? `<p class="admin-muted">Запись: ${escape(sale.reference)}</p>` : ''}<div class="sales-home-products">${sale.items.map(item => `<div class="sales-home-product">${item.imagePath ? `<img src="${escape(item.imagePath)}" alt="" loading="lazy">` : '<span class="sales-home-no-image"></span>'}<span><strong>${escape(item.name)}</strong><small>${escape(item.variant || '')} · ${item.quantity} шт × ${euros(item.unitPriceCents)}</small></span></div>`).join('')}</div>
+      return `<details class="admin-card sales-home-sale"><summary class="sales-home-sale-head"><span><strong>${escape(sale.customer)}</strong><small>${escape(shortDate(sale.date))}${sale.dateBasis === 'confirmation' ? ' · дата сообщения' : ''} · Оплачено · ${fulfillmentText(sale.status)}</small></span><span><strong>${euros(sale.grossCents)}</strong><small>${saleResult == null ? 'Расходы уточняются' : (marginNote || sale.salesMargin?.preliminary ? 'Предварительно ' : 'Осталось ') + euros(saleResult)}</small>${disclosureIcon}</span></summary>
+      <div class="sales-home-sale-body"><p class="admin-muted">${escape(sale.reference)} · ${sale.kind === 'site' ? 'Сайт' : 'Вне сайта'} · ${escape(salePaymentLabel(sale.paymentChannel))}</p><div class="sales-home-products">${sale.items.map(item => `<div class="sales-home-product">${item.imagePath ? `<img src="${escape(item.imagePath)}" alt="" loading="lazy">` : '<span class="sales-home-no-image"></span>'}<span><strong>${escape(item.name)}</strong><small>${escape(item.variant || '')} · ${item.quantity} шт × ${euros(item.unitPriceCents)}</small></span></div>`).join('')}</div>
       <div class="sales-home-sale-costs"><div><span>Получено</span><strong>${euros(sale.grossCents)}</strong></div>${sale.extraReceivedCents ? `<div><span>Сверх стоимости товаров</span><strong>${euros(sale.extraReceivedCents)}</strong></div>` : ''}
       ${sale.discountCents ? `<div><span>Скидка уже учтена в оплате</span><strong>${euros(sale.discountCents)}</strong></div>` : ''}
       ${sale.deliveryRevenueCents ? `<div><span>Получено за доставку</span><strong>${euros(sale.deliveryRevenueCents)}</strong></div>` : ''}
@@ -1676,6 +1687,7 @@ async function load() {
       api('/api/admin/orders'), api('/api/admin/external-sales'), api('/api/admin/product-reviews'),
       api('/api/admin/journal-feedback').catch(() => null)]);
     renderOrders(result.orders, external.sales, reviewData.reviews, reviewData.storeReviews || [], journalFeedback);
+    if (location.hash === '#reviews') $('reviews')?.scrollIntoView();
     message(`Заказов сайта: ${result.orders.filter(order => !order.is_test).length} · Продаж вне сайта: ${external.sales.length}`);
   } catch (error) { message(error.message); }
 }
@@ -1703,6 +1715,10 @@ document.querySelectorAll('[data-tab]').forEach(button => button.addEventListene
 }));
 $('admin-content').addEventListener('toggle', event => {
   const details = event.target;
+  if (details.open && details.matches('.passport > .audit-details')) {
+    const host = details.querySelector('[data-passport]');
+    if (host && !host.childElementCount) host.innerHTML = passportDetails(auditRows[Number(host.dataset.passport)]);
+  }
   if (details.matches('details[data-order-visit-attribution]') && details.open)
     void loadOrderVisitAttribution(details);
 }, true);
@@ -2724,3 +2740,34 @@ $('admin-content').addEventListener('submit', async event => {
     message(formResultMessage || (form.dataset.replyId ? 'Ответ отправлен' : 'Сохранено'));
   } catch (error) { message(error.message); if (submitButton) submitButton.disabled = false; }
 });
+
+function passportDetails(row) {
+  const p = row.passport;
+  const pub = p.publication;
+  const money = n => n == null ? 'Нет данных' : euros(n);
+  const percent = n => n == null ? 'Нет данных' : n.toLocaleString('ru-RU') + '%';
+  const flags = pub ? [
+    ['Доставка', pub.delivery ? 'Да' : 'Нет'], ['Самовывоз', pub.pickup ? 'Да' : 'Нет'],
+    ['Индексация SKU', pub.path ? pub.index ? 'index' : 'noindex' : 'Нет URL'],
+    ['Merchant', !pub.approved ? 'Без допуска' : pub.feed ? 'Включён в фид' : 'Вне фида'],
+    ['GTIN',pub.gtin || 'Нет данных'], ['Фото',pub.image ? 'Есть ссылка' : 'Нет ссылки'],
+    ['Тексты',pub.languages.join(' · ').toUpperCase() || 'Проверить']
+  ] : [['Витрина','Нет в активной выдаче']];
+  const fields = [
+    ['Категория', row.category], ['Артикул',p.article],
+    ['Поставщик',row.supplier_name || p.suppliers.join(', ')],
+    ...(p.baseCents != null ? [['Без IVA за единицу',money(p.baseCents)],
+      ['IVA закупки',percent(p.iva)],['Recargo',percent(p.recargo)],
+      ['С IVA и recargo',p.estimate == null ? 'Расчёт неполный' : money(p.estimate)]] : []),
+    ...(row.purchase_price_cents != null ? [['Закупка в карточке',money(row.purchase_price_cents)]] : []),
+    ...(row.supplier_cost_cents != null ? [[row.supplier_vat_included ? 'Предложение с IVA' : 'Предложение без IVA',money(row.supplier_cost_cents)]] : []),
+    ...(p.unitCost == null ? [['Себестоимость партии','Не подтверждена']] :
+      [['Партия · ' + row.cost_quantity + ' шт',money(row.total_cost_cents)],['За единицу партии',money(p.unitCost)],
+      ['Документ стоимости',row.document_ref]]),
+    ...(row.tax_rate_bps != null ? [['IVA продажи',percent(row.tax_rate_bps / 100)]] : []),
+    ['Остаток / резерв',`${row.stock_quantity ?? '—'} / ${row.reserved_quantity ?? '—'}`], ...flags];
+  return `      ${pub?.path ? `<a href="${escape(pub.path)}?variant=${encodeURIComponent(row.variant_id)}" target="_blank" rel="noopener">Открыть карточку</a>` : ''}
+      <dl class="passport-fields">${fields.map(([title,value]) => `<div><dt>${title}</dt><dd>${escape(value || 'Нет данных')}</dd></div>`).join('')}</dl>
+      ${row.purchase_quote ? purchaseQuoteHtml(row.purchase_quote) : ''}
+`;
+}

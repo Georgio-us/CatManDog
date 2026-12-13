@@ -749,3 +749,27 @@ export async function serveMerchantFeed(req, res, pathname, db) {
   res.end(req.method === 'HEAD' ? undefined : body);
   return true;
 }
+
+// Same rules as the storefront and XML generator. No Google account status inferred.
+export function skuPublication(row) {
+  const page = seoProductForId(row.product_id);
+  const product = (page && publicProduct(page, [row])) || {
+    id: row.product_id, name: row.name, description: row.description, image: row.image_path
+  };
+  const image = productImage(product, row);
+  const languages = ['es','ru','uk'].filter(language => {
+    const copy = language === 'es' && !product.localized?.es
+      ? { name: page?.name || productName(product), description: productDescription(product, page || {}) }
+      : localizedProductCopy(product, language);
+    return copy.name?.trim() && copy.description?.trim() && copy.description !== copy.name &&
+      copy.description !== product.name && !(language === 'es' && /[а-яёіїє]/iu.test(copy.description)) &&
+      !(language === 'uk' && copy.description === localizedProductCopy(product, 'ru').description);
+  });
+  return {
+    path: page?.path || null, languages, image: Boolean(image),
+    gtin: retailGtin(product, row.variant_id) || null,
+    index: Boolean(page?.indexable && searchListingVariant(page, row)),
+    feed: Boolean(page?.indexable && merchantVariant(row) && absoluteImage(image)),
+    approved: row.merchant_approved, pickup: row.pickup_available, delivery: row.delivery_available
+  };
+}

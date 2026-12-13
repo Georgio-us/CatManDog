@@ -118,7 +118,8 @@ test('owner staff session can audit SKU, support staff cannot', async () => {
   let role = 'owner';
   const db = { async query(sql) {
     if (sql.includes('FROM staff_sessions')) return { rows: [{ id:'staff-1', email:'owner@example.test', role }] };
-    if (sql.includes('FROM catalog_variants v JOIN catalog_products p')) return { rows: [{ variant_id:'sku-1' }] };
+    if (sql.includes('sum(source_count)')) return { rows: [] };
+    if (sql.includes('FROM catalog_variants v JOIN catalog_products p')) return { rows: [{ variant_id:'sku-1', product_id:'sku-1', name:'SKU' }] };
     throw new Error(`Unexpected query: ${sql}`);
   } };
   const req = { method:'GET', headers:{ cookie:`cmd_staff_session=${'b'.repeat(64)}` },

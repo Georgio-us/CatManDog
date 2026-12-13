@@ -1,3 +1,4 @@
+import { skuPassport } from './sku-passport.js';
 import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
 import { journalIds } from '../journal-routes.js';
 import { journalFeedbackSummary, saveJournalFeedback, journalFeedbackInbox } from './journal-feedback.js';
@@ -1002,24 +1003,38 @@ async function adminRoute(db, req, res, path) {
     const search = cap(params.get('q'), 100).toLocaleLowerCase('ru');
     const page = Number(params.get('page') || 0);
     if (!Number.isInteger(page) || page < 0 || page > 200) bad('Некорректная страница');
-    const { rows } = await db.query(`SELECT c.id,c.email,c.name,c.phone,
+    const { rows } = await db.query(`WITH accounts AS (SELECT c.id,c.email,c.name,c.phone,
       coalesce(nullif(c.phone,''),last_order_contact.phone,'') AS contact_phone,c.email_verified_at,
       c.google_sub IS NOT NULL AS google_linked,c.password_hash IS NOT NULL AS has_password,
       c.created_at,coalesce(pet_counts.pet_count,0)::integer AS pet_count,
       coalesce(order_counts.order_count,0)::integer AS order_count,
       coalesce(order_counts.paid_total_cents,0)::integer AS paid_total_cents,
-      order_counts.last_order_at
+      last_sale.sale_at AS last_order_at,last_sale.total_cents AS last_amount,last_sale.payment_status,last_sale.status,
+      false AS external,NULL::text AS reference,NULL::text AS date_basis
       FROM customers c
       LEFT JOIN LATERAL (SELECT count(*)::integer AS pet_count FROM pets p
         WHERE p.customer_id=c.id) pet_counts ON true
       LEFT JOIN LATERAL (SELECT count(*)::integer AS order_count,
-        coalesce(sum(o.total_cents) FILTER (WHERE o.payment_status='paid' AND o.status!='cancelled'),0)::integer AS paid_total_cents,
-        max(o.created_at) AS last_order_at FROM orders o WHERE o.customer_id=c.id AND o.is_test=false) order_counts ON true
+        coalesce(sum(o.total_cents) FILTER (WHERE o.payment_status='paid' AND o.status!='cancelled'),0)::integer AS paid_total_cents FROM orders o WHERE o.customer_id=c.id AND o.is_test=false) order_counts ON true
+      LEFT JOIN LATERAL (SELECT coalesce((SELECT max(e.created_at) FROM order_events e WHERE e.order_id=o.id AND e.type='payment_paid'),o.created_at) AS sale_at,o.total_cents,o.payment_status,o.status
+        FROM orders o WHERE o.customer_id=c.id AND NOT o.is_test AND o.status!='cancelled'
+        AND (o.payment_status='paid' OR (o.status='delivered' AND o.payment_status!='refunded'))
+        ORDER BY sale_at DESC,o.id DESC LIMIT 1) last_sale ON true
       LEFT JOIN LATERAL (SELECT o.phone FROM orders o WHERE o.customer_id=c.id
         AND o.is_test=false ORDER BY o.created_at DESC LIMIT 1) last_order_contact ON true
       WHERE $1='' OR strpos(lower(c.email),$1)>0 OR strpos(lower(c.name),$1)>0
         OR strpos(lower(coalesce(nullif(c.phone,''),last_order_contact.phone,'')),$1)>0
-      ORDER BY coalesce(order_counts.last_order_at,c.created_at) DESC,c.id DESC
+    ), buyers AS (
+      SELECT * FROM accounts
+      UNION ALL
+      SELECT id,'',customer_note,'','',NULL,false,false,created_at,0,1,gross_cents,
+        sale_date::timestamp AT TIME ZONE 'Europe/Madrid',CASE WHEN payment_status='paid' THEN gross_cents ELSE expected_cents END,
+        payment_status,fulfillment_status,true,reference,date_basis
+      FROM external_sales WHERE payment_status!='refunded'
+        AND (payment_status='paid' OR fulfillment_status='handed_over')
+        AND ($1='' OR strpos(lower(customer_note),$1)>0 OR strpos(lower(reference),$1)>0)
+    ) SELECT * FROM buyers
+      ORDER BY last_order_at DESC NULLS LAST,created_at DESC,id DESC
       LIMIT 51 OFFSET $2`, [search, page * 50]);
     return json(res, 200, { customers: rows.slice(0, 50), page, hasMore: rows.length > 50 });
   }
@@ -1511,26 +1526,37 @@ async function adminRoute(db, req, res, path) {
     finally { client.release(); }
   }
   if (path === '/api/admin/sku-audit' && req.method === 'GET') {
-    const { rows } = await db.query(`SELECT v.id AS variant_id,v.product_id,p.name,p.brand,p.category,p.pet,
+    const [{ rows }, snapshot] = await Promise.all([db.query(`SELECT v.id AS variant_id,v.product_id,p.name,p.brand,p.category,p.pet,
       v.label,v.source AS price_source,v.source->'purchaseQuote' AS purchase_quote,
       v.source->'supplier'->>'name' AS documented_supplier_name,
       v.source_price_cents,v.price_override_cents,v.purchase_price_cents,
       v.price_confirmed,v.source_orderable,v.availability,v.stock_quantity,v.reserved_quantity,v.tax_rate_bps,
       v.display_priority,v.review_note,v.reviewed_at,
       so.cost_cents AS supplier_cost_cents,so.vat_included AS supplier_vat_included,
-      so.checked_at AS supplier_checked_at,s.name AS supplier_name
+      so.checked_at AS supplier_checked_at,s.name AS supplier_name,
+      vc.quantity AS cost_quantity,vc.total_cost_cents,vc.document_ref,
+      array_remove(array_append(matches.names,format_source.supplier_name),NULL) AS matched_suppliers
       FROM catalog_variants v JOIN catalog_products p ON p.id=v.product_id
+      LEFT JOIN (SELECT m.variant_id,array_agg(DISTINCT c.supplier_name ORDER BY c.supplier_name) AS names
+        FROM supplier_catalog_matches m JOIN supplier_catalog_items i ON i.id=m.item_id
+        JOIN supplier_catalog_sources c ON c.id=i.source_id GROUP BY m.variant_id) matches ON matches.variant_id=v.id
+      LEFT JOIN supplier_catalog_items format_item ON format_item.id=(v.source#>>'{retailFormat,sourceItemId}')
+      LEFT JOIN supplier_catalog_sources format_source ON format_source.id=format_item.source_id
+      LEFT JOIN verified_purchase_costs vc ON vc.variant_id=v.id
       LEFT JOIN supplier_offers so ON so.variant_id=v.id AND so.preferred=true
       LEFT JOIN suppliers s ON s.id=so.supplier_id
       WHERE p.active=true AND v.active=true
-      ORDER BY p.name,v.label LIMIT 2000`);
+      ORDER BY p.name,v.label `), catalogSnapshot(db)]);
+    const byId = new Map(snapshot.map(item => [item.variant_id,item]));
     return json(res, 200, { variants: rows.map(({ price_source, ...row }) => {
       const price = salePriceDecision({ ...row, price_source });
       const cost = row.purchase_price_cents ?? row.supplier_cost_cents;
-      return { ...row, price_accepted: price.accepted, price_basis: price.basis,
+      const result = { ...row, price_accepted: price.accepted, price_basis: price.basis,
         price_review: price.review, sale_price_cents: price.accepted ? price.priceCents : null,
         gross_spread_cents: Number.isInteger(cost) && price.accepted
           ? price.priceCents - cost : null };
+      result.passport = skuPassport(result, byId.get(row.variant_id), price_source);
+      return result;
     }) });
   }
   if (path === '/api/admin/replenishment' && req.method === 'GET') {

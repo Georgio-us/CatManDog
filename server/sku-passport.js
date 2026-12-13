@@ -1,0 +1,48 @@
+import { skuPublication } from './seo.js';
+import { directSupplierSource, hillsAdvanceRetailPilot } from './direct-supplier-sources.js';
+
+export function skuPassport(row, live, source) {
+  const publication = live ? skuPublication(live) : null;
+  const quote = row.purchase_quote;
+  const basis = source?.pricingBasis;
+  const direct = directSupplierSource(row.variant_id, source) || hillsAdvanceRetailPilot[row.variant_id]?.procurement;
+  const suppliers = [...new Set([row.supplier_name, direct?.supplier, quote?.supplier,
+    row.documented_supplier_name, ...(row.matched_suppliers || [])].filter(Boolean))];
+  const article = direct?.code || quote?.supplierCode || quote?.article || source?.supplierCode || null;
+  const units = Number.isInteger(quote?.unitsPerPurchase) && quote.unitsPerPurchase > 0 ? quote.unitsPerPurchase : 1;
+  const quoteCents = (!quote?.currency || quote.currency === 'EUR') ?
+    quote?.priceCents ?? (Number.isFinite(quote?.amountExVat) ? Math.round(quote.amountExVat * 100) : null) : null;
+  const quoted = quoteCents != null;
+  const baseCents = quoted ? (quote.taxBasis === 'excludes_iva' || Number.isFinite(quote.amountExVat)
+    ? Math.round(quoteCents / units) : null)
+    : Number.isFinite(basis?.supplierCostExVat) ? Math.round(basis.supplierCostExVat * 100) : null;
+  const iva = quoted ? quote.taxRatePercent ?? (Number.isFinite(quote.taxRateBps) ? quote.taxRateBps / 100 : null)
+    : Number.isFinite(basis?.taxRate) ? basis.taxRate * 100 : null;
+  const recargo = quoted ? quote.recargoRatePercent ?? null :
+    Number.isFinite(basis?.recargoRate) ? basis.recargoRate * 100 : null;
+  const estimate = baseCents != null && iva != null && recargo != null ?
+    Math.round(baseCents * (100 + iva + recargo) / 100) : null;
+  const unitCost = row.cost_quantity > 0 ? Math.round(row.total_cost_cents / row.cost_quantity) : null;
+  const issues = {};
+  if (!row.price_accepted) issues.price = 'Розница не подтверждена';
+  if (!suppliers.length) issues.supplier = 'Нет поставщика';
+  if (unitCost == null && !quoted && baseCents == null && row.purchase_price_cents == null && row.supplier_cost_cents == null)
+    issues.cost = 'Нет закупочной цены';
+  if (baseCents != null && (iva == null || recargo == null))
+    issues.tax = 'Уточнить ' + [iva == null && 'IVA', recargo == null && 'recargo'].filter(Boolean).join(' и ');
+  if (row.stock_quantity > 0 && !row.document_ref?.trim()) issues.document = 'Остаток без ссылки на документ стоимости';
+  if (!row.name?.trim() || !row.category?.trim()) issues.content = 'Проверьте название и категорию';
+  if (!publication?.path) issues.page = 'Нет страницы SKU в каталоге SEO';
+  if (publication) {
+    const missing = ['es','ru','uk'].filter(lang => !publication.languages.includes(lang));
+    if (missing.length) issues.copy = 'Проверить текст ' + missing.join(', ').toUpperCase();
+    if (!publication.image) issues.image = 'Нет фото';
+    if (publication.approved && !publication.feed && publication.delivery) issues.feed = 'Есть допуск, но SKU не войдёт в фид';
+    if (publication.approved && !publication.gtin && !row.product_id.startsWith('cmd-gift-box-'))
+      issues.gtin = 'Проверить GTIN';
+  }
+  if (row.price_accepted && unitCost != null && row.sale_price_cents <= unitCost)
+    issues.margin = 'Цена не выше себестоимости партии';
+  return { publication, suppliers, article, estimate, baseCents, iva, recargo, unitCost, issues,
+    checkedAt: quote?.checkedAt || direct?.checkedAt || null };
+}
