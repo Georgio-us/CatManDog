@@ -1,3 +1,5 @@
+import { catalogCollection } from './catalog-collections.js';
+import { productBreadcrumbs, productTrail } from './product-navigation.js';
 import { mountJournalArticleTools } from './journal-article-client.js';
 import { mountJournalFeedback, trackJournalAction } from './journal-feedback-client.js';
 import { mountJournalCalendar } from './journal-calendar-client.js';
@@ -370,11 +372,14 @@ function crumbs(title){
     : locale() === 'es' ? `Volver ${source === 'Главная' ? 'al inicio' : source === 'Каталог' ? 'al catálogo' : source === 'Избранное' ? 'a favoritos' : previousProduct ? 'al producto' : 'a la selección'}` :
       locale() === 'uk' ? `Назад ${source === 'Главная' ? 'на головну' : source === 'Каталог' ? 'до каталогу' : source === 'Избранное' ? 'до обраного' : previousProduct ? 'до товару' : 'до добірки'}` :
         `Назад ${source === 'Главная' ? 'на главную' : source === 'Каталог' ? 'в каталог' : source === 'Избранное' ? 'в избранное' : previousProduct ? 'к товару' : 'к подборке'}`;
-  const sourceCrumb = source === 'Главная' ? '' : `<span>/</span><a href="${escape(destination)}" data-product-return>${escape(source === 'Подарочные наборы' ? ({ es: 'Sets regalo', uk: 'Подарункові набори', ru: source }[locale()] || source) : translate(source))}</a>`;
+  const entry = seoProductForId(product?.id);
+  const trail = entry ? productTrail(entry, product, locale(), product.localized?.[locale()]?.name || translate(title)) : null;
+  const breadcrumbs = trail ? productBreadcrumbs(trail, escape)
+    : `<div class="breadcrumbs"><a href="/">Главная</a><span>/</span><span>${escape(title)}</span></div>`;
   const navigationLabel = { ru: 'Путь по каталогу', es: 'Ruta del catálogo', uk: 'Шлях каталогом' }[locale()] || 'Путь по каталогу';
-  return `<nav class="product-navigation" aria-label="${navigationLabel}"><div class="breadcrumbs"><a href="/#/">Главная</a>${sourceCrumb}<span>/</span><span>${escape(title)}</span></div><a class="product-back-link" href="${escape(destination)}" data-product-return>${icon('arrow')}<span>${escape(back)}</span></a></nav>`;
+  return `<nav class="product-navigation" aria-label="${navigationLabel}">${breadcrumbs}<a class="product-back-link" href="${escape(destination)}" data-product-return>${icon('arrow')}<span>${escape(back)}</span></a></nav>`;
 }
-function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect='',statusOverride=null){
+function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect='',statusOverride=null,commercial=false){
   // Array.map passes its index as the second argument; only a real SKU enables pickup mode.
   const pickup=Boolean(pickupSku && typeof pickupSku === 'object' && pickupSku.id);
   if (!pickup) pickupSku = null;
@@ -398,7 +403,8 @@ function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect='',s
     ? ({ Фасовка:'Цена зависит от фасовки', Упаковка:'Цена зависит от упаковки', Размер:'Цена зависит от размера', Цвет:'Цена зависит от цвета' }[p.optionLabel] || 'Цена зависит от варианта')
     : 'Цена с IVA';
   const displayPrice=pricing.amount===null?'Цена уточняется':pricing.min!==pricing.max?`${money(pricing.min)} - ${money(pricing.max)}`:`${p.gift==='personal'?'от ':''}${money(pricing.amount)}`;
-  const href=exactSku?`${productHref(p.id)}?variant=${encodeURIComponent(sku.id)}${pickup?'&pickup=1':''}`:productHref(p.id);
+  const linkFamily=commercial&&snapshots(p).length===1;
+  const href=exactSku&&!linkFamily?`${productHref(p.id)}?variant=${encodeURIComponent(sku.id)}${pickup?'&pickup=1':''}`:productHref(p.id);
   const tag=exactSku?(sku.tag?.trim()||p.tag?.trim()):p.tag?.trim() || (p.id === 'cat-litter-yommy-tofu-lavanda-6l'
     ? ({ es: 'Tofu vegetal', uk: 'Рослинний тофу', ru: 'Растительный тофу' }[locale()] || 'Растительный тофу') : '');
   const action=exactSku&&configure
@@ -1018,7 +1024,7 @@ app.addEventListener('click', event => {
 function catalogSelection(params){
   const group=homeGroups.find(item=>item.id===params.get('group'));
   if(!group)return '';
-  const feature=homeFeatureOptions(group.id,catalogProducts).find(item=>item.id===params.get('feature'))?.label;
+  const feature=catalogCollection(group.id,params.get('feature'))?.[locale()]||homeFeatureOptions(group.id,catalogProducts).find(item=>item.id===params.get('feature'))?.label;
   return `<div class="catalog-applied"><span>Выбрано: ${escape(group.label)}${params.get('brand')?` · ${escape(params.get('brand'))}`:''}${params.get('maxPrice')?` · до ${money(Number(params.get('maxPrice')))}`:''}${feature?` · ${escape(feature)}`:''}</span><a href="#/catalog?pet=${escape(params.get('pet')||'cat')}">Сбросить</a></div>`;
 }
 const foodCategoryShortcuts = seoCategories.filter(category =>
@@ -1039,12 +1045,12 @@ function commercialStorefront() {
   const rows = storefrontRows.filter(row => productsByVariant.has(row.variant_id));
   const renderCard = row => {
     const { product, sku } = productsByVariant.get(row.variant_id);
-    return card(product, null, sku);
+    return card(product, null, sku, undefined, undefined, null, true);
   };
   if (accessory)
     return renderAccessoryPage(accessory, language, rows, (row, status) => {
       const { product, sku } = productsByVariant.get(row.variant_id);
-      return card(product, null, sku, undefined, undefined, status);
+      return card(product, null, sku, undefined, undefined, status, true);
     });
   if (commercialFood)
     return renderCommercialFoodPage(commercialFood, language, commercialFoodAssortment(rows, commercialFood.dog), renderCard);

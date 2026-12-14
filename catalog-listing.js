@@ -1,10 +1,22 @@
+import { catalogCollection } from './catalog-collections.js';
 import { catalogPrice, canBuy, resolveVariant, snapshots } from './variants.js';
 import { foodCategoryForQuery, matchesFoodCategory, searchCatalog } from './catalog-search.js';
 import { homeGroupForProduct, matchesHomeFeature, matchesHomePrice, prioritizeCatalogCategory, prioritizePetCatalog } from './home-catalog.js';
 import { keepUnavailableLast } from './catalog-stock-sort.js';
 
 export const catalogBatchSize = 24;
-export const categoryKey = product => ['Лотки', 'Лотки и гигиена'].includes(product.category) ? 'Наполнитель' : product.category;
+// These trays, scoops and litter mat are supplied under the broad care category.
+const trayAccessories = new Set(['cmd-market-014', 'cmd-market-015', 'cmd-market-016', 'cmd-market-023', 'cmd-market-048']);
+const dentalSnack = 'tc-2b64c192f5';
+export function catalogGroup(product) {
+  if (product.id === dentalSnack) return 'treats';
+  return trayAccessories.has(product.id) ? 'trays' : homeGroupForProduct(product);
+}
+export function categoryKey(product) {
+  if (product.id === dentalSnack) return 'Лакомства';
+  if (trayAccessories.has(product.id) || ['Лотки', 'Лотки и гигиена'].includes(product.category)) return 'Наполнитель';
+  return product.category;
+}
 const displayedMinPrice = product => catalogPrice(product).min;
 
 export function catalogShownCount(params, total) {
@@ -28,13 +40,14 @@ export function normalizeCatalogParams(params) {
 export function filterCatalog(items, params, { translate, language, priceLimit = Infinity, matchedVariants }) {
   const { pet, category, group, brand, feature, maxPrice, foodType, q = '', sort } = Object.fromEntries(params);
   const filterBrand = catalogBrandFilterValue(brand, pet);
+  const collection = catalogCollection(group, feature);
   const popular = !sort || sort === 'popular';
   let list = items.filter(product =>
     (!pet || product.pet === pet || product.pet === 'both') &&
     (!category || categoryKey(product) === category) &&
-    (!group || homeGroupForProduct(product) === group) &&
+    (!group || catalogGroup(product) === group) &&
     (!(group || category === 'Корм') || !filterBrand || catalogBrandFilterValue(product.brand, pet) === filterBrand) &&
-    (!group || !feature || matchesHomeFeature(product, group, feature)) &&
+    (!group || !feature || (collection ? collection.ids.has(product.id) : matchesHomeFeature(product, group, feature))) &&
     (category !== 'Корм' || !foodType || product.foodType === foodType) &&
     (maxPrice ? matchesHomePrice(product, maxPrice) : (displayedMinPrice(product) ?? 0) <= priceLimit));
 

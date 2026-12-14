@@ -1,4 +1,4 @@
-import { catFountainsPath, catFountainCopy, catFountainSections } from './cat-fountain-storefront.js';
+import { catFountainsPath, catFountainCopy, catFountainSections, isFountainFamily } from './cat-fountain-storefront.js';
 import { catsAtelierProducts } from './cats-atelier-products.js';
 import { foodDeliveryCopy } from './cat-food-storefront.js';
 import { storefrontHref } from './storefront-language-routes.js';
@@ -110,6 +110,11 @@ const copy = {
     }
   }
 };
+
+export function accessoryPathForProduct(id) {
+  if (isFountainFamily(id)) return catFountainsPath;
+  return Object.keys(assortment).find(path => assortment[path].has(id));
+}
 
 export function accessoryPage(path, language) {
   if (path !== catFountainsPath && !Object.hasOwn(assortment, path)) return null;
