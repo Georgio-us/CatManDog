@@ -1458,6 +1458,34 @@ function stockUse(items) {
   }).join('');
 }
 
+function batchLinks(item) {
+  if (!item.receipts?.length) return '';
+  const lines = item.receipts.map(b => {
+    const title = escape([shortDate(b.date), b.units + ' шт', b.label].filter(Boolean).join(' · '));
+    if (!b.attached) return title + ' · файл не привязан';
+    const url = b.deliveryId ? 'supplier-deliveries/' + encodeURIComponent(b.deliveryId) + '/document'
+      : 'inventory-movements/' + encodeURIComponent(b.id) + '/evidence';
+    return `<a href="/api/admin/${url}">${title}</a>`;
+  });
+  return `<small>Поступления SKU · ${lines.join('<br>')}</small>`;
+}
+
+function auditWarnings({ missingDocuments, expenseIssues }) {
+  const advice = {
+    personal:'Товар ушёл со склада без записи «Для себя». Сверьте расход без повторного списания',
+    cost:'Неизвестна стоимость расхода. Уточните закупку с налогами',
+    difference:'Суммы расхода и выбытия различаются. Сверьте себестоимость партии',
+    gift:'Стоимость подарка не подтверждена. Сверьте расход с заказом для расчёта маржи'
+  };
+  const lines = [...(missingDocuments || []).map(d =>
+    `${escape(d.label || d.variants[0])} · нет файла у поступлений (${d.variants.length}). Прикрепите оригинал в истории склада без повторной приёмки`),
+    ...(expenseIssues || []).map(e => escape(e.label) + ' · ' + advice[e.problem])];
+  if (missingDocuments == null) lines.push('Проверка документов недоступна');
+  if (expenseIssues == null) lines.push('Проверка расходов недоступна');
+  return lines.length ? `<details class="capital-warnings"><summary>Документы и расходы · проверить ${lines.length}</summary>
+    <ul>${lines.map(line => `<li>${line}</li>`).join('')}</ul></details>` : '';
+}
+
 function capitalPanel(data) {
   if (!data) return '';
   const percent = row => row.bought ? Math.round(row.sold * 1000 / row.bought) / 10 : 0;
@@ -1532,13 +1560,14 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
     ${totals.externalDocumentsPending ? `<p class="admin-muted">По ${totals.externalDocumentsPending} ${countNoun(totals.externalDocumentsPending,'продаже','продажам','продажам')} вне сайта вид, номер и оформление документа не записаны. Оплата и списание склада учитываются отдельно</p>` : ''}
     ${purposePanel(salesDashboard)}
     ${capitalPanel(salesDashboard.capital)}
+    ${auditWarnings(salesDashboard)}
     <h3>Покупки</h3><div class="sales-home-list">${sales.length ? sales.map(sale => {
       const marginNote = salesMarginNote(sale.salesMargin) ||
         (sale.pendingCosts?.length ? `Уточняются: ${sale.pendingCosts.map(cost => externalPendingCostLabel[cost]).filter(Boolean).join(', ')}` : '');
       const saleResult = sale.kind === 'site' ? sale.salesMargin?.resultCents : sale.spreadCents;
       const purchaseCost = sale.productCostCents ?? sale.salesMargin?.purchaseCostCents;
       return `<details class="admin-card sales-home-sale"><summary class="sales-home-sale-head"><span><strong>${escape(sale.customer)}</strong><small>${escape(shortDate(sale.date))}${sale.dateBasis === 'confirmation' ? ' · дата сообщения' : ''} · Оплачено · ${fulfillmentText(sale.status)}</small></span><span><strong>${euros(sale.grossCents)}</strong><small>${saleResult == null ? 'Расходы уточняются' : 'Осталось ' + euros(saleResult)}</small>${disclosureIcon}</span></summary>
-      <div class="sales-home-sale-body"><p class="admin-muted">${escape(sale.reference)} · ${sale.kind === 'site' ? 'Сайт' : 'Вне сайта'} · ${escape(salePaymentLabel(sale.paymentChannel))}</p><div class="sales-home-products">${sale.items.map(item => `<div class="sales-home-product">${item.imagePath ? `<img src="${escape(item.imagePath)}" alt="" loading="lazy">` : '<span class="sales-home-no-image"></span>'}<span><strong>${escape(item.name)}</strong><small>${escape(item.variant || '')} · ${item.quantity} шт × ${euros(item.unitPriceCents)}</small></span></div>`).join('')}</div>
+      <div class="sales-home-sale-body"><p class="admin-muted">${escape(sale.reference)} · ${sale.kind === 'site' ? 'Сайт' : 'Вне сайта'} · ${escape(salePaymentLabel(sale.paymentChannel))}</p><div class="sales-home-products">${sale.items.map(item => `<div class="sales-home-product">${item.imagePath ? `<img src="${escape(item.imagePath)}" alt="" loading="lazy">` : '<span class="sales-home-no-image"></span>'}<span><strong>${escape(item.name)}</strong><small>${escape(item.variant || '')} · ${item.quantity} шт × ${euros(item.unitPriceCents)}</small>${batchLinks(item)}</span></div>`).join('')}</div>
       <div class="sales-home-sale-costs"><div><span>Получено</span><strong>${euros(sale.grossCents)}</strong></div>${sale.extraReceivedCents ? `<div><span>Сверх стоимости товаров</span><strong>${euros(sale.extraReceivedCents)}</strong></div>` : ''}
       ${sale.discountCents ? `<div><span>Скидка уже учтена в оплате</span><strong>${euros(sale.discountCents)}</strong></div>` : ''}
       ${sale.deliveryRevenueCents ? `<div><span>Получено за доставку</span><strong>${euros(sale.deliveryRevenueCents)}</strong></div>` : ''}
