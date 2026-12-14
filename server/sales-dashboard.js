@@ -58,7 +58,7 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
       giftItems: sale.giftCostCents ? [{
         name: sale.giftDescription || 'Подарок не указан', quantity: 1 }] : [],
       items: (sale.items || []).filter(item => item.quantity > 0).map(item => ({ name: item.name, variantId:item.variantId, variant: '',
-        purchaseDocumentRef:item.purchaseDocumentRef,
+        purchaseDocumentRef:item.purchaseDocumentRef, issuedAt:item.issuedAt,
         quantity: item.quantity, unitPriceCents: item.unitPriceCents, purchaseCostCents: item.purchaseCostCents,
         purchaseTaxesConfirmed: item.purchaseTaxesConfirmed, imagePath: item.imagePath || '' }))
     }))

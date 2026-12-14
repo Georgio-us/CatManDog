@@ -1460,6 +1460,7 @@ function stockUse(items) {
 }
 
 function batchLinks(item) {
+  if (item.noReceiptAtIssue) return '<small>До выдачи поступлений не найдено</small>';
   if (!item.receipts?.length) return '';
   const lines = item.receipts.map(b => {
     const title = escape([shortDate(b.date), b.units + ' шт', b.label].filter(Boolean).join(' · '));

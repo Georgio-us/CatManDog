@@ -26,3 +26,12 @@ test('signed adjustments on one document count once, separate receipts stay dist
   assert.deepEqual(receiptAudit([{items:[item]}],rows),[]);
   assert.deepEqual(item.receipts.map(r=>r.units),[2,4]);
 });
+
+test('actual issue excludes later restocks, payment alone does not', () => {
+  const items = [{variantId:'a',issuedAt:'2026-02-01'},{variantId:'a'},
+    {variantId:'a',issuedAt:'2025-12-01'}];
+  receiptAudit([{items,date:'2026-01-02'}],['2026-01-01','2026-03-01'].map(created_at=>
+    ({variant_id:'a',created_at,id:created_at,filename:created_at+'.pdf'})));
+  assert.deepEqual(items.map(i=>i.receipts.length),[1,2,0]);
+  assert.equal(items[2].noReceiptAtIssue,true);
+});

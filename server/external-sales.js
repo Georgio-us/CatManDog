@@ -24,10 +24,11 @@ export async function listExternalSales(db) {
       WHERE e.external_sale_id=s.id),'[]'::json) AS cash_expenses,
     i.variant_id,coalesce(i.corrected_quantity,i.quantity) AS quantity,
     coalesce(i.physical_quantity,i.quantity) AS physical_quantity,i.unit_price_cents,i.purchase_cost_cents AS item_cost_cents,
-    i.stock_movement_id,i.purchase_document_ref,i.purchase_taxes_confirmed,p.name AS product_name,
+    issued.created_at AS issued_at,i.stock_movement_id,i.purchase_document_ref,i.purchase_taxes_confirmed,p.name AS product_name,
     coalesce(v.image_path,p.image_path,'') AS image_path
     FROM external_sales s
     LEFT JOIN external_sale_items i ON i.sale_id=s.id
+    LEFT JOIN inventory_movements issued ON issued.id=i.stock_movement_id AND issued.delta_on_hand<0
     LEFT JOIN catalog_variants v ON v.id=i.variant_id
     LEFT JOIN catalog_products p ON p.id=v.product_id
     WHERE s.id IN (SELECT id FROM external_sales ORDER BY sale_date DESC,created_at DESC LIMIT 100)
@@ -65,7 +66,7 @@ export async function listExternalSales(db) {
       variantId: row.variant_id, name: row.product_name || row.variant_id,
       imagePath: row.image_path || '',
       quantity: row.quantity, physicalQuantity: row.physical_quantity ?? row.quantity, unitPriceCents: row.unit_price_cents,
-      purchaseCostCents: row.item_cost_cents, stockMovementId: row.stock_movement_id,
+      purchaseCostCents: row.item_cost_cents, stockMovementId: row.stock_movement_id, issuedAt:row.issued_at,
       purchaseDocumentRef: row.purchase_document_ref, purchaseTaxesConfirmed: row.purchase_taxes_confirmed
     });
   }
