@@ -36,6 +36,13 @@ export const seoCategories = [
     intro: 'Antes de elegir, mide el espacio y comprueba la altura de entrada y las dimensiones interiores. Aquí puedes comparar areneros y encontrar palas o protectores para el modelo que usas.'
   },
   {
+    path: '/catalogo/perros/cuidado', pet: 'dog', group: 'care',
+    indexable: true,
+    title: 'Higiene y cuidado para perros',
+    description: 'Elige champú para cachorros, champú con acondicionador, spray desenredante o espuma para limpiar las patas de tu perro después del paseo',
+    intro: 'Para el baño tienes un champú suave para cachorros y otro con acondicionador. Antes del cepillado puedes aplicar el spray sin aclarado. Para quitar la suciedad de las patas al volver a casa, usa la espuma con cepillo integrado.'
+  },
+  {
     path: '/catalogo/perros/pienso-seco', pet: 'dog', group: 'dry-food',
     indexable: true,
     title: 'Pienso seco para perros',

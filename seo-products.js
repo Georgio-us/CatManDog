@@ -151,6 +151,12 @@ const releasedByCategory = {
     'tc-82b5e1f561', 'tc-c4fc3a3e21', 'tc-719843e78f',
     'tc-06a4db0143', 'tc-1877f4a340', 'tc-b121011ccc'
   ],
+  '/catalogo/perros/cuidado': [
+    'albet-116094-250ml',
+    'albet-buddycare-2in1-shampoo-500ml',
+    'albet-103010-200ml',
+    'albet-103058-200ml',
+  ],
   '/catalogo/perros/pienso-seco': [
     'rc-energy-4300-15kg',
     'rc-labrador-puppy-3kg', 'rc-labrador-puppy-12kg',
