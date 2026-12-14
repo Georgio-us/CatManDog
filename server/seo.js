@@ -225,8 +225,12 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const formatVariants = rows.length
       ? rows.map(row => ({ id: row.variant_id, label: row.label, packageWeightKg: row.package_weight_kg }))
       : product.variants || [];
-    const formats = formatVariants.length > 1 || product.variants?.length
-      ? orderedVariants({ variants: formatVariants }).map(variant => `<a href="${escapeHtml(productPath)}?variant=${encodeURIComponent(variant.id)}">${escapeHtml(labelFor(variant.label))}</a>`)
+    const formats = formatVariants.length
+      ? orderedVariants({ variants: formatVariants }).map(variant => {
+        const label = escapeHtml(labelFor(variant.label));
+        if (formatVariants.length === 1) return label;
+        return `<a href="${escapeHtml(productPath)}?variant=${encodeURIComponent(variant.id)}">${label}</a>`;
+      })
       : (product.sizes || []).map(label => escapeHtml(labelFor(label)));
     const hasExplicitSpanishCopy = Boolean(product.localized?.es);
     const copy = language === 'es' && !hasExplicitSpanishCopy
@@ -382,6 +386,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
       const gtin = retailGtin(product, selected.variant_id);
       const jsonLd = {
         '@context': 'https://schema.org', '@type': 'Product',
+        url: `${origin}${canonical}`, mainEntityOfPage: `${origin}${canonical}`,
         name: data.name, description: data.description,
         ...(image ? { image: [image] } : {}),
         sku: selected.variant_id,
