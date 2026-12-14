@@ -1,3 +1,4 @@
+import { recordChecks } from './check-history.js';
 import { preserveCapitalIssues, issuePurpose } from './inventory-capital.js';
 import { skuPassport } from './sku-passport.js';
 import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
@@ -1556,7 +1557,7 @@ async function adminRoute(db, req, res, path) {
       WHERE p.active=true AND v.active=true
       ORDER BY p.name,v.label `), catalogSnapshot(db)]);
     const byId = new Map(snapshot.map(item => [item.variant_id,item]));
-    return json(res, 200, { variants: rows.map(({ price_source, ...row }) => {
+    const variants = rows.map(({ price_source, ...row }) => {
       const price = salePriceDecision({ ...row, price_source });
       const cost = row.cost_quantity > 0 ? Math.round(row.total_cost_cents / row.cost_quantity)
         : row.purchase_price_cents ?? row.supplier_cost_cents;
@@ -1566,7 +1567,13 @@ async function adminRoute(db, req, res, path) {
           ? price.priceCents - cost : null };
       result.passport = skuPassport(result, byId.get(row.variant_id), price_source);
       return result;
-    }) });
+    });
+    let historyUnavailable = false;
+    try {
+      await recordChecks(db,'published-sku',variants.filter(v=>v.passport.publication?.index || v.passport.publication?.feed)
+        .flatMap(v=>Object.keys(v.passport.issues).map(code=>code+'/'+v.variant_id)));
+    } catch { historyUnavailable = true; }
+    return json(res, 200, { variants, historyUnavailable });
   }
   if (path === '/api/admin/replenishment' && req.method === 'GET') {
     const [stock, customerDemand] = await Promise.all([

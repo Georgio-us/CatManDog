@@ -2,6 +2,7 @@ import { markInternalBrowser } from '../analytics-audience.js';
 
 let tab = location.hash === '#reviews' ? 'orders' : 'overview';
 let auditRows = [];
+let auditHistoryUnavailable = false;
 let suppliers = [];
 let brandData = null;
 let supplierCatalogSources = [];
@@ -711,7 +712,7 @@ function renderAudit() {
   const options = {all:'Все товары',any:'Есть замечания',price:'Розница',supplier:'Поставщик',cost:'Закупка',
     tax:'IVA и recargo',document:'Документ стоимости',copy:'Переводы',content:'Название и категория',
     image:'Фото',page:'Страница',feed:'Фид',gtin:'GTIN',margin:'Себестоимость выше или равна цене'};
-  $('admin-content').innerHTML = `<div class="audit-intro"><h2>Проверка SKU</h2>
+  $('admin-content').innerHTML = `<div class="audit-intro"><h2>Проверка SKU</h2>${auditHistoryUnavailable ? '<p>История проверок недоступна</p>' : ''}
     <p>${auditRows.filter(r => Object.keys(r.passport.issues).length).length} из ${auditRows.length} вариантов требуют внимания. Статусы рассчитаны по данным магазина. Принятие в Google и качество текстов проверяются отдельно.</p></div>
     <div class="audit-toolbar"><label>Поиск<input id="audit-search" type="search" placeholder="Товар, SKU, поставщик, GTIN или документ"></label>
       <label>Показать<select id="audit-filter">${Object.entries(options).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
@@ -1470,7 +1471,7 @@ function batchLinks(item) {
   return `<small>Поступления SKU · ${lines.join('<br>')}</small>`;
 }
 
-function auditWarnings({ missingDocuments, expenseIssues }) {
+function auditWarnings({ missingDocuments, expenseIssues, historyUnavailable }) {
   const advice = {
     personal:'Товар ушёл со склада без записи «Для себя». Сверьте расход без повторного списания',
     cost:'Неизвестна стоимость расхода. Уточните закупку с налогами',
@@ -1480,6 +1481,7 @@ function auditWarnings({ missingDocuments, expenseIssues }) {
   const lines = [...(missingDocuments || []).map(d =>
     `${escape(d.label || d.variants[0])} · нет файла у поступлений (${d.variants.length}). Прикрепите оригинал в истории склада без повторной приёмки`),
     ...(expenseIssues || []).map(e => escape(e.label) + ' · ' + advice[e.problem])];
+  if (historyUnavailable) lines.push('История проверок недоступна');
   if (missingDocuments == null) lines.push('Проверка документов недоступна');
   if (expenseIssues == null) lines.push('Проверка расходов недоступна');
   return lines.length ? `<details class="capital-warnings"><summary>Документы и расходы · проверить ${lines.length}</summary>
@@ -1683,6 +1685,7 @@ async function load() {
     if (tab === 'audit') {
       const [audit, supplierData] = await Promise.all([api('/api/admin/sku-audit'), api('/api/admin/suppliers')]);
       auditRows = audit.variants;
+      auditHistoryUnavailable = audit.historyUnavailable;
       suppliers = supplierData.suppliers;
       renderAudit();
       message('Ревизия каталога');
