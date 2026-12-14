@@ -1,4 +1,3 @@
-import { withFoodPackChoice } from '../server/food-pack-demand.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decemberProducts } from '../market-december-products.js';
@@ -9,7 +8,7 @@ import { seoProductForId } from '../seo-products.js';
 import { seoDocument } from '../server/seo.js';
 import { products as bootProducts } from '../data.js';
 
-test('all multi-option families keep their configured detail SKU independently of API order', () => {
+test('without delivery data families retain configured detail SKU independently of API order', () => {
   for (const original of bootProducts.filter(p => p.variants?.length > 1)) {
     const product = structuredClone(original);
     const rows = snapshot(product);
@@ -35,7 +34,7 @@ function snapshot(product) {
 
 test('published family and explicit SKU links keep the rendered price and image after catalog hydration', async () => {
   for (const product of decemberProducts) {
-    const rows = snapshot(product);
+    const rows = snapshot(product).map(row => ({ ...row, deliveryAvailable: true }));
     const db = { async query(sql) {
       return { rows: sql.includes('SELECT v.id AS variant_id,v.product_id,p.name') ?
         rows.map(({ priceCents, pickupAvailable, ...row }) => ({ ...row, source_price_cents: priceCents })) : [] };
@@ -45,7 +44,7 @@ test('published family and explicit SKU links keep the rendered price and image 
     const current = products[0];
     const path = seoProductForId(product.id).path;
     for (const requested of [null, ...rows.map(row => row.variant_id)]) {
-      const expected = requested || product.defaultVariantId;
+      const expected = requested || defaultVariantId(product, rows.map(row => ({ ...row, deliveryAvailable: true })));
       const sku = resolveVariant(current, detailVariantId(current, product.id, requested));
       assert.equal(sku.id, expected);
       const html = await seoDocument(path, db, requested);
@@ -88,42 +87,30 @@ test('food shelf weight order does not replace the configured product detail pac
   assert.equal(detailVariantId(product, product.id, 'small'), 'small');
 });
 
-const foodRows = ['small','medium','large'].map(variant_id => ({
-  variant_id, product_id: 'p', category: 'Корм', delivery_available: true,
-  orderable: true, price_accepted: true, sale_price_cents: 500
-}));
-
-test('paid orders choose an available food pack, without exporting counts or changing explicit URLs', async () => {
-  let calls = 0;
-  const db = { query: async () => {
-    calls++;
-    return { rows: foodRows.map((row,i) => ({ variant_id: row.variant_id, pack_orders: [3,6,9][i] })) };
-  } };
-  const rows = foodRows.map(r => ({ ...r, delivery_available: r.variant_id !== 'large' }));
-  const result = await withFoodPackChoice(rows,db);
-  const p = {id:'p', defaultVariantId:'small'};
-  assert.equal(defaultVariantId(p,result),'medium');
-  assert.equal(detailVariantId({...p,detailVariantId:'medium'},'p','small'),'small');
-  assert.deepEqual(result[1],{...rows[1], detailPreferred:true});
-  assert.equal(defaultVariantId(p,await withFoodPackChoice(foodRows,db)),'large');
-  assert.equal(calls,1);
-  assert.equal(rows[1].detailPreferred,undefined);
-});
-
-test('tie, insufficient data and query failures use available configured fallback', async () => {
-  const rows = foodRows.map(r => ({ ...r, delivery_available: r.variant_id !== 'small' }));
-  for (const scores of [[0,3,3],[0,1,2],null]) {
-    const db = {query: async () => ({rows: rows.map((r,i) => ({variant_id:r.variant_id,pack_orders:scores[i]}))})};
-    const result = await withFoodPackChoice(rows,db);
-    assert.equal(defaultVariantId({defaultVariantId:'medium'},result),'medium');
-    assert.equal(defaultVariantId({defaultVariantId:'small'},result),'medium');
+test('lower middle of distinct available sizes, regardless of API ordering', () => {
+  for (const [labels, expected] of [
+    [['10 кг','400 г','4 кг','2 кг'],'2 кг'], [['400 мл','200 мл'],'200 мл'],
+    [['1,8 кг','340 г','4,5 кг'],'1,8 кг'], [['L','S','M'],'M'],
+    [['XL','M','L'],'L'], [['1 890 мл · Ø 21 см','470 мл','710 мл'],'710 мл'],
+    [['T1','T3','T2'],'T2'], [['60 × 90 см','40 × 50 см','60 × 60 см'],'60 × 60 см'],
+    [['1 тюбик × 14 г','Короб 12 пачек × 4 тюбика','4 × 14 г'],'4 × 14 г'],
+    [['Синий','Зелёный'],'Синий'], [['Синий S','Серый S','Белый S','Белый M','Белый L'],'Белый M']
+  ]) {
+    const rows = labels.map(label => ({variant_id: label,label,orderable:true,price_accepted:true,
+      sale_price_cents:100,delivery_available:true}));
+    for (const list of [rows,[...rows].reverse()]) {
+      assert.equal(defaultVariantId({defaultVariantId:labels[0]},list),expected);
+    }
   }
 });
 
-test('Sterilised 37 selects 2 kg only while available', async () => {
-  const rows = foodRows.slice(0,2).map((r,i) => ({...r,product_id:'rc-sterilised',
-    variant_id:i?'rc-sterilised-2000g':'rc-sterilised-400g'}));
-  assert.equal(defaultVariantId({},await withFoodPackChoice(rows,{})),rows[1].variant_id);
-  rows[1].delivery_available=false;
-  assert.equal(defaultVariantId({},await withFoodPackChoice(rows,{})),rows[0].variant_id);
+test('standard dry cat bag over trial size, unavailable packs excluded, explicit choices preserved', () => {
+  const rows = ['340 г','1,8 кг','4,5 кг'].map((label,i) => ({variant_id:label,label,
+    orderable:true,price_accepted:true,priceCents:100,deliveryAvailable:i!==2,food_type:'dry',pet:'cat'}));
+  const product = {id:'p', defaultVariantId:'340 г'};
+  product.detailVariantId = defaultVariantId(product,rows);
+  assert.equal(product.detailVariantId,'1,8 кг');
+  assert.equal(detailVariantId(product,'p','340 г'),'340 г');
+  rows[1].deliveryAvailable = false;
+  assert.equal(defaultVariantId(product,rows),'340 г');
 });

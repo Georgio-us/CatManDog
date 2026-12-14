@@ -1,4 +1,3 @@
-import { withFoodPackChoice } from './food-pack-demand.js';
 import { defaultVariantId, searchSaleVariant } from '../product-default.js';
 import { productBreadcrumbs, productSection, productTrail } from '../product-navigation.js';
 import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
@@ -341,8 +340,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const catFood = catFoodPage(pathname, language);
   const snapshot = db && (pathname === '/catalogo' || published || catFood || commercialFoodPage(pathname, language) || accessoryPage(pathname, language))
     ? await catalogSnapshot(db) : [];
-  const family = published ? snapshot.filter(row => row.product_id === published.id) : snapshot;
-  const rows = published && db && !selectedVariantId ? await withFoodPackChoice(family, db) : family;
+  const rows = published ? snapshot.filter(row => row.product_id === published.id) : snapshot;
   const journal = journalPage(requestPath);
   const catalogPage = pathname === '/catalogo' && {
     title: language === 'es' ? 'Catálogo de productos para gatos y perros | CatManDog' :

@@ -1,4 +1,4 @@
-import { detailVariantId } from './product-default.js';
+import { detailVariantId } from './product-default.js?v=middle-size-20261214';
 import { catalogCollection } from './catalog-collections.js';
 import { productBreadcrumbs, productTrail } from './product-navigation.js';
 import { mountJournalArticleTools } from './journal-article-client.js';
@@ -29,7 +29,7 @@ import { createCheckoutUI } from './checkout-ui.js?v=classic-checkout-20261201';
 import { normalizeRecurringDraft, recurringChoiceFromCart, renderRecurringCart, recurringKey } from './recurring-cart.js?v=quick-basket-20261127';
 import { availabilityRequestPage } from './availability-request-ui.js?v=yagu-toys-20261116';
 import { orderVariantId } from './order-progress.js';
-import { applyServerCatalog } from './server-prices.js?v=detail-variant-20261214';
+import { applyServerCatalog } from './server-prices.js?v=middle-size-20261214';
 import { pickupBasketPage, pickupCheckoutPage, pickupConfirmationPage, pickupCopy } from './pickup-flow.js?v=pickup-shared-ui-20261121';
 
 import { activeHomeLanding } from './collections.js?v=yagu-toys-20261116';

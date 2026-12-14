@@ -1,4 +1,4 @@
-import { defaultVariantId } from './product-default.js';
+import { defaultVariantId } from './product-default.js?v=middle-size-20261214';
 import { hasVariants } from './variants.js?v=sale-price-policy-20261109';
 import { orderedVariants } from './product-content.js?v=catalog-sku-audit-20261110';
 import { catsAtelierLegacyCopy } from './cats-atelier-products.js?v=atelier-supplier-main-20261125';
