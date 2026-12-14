@@ -8,6 +8,8 @@ import { seoWave2Copy } from './seo-wave2-copy.js';
 // Keep this list explicit: a newly imported product must not become indexable by accident.
 const releasedByCategory = {
   '/catalogo': [
+    'cmd-local-stroller', 'cmd-local-stripes', 'cmd-local-arquivet', 'cmd-local-nobleza',
+    'cmd-local-mesh', 'cmd-local-yellow', 'cmd-local-kmt', 'cmd-local-water', 'cmd-local-bamboo',
     'dog-duvo-inox-flat', 'dog-duvo-inox-double',
     // Organic release approved 2026-12-01. Exact supplier identifiers and some sizes are pending.
     'cmd-market-001', 'cmd-market-003', 'cmd-market-004', 'cmd-market-005',
@@ -152,6 +154,8 @@ const releasedByCategory = {
     'tc-06a4db0143', 'tc-1877f4a340', 'tc-b121011ccc'
   ],
   '/catalogo/perros/cuidado': [
+    'cmd-local-nails', 'cmd-local-oval', 'cmd-local-rectangle', 'cmd-local-diapers',
+    'cmd-local-wraps', 'cmd-local-yommy', 'cmd-local-uniko',
     'albet-116094-250ml',
     'albet-buddycare-2in1-shampoo-500ml',
     'albet-103010-200ml',

@@ -1,8 +1,10 @@
+import { decemberCopy } from '../market-december-products.js';
 // Owner-reviewed local-market copy, 2026-12-01.
 export const marketApproximateSizeNote = {
   es: 'Medidas aproximadas', ru: 'Размеры приблизительные', uk: 'Розміри приблизні'
 };
 export const marketEs = {
+  ...decemberCopy.es,
   "Когтеточка в форме лапы": "Rascador con base en forma de pata",
   "Когтеточка с основанием в форме лапы и вертикальным столбиком, обмотанным канатом": "Rascador con base en forma de pata y poste vertical revestido de cuerda",
   "Когтеточка с основанием в форме лапы и вертикальным столбиком, обмотанным канатом. Компактная площадка для повседневного царапания.": "Rascador con base en forma de pata y poste vertical revestido de cuerda. Una opción compacta para el rascado diario.",
@@ -293,6 +295,7 @@ export const marketEs = {
   "45 × 35 × 65 см": "45 × 35 × 65 cm"
 };
 export const marketUk = {
+  ...decemberCopy.uk,
   "Когтеточка в форме лапы": "Кігтеточка з основою у формі лапи",
   "Когтеточка с основанием в форме лапы и вертикальным столбиком, обмотанным канатом": "Кігтеточка з основою у формі лапи та вертикальним стовпчиком, обмотаним мотузкою",
   "Когтеточка с основанием в форме лапы и вертикальным столбиком, обмотанным канатом. Компактная площадка для повседневного царапания.": "Кігтеточка з основою у формі лапи та вертикальним стовпчиком, обмотаним мотузкою. Компактне місце для щоденного дряпання.",

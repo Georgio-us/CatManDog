@@ -1,3 +1,4 @@
+import { decemberProducts } from '../market-december-products.js';
 import { marketProducts } from '../market-products.js';
 
 const migration = 'market_products_2026_12_01';
@@ -92,5 +93,27 @@ export async function publishAngelpetBags(client) {
       WHERE id=$1 AND product_id=$1`, [id, variant.label, variant.description,
       JSON.stringify(variant.details), Math.round(variant.price * 100), JSON.stringify(variant)]);
     if (updated.rowCount !== 1 || sku.rowCount !== 1) throw new Error('Missing Angelpet product ' + id);
+  }
+}
+
+const decemberFamilies = new Map(decemberProducts.flatMap(p => p.variants.map(v => [v.id, p.id])));
+export const isDecemberMarketVariant = (family, id) => decemberFamilies.has(id) && decemberFamilies.get(id) === family;
+
+// Initial import already sets source, photos and availability. Leave subsequent edits intact.
+export async function publishDecemberProducts(client) {
+  const added = await client.query('INSERT INTO catalog_migrations(name) VALUES($1) ON CONFLICT DO NOTHING RETURNING name',
+    ['market_on_demand_2026_12_14']);
+  if (!added.rowCount) return;
+  for (const product of decemberProducts) {
+    await client.query('UPDATE catalog_products SET active=true WHERE id=$1', [product.id]);
+    for (const variant of product.variants) {
+      const updated = await client.query(`UPDATE catalog_variants SET
+        source_price_cents=$3, price_override_cents=coalesce(price_override_cents,$3),
+        price_confirmed=true, source_orderable=true, availability='source_on_demand',
+        sale_status='available', tax_rate_bps=2100, display_priority=greatest(display_priority,1),
+        updated_at=now() WHERE id=$1 AND product_id=$2`,
+        [variant.id, product.id, Math.round(variant.price * 100)]);
+      if (updated.rowCount !== 1) throw new Error('Missing market SKU ' + variant.id);
+    }
   }
 }
