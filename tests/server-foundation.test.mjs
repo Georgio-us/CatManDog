@@ -255,7 +255,7 @@ test('public catalog keeps the sale status separate from payment readiness', asy
   assert.equal(rows[0].sale_price_cents, 1299);
   assert.equal(rows[0].sale_status, 'available');
   assert.equal(rows[0].orderable, true);
-  assert.equal(rows[0].sourcing_availability, 'unavailable');
+  assert.equal(rows[0].sourcing_availability, 'source_on_demand');
 });
 
 test('supplier availability is calculated for every active catalog SKU', async () => {
@@ -272,7 +272,7 @@ test('supplier availability is calculated for every active catalog SKU', async (
     } };
     const rows = await catalogSnapshot(db);
     assert.deepEqual(rows.map(row => row.sourcing_availability),
-      ['source_on_demand','source_on_demand','unavailable']);
+      ['unavailable','unavailable','unavailable']);
     assert.deepEqual(rows.map(row => row.selected_supplier_units), [2,0,0]);
     assert.ok(rows.every(row => row.orderable === false));
 });

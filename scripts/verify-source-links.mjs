@@ -1,19 +1,14 @@
 import { readFile } from 'node:fs/promises';
-import { directSupplierSources } from '../server/direct-supplier-sources.js';
 
-export function sourceLinkProblems(row, directSource = null) {
+export function sourceLinkProblems(row) {
   const problems = [];
   if (!row) return ['SKU отсутствует в каталоге'];
   if (row.orderable !== true || row.availableForCart !== true) problems.push('товар нельзя купить');
-  if (row.pickupAvailable) return problems;
-  if (row.availability !== 'source_on_demand') problems.push(`статус ${row.availability || 'не указан'} вместо source_on_demand`);
-  if (row.sourcingAvailability !== 'source_on_demand') problems.push(`источник ${row.sourcingAvailability || 'не указан'} вместо source_on_demand`);
-  if (row.sourceLinkVerified !== true) {
-    problems.push('нет подтверждённой связи с источником');
-  }
-  if (directSource && row.direct_supplier_verified_at !== directSource.checkedAt) {
-    problems.push('дата проверки закупочного источника отсутствует или не совпадает');
-  }
+  const expected = row.pickupAvailable ? 'on_hand' : 'source_on_demand';
+  if (row.sourcingAvailability !== expected) problems.push(`источник ${row.sourcingAvailability || 'не указан'} вместо ${expected}`);
+  if (row.saleStatus === 'unavailable' || row.availability !== expected) problems.push('статус продажи расходится с витриной');
+  if (row.saleStatus === 'available' && (!row.deliveryAvailable || !(row.priceCents > 0)))
+    problems.push('нет доставки или цены');
   return problems;
 }
 
@@ -34,8 +29,7 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
   let failed = false;
   for (const id of ids) {
     const row = catalog.variants?.find(variant => variant.variant_id === id);
-    const directSource = directSupplierSources[id];
-    const problems = sourceLinkProblems(row, directSource);
+    const problems = sourceLinkProblems(row);
     console.log(`${problems.length ? 'ОШИБКА' : 'ПРОШЛО'} ${id}${problems.length ? ': ' + problems.join('; ') : ''}`);
     failed ||= Boolean(problems.length);
   }

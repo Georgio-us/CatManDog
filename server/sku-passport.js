@@ -1,14 +1,27 @@
+import { isDecemberMarketVariant } from './market-product-publication.js';
 import { skuPublication } from './seo.js';
 import { directSupplierSource, hillsAdvanceRetailPilot } from './direct-supplier-sources.js';
 
 export function skuPassport(row, live, source) {
   const publication = live ? skuPublication(live) : null;
-  const quote = row.purchase_quote;
+  const quote = row.purchase_quote || source?.purchaseQuote;
   const basis = source?.pricingBasis;
   const direct = directSupplierSource(row.variant_id, source) || hillsAdvanceRetailPilot[row.variant_id]?.procurement;
-  const suppliers = [...new Set([row.supplier_name, direct?.supplier, quote?.supplier,
+  const suppliers = [...new Set([source?.supplier?.name, row.supplier_name, direct?.supplier, quote?.supplier,
     row.documented_supplier_name, ...(row.matched_suppliers || [])].filter(Boolean))];
-  const article = direct?.code || quote?.supplierCode || quote?.article || source?.supplierCode || null;
+  const market = row.product_id?.startsWith('cmd-market-') || isDecemberMarketVariant(row.product_id, row.variant_id);
+  const local = /^OU JIA MASCOTAS\b/i.test(row.document_ref) ? 'OU JIA Mascotas' :
+    row.product_id?.startsWith('cmd-gift-box-') ? 'Сборка CatManDog' : null;
+  const channel = local || (market ? 'Оптовый рынок' : ({
+    Acana:'Distrivet', Orijen:'Distrivet', Leonardo:'Albet', Churu:'Albet',
+    'Royal Canin':'Royal Canin', 'Duvo+':'Yagu', 'Heybo Pet':'HeyboPet'
+  })[row.brand]);
+  const retail = source?.productSource?.kind === 'retailer' ? source.productSource : null;
+  const route = suppliers.length ? suppliers.join(', ') : channel ? channel + (market || local ? '' : ' · по бренду') :
+    retail?.name ? retail.name + ' · розничный ориентир' : null;
+  const url = source?.supplier?.url || quote?.url || retail?.url;
+  const referenceUrl = /^https?:\/\//i.test(url) ? url : null;
+  const article = source?.supplier?.sku || direct?.code || quote?.supplierCode || quote?.article || source?.supplierCode || null;
   const units = Number.isInteger(quote?.unitsPerPurchase) && quote.unitsPerPurchase > 0 ? quote.unitsPerPurchase : 1;
   const quoteCents = (!quote?.currency || quote.currency === 'EUR') ?
     quote?.priceCents ?? (Number.isFinite(quote?.amountExVat) ? Math.round(quote.amountExVat * 100) : null) : null;
@@ -25,7 +38,7 @@ export function skuPassport(row, live, source) {
   const unitCost = row.cost_quantity > 0 ? Math.round(row.total_cost_cents / row.cost_quantity) : null;
   const issues = {};
   if (!row.price_accepted) issues.price = 'Розница не подтверждена';
-  if (!suppliers.length) issues.supplier = 'Нет поставщика';
+  if (!suppliers.length && !channel) issues.supplier = retail ? 'Уточнить основной канал закупки' : 'Нет канала закупки';
   if (unitCost == null && !quoted && baseCents == null && row.purchase_price_cents == null && row.supplier_cost_cents == null)
     issues.cost = 'Нет закупочной цены';
   if (baseCents != null && (iva == null || recargo == null))
@@ -41,8 +54,8 @@ export function skuPassport(row, live, source) {
     if (publication.approved && !publication.gtin && !row.product_id.startsWith('cmd-gift-box-'))
       issues.gtin = 'Проверить GTIN';
   }
-  if (row.price_accepted && unitCost != null && row.sale_price_cents <= unitCost)
+  if (row.price_accepted && row.stock_quantity > 0 && unitCost != null && row.sale_price_cents <= unitCost)
     issues.margin = 'Цена не выше себестоимости партии';
-  return { publication, suppliers, article, estimate, baseCents, iva, recargo, unitCost, issues,
+  return { publication, route, referenceUrl, suppliers, article, estimate, baseCents, iva, recargo, unitCost, issues,
     checkedAt: quote?.checkedAt || direct?.checkedAt || null };
 }

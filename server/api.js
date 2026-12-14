@@ -2228,18 +2228,20 @@ async function adminRoute(db, req, res, path) {
   if (saleStatusVariant && req.method === 'PATCH') {
     const body = await readJson(req);
     if (!['available','preorder','unavailable'].includes(body.status)) bad('Некорректный статус продажи');
+    const reason = body.status === 'unavailable' ? cap(body.reason, 300) : null;
+    if (reason === '') bad('Укажите причину отключения продажи');
     const variantId = decodeURIComponent(saleStatusVariant[1]);
     const client = await db.connect();
     try {
       await client.query('BEGIN');
-      const { rows } = await client.query(`UPDATE catalog_variants v SET sale_status=$2,updated_at=now()
+      const { rows } = await client.query(`UPDATE catalog_variants v SET sale_reason=$3,sale_status=$2,updated_at=now()
         FROM catalog_products p WHERE v.id=$1 AND p.id=v.product_id AND p.active=true AND v.active=true
           AND coalesce(p.source->>'gift','')='' AND coalesce(p.source->>'catalogHidden','false')!='true'
-        RETURNING v.id,v.sale_status`, [variantId, body.status]);
+        RETURNING v.id,v.sale_status`, [variantId, body.status, reason]);
       if (!rows.length) bad('SKU не найден', 404);
       await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
         VALUES($1,$2,'variant_sale_status_updated',$3,$4)`,
-      [randomUUID(), operator.id, variantId, { status: body.status }]);
+      [randomUUID(), operator.id, variantId, { reason, status: body.status }]);
       await client.query('COMMIT');
       return json(res, 200, { ok: true, status: body.status });
     } catch (error) { await client.query('ROLLBACK'); throw error; }
@@ -2248,19 +2250,21 @@ async function adminRoute(db, req, res, path) {
   if (path === '/api/admin/variants/sale-status' && req.method === 'PATCH') {
     const body = await readJson(req);
     if (!['available','preorder','unavailable'].includes(body.status)) bad('Некорректный статус продажи');
+    const reason = body.status === 'unavailable' ? cap(body.reason, 300) : null;
+    if (reason === '') bad('Укажите причину отключения продажи');
     const brand = cap(body.brand, 150);
     const client = await db.connect();
     try {
       await client.query('BEGIN');
-      const { rows } = await client.query(`UPDATE catalog_variants v SET sale_status=$1,updated_at=now()
+      const { rows } = await client.query(`UPDATE catalog_variants v SET sale_reason=$3,sale_status=$1,updated_at=now()
         FROM catalog_products p WHERE p.id=v.product_id AND p.active=true AND v.active=true
           AND coalesce(p.source->>'gift','')=''
           AND coalesce(p.source->>'catalogHidden','false')!='true'
           AND ($2::text='' OR lower(p.brand)=lower($2))
-          AND v.sale_status IS DISTINCT FROM $1 RETURNING v.id`, [body.status, brand]);
+          AND v.sale_status IS DISTINCT FROM $1 RETURNING v.id`, [body.status, brand, reason]);
       await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
         VALUES($1,$2,'variant_sale_status_bulk_updated',$3,$4)`,
-      [randomUUID(), operator.id, brand || 'all', { status: body.status, count: rows.length }]);
+      [randomUUID(), operator.id, brand || 'all', { reason, status: body.status, count: rows.length }]);
       await client.query('COMMIT');
       return json(res, 200, { ok: true, updated: rows.length });
     } catch (error) { await client.query('ROLLBACK'); throw error; }
@@ -2288,7 +2292,7 @@ async function adminRoute(db, req, res, path) {
   const variant = path.match(/^\/api\/admin\/variants\/([^/]+)$/);
   if (variant && req.method === 'PATCH') {
     const body = await readJson(req);
-    if (!['on_hand','source_on_demand','unavailable'].includes(body.availability)) bad('Некорректный статус товара');
+    if (!['on_hand','source_on_demand','unavailable','pending'].includes(body.availability)) bad('Некорректный статус товара');
     const price = body.priceCents === null ? null : Number(body.priceCents);
     const purchase = body.purchasePriceCents === null ? null : Number(body.purchasePriceCents);
     if (price !== null && (!Number.isInteger(price) || price <= 0)) bad('Некорректная цена');
