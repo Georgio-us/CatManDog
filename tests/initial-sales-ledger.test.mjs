@@ -28,6 +28,10 @@ test('existing Uniko stock movement is linked without another decrement', async 
       references.set(params[1], params[0]);
       return { rows: [], rowCount: 1 };
     }
+    if (sql.includes('INSERT INTO external_sale_items') && params.at(-1)==='existing-uniko-movement') {
+      assert.match(sql,/1100,469/);
+      assert.match(sql,/2600001284/);
+    }
     if (sql.includes('INSERT INTO external_sale_items'))
       linkedMovements.push(params.at(-1));
     return { rows: [], rowCount: 1 };

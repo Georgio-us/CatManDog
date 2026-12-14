@@ -1,4 +1,4 @@
-import { preserveCapitalIssues } from './inventory-capital.js';
+import { preserveCapitalIssues, issuePurpose } from './inventory-capital.js';
 import { skuPassport } from './sku-passport.js';
 import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
 import { journalIds } from '../journal-routes.js';
@@ -749,7 +749,7 @@ async function adminRoute(db, req, res, path) {
       LEFT JOIN catalog_variants v ON v.id=m.variant_id
       LEFT JOIN catalog_products p ON p.id=v.product_id
       LEFT JOIN owner_expenses e ON e.stock_movement_id=m.id
-      WHERE m.reason IN ('marketing_expense','personal_expense') AND e.id IS NULL
+      WHERE m.reason IN ('marketing_expense','personal_expense') AND e.id IS NULL AND m.order_id IS NULL
         AND NOT EXISTS (SELECT 1 FROM external_sales s WHERE s.gift_writeoff_id=m.id)
       ORDER BY m.created_at DESC LIMIT 100`);
     const { rows: expenses } = await db.query(`SELECT reference,expense_date,item_name,
@@ -1917,7 +1917,7 @@ async function adminRoute(db, req, res, path) {
   if (path === '/api/admin/inventory-movements' && req.method === 'GET') {
     const variantId = cap(new URL(req.url, 'http://localhost').searchParams.get('variantId'), 180);
     if (!variantId) bad('Укажите вариант');
-    const { rows } = await db.query(`SELECT m.id,m.variant_id,m.reason,m.delta_on_hand,m.delta_reserved,
+    const { rows } = await db.query(`SELECT m.id,m.variant_id,m.reason,${issuePurpose} AS purpose,m.delta_on_hand,m.delta_reserved,
       m.on_hand_after,m.reserved_after,m.unit_cost_cents,m.unit_cost_includes_iva,m.note,m.created_at,
       d.filename AS evidence_filename,
       o.number AS order_number,po.number AS purchase_order_number,

@@ -5,7 +5,7 @@ import { syncMissingStripeFees } from './stripe-fees.js';
 
 const money = value => Number(value || 0);
 
-export function buildSalesDashboard(orders, externalSales, totals, personalExpenses = []) {
+export function buildSalesDashboard(orders, externalSales, totals, personalExpenses = [], stockRows = []) {
   const site = orders.filter(order => !order.is_test && order.payment_status === 'paid' &&
     order.status !== 'cancelled');
   const outside = externalSales.filter(sale => sale.paymentStatus === 'paid');
@@ -60,6 +60,11 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
         purchaseTaxesConfirmed: item.purchaseTaxesConfirmed, imagePath: item.imagePath || '' }))
     }))
   ].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  // Marketing only includes standalone product issues. Order gifts already
+  // reduce the order result, and personal purchases may bypass stock entirely.
+  const marketing = stockRows.flatMap(row => (row.uses || [])
+    .filter(use => use.purpose === 'marketing')
+    .map(use => ({name:row.name,quantity:use.quantity,costCents:use.cost})));
   const expectedCount = money(totals.site_count) + money(totals.external_count);
   const costCoverageComplete = sales.length === expectedCount &&
     sales.every(sale => sale.spreadCents !== null);
@@ -88,7 +93,7 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
         sum + sale.productCostCents, 0) : null,
       packagingCostCents: costCoverageComplete ? sales.reduce((sum, sale) =>
         sum + sale.packagingCostCents, 0) : null,
-      giftCostCents: costCoverageComplete ? sales.reduce((sum, sale) =>
+      giftCostCents: sales.length === expectedCount ? sales.reduce((sum, sale) =>
         sum + sale.giftCostCents, 0) : null,
       deliveryCostCents: costCoverageComplete ? sales.reduce((sum, sale) =>
         sum + sale.deliveryCostCents, 0) : null,
@@ -112,9 +117,11 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
         sale.paymentChannel === 'not_recorded').length,
       externalDocumentsPending: outside.filter(sale =>
         sale.documentationStatus === 'pending').length,
+      marketingProductCents: marketing.some(item => item.costCents == null) ? null :
+        marketing.reduce((sum,item) => sum + item.costCents, 0),
       personalExpenseCents: personalExpenses.reduce((sum, item) =>
         sum + money(item.total_cost_cents), 0)
-    }, sales, personalExpenses: personalExpenses.map(item => ({
+    }, sales, marketing, personalExpenses: personalExpenses.map(item => ({
       name: item.item_name, quantity: item.quantity,
       costCents: item.total_cost_cents, date: item.expense_date
     }))
@@ -138,6 +145,6 @@ export async function loadSalesDashboard(db) {
       ORDER BY expense_date DESC,created_at DESC`),
     db.query(capitalQuery)
   ]);
-  return { ...buildSalesDashboard(orders, externalSales, totals.rows[0], personal.rows),
+  return { ...buildSalesDashboard(orders, externalSales, totals.rows[0], personal.rows, capital.rows),
     capital:inventoryCapital(capital.rows) };
 }

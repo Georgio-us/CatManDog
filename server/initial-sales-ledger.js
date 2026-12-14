@@ -53,12 +53,13 @@ async function seedUniko(client) {
     (id,reference,sale_date,customer_note,payment_channel,payment_status,paid_on,
      gross_cents,product_cost_cents,gift_cost_cents,documentation_status,note,date_basis)
     VALUES($1,$2,'2026-11-24','Лолита','cash','paid','2026-11-24',
-      1100,568,46,'pending',$3,'confirmation')`, [saleId, reference,
+      1100,469,46,'pending',$3,'confirmation')`, [saleId, reference,
     'Точная дата передачи не названа; 24.11 - дата подтверждения. Один тюбик Churu из отдельной подарочной пачки. Склад уже был списан вручную.']);
   await client.query(`INSERT INTO external_sale_items
-    (sale_id,variant_id,quantity,unit_price_cents,purchase_cost_cents,stock_movement_id)
-    VALUES($1,$2,1,1100,568,$3)`, [saleId, variantId, movements.rows[0].id]);
-  await client.query(`UPDATE inventory_movements SET reason='manual_sale' WHERE id=$1`,
+    (sale_id,variant_id,quantity,unit_price_cents,purchase_cost_cents,stock_movement_id,
+     purchase_document_ref,purchase_taxes_confirmed)
+    VALUES($1,$2,1,1100,469,$3,'OU JIA MASCOTAS 2600001284 / 77239',true)`, [saleId, variantId, movements.rows[0].id]);
+  await client.query(`UPDATE inventory_movements SET reason='manual_sale',unit_cost_cents=469,unit_cost_includes_iva=true WHERE id=$1`,
     [movements.rows[0].id]);
   return saleId;
 }

@@ -432,8 +432,8 @@ nav{flex-wrap:wrap}
 .capital-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px;background:#eef4eb;border-radius:14px;padding:20px;margin:18px 0;color:#445944;font-size:13px}
 .capital-summary strong{display:block;font-size:clamp(18px,2.2vw,24px);letter-spacing:-.03em;color:#203b2e;margin-top:3px;white-space:nowrap}
 .capital-summary div:first-child strong{color:#176442}
-.capital-row{display:grid;grid-template-columns:minmax(180px,2fr) repeat(4,minmax(0,1fr));gap:10px;align-items:center;font-size:14px;padding:13px 4px;text-align:right}
-.capital-row.has-pending{grid-template-columns:minmax(160px,2fr) repeat(5,minmax(0,1fr))}
+.capital-row{display:grid;grid-template-columns:minmax(180px,2fr) repeat(3,minmax(0,1fr));gap:10px;align-items:center;font-size:14px;padding:13px 4px;text-align:right}
+.capital-row.has-pending{grid-template-columns:minmax(160px,2fr) repeat(4,minmax(0,1fr))}
 .capital-row>span:first-child{text-align:left;overflow-wrap:anywhere}
 .capital-row>span:not(:first-child){white-space:nowrap}
 .capital-row>span:last-child{font-weight:750;color:#195a40}
@@ -462,3 +462,16 @@ nav{flex-wrap:wrap}
   .capital-labels{display:none}
   .capital-group progress{width:100%}
 }
+
+.purpose-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));align-items:start;gap:12px;margin:20px 0;font-variant-numeric:tabular-nums}
+.purpose-card{background:white;border:1px solid #dfe4da;border-radius:16px;min-width:0;overflow-wrap:anywhere}
+.purpose-card summary{cursor:pointer;list-style:none;padding:17px 19px}
+.purpose-card summary::-webkit-details-marker{display:none}
+.purpose-card summary span{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:650}
+.purpose-card svg{width:18px;height:18px}
+.purpose-card[open] svg{transform:rotate(180deg)}
+.purpose-card strong{display:block;color:#203b2e;font-size:23px;margin-top:8px}
+.purpose-card small{display:block;color:#60695d;font-size:12px;margin-top:5px;line-height:1.5}
+.purpose-card ul{list-style:none;margin:0;padding:0 18px 10px}
+.purpose-card li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid #e6eae3;padding:10px 0;font-size:13px}
+.purpose-card li b{white-space:nowrap}
