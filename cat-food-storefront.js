@@ -149,8 +149,8 @@ export function renderCatFoodPage(page, language, groups, renderCard) {
   </div>`;
 }
 
-export function renderCatFoodListingCard({ href, image, name, label, price, id, eager = false }) {
-  return `<article class="product-card real-product-card cat-food-ssr-card">
+export function renderCatFoodListingCard({ href, image, name, label, price, id, sku, eager = false }) {
+  return `<article class="product-card real-product-card cat-food-ssr-card"${sku ? ` data-listing-sku="${escape(sku)}"` : ''}>
     <a class="cat-food-ssr-product" data-product-id="${escape(id)}" href="${escape(href)}">
       ${image ? `<div class="product-media"><img src="${escape(image)}" loading="${eager ? 'eager' : 'lazy'}" alt="" width="360" height="360"></div>` : ''}
       <div class="product-card-body"><h3 class="product-name">${escape(name)}</h3><p>${escape(label)}</p><strong class="product-price">${escape(price)}</strong></div>

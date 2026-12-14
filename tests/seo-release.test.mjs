@@ -686,9 +686,9 @@ test('cat food storefronts localize each route and link only eligible delivery v
       assert.doesNotMatch(html, /noindex/u);
       for (const lang of ['es', 'ru', 'uk'])
         assert.ok(html.includes(`hreflang="${lang}" href="https://catmandog.es${storefrontHref(basePath, lang)}"`));
-      assert.match(html, /variant=dry-delivery/u);
-      assert.match(html, /variant=wet-delivery/u);
-      assert.doesNotMatch(html, /variant=dry-unavailable|variant=treat/u);
+      assert.match(html, /data-listing-sku="dry-delivery/u);
+      assert.match(html, /data-listing-sku="wet-delivery/u);
+      assert.doesNotMatch(html, /data-listing-sku="dry-unavailable|data-listing-sku="treat/u);
       const main = html.match(/<main id="app"[^>]*>([\s\S]*?)<\/main>/u)[1];
       assert.equal(main.includes('24-48'), basePath === valenciaCatFoodPath);
       const navigation = main.match(/<nav class="catalog-food-links"[^>]*>([\s\S]*?)<\/nav>/u)[1];
@@ -734,8 +734,8 @@ test('dog food and Royal Canin kitten storefronts expose localized, buyable sele
   for (const language of ['es', 'ru', 'uk']) {
     const href = path => storefrontHref(path, language);
     for (const [path, included, excluded] of [
-      [dogFoodPath, /variant=dog-dry[\s\S]*variant=dog-wet/u, /variant=kitten-|variant=adult-cat/u],
-      [kittenFoodPath, /variant=kitten-dry[\s\S]*variant=kitten-wet/u, /variant=dog-|variant=adult-cat|variant=kitten-unavailable/u]
+      [dogFoodPath, /data-listing-sku="dog-dry[\s\S]*data-listing-sku="dog-wet/u, /data-listing-sku="kitten-|data-listing-sku="adult-cat/u],
+      [kittenFoodPath, /data-listing-sku="kitten-dry[\s\S]*data-listing-sku="kitten-wet/u, /data-listing-sku="dog-|data-listing-sku="adult-cat|data-listing-sku="kitten-unavailable/u]
     ]) {
       const current = href(path);
       const html = await seoDocument(current, db);
@@ -814,11 +814,11 @@ test('toy, window shelf and cat grooming pages publish only buyable products for
     const home = await seoDocument(storefrontHref('/', language));
     const [main, footer] = ['main', 'footer'].map(tag => home.match(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, 'u'))[0]);
     for (const [path, included, excluded, timing, price] of [
-      [catToysPath, /variant=cat-mice"/u, /cat-mice-second|cat-unavailable|cat-bed|window-75|balcony-net|dog-ball/u, /24-48/u, /15,90/u],
-      [catWindowShelvesPath, /variant=window-75"/u, /cat-mice|cat-unavailable|cat-bed|balcony-net|wall-shelf|shelf-cover|dog-ball/u, /4-6|4 a 6/u, /155,00/u],
-      [dogToysPath, /variant=dog-ball"/u, /dog-unavailable|dog-harness|dog-lick-mat|cat-mice|window-75/u, /24-48/u, /5,00/u],
-      [catGroomingPath, /variant=cat-shampoo"[\s\S]*variant=cat-nail-scissors"/u,
-        /dog-nail-clippers|cat-malt-paste|textile-lint-roller|variant=dog-ball/u, /24-48/u, /7,91[\s\S]+12,99/u]
+      [catToysPath, /data-listing-sku="cat-mice"/u, /cat-mice-second|cat-unavailable|cat-bed|window-75|balcony-net|dog-ball/u, /24-48/u, /15,90/u],
+      [catWindowShelvesPath, /data-listing-sku="window-75"/u, /cat-mice|cat-unavailable|cat-bed|balcony-net|wall-shelf|shelf-cover|dog-ball/u, /4-6|4 a 6/u, /155,00/u],
+      [dogToysPath, /data-listing-sku="dog-ball"/u, /dog-unavailable|dog-harness|dog-lick-mat|cat-mice|window-75/u, /24-48/u, /5,00/u],
+      [catGroomingPath, /data-listing-sku="cat-shampoo"[\s\S]*data-listing-sku="cat-nail-scissors"/u,
+        /dog-nail-clippers|cat-malt-paste|textile-lint-roller|data-listing-sku="dog-ball/u, /24-48/u, /7,91[\s\S]+12,99/u]
     ]) {
       const current = storefrontHref(path, language);
       const html = await seoDocument(current, db);
@@ -872,11 +872,14 @@ test('cat fountain storefront distinguishes stocked products, supplier orders, r
     for (const alternate of ['es', 'ru', 'uk'])
       assert.ok(html.includes(`hreflang="${alternate}" href="https://catmandog.es${storefrontHref(catFountainsPath, alternate)}"`));
     const sections = [...html.matchAll(/<section class="cat-food-shelf" aria-labelledby="accessory-(\w+)-title">([\s\S]+?)<\/section>/gu)];
-    assert.deepEqual(sections.map(([, id, body]) => [id, [...body.matchAll(/variant=([^"]+)"/gu)].map(match => match[1])]), [
+    assert.deepEqual(sections.map(([, id, body]) => [id, [...body.matchAll(/data-listing-sku="([^"]+)"/gu)].map(match => match[1])]), [
       ['stock', ['white-fountain']], ['order', ['black-fountain']],
       ['request', ['request-fountain']], ['filters', ['heybo-filter', 'ebi-filter']]
     ]);
-    assert.doesNotMatch(html, /noindex|24-48|variant=unavailable-fountain|variant=feeder/u);
+    assert.doesNotMatch(html, /noindex|24-48|data-listing-sku="unavailable-fountain|data-listing-sku="feeder/u);
+    assert.match(sections[0][2], /href="[^"]+\?variant=white-fountain"/u);
+    assert.match(sections[1][2], /href="[^"]+\?variant=black-fountain"/u);
+    assert.doesNotMatch(sections[3][2], /\?variant=/u);
     assert.match(sections[0][2], /54,90/u);
     assert.match(sections[2][2], /34,95/u);
     assert.match(sections[3][2], /6,99[\s\S]+7,20/u);

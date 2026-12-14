@@ -1,3 +1,4 @@
+import { productBreadcrumbs, productSection, productTrail } from '../product-navigation.js';
 import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
 import { renderProductReviews } from '../product-reviews.js';
 import { productReviews } from './product-reviews.js';
@@ -105,8 +106,11 @@ const productDescription = (product, publishedProduct) => publishedProduct.descr
   marketEs[product.description] || catsAtelierEs[product.description] || editorialEs[product.description] || churuDogEs[product.description] || esProductText[product.description] ||
   yaguToyExpansionEs[product.description] || yaguChewTestEs[product.description] || yaguBasketEs[product.description] || yaguExpansionEs[product.description] || product.name;
 const productName = product => product.localized?.es?.name || marketEs[product.name] || catsAtelierEs[product.name] || churuFormatsEs[product.name] || editorialEs[product.name] || churuDogEs[product.name] || yaguToyExpansionEs[product.name] || yaguChewTestEs[product.name] || yaguBasketEs[product.name] || yaguExpansionEs[product.name] || esProductText[product.name] || product.name;
+const productsById = new Map(products.map(product => [product.id, product]));
+const sectionById = new Map(seoProducts.map(entry =>
+  [entry.id, productSection(entry, productsById.get(entry.id))]));
 const productLinks = categoryPath => seoProducts
-  .filter(item => item.indexable && item.categoryPath === categoryPath)
+  .filter(item => item.indexable && sectionById.get(item.id) === categoryPath)
   .map(item => {
     const product = products.find(entry => entry.id === item.id);
     const name = item.name || (product && productName(product));
@@ -154,12 +158,12 @@ function foodStorefrontEntrance(path, language) {
   return links ? `<div class="catalog-food-links">${links}</div>` : '';
 }
 
-function storefrontServerCard(row, language, money) {
+function storefrontServerCard(row, language, money, single) {
   const product = seoProductForId(row.product_id);
   const href = storefrontHref(product.path, language);
   const label = language === 'es' ? spanishVariantLabel(row.label) : localizedText(row.label || '', language);
   return renderCatFoodListingCard({
-    id: row.product_id, href: `${href}?variant=${encodeURIComponent(row.variant_id)}`,
+    id: row.product_id, sku: row.variant_id, href: single ? href : `${href}?variant=${encodeURIComponent(row.variant_id)}`,
     name: localizedProductCopy({ id: row.product_id, name: row.name }, language).name,
     label, price: money.format(row.sale_price_cents / 100), image: productImage(null, row)
   });
@@ -174,7 +178,7 @@ function localizedLanding(pathname, language, category, pick, ui) {
   if (pick || category) {
     const picks = pick && new Set(homeShortcutProducts(catalogProducts, pick.pet).map(product => product.id));
     links = localizedListings(seoProducts.filter(item => item.indexable &&
-      (picks ? picks.has(item.id) : item.categoryPath === pathname)), language);
+      (picks ? picks.has(item.id) : sectionById.get(item.id) === pathname)), language);
     if (category && !category.indexable) robots = 'noindex,follow';
   } else if (pathname === '/recogida') {
     robots = 'noindex,follow';
@@ -199,7 +203,9 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const money = new Intl.NumberFormat(intlLocale(language), { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol' });
     const listingRows = rows.filter(row => seoProductForId(row.product_id))
       .map(row => ({ ...row, deliveryAvailable: row.delivery_available }));
-    const renderCard = row => storefrontServerCard(row, language, money);
+    const variantCounts = new Map();
+    for (const { product_id: id } of listingRows) variantCounts.set(id, (variantCounts.get(id) || 0) + 1);
+    const renderCard = row => storefrontServerCard(row, language, money, variantCounts.get(row.product_id) === 1);
     if (accessory) {
       const currentRows = listingRows.map(row => ({ ...row, pickupAvailable: row.pickup_available,
         saleStatus: row.sale_status, priceCents: row.price_accepted ? row.sale_price_cents : null }));
@@ -257,15 +263,13 @@ async function pageData(pathname, rows, selectedVariantId, language) {
             uk: 'Наявність можна уточнити за запитом.' }[language] : '';
     const sizeNote = product.approximateSize ? marketApproximateSizeNote[language] : null;
     const { name } = copy;
-    const categoryPath = publishedProduct.categoryPath;
-    const categoryLabel = publishedProduct.indexable
-      ? (language === 'es' ? seoCategoryForPath(categoryPath)?.title : storefrontPageCopy(categoryPath, language)?.[0]) || ui.catalog
-      : ui.catalog;
+    const trail = productTrail(publishedProduct, product, language, name);
+    const navigation = productBreadcrumbs(trail, escapeHtml);
     const seoTitle = language === 'es' ? publishedProduct.title : publishedProduct.localizedTitles?.[language];
     return {
       title: `${seoTitle || name} | CatManDog`, name, description,
       robots: publishedProduct.indexable ? null : 'noindex,follow',
-      content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(product.brand || localizedText(product.category || '', language))}</p><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p></header><div class="editorial-body">${confirmation ? `<p>${escapeHtml(confirmation)}</p>` : ''}${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>${sizeNote ? `<p>${escapeHtml(sizeNote)}</p>` : ''}` : ''}<a class="text-link" href="${storefrontHref(categoryPath, language)}">${escapeHtml(categoryLabel)}</a></div></article></div>`
+      content: `<div class="page"><div class="product-navigation">${navigation}</div><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(product.brand || localizedText(product.category || '', language))}</p><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p></header><div class="editorial-body">${confirmation ? `<p>${escapeHtml(confirmation)}</p>` : ''}${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>${sizeNote ? `<p>${escapeHtml(sizeNote)}</p>` : ''}` : ''}</div></article></div>`
     };
   }
   const pick = seoPickForPath(pathname);

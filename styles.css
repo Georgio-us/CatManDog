@@ -669,7 +669,7 @@ button:hover:not(:disabled) {
   margin: 8px 0 30px;
 }
 
-.product-navigation .breadcrumbs { margin: 0; flex-wrap: wrap; }
+.product-navigation .breadcrumbs { margin: 0; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
 .product-navigation .breadcrumbs a { color: inherit; }
 
 .product-back-link {

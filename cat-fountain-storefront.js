@@ -14,6 +14,8 @@ const fountains = [
 
 const filters = ['heybopet-pwf-filters-3', 'yagu-7815320'];
 
+export const isFountainFamily = id => fountains.includes(id) || filters.includes(id);
+
 export const catFountainCopy = {
   es: {
     heading: 'Fuentes de agua para gatos', title: 'Comprar fuentes de agua para gatos online en España',
