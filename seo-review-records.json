@@ -1,4 +1,68 @@
 {
+  "albet-116094-250ml": {
+    "productId": "albet-116094-250ml",
+    "reviewedAt": "2026-12-14",
+    "sourceUrl": "https://www.albet.es/champu-cachorros-suave-neutro",
+    "saleUnit": "250 мл",
+    "variantIds": [
+      "albet-116094-250ml"
+    ],
+    "editorialSha256": "3588bdb055f62e06fe116d08edfbd2d482e5c404345e9257085831a7284946f7",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://www.albet.es/cdnassets/116094-champu-cachorros-foto-1_l.png",
+    "imagePaths": {
+      "albet-116094-250ml": "https://img.catmandog.es/assets/albet/dog-care-20261214/116094-studio-v1.webp"
+    },
+    "note": "Albet 116094 - 8711231199938 - 250 мл"
+  },
+  "albet-buddycare-2in1-shampoo-500ml": {
+    "productId": "albet-buddycare-2in1-shampoo-500ml",
+    "reviewedAt": "2026-12-14",
+    "sourceUrl": "https://www.albet.es/2-in1-dog-shampooconditioner-500ml-4994",
+    "saleUnit": "500 мл",
+    "variantIds": [
+      "albet-buddycare-2in1-shampoo-500ml"
+    ],
+    "editorialSha256": "7ac2815e3980a312d10faff7b8c7c71531f3f811daaaf0aeceb26ccbf109420f",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://buddycare.co.uk/cdn/shop/files/BuddycareDogShampoo2in1500ml_F_120mm.jpg",
+    "imagePaths": {
+      "albet-buddycare-2in1-shampoo-500ml": "https://img.catmandog.es/assets/albet/dog-care-20261214/103009-studio-v1.webp"
+    },
+    "note": "Albet 103009 - 5056512467003 - 500 мл"
+  },
+  "albet-103010-200ml": {
+    "productId": "albet-103010-200ml",
+    "reviewedAt": "2026-12-14",
+    "sourceUrl": "https://www.albet.es/spray-desenredante-buddycare-perro-200ml",
+    "saleUnit": "200 мл",
+    "variantIds": [
+      "albet-103010-200ml"
+    ],
+    "editorialSha256": "52b3c6fd31ede9df22a97fc14e3e54f08392ee660642906607c23fcc333c005d",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://www.albet.es/cdnassets/BUDDY-CARE_DOG-HYDRATING-DETANGLING-SPRAY_01_l.jpg",
+    "imagePaths": {
+      "albet-103010-200ml": "https://img.catmandog.es/assets/albet/dog-care-20261214/103010-studio-v1.webp"
+    },
+    "note": "Albet 103010 - 5056512469502 - 200 мл"
+  },
+  "albet-103058-200ml": {
+    "productId": "albet-103058-200ml",
+    "reviewedAt": "2026-12-14",
+    "sourceUrl": "https://www.albet.es/avena-perro-limpiador-patas-buddycare",
+    "saleUnit": "200 мл",
+    "variantIds": [
+      "albet-103058-200ml"
+    ],
+    "editorialSha256": "ca69913bb246fab645cceb57e3d1ec081d1a0d3f43090dae0ebc099cce2351f1",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://www.albet.es/cdnassets/BuddyCare-Oatmeal-Paw-Cleanser-200ml_l.png",
+    "imagePaths": {
+      "albet-103058-200ml": "https://img.catmandog.es/assets/albet/dog-care-20261214/103058-studio-v1.webp"
+    },
+    "note": "Albet 103058 - 5056512497208 - 200 мл"
+  },
   "dog-duvo-inox-flat": {
     "productId": "dog-duvo-inox-flat",
     "reviewedAt": "2026-12-10",

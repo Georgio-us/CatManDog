@@ -1,3 +1,4 @@
+import { albetDogCareNames } from '../albet-dog-care.js';
 import { yaguExpansionUkNames } from './yagu-expansion.js';
 import { churuDogUkNames } from './churu-dog.js';
 import { yaguToyExpansionUk } from './yagu-toy-expansion.js';
@@ -5,6 +6,7 @@ import { catsAtelierUk } from './cats-atelier.js';
 
 // Ukrainian product names. Brand and registered line names remain unchanged.
 export const ukProductNames = {
+  ...Object.fromEntries(albetDogCareNames.map(([name, [, uk]]) => [name, uk])),
   'Royal Canin Sporting Life Trail 4300 15 кг': 'Royal Canin Sporting Life Trail 4300 15 кг',
   'Royal Canin Labrador Retriever Puppy 3 кг': 'Royal Canin Labrador Retriever Puppy 3 кг',
   'Royal Canin Labrador Retriever Puppy 12 кг': 'Royal Canin Labrador Retriever Puppy 12 кг',
