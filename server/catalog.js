@@ -1321,7 +1321,7 @@ export async function importCatalog(db, items = products) {
             ['leonardo-personal', 'Leonardo Finest Selection Pure Chicken 85 г', '931251',
               leonardoId, 1, 103, 'personal', 'Коты владельца', null],
             ['leonardo-anton-gift', 'Leonardo Finest Selection Pure Chicken 85 г', '931251',
-              leonardoId, 1, 102, 'welcome_gift', 'Антон', null],
+              leonardoId, 1, 103, 'welcome_gift', 'Антон', null],
             ['churu-personal-three', 'Churu лосось и курица, отдельные тюбики', '949577',
               null, 3, 138, 'personal', 'Коты владельца', null],
             ['churu-anton-gift', 'Churu лосось и курица, отдельный тюбик', '949577',
@@ -1344,12 +1344,12 @@ export async function importCatalog(db, items = products) {
               movementId = randomUUID();
               await client.query(`INSERT INTO inventory_movements
                 (id,variant_id,idempotency_key,reason,delta_on_hand,delta_reserved,
-                 on_hand_after,reserved_after,note)
-                VALUES($1,$2,$3,$4,$5,0,$6,$7,$8)`,
+                 on_hand_after,reserved_after,note,unit_cost_cents,unit_cost_includes_iva,writeoff_total_cents)
+                VALUES($1,$2,$3,$4,$5,0,$6,$7,$8,$9,true,$10)`,
               [movementId,variantId,reference,
                 category === 'personal' ? 'personal_expense' : 'marketing_expense',
                 -quantity,changed[0].stock_quantity,changed[0].reserved_quantity,
-                `${recipient}; ${itemName}; фактическая стоимость партии ${totalCost} центов`]);
+                `${recipient}; ${itemName}; фактическая стоимость партии ${totalCost} центов`,Math.round(totalCost/quantity),totalCost]);
             }
             await client.query(`INSERT INTO owner_expenses
               (id,reference,expense_date,item_name,supplier_sku,variant_id,quantity,

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { confirmExternalSaleItemCost, confirmExternalSalePayment, recordManualOperation, manualOperationChoices } from '../server/manual-operations.js';
+import { writeoffCost, readUnlinkedGiftWriteoff, confirmExternalSaleItemCost, confirmExternalSalePayment, recordManualOperation, manualOperationChoices } from '../server/manual-operations.js';
 
 const key = '11111111-1111-4111-8111-111111111111';
 function database() {
@@ -172,4 +172,29 @@ test('item cost reconciliation retains missing costs until every line is priced 
   assert.equal(audit[1].previousCostCents, null);
   assert.equal(audit[1].documentRef, 'FACT-1');
   assert.equal(productCost, 3090);
+});
+
+test('issue costs use the landed line, never a tariff, zero or stale price', () => {
+  const batch = {verified_cost_cents:1641, verified_quantity:16};
+  assert.deepEqual(writeoffCost(batch,2,103),{unit:103,line:205});
+  assert.throws(() => writeoffCost(batch,1,93));
+  assert.throws(() => writeoffCost(batch,1,0));
+  assert.throws(() => writeoffCost({purchase_price_cents:93},1));
+  assert.throws(() => writeoffCost({...batch,verified_cost_cents:0},1));
+});
+
+test('gift links use the issue amount even after the next purchase', async () => {
+  const client = {query:async sql => ({rows: sql.includes('FROM inventory_movements') ?
+    [{issue_cost:205,verified_cost_cents:9900,verified_quantity:12,name:'Food',quantity:2}] : []})};
+  assert.equal((await readUnlinkedGiftWriteoff(client,key)).giftCost,205);
+});
+
+test('zero-cost personal items and gifts never decrement stock', async () => {
+  const {db,state} = database();
+  const item = {variantId:'food-1',quantity:1,unitCostCents:0};
+  await assert.rejects(recordManualOperation(db,'owner',{kind:'personal',idempotencyKey:key,items:[item]}));
+  await assert.rejects(recordManualOperation(db,'owner',{kind:'sale',idempotencyKey:key,
+    customer:'Test',paymentChannel:'cash',receivedCents:999,items:[{variantId:'food-1',quantity:1}],gift:item}));
+  assert.equal(state.movements,0);
+  assert.equal(state.stock,2);
 });

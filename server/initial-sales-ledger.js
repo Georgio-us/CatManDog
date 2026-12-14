@@ -232,8 +232,8 @@ async function recordSlavaPersianGift(client) {
   await client.query(`INSERT INTO inventory_movements
     (id,variant_id,order_id,unit_cost_cents,idempotency_key,reason,
      delta_on_hand,delta_reserved,on_hand_after,reserved_after,note,
-     unit_cost_includes_iva)
-    VALUES($1,$2,$3,104,$4,'marketing_expense',-1,0,$5,$6,$7,true)`,
+     unit_cost_includes_iva,writeoff_total_cents)
+    VALUES($1,$2,$3,104,$4,'marketing_expense',-1,0,$5,$6,$7,true,104)`,
   [movementId, variantId, orderId, movementKey,
     changed.rows[0].stock_quantity, changed.rows[0].reserved_quantity,
     'Владелец подтвердил подарок к CMD-10006: один пауч Royal Canin Persian Adult паштет 85 г']);
@@ -277,7 +277,7 @@ export async function seedInitialSalesLedger(client) {
     for (const [code, description, cost, expenseRef] of [
       ['churu_stick', 'Подарочный тюбик Churu', 46,
         'owner-expense-2026-11-21-churu-anton-gift'],
-      ['leonardo_pouch', 'Подарочный пауч Leonardo', 102,
+      ['leonardo_pouch', 'Подарочный пауч Leonardo', 103,
         'owner-expense-2026-11-21-leonardo-anton-gift']
     ]) await client.query(`INSERT INTO order_gift_items
       (id,order_id,gift_code,description,cost_cents,expense_reference)
