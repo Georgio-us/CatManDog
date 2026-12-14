@@ -1,3 +1,4 @@
+import { defaultVariantId } from './product-default.js';
 import { hasVariants } from './variants.js?v=sale-price-policy-20261109';
 import { orderedVariants } from './product-content.js?v=catalog-sku-audit-20261110';
 import { catsAtelierLegacyCopy } from './cats-atelier-products.js?v=atelier-supplier-main-20261125';
@@ -59,6 +60,11 @@ export function applyServerCatalog(products, catalogProducts, entries) {
     const original = current.get(id);
     const product = original || { id, isReal: true, tag: '', line: first.brand || 'CatManDog',
       optionLabel: 'Вариант', defaultVariantId: first.variant_id, variants: [] };
+    // Capture the configured SKU before shelf sorting changes the catalog default.
+    // Reapplying a snapshot must not turn a temporary fallback into the configured SKU.
+    product.configuredVariantId ??= product.defaultVariantId || product.variants?.[0]?.defaultVariantId ||
+      product.variants?.[0]?.id || first.variant_id;
+    product.detailVariantId = defaultVariantId({ defaultVariantId: product.configuredVariantId }, rows);
     const legacyAtelier = catsAtelierLegacyCopy.get(id);
     const atelierEditorial = original?.brand === 'Cat’s Atelier' && legacyAtelier
       && first.name === legacyAtelier.name && first.description === legacyAtelier.description;

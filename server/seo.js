@@ -1,3 +1,4 @@
+import { defaultVariantId, searchSaleVariant } from '../product-default.js';
 import { productBreadcrumbs, productSection, productTrail } from '../product-navigation.js';
 import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
 import { renderProductReviews } from '../product-reviews.js';
@@ -49,15 +50,9 @@ function generatedMerchantText(attribute, text) {
   return `<g:structured_${attribute}><g:digital_source_type>trained_algorithmic_media</g:digital_source_type><g:content>${escapeXml(text)}</g:content></g:structured_${attribute}>`;
 }
 const safeJson = value => JSON.stringify(value).replace(/</gu, '\\u003c');
-const pricedOrderableVariant = row => row?.orderable && row?.price_accepted &&
-  Number.isInteger(row.sale_price_cents) && row.sale_price_cents > 0;
-const searchSaleVariant = row => row?.sale_status !== 'unavailable' && pricedOrderableVariant(row);
 const searchListingVariant = (product, row) => product?.searchListingWithoutPurchase || searchSaleVariant(row);
 const merchantVariant = row => row?.merchant_availability === 'in_stock' &&
   !heyboConfirmationFamilies.has(row.product_id);
-// Keep the product page's existing default format; Merchant links select the exact SKU.
-const preferredStorefrontVariant = row => (row?.pickup_available ||
-  row?.product_id?.startsWith('cmd-gift-box-')) && pricedOrderableVariant(row);
 const retailGtin = (product, variantId) => {
   if (product.giftBoxType) return '';
   const variant = product.variants?.find(item => item.id === variantId);
@@ -117,15 +112,6 @@ const productLinks = categoryPath => seoProducts
     const description = item.description || (product && productDescription(product, item));
     return name && description ? `<a class="article-card" href="${item.path}"><h2>${escapeHtml(name)}</h2><p>${escapeHtml(description)}</p></a>` : '';
   }).join('');
-
-const defaultVariantId = (product, rows) => {
-  const preferred = product?.defaultVariantId || product?.variants?.[0]?.defaultVariantId ||
-    product?.variants?.[0]?.id;
-  if (rows.some(row => row.variant_id === preferred && preferredStorefrontVariant(row))) return preferred;
-  return rows.find(preferredStorefrontVariant)?.variant_id ||
-    rows.find(row => row.variant_id === preferred && searchSaleVariant(row))?.variant_id ||
-    rows.find(searchSaleVariant)?.variant_id || preferred;
-};
 
 const deliveryAvailabilityCopy = { es: 'Disponible para entrega', ru: 'Доступно с доставкой', uk: 'Доступно з доставкою' };
 const copyByLanguage = {
