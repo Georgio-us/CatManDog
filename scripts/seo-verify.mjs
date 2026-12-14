@@ -8,7 +8,7 @@ import { editorialEs, editorialUk } from '../locales/editorial-translations.js';
 import { seoProducts } from '../seo-products.js';
 import { stockSeoCopy } from '../stock-seo-copy.js';
 import { seoWave2Copy } from '../seo-wave2-copy.js';
-import { editorialFingerprint, seoVerdict, seoWorkScope } from './seo-verdict.mjs';
+import { editorialFingerprint, seoVerdict, seoWorkScope, seoExitCode } from './seo-verdict.mjs';
 import { directSupplierSources } from '../server/direct-supplier-sources.js';
 import { sourceLinkProblems } from './verify-source-links.mjs';
 
@@ -17,6 +17,7 @@ const valueAfter = option => args.includes(option) ? args[args.indexOf(option) +
 const catalogPath = valueAfter('--catalog-file');
 const outputPath = valueAfter('--out');
 const targetId = valueAfter('--id');
+if (args.includes('--id') && (!targetId || targetId.startsWith('--'))) throw new Error('Укажи ID товара');
 const origin = process.env.SEO_AUDIT_ORIGIN || 'https://catmandog.es';
 if (!args.includes('--live') && !catalogPath) {
   throw new Error('Укажи --live для текущего сайта или --catalog-file <снимок> для офлайн-проверки');
@@ -188,7 +189,15 @@ const rows = products.map(product => {
   return { ...verdict, ...seoWorkScope(verdict) };
 });
 const count = status => rows.filter(row => row.status === status).length;
-const report = { checkedAt: new Date().toISOString(), mode: args.includes('--live') ? 'live' : 'catalog-file',
+const result = seoExitCode(rows, targetId);
+const published = rows.filter(row => row.indexable);
+const breakdown = {
+  defects: published.filter(r => r.failures.length).length,
+  availabilityOnly: published.filter(r => !r.failures.length && r.unavailable.length).length,
+  reviewOnly: published.filter(r => r.status === 'проверить').length,
+  passed: published.filter(r => r.status === 'прошло').length
+};
+const report = { published:breakdown, result: ['прошло','ошибка','проверить'][result], checkedAt: new Date().toISOString(), mode: args.includes('--live') ? 'live' : 'catalog-file',
   origin, totals: { families: rows.length, passed: count('прошло'), errors: count('ошибка'),
     review: count('проверить'), workNow: rows.filter(row => row.workScope === 'проверяем сейчас').length,
     deferred: rows.filter(row => row.workScope === 'отложено').length,
@@ -199,19 +208,22 @@ else {
   console.log(`Проверено ${rows.length}: прошло ${report.totals.passed}, ошибка ${report.totals.errors}, проверить ${report.totals.review}`);
   console.log(`Из закрытых: проверяем сейчас ${report.totals.workNow}, отложено ${report.totals.deferred}, нужно решение ${report.totals.needsDecision}`);
   const shown = targetId || args.includes('--all') ? rows
-    : rows.filter(row => row.indexable && row.status === 'ошибка');
+    : published.filter(row => row.status === 'ошибка');
   for (const row of shown) {
     console.log(`${row.status.toUpperCase()} ${row.id} ${row.path}`);
     console.log(`  Очередь: ${row.workScope} - ${row.scopeReason}`);
-    for (const reason of row.reasons) console.log(`  - ${reason}`);
+    for (const [label, reasons] of [['Ошибка', row.failures], ['Доступность', row.unavailable], ['Проверить', row.needsReview]]) {
+      for (const reason of reasons) console.log(`  ${label}: ${reason}`);
+    }
     if (targetId) for (const item of row.evidence) console.log(`  Основание: ${item}`);
   }
   const opened = rows.filter(row => row.indexable);
   const closed = rows.filter(row => !row.indexable);
   if (!targetId) {
-    console.log(`Открытые: ошибок ${opened.filter(row => row.status === 'ошибка').length}, проверить ${opened.filter(row => row.status === 'проверить').length}`);
+    console.log(`Открытые ${opened.length} · ошибки ${breakdown.defects} · из блокеров только недоступность покупки ${breakdown.availabilityOnly} · требуют сверки ${breakdown.reviewOnly} · прошло ${breakdown.passed}`);
     console.log(`Закрытые: блокеров ${closed.filter(row => row.status === 'ошибка').length}, проверить ${closed.filter(row => row.status === 'проверить').length}`);
     console.log('Полная очередь: --all или --json; конкретный товар: --id <ID>');
   }
 }
-if (rows.some(row => row.status === 'ошибка' && (targetId || row.indexable))) process.exitCode = 1;
+// Preserve the existing offline inventory workflow.
+if (args.includes('--live') || result === 1) process.exitCode = result;

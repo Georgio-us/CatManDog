@@ -33,6 +33,7 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
   catalogIsLive = true }) => {
   const failures = [];
   const needsReview = [];
+  const unavailable = [];
   const evidence = [];
   const sharedImageApproved = /^\d{4}-\d{2}-\d{2}$/u.test(review?.sharedManufacturerImageApprovedAt || '');
   if (knownIssue) failures.push(`Подтверждённое расхождение: ${knownIssue}`);
@@ -40,7 +41,7 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
   if (sitemapUnavailable) needsReview.push(sitemapUnavailable);
   if (!catalogUnavailable && !variants.length) failures.push('У товара нет вариантов в опубликованном каталоге');
   for (const variant of variants) {
-    if (!variant.availableForCart) failures.push(`${variant.variant_id}: покупка недоступна`);
+    if (!variant.availableForCart) unavailable.push(`${variant.variant_id}: покупка недоступна`);
     if (!variant.price_accepted || !(variant.priceCents > 0)) {
       failures.push(`${variant.variant_id}: нет принятой розничной цены`);
     }
@@ -112,7 +113,7 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
     needsReview.push(liveUnavailable || 'Опубликованная SEO-страница ещё не проверена этим запуском');
   }
   if (!product.indexable) evidence.push('Страница пока закрыта от индексации');
-  const status = failures.length ? 'ошибка' : needsReview.length ? 'проверить' : 'прошло';
+  const status = failures.length || unavailable.length ? 'ошибка' : needsReview.length ? 'проверить' : 'прошло';
   if (status === 'прошло') {
     evidence.push(sharedImageApproved
       ? 'Проверены точный SKU, цена, покупка, текст RU/ES/UK и опубликованные фото по согласованному исключению'
@@ -120,5 +121,15 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
     if (product.indexable) evidence.push('Живая страница: canonical, sitemap, метаданные и загрузка фото в порядке');
   }
   return { id: product.id, path: product.path, indexable: product.indexable, status,
-    reasons: [...new Set([...failures, ...needsReview])], evidence };
+    failures:[...new Set(failures)], unavailable, needsReview:[...new Set(needsReview)],
+    reasons: [...new Set([...failures, ...unavailable, ...needsReview])], evidence };
 };
+
+// A process that ran successfully can still leave a product unverified.
+// Unrelated closed pages must not block an audit of published products.
+export function seoExitCode(rows, targetId) {
+  const relevant = rows.filter(row => targetId ? row.id === targetId : row.indexable);
+  if (relevant.some(row => row.status === 'ошибка')) return 1;
+  if (!relevant.length || relevant.some(row => row.status !== 'прошло')) return 2;
+  return 0;
+}
