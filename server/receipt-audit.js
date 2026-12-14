@@ -61,7 +61,10 @@ export function receiptAudit(sales, rows) {
     const options = batches.get(item.variantId) || [];
     // Only select a specific batch by a captured, unambiguous reference.
     const exact = options.filter(b => b.label && b.label === item.purchaseDocumentRef);
-    item.receipts = exact.length === 1 ? exact : options;
+    // Payment may precede delivery. Only the actual stock issue rules out later receipts.
+    const available = item.issuedAt ? options.filter(b => Date.parse(b.date) <= Date.parse(item.issuedAt)) : options;
+    item.receipts = exact.length === 1 ? exact : available;
+    item.noReceiptAtIssue = options.length > 0 && !item.receipts.length;
   }
   return [...missing.values()];
 }
