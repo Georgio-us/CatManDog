@@ -65,7 +65,7 @@ test('public catalog exposes sourced references without inventing a sale price',
   assert.equal(output.state.body.variants[0].priceCents, null);
   assert.equal(output.state.body.variants[0].referencePriceCents, 2219);
   assert.equal(output.state.body.variants[0].orderable, false);
-  assert.equal(output.state.body.variants[0].availableForCart, true);
+  assert.equal(output.state.body.variants[0].availableForCart, false);
   assert.equal(Object.hasOwn(output.state.body.variants[0], 'sale_price_cents'), false);
   assert.equal(output.state.body.variants[1].priceCents, 2499);
   assert.equal(output.state.body.variants[1].referencePriceCents, null);
@@ -788,4 +788,27 @@ test('purchase request snapshots the offer and partial receipts increase stock e
   assert.equal((await call('POST', path, second)).body.status, 'received');
   assert.equal(physical, 7);
   assert.equal(item.received, 5);
+});
+
+test('closing sales requires a reason, reopening clears it for one SKU or a brand', async () => {
+  const updates = [];
+  const db = { query: async () => ({rows:[{id:'owner',role:'owner'}]}),
+    connect: async () => ({release() {}, async query(sql,args) {
+      if (sql.startsWith('UPDATE catalog_variants')) {
+        assert.match(sql,/sale_reason=\$3/);
+        updates.push(args[2]);
+      }
+      return {rows:[{id:'sku'}]};
+    }}) };
+  for (const path of ['/sku','']) {
+    for (const [status,reason,code] of [['unavailable',' ',400],['unavailable','  Пауза ',200],['available','old',200]]) {
+      const {state,res} = response();
+      await handleApi(db,{method:'PATCH',headers:{cookie:`cmd_staff_session=${'c'.repeat(64)}`},
+        socket:{remoteAddress:'sale-test'},async *[Symbol.asyncIterator]() {
+          yield JSON.stringify({status,reason,brand:'Example'});
+        }},res,`/api/admin/variants${path}/sale-status`);
+      assert.equal(state.status,code);
+    }
+  }
+  assert.deepEqual(updates,['Пауза',null,'Пауза',null]);
 });

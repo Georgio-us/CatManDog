@@ -28,3 +28,18 @@ test('direct pickup URL serves a dedicated HTML document', async () => {
   assert.match(html, /<link rel="canonical" href="https:\/\/catmandog\.es\/recogida">/);
   assert.match(html, /<meta name="robots" content="noindex,follow">/);
 });
+
+test('public availability follows sale decisions even when warehouse records disagree', async () => {
+  const { storefrontCatalogRows } = await import('../server/catalog.js');
+  const rows = ['available','available','unavailable','preorder'].map((sale_status,i) => ({
+    sale_status, sale_reason:'private', variant_id:String(i), product_id:String(i),
+    availability:['pending','on_hand','on_hand','unavailable'][i], source_orderable:false,
+    stock_quantity:1, reserved_quantity:i===1?1:0, source_price_cents:1000, price_confirmed:true
+  }));
+  const result = storefrontCatalogRows(await catalogSnapshot({query:async sql =>
+    ({rows:sql.includes('FROM catalog_variants v JOIN catalog_products') ? rows : []})}));
+  assert.deepEqual(result.map(r=>r.availableForCart),[true,true,false,true]);
+  assert.deepEqual(result.map(r=>r.deliveryAvailable),[true,true,false,false]);
+  assert.deepEqual(result.map(r=>r.availability),['source_on_demand','source_on_demand','unavailable','source_on_demand']);
+  assert.ok(result.every(r=>!r.pickupAvailable && r.availability===r.sourcingAvailability && !('sale_reason' in r)));
+});

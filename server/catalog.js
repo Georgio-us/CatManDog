@@ -39,7 +39,7 @@ import { catalogEditorialWave6 } from '../catalog-editorial-wave6.js';
 import { catalogEditorialWave7 } from '../catalog-editorial-wave7.js';
 import { catalogEditorialLeonardoCorrections } from '../catalog-editorial-leonardo-corrections.js';
 import { publishYaguToys } from './yagu-toy-publication.js';
-import { isDecemberMarketVariant, publishDecemberProducts, publishAngelpetBags, publishMarketOrganicCopy, publishMarketProducts } from './market-product-publication.js';
+import { publishDecemberProducts, publishAngelpetBags, publishMarketOrganicCopy, publishMarketProducts } from './market-product-publication.js';
 import { catsAtelierLegacyCopy, catsAtelierProducts } from '../cats-atelier-products.js';
 import { seedInitialSalesLedger } from './initial-sales-ledger.js';
 import { giftBoxIds, giftBoxRemaining } from './gift-box-stock.js';
@@ -1784,7 +1784,7 @@ export async function catalogSnapshot(db) {
     v.label,v.source AS price_source,v.source->>'weight' AS declared_weight,
     v.source->>'packageWeightKg' AS package_weight_kg,
     v.source_price_cents,v.price_override_cents,v.purchase_price_cents,
-    v.price_confirmed,v.source_orderable,v.availability,v.sale_status,v.stock_quantity,v.reserved_quantity,
+    v.price_confirmed,v.source_orderable,v.availability,v.sale_status,v.sale_reason,v.stock_quantity,v.reserved_quantity,
     (SELECT coalesce(sum(i.quantity),0)::integer FROM order_items i JOIN orders o ON o.id=i.order_id
       WHERE i.variant_id=v.id AND i.source_mode!='on_hand' AND o.payment_status='paid'
         AND o.is_test=false AND o.status IN ('received','packing','delivering')) AS committed_quantity,
@@ -1800,20 +1800,17 @@ export async function catalogSnapshot(db) {
   return rows.map(({ price_source, ...row }) => {
     const supplier = supplierStates.get(row.variant_id);
     const directSource = directSupplierSource(row.variant_id, price_source);
-    const ownerConfirmedMarketRoute = row.source_orderable && (
-      (row.product_id?.startsWith('cmd-market-') && price_source?.marketDraftCode?.startsWith('TEST-')) ||
-      isDecemberMarketVariant(row.product_id, row.variant_id));
     const price = salePriceDecision({ ...row, price_source });
     const giftBox = giftBoxIds.includes(row.product_id);
     const physicalPickupAvailable = !giftBox && row.availability === 'on_hand' &&
       Number(row.stock_quantity) - Number(row.reserved_quantity || 0) -
       Number(row.committed_quantity || 0) > 0;
-    const sourcingAvailability = giftBox ? (giftRemaining > 0 ? 'source_on_demand' : 'unavailable') : ['unavailable', 'pending'].includes(row.availability)
-      ? 'unavailable' : row.availability === 'on_hand' && row.stock_quantity > 0
-      ? 'on_hand' : supplier || directSource || ownerConfirmedMarketRoute ? 'source_on_demand' : 'unavailable';
-    const orderable = row.sale_status !== 'unavailable' && price.accepted && (!giftBox || giftRemaining > 0);
-    const sellableNow = orderable && !heyboConfirmationFamilies.has(row.product_id) && row.sale_status !== 'preorder' &&
-      Number.isInteger(price.priceCents) && price.priceCents > 0;
+    // Procurement evidence is informational. Only free stock qualifies for pickup.
+    const orderable = row.sale_status !== 'unavailable' && price.accepted &&
+      Number.isInteger(price.priceCents) && price.priceCents > 0 && (!giftBox || giftRemaining > 0);
+    const sellableNow = orderable && !heyboConfirmationFamilies.has(row.product_id) && row.sale_status !== 'preorder';
+    const sourcingAvailability = !orderable ? 'unavailable' :
+      physicalPickupAvailable && sellableNow ? 'on_hand' : 'source_on_demand';
     const merchantApproved = merchantDeliverySkuApproved(row.variant_id);
     const merchantAvailability = merchantApproved && sellableNow ? 'in_stock' : null;
     return {
@@ -1841,9 +1838,11 @@ export function storefrontCatalogRows(rows) {
     stock_quantity, reserved_quantity, committed_quantity, reorder_point, target_stock,
     tax_rate_bps, selected_supplier_units, supplier_source_count, sourcing_availability,
     price_basis, price_review, pickup_available, merchant_availability, merchant_approved,
-    delivery_available, ...entry
+    delivery_available, sale_reason, ...entry
   }) => ({
     ...entry,
+    availability: sourcing_availability,
+    source_orderable: entry.orderable,
     priceCents: entry.price_accepted ? sale_price_cents : null,
     referencePriceCents: entry.price_accepted ? null : source_price_cents,
     sourceLinkVerified: Number(supplier_source_count) > 0 || Boolean(entry.direct_supplier_verified_at),
@@ -1852,6 +1851,6 @@ export function storefrontCatalogRows(rows) {
     sourcingAvailability: sourcing_availability,
     saleStatus: entry.sale_status,
     orderConfirmationRequired: heyboConfirmationFamilies.has(entry.product_id),
-    availableForCart: entry.sale_status !== 'unavailable' && !heyboConfirmationFamilies.has(entry.product_id)
+    availableForCart: entry.orderable && !heyboConfirmationFamilies.has(entry.product_id)
   }));
 }

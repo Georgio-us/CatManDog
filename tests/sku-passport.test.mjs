@@ -36,3 +36,17 @@ test('separate document, quote per case and unit cost, never add taxes to verifi
   assert.ok(p.issues.page);
   assert.equal(p.issues.tax,undefined);
 });
+
+test('a one-off exhausted batch does not redefine the brand route or flag current margin', () => {
+  const item = {variant_id:'example', brand:'Churu',price_accepted:true,sale_price_cents:209,
+    cost_quantity:1,total_cost_cents:219,stock_quantity:0};
+  const source = {productSource:{kind:'retailer',name:'Kiwoko',url:'https://example.com'}};
+  const p = skuPassport(item,null,source);
+  assert.equal(p.route,'Albet · по бренду');
+  assert.equal(p.unitCost,219);
+  assert.equal(p.issues.margin,undefined);
+  assert.ok(skuPassport({...item,stock_quantity:1},null,source).issues.margin);
+  const retail = skuPassport({...item,brand:'Other'},null,source);
+  assert.match(retail.route,/розничный ориентир/);
+  assert.ok(retail.issues.supplier);
+});

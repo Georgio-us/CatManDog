@@ -470,8 +470,8 @@ function variantCard(variant) {
     <details data-stock-id="${escape(variant.variant_id)}"><summary>Поступление и история склада</summary><div class="stock-content">Загружаю</div></details>
     <details class="stock-settings"><summary>Настройки SKU · для агентов</summary><form data-variant-id="${escape(variant.variant_id)}"><label>Цена продажи, €<input type="number" name="priceEuros" min="0.01" step="0.01" value="${variant.price_override_cents === null || variant.price_override_cents === undefined ? '' : (variant.price_override_cents / 100).toFixed(2)}" placeholder="Исходная: ${variant.source_price_cents === null || variant.source_price_cents === undefined ? '-' : (variant.source_price_cents / 100).toFixed(2)}"></label>
     <label>Закупочная цена, €<input type="number" name="purchasePriceEuros" min="0" step="0.01" value="${variant.purchase_price_cents === null || variant.purchase_price_cents === undefined ? '' : (variant.purchase_price_cents / 100).toFixed(2)}"></label>
-    <label>Способ учёта<select name="availability">${['source_on_demand','on_hand','unavailable'].map(mode =>
-      `<option value="${mode}" ${mode === variant.availability ? 'selected' : ''}>${({source_on_demand:'Закупаем после заказа',on_hand:'Учитываем на своём складе',unavailable:'Недоступен'})[mode]}</option>`).join('')}</select></label>
+    <label>Способ учёта<select name="availability">${['source_on_demand','on_hand',...(['unavailable','pending'].includes(variant.availability) ? [variant.availability] : [])].map(mode =>
+      `<option value="${mode}" ${mode === variant.availability ? 'selected' : ''}>${({source_on_demand:'Закупаем после заказа',on_hand:'Учитываем на своём складе',unavailable:'Без складского учёта',pending:'Учёт не настроен'})[mode]}</option>`).join('')}</select></label>
     <label>Фактически на складе<input type="number" name="stockQuantity" min="0" value="${variant.stock_quantity ?? ''}"></label>
     <label>Порог закупки, шт<input type="number" name="reorderPoint" min="0" max="99998" required value="${variant.reorder_point ?? 2}"></label>
     <label>Целевой запас, шт<input type="number" name="targetStock" min="1" max="99999" required value="${variant.target_stock ?? 6}"></label>
@@ -569,7 +569,10 @@ function renderProductList() {
       `<option value="${status}">${label}</option>`).join('')}</select></label><button type="button" data-sale-bulk>Применить к ${productBrand === 'all' ? 'всему каталогу' : 'бренду'}</button></div>
       <div class="catalog-sale-table-wrap"><table class="catalog-sale-table"><thead><tr><th>Товар и SKU</th><th>Бренд</th><th>Категория</th><th>Цена продажи</th><th>Статус продажи</th></tr></thead><tbody>${matching.slice(0,productVisibleCount).map(item =>
       `<tr><td><strong>${escape(item.name)}</strong><small>${escape(item.label)} · ${escape(item.variant_id)}</small></td><td>${escape(item.brand || 'Без бренда')}</td><td>${escape(item.category || '')}</td><td>${item.price_accepted && item.sale_price_cents ? euros(item.sale_price_cents) : 'Цена уточняется'}</td><td><select class="catalog-sale-select" data-sale-variant="${escape(item.variant_id)}" aria-label="Статус продажи ${escape(item.name)} ${escape(item.label)}">${Object.entries(labels).map(([status,label]) =>
-      `<option value="${status}" ${item.sale_status === status ? 'selected' : ''}>${label}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`;
+      `<option value="${status}" ${item.sale_status === status ? 'selected' : ''}>${label}</option>`).join('')}</select>
+      ${item.sale_status === 'unavailable' ? `<small>${escape(item.sale_reason || (!item.price_accepted ? 'Цена не подтверждена' : /^(Advance|Hill[’']s)$/i.test(item.brand) ? 'Фасовка вне списка открытых продаж' : 'Отключено ранее, причина не указана'))}</small>` :
+        !item.orderable ? `<small>${item.price_accepted ? 'Лимит исчерпан' : 'Цена не подтверждена'}</small>` : ''}
+      </td></tr>`).join('')}</tbody></table></div>`;
     $('catalog-product-count').textContent = `Показано ${Math.min(matching.length, productVisibleCount)} из ${matching.length} SKU`;
     $('catalog-product-more').hidden = matching.length <= productVisibleCount;
     $('catalog-product-all').hidden = matching.length <= productVisibleCount;
@@ -691,7 +694,7 @@ async function loadCustomerDetail(details) {
 function auditRow(row, index) {
   const p = row.passport;
   const issues = Object.values(p.issues);
-  const supplier = p.suppliers.join(', ');
+  const supplier = p.route || p.suppliers.join(', ');
   return `<article class="audit-row passport" data-search="${escape([row.name,row.brand,row.label,row.variant_id,supplier,p.article,p.publication?.gtin,row.document_ref].join(' ').toLowerCase())}" data-pet="${escape(row.pet)}">
     <div class="audit-identity"><strong>${escape(row.name)}</strong><small>${escape(row.label)} · ${escape(row.variant_id)}</small></div>
     <div><small>Розница</small><strong>${row.sale_price_cents == null ? 'Нет данных' : euros(row.sale_price_cents)}</strong>${row.price_review ? `<small>${escape(row.price_review)}</small>` : ''}</div>
@@ -800,10 +803,11 @@ function brandRows() {
 }
 function brandStock(variant) {
   if (!variant) return '-';
-  if (variant.availability === 'unavailable') return 'Недоступен';
-  if (variant.availability !== 'on_hand') return 'Под заказ';
-  if (variant.stock_quantity === null) return 'Не указано';
-  return `${Math.max(0, variant.stock_quantity - (variant.reserved_quantity || 0))} доступно`;
+  if (variant.sale_status === 'unavailable') return 'Продажа отключена';
+  if (!variant.orderable) return 'Заказ закрыт';
+  if (variant.sale_status === 'preorder') return 'Предзаказ';
+  if (!variant.pickup_available) return 'Доступен к заказу';
+  return `${variant.stock_quantity - (variant.reserved_quantity || 0) - (variant.committed_quantity || 0)} для самовывоза`;
 }
 function brandSitePrice(variant) {
   if (!variant) return '-';
@@ -1931,10 +1935,12 @@ $('admin-content').addEventListener('change', async event => {
       select.value = previous;
       return;
     }
+    const reason = select.value === 'unavailable' ? window.prompt('Почему отключаем продажу?')?.trim() : null;
+    if (select.value === 'unavailable' && !reason) { select.value = previous; return; }
     select.disabled = true;
     try {
-      await api(`/api/admin/variants/${encodeURIComponent(row.variant_id)}/sale-status`, 'PATCH', { status: select.value });
-      row.sale_status = select.value;
+      await api(`/api/admin/variants/${encodeURIComponent(row.variant_id)}/sale-status`, 'PATCH', { status: select.value, reason });
+      variantRows = (await api('/api/admin/variants')).variants;
       renderProductList();
       message('Статус продажи сохранён');
     } catch (error) { select.value = previous; select.disabled = false; message(error.message); }
@@ -2196,10 +2202,12 @@ $('admin-content').addEventListener('click', async event => {
     const brand = productBrand === 'all' ? '' : productBrand;
     const count = variantRows.filter(item => !brand || item.brand === brand).length;
     if (!window.confirm(`Изменить статус ${count} SKU ${brand ? `бренда ${brand}` : 'всего каталога'} на «${labels[status]}»?`)) return;
+    const reason = status === 'unavailable' ? window.prompt('Почему отключаем продажу?')?.trim() : null;
+    if (status === 'unavailable' && !reason) return;
     const button = event.target.closest('[data-sale-bulk]');
     button.disabled = true;
     try {
-      const result = await api('/api/admin/variants/sale-status', 'PATCH', { status, brand });
+      const result = await api('/api/admin/variants/sale-status', 'PATCH', { status, brand, reason });
       variantRows = (await api('/api/admin/variants')).variants;
       renderProductList();
       message(`Обновлено ${result.updated} SKU`);
@@ -2850,7 +2858,7 @@ function passportDetails(row) {
   ] : [['Витрина','Нет в активной выдаче']];
   const fields = [
     ['Категория', row.category], ['Артикул',p.article],
-    ['Поставщик',row.supplier_name || p.suppliers.join(', ')],
+    ['Канал закупки',p.route || p.suppliers.join(', ')],
     ...(p.baseCents != null ? [['Без IVA за единицу',money(p.baseCents)],
       ['IVA закупки',percent(p.iva)],['Recargo',percent(p.recargo)],
       ['С IVA и recargo',p.estimate == null ? 'Расчёт неполный' : money(p.estimate)]] : []),
@@ -2862,6 +2870,7 @@ function passportDetails(row) {
     ...(row.tax_rate_bps != null ? [['IVA продажи',percent(row.tax_rate_bps / 100)]] : []),
     ['Остаток / резерв',`${row.stock_quantity ?? '—'} / ${row.reserved_quantity ?? '—'}`], ...flags];
   return `      ${pub?.path ? `<a href="${escape(pub.path)}?variant=${encodeURIComponent(row.variant_id)}" target="_blank" rel="noopener">Открыть карточку</a>` : ''}
+      ${p.referenceUrl ? `<a href="${escape(p.referenceUrl)}" target="_blank" rel="noopener noreferrer">Источник данных</a>` : ''}
       <dl class="passport-fields">${fields.map(([title,value]) => `<div><dt>${title}</dt><dd>${escape(value || 'Нет данных')}</dd></div>`).join('')}</dl>
       ${row.purchase_quote ? purchaseQuoteHtml(row.purchase_quote) : ''}
 `;

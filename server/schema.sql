@@ -52,6 +52,7 @@ ALTER TABLE catalog_variants DROP CONSTRAINT IF EXISTS catalog_variants_availabi
 ALTER TABLE catalog_variants ADD CONSTRAINT catalog_variants_availability_check
   CHECK (availability IN ('on_hand', 'source_on_demand', 'pending', 'unavailable'));
 ALTER TABLE catalog_variants ADD COLUMN IF NOT EXISTS source_orderable boolean NOT NULL DEFAULT true;
+ALTER TABLE catalog_variants ADD COLUMN IF NOT EXISTS sale_reason text;
 ALTER TABLE catalog_variants ADD COLUMN IF NOT EXISTS sale_status text NOT NULL DEFAULT 'available'
   CHECK (sale_status IN ('available', 'preorder', 'unavailable'));
 ALTER TABLE catalog_variants ADD COLUMN IF NOT EXISTS image_path text;
