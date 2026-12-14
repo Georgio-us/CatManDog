@@ -1224,14 +1224,14 @@ function renderDeliveries(deliveries, writeoffs, expenses = []) {
       ${stockOptions.some(item => item.variant_id === 'cmd-source-sku-9c96bc24c8863222') ?
         '<p class="admin-muted">Чтобы отдельно учесть тюбики из смешанного короба Churu, сначала переведите короб в 20 тюбиков</p><button type="button" data-open-mixed-box>Разобрать 1 короб Churu на тюбики</button>' : ''}
       ${expenses.length ? `<div class="delivery-history"><h3>Личные расходы и подарки</h3>
-        <p class="admin-muted">Стоимость по фактически оплаченной партии. Подарок соседке уже включён в расчёт её продажи и не вычитается из него повторно</p>
+        <p class="admin-muted">Стоимость по закупке с налогами. Подарки учитываются в своей продаже один раз</p>
         ${expenses.map(item => `<article><strong>${escape(item.item_name)}</strong>
           <span>${item.category === 'personal' ? 'Личное потребление' : 'Welcome gift'} · ${item.quantity} шт · ${escape(item.recipient)} · ${euros(item.total_cost_cents)}</span>
           <small>${item.stock_movement_id ? 'Списано с продаваемого склада' : 'Изначально вне продаваемого склада'} · ${escape(item.supplier_sku || '')}</small></article>`).join('')}</div>` : ''}
       ${writeoffs.length ? `<div class="delivery-history"><h3>Последние списания</h3>${writeoffs.map(item =>
         `<article><strong>${escape(item.name || item.variant_id)} · ${escape(item.label || '')}</strong>
           <span>${item.reason === 'marketing_expense' ? 'Маркетинг и подарки' : 'Личное потребление'} · ${item.quantity} шт · ${escape(new Date(item.created_at).toLocaleString('ru-RU'))}</span>
-          ${item.unit_cost_cents === null ? '' : `<small>Закупка по карточке без IVA: ${euros(item.unit_cost_cents * item.quantity)}</small>`}
+          ${item.total_cost_cents == null ? '<small>Нужна стоимость партии на дату списания</small>' : `<small>Списано по закупке с налогами · ${euros(item.total_cost_cents)}</small>`}
           ${item.note ? `<small>${escape(item.note)}</small>` : ''}</article>`).join('')}</div>` : ''}</section>
     <section class="admin-card"><h2>Фактические поставки</h2>
       ${deliveries.length ? `<div class="delivery-history">${deliveries.map(item => {
@@ -1534,7 +1534,7 @@ function manualLineHtml(item, index, gift = false) {
     <div><strong>${escape(item.name)}</strong><small>${escape(item.label)} · ${escape(item.variantId)} · на складе ${item.available} шт</small></div>
     <label>Шт<input name="quantity" type="number" min="1" max="${item.available}" value="${item.quantity || 1}" required></label>
     ${manualMode === 'sale' && !gift ? `<label>Цена продажи, €<input name="price" inputmode="decimal" value="${item.priceCents === null ? '' : (item.priceCents / 100).toFixed(2)}" placeholder="Укажите цену" required></label>` : ''}
-    <label>Себестоимость, €/шт<input name="cost" inputmode="decimal" value="${item.costCents === null ? '' : (item.costCents / 100).toFixed(2)}" placeholder="Не внесена" ${manualMode !== 'sale' || gift ? 'required' : ''}></label>
+    <label>${manualMode === 'sale' && !gift ? 'Себестоимость' : 'Закупка с налогами'}, €/шт<input name="cost" inputmode="decimal" value="${item.costCents === null ? '' : (item.costCents / 100).toFixed(2)}" placeholder="Не внесена" ${manualMode !== 'sale' || gift ? 'required' : ''}></label>
     ${manualMode === 'sale' && !gift ? `<label class="manual-tax-status"><input type="checkbox" name="taxesConfirmed" ${item.taxesConfirmed ? 'checked' : ''}> IVA и recargo учтены</label>` : ''}
     <button type="button" data-manual-remove="${gift ? 'gift' : index}" aria-label="Убрать товар"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>`;
 }
@@ -2511,7 +2511,7 @@ $('admin-content').addEventListener('submit', async event => {
       const toLine = item => {
         if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > item.available)
           throw new Error(`Проверьте количество: ${item.name}`);
-        if ((manualMode !== 'sale' || item === manualGift) && !Number.isInteger(item.costCents)) throw new Error(`Укажите фактическую закупку с налогами: ${item.name}`);
+        if ((manualMode !== 'sale' || item === manualGift) && (!Number.isInteger(item.costCents) || item.costCents <= 0)) throw new Error(`Укажите фактическую закупку с налогами: ${item.name}`);
         if (manualMode === 'sale' && item !== manualGift && !Number.isInteger(item.priceCents))
           throw new Error(`Укажите цену продажи: ${item.name}`);
         return { variantId: item.variantId, quantity: item.quantity,
@@ -2628,7 +2628,7 @@ $('admin-content').addEventListener('submit', async event => {
         note: values.get('note'), idempotencyKey: values.get('idempotencyKey')
       });
       await load();
-      message(result.alreadyRecorded ? 'Списание уже записано' : 'Списание записано');
+      message(result.alreadyRecorded ? 'Списание уже записано' : `Списано по закупке с налогами · ${euros(result.expenseCents)}`);
       return;
     }
     if (form.hasAttribute('data-brand-match')) {

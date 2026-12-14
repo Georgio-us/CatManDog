@@ -15,20 +15,38 @@ const uuid = value => /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(valu
 
 export const paymentChannels = ['cash','bank_transfer','card_terminal','privatbank_ua','uah_card_transfer','other'];
 
+// Use the full landed amount for the quantity issued, rounding once per line.
+export function writeoffCost(row, quantity, entered) {
+  const count = row.verified_quantity;
+  const total = row.verified_cost_cents;
+  if (entered !== undefined && !integer(entered, 1, 1000000))
+    fail('Стоимость списания должна быть положительной');
+  if (count > 0 && total > 0) {
+    if (quantity > count) fail('Количество превышает подтверждённую партию', 409);
+    const unit = Math.round(total / count);
+    if (entered !== undefined && entered !== unit)
+      fail('Цена отличается от подтверждённой стоимости партии. Обновите товар', 409);
+    const line = Math.round(total * quantity / count);
+    if (unit > 0 && integer(line, 1, 2147483647)) return { unit, line };
+  } else if (count == null && entered && integer(entered * quantity, 1, 2147483647)) {
+    return { unit: entered, line: entered * quantity };
+  }
+  fail('Укажите фактическую закупку с налогами для списания');
+}
+
 export async function readUnlinkedGiftWriteoff(client, giftWriteoffId) {
   const { rows } = await client.query(`SELECT p.name,-m.delta_on_hand AS quantity,
-    c.quantity AS verified_quantity,c.total_cost_cents AS verified_cost_cents
+    coalesce(m.writeoff_total_cents,m.capital_cost_cents) AS issue_cost
     FROM inventory_movements m JOIN catalog_variants v ON v.id=m.variant_id
     JOIN catalog_products p ON p.id=v.product_id
-    LEFT JOIN verified_purchase_costs c ON c.variant_id=m.variant_id
     WHERE m.id=$1 AND m.reason='marketing_expense' AND m.delta_on_hand<0 FOR UPDATE OF m`, [giftWriteoffId]);
   if (!rows.length) fail('Списание подарка не найдено', 404);
   const linked = await client.query(`SELECT id FROM external_sales WHERE gift_writeoff_id=$1
     UNION ALL SELECT id FROM owner_expenses WHERE stock_movement_id=$1`, [giftWriteoffId]);
   if (linked.rows.length) fail('Подарок уже учтён в другой операции', 409);
   const writeoff = rows[0];
-  if (!(writeoff.verified_quantity > 0)) fail('Внесите подтверждённую себестоимость списанного подарка');
-  const giftCost = Math.round(writeoff.verified_cost_cents * writeoff.quantity / writeoff.verified_quantity);
+  const giftCost = writeoff.issue_cost;
+  if (!integer(giftCost, 1, 2147483647)) fail('Проверьте стоимость подарка на дату списания');
   const giftDescription = `${writeoff.name} × ${writeoff.quantity}`;
   return { giftCost, giftDescription };
 }
@@ -134,13 +152,13 @@ export async function recordManualOperation(db, staffId, body) {
         fail(`Недостаточно свободного остатка: ${row.name}`, 409);
       const verifiedCost = row.verified_quantity > 0
         ? Math.round(row.verified_cost_cents / row.verified_quantity) : null;
-      const cost = item.unitCostCents ?? verifiedCost;
-      if ((kind === 'personal' || item === gift) && !integer(cost, 0, 1000000))
-        fail(`Укажите фактическую закупку с налогами: ${row.name}`);
+      const issue = kind === 'personal' || item === gift
+        ? writeoffCost(row, item.quantity, item.unitCostCents) : null;
+      const cost = issue?.unit ?? item.unitCostCents ?? verifiedCost;
       const verified = verifiedCost !== null && (item.unitCostCents === undefined || item.unitCostCents === verifiedCost);
-      const lineCost = verified && kind === 'sale' ? Math.round(row.verified_cost_cents * item.quantity / row.verified_quantity)
-        : cost === null ? null : cost * item.quantity;
-      const taxesConfirmed = cost === null ? null : verified || item.taxesConfirmed === true;
+      const lineCost = issue?.line ?? (verified ? Math.round(row.verified_cost_cents * item.quantity / row.verified_quantity)
+        : cost === null ? null : cost * item.quantity);
+      const taxesConfirmed = cost === null ? null : !!issue || verified || item.taxesConfirmed === true;
       const retail = salePriceDecision({ ...row, variant_id: row.id });
       const price = item.unitPriceCents ?? (retail.accepted ? retail.priceCents : null);
       if (kind === 'sale' && item !== gift && !integer(price, 0, 1000000))
@@ -181,13 +199,13 @@ export async function recordManualOperation(db, staffId, body) {
       if (!changed.rows.length) fail(`Остаток изменился: ${line.row.name}`, 409);
       await client.query(`INSERT INTO inventory_movements
         (id,variant_id,staff_id,unit_cost_cents,idempotency_key,reason,delta_on_hand,
-         on_hand_after,reserved_after,note,unit_cost_includes_iva)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, [movementId,line.variantId,staffId,
-        line.cost,`${key}-${line.variantId}${line === giftLine ? '-gift' : ''}`, kind === 'personal' || line === giftLine
-          ? 'personal_expense' : 'manual_sale', -line.quantity,
+         on_hand_after,reserved_after,note,unit_cost_includes_iva,writeoff_total_cents)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, [movementId,line.variantId,staffId,
+        line.cost,`${key}-${line.variantId}${line === giftLine ? '-gift' : ''}`, kind === 'personal' ? 'personal_expense' : line === giftLine ? 'marketing_expense' : 'manual_sale', -line.quantity,
         changed.rows[0].stock_quantity,changed.rows[0].reserved_quantity,
         kind === 'personal' ? 'Для себя' : line === giftLine ? `Подарок к продаже ${reference}` :
-          `Продажа вне сайта ${reference}`, kind === 'personal' ? true : line.taxesConfirmed]);
+          `Продажа вне сайта ${reference}`, line.taxesConfirmed,
+        kind === 'personal' || line === giftLine ? line.lineCost : null]);
       if (kind === 'sale' && line !== giftLine) await client.query(`INSERT INTO external_sale_items
         (sale_id,variant_id,quantity,unit_price_cents,purchase_cost_cents,stock_movement_id,purchase_document_ref,purchase_taxes_confirmed)
         VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, [saleId,line.variantId,line.quantity,line.price,

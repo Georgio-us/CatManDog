@@ -25,7 +25,7 @@ import { currentStaff, currentVisitStaff, createStaffSession, staffCookie, clear
 import { financePreview } from './finance.js';
 import { listExternalSales } from './external-sales.js';
 import { correctExternalSale } from './external-sale-corrections.js';
-import { confirmExternalSaleItemCost, confirmExternalSalePayment, manualOperationChoices, recordManualOperation } from './manual-operations.js';
+import { confirmExternalSaleItemCost, confirmExternalSalePayment, manualOperationChoices, recordManualOperation, writeoffCost } from './manual-operations.js';
 import { recordUrgentExternalSale } from './urgent-external-sale.js';
 import { loadSalesDashboard } from './sales-dashboard.js';
 import { loadAdminOrders, loadStockCommitments, loadOpenOrderDemand,
@@ -194,13 +194,13 @@ async function recordInventoryMovement(client, values) {
   const id = randomUUID();
   await client.query(`INSERT INTO inventory_movements(id,variant_id,order_id,staff_id,supplier_id,
     unit_cost_cents,idempotency_key,reason,delta_on_hand,delta_reserved,on_hand_after,reserved_after,note,
-    purchase_order_item_id,unit_cost_includes_iva)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+    purchase_order_item_id,unit_cost_includes_iva,writeoff_total_cents)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
   [id, values.variantId, values.orderId || null, values.staffId || null,
     values.supplierId || null, values.unitCostCents ?? null, values.idempotencyKey || null,
     values.reason, values.deltaOnHand || 0, values.deltaReserved || 0,
     values.onHandAfter, values.reservedAfter, values.note || '', values.purchaseOrderItemId || null,
-    values.unitCostIncludesIva ?? null]);
+    values.unitCostIncludesIva ?? null, values.writeoffTotalCents ?? null]);
   return id;
 }
 
@@ -744,12 +744,13 @@ async function adminRoute(db, req, res, path) {
   }
   if (path === '/api/admin/inventory-writeoffs' && req.method === 'GET') {
     const { rows } = await db.query(`SELECT m.id,m.variant_id,p.name,v.label,
-      -m.delta_on_hand AS quantity,m.reason,m.unit_cost_cents,m.note,m.created_at
+      -m.delta_on_hand AS quantity,m.reason,coalesce(m.writeoff_total_cents,m.capital_cost_cents) AS total_cost_cents,m.note,m.created_at
       FROM inventory_movements m
       LEFT JOIN catalog_variants v ON v.id=m.variant_id
       LEFT JOIN catalog_products p ON p.id=v.product_id
       LEFT JOIN owner_expenses e ON e.stock_movement_id=m.id
       WHERE m.reason IN ('marketing_expense','personal_expense') AND e.id IS NULL
+        AND NOT EXISTS (SELECT 1 FROM external_sales s WHERE s.gift_writeoff_id=m.id)
       ORDER BY m.created_at DESC LIMIT 100`);
     const { rows: expenses } = await db.query(`SELECT reference,expense_date,item_name,
       supplier_sku,variant_id,quantity,total_cost_cents,category,recipient,
@@ -780,8 +781,10 @@ async function adminRoute(db, req, res, path) {
         await client.query('COMMIT');
         return json(res, 200, { ok: true, alreadyRecorded: true });
       }
-      const locked = await client.query(`SELECT id,stock_quantity,reserved_quantity,purchase_price_cents
-        FROM catalog_variants WHERE id=$1 FOR UPDATE`, [variantId]);
+      const locked = await client.query(`SELECT v.id,v.stock_quantity,v.reserved_quantity,p.name,
+        c.quantity AS verified_quantity,c.total_cost_cents AS verified_cost_cents,c.document_ref
+        FROM catalog_variants v JOIN catalog_products p ON p.id=v.product_id
+        LEFT JOIN verified_purchase_costs c ON c.variant_id=v.id WHERE v.id=$1 FOR UPDATE OF v`, [variantId]);
       const variant = locked.rows[0];
       if (!variant) bad('SKU не найден', 404);
       const afterLock = await client.query(`SELECT variant_id,reason,delta_on_hand,note
@@ -796,23 +799,27 @@ async function adminRoute(db, req, res, path) {
       }
       if ((variant.stock_quantity ?? 0) - variant.reserved_quantity < quantity)
         bad('Недостаточно свободного остатка для списания', 409);
+      const { unit, line } = writeoffCost(variant, quantity);
       const changed = await client.query(`UPDATE catalog_variants SET
         stock_quantity=coalesce(stock_quantity,0)-$1,
         availability=CASE WHEN coalesce(stock_quantity,0)-$1=0 THEN 'source_on_demand'
           ELSE availability END,updated_at=now()
         WHERE id=$2 RETURNING stock_quantity,reserved_quantity`, [quantity, variantId]);
-      await recordInventoryMovement(client, { variantId, staffId: operator.id,
-        unitCostCents: variant.purchase_price_cents, idempotencyKey: key, reason,
+      const movementId = await recordInventoryMovement(client, { variantId, staffId: operator.id,
+        unitCostCents: unit, unitCostIncludesIva: true, writeoffTotalCents: line, idempotencyKey: key, reason,
         deltaOnHand: -quantity, onHandAfter: changed.rows[0].stock_quantity,
         reservedAfter: changed.rows[0].reserved_quantity, note });
+      if (body.category === 'personal') await client.query(`INSERT INTO owner_expenses
+        (id,reference,expense_date,item_name,variant_id,quantity,total_cost_cents,category,recipient,stock_movement_id,note)
+        VALUES($1,$2,(now() AT TIME ZONE 'Europe/Madrid')::date,$3,$4,$5,$6,'personal','Владелец',$7,$8)`,
+        [randomUUID(), `writeoff-${movementId}`, variant.name, variantId, quantity, line, movementId, note]);
       await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
         VALUES($1,$2,'inventory_writeoff',$3,$4)`, [randomUUID(),operator.id,variantId,
-        { category: body.category,quantity,unitCostCents: variant.purchase_price_cents,note }]);
+        { category: body.category,quantity,movementId,unitCostCents: unit,totalCostCents: line,documentRef: variant.document_ref,note }]);
       await client.query('COMMIT');
       return json(res, 201, { ok: true, alreadyRecorded: false,
         remaining: changed.rows[0].stock_quantity,
-        expenseCents: variant.purchase_price_cents === null ? null :
-          variant.purchase_price_cents * quantity });
+        expenseCents: line });
     } catch (error) { await client.query('ROLLBACK'); throw error; }
     finally { client.release(); }
   }

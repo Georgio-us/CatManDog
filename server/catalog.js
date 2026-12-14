@@ -210,6 +210,19 @@ export async function importCatalog(db, items = products) {
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [duvoBowlSpecsMigration]);
       }
+      const albetRelease = 'albet_dog_care_prices_2026_12_14';
+      const previousRelease = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [albetRelease]);
+      if (!previousRelease.rows.length) {
+        for (const [id, price] of [
+          ['albet-116094-250ml', 689], ['albet-buddycare-2in1-shampoo-500ml', 1245],
+          ['albet-103010-200ml', 949], ['albet-103058-200ml', 999]
+        ]) {
+          await client.query(`UPDATE catalog_variants SET price_confirmed=true,updated_at=now()
+            WHERE id=$1 AND product_id=$1 AND source_price_cents=$2
+              AND price_override_cents IS NULL AND price_confirmed=false`, [id, price]);
+        }
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [albetRelease]);
+      }
       // The owner approved this exact 15 kg retail price on 2026-12-10.
       await client.query(`UPDATE catalog_variants SET price_confirmed=true,updated_at=now()
         WHERE id='rc-energy-4300-15kg' AND source_price_cents=9499
@@ -1308,7 +1321,7 @@ export async function importCatalog(db, items = products) {
             ['leonardo-personal', 'Leonardo Finest Selection Pure Chicken 85 г', '931251',
               leonardoId, 1, 103, 'personal', 'Коты владельца', null],
             ['leonardo-anton-gift', 'Leonardo Finest Selection Pure Chicken 85 г', '931251',
-              leonardoId, 1, 102, 'welcome_gift', 'Антон', null],
+              leonardoId, 1, 103, 'welcome_gift', 'Антон', null],
             ['churu-personal-three', 'Churu лосось и курица, отдельные тюбики', '949577',
               null, 3, 138, 'personal', 'Коты владельца', null],
             ['churu-anton-gift', 'Churu лосось и курица, отдельный тюбик', '949577',
@@ -1331,12 +1344,12 @@ export async function importCatalog(db, items = products) {
               movementId = randomUUID();
               await client.query(`INSERT INTO inventory_movements
                 (id,variant_id,idempotency_key,reason,delta_on_hand,delta_reserved,
-                 on_hand_after,reserved_after,note)
-                VALUES($1,$2,$3,$4,$5,0,$6,$7,$8)`,
+                 on_hand_after,reserved_after,note,unit_cost_cents,unit_cost_includes_iva,writeoff_total_cents)
+                VALUES($1,$2,$3,$4,$5,0,$6,$7,$8,$9,true,$10)`,
               [movementId,variantId,reference,
                 category === 'personal' ? 'personal_expense' : 'marketing_expense',
                 -quantity,changed[0].stock_quantity,changed[0].reserved_quantity,
-                `${recipient}; ${itemName}; фактическая стоимость партии ${totalCost} центов`]);
+                `${recipient}; ${itemName}; фактическая стоимость партии ${totalCost} центов`,Math.round(totalCost/quantity),totalCost]);
             }
             await client.query(`INSERT INTO owner_expenses
               (id,reference,expense_date,item_name,supplier_sku,variant_id,quantity,

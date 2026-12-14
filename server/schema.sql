@@ -864,6 +864,9 @@ CREATE INDEX IF NOT EXISTS journal_feedback_article_idx ON journal_feedback(arti
 
 -- Historical issues already excluded from a later stock valuation.
 -- Keep their invoice basis separate from the sale's recorded cost.
+-- Frozen cost of this issue. capital_cost_cents is reserved for retired inventory batches.
+ALTER TABLE inventory_movements ADD COLUMN IF NOT EXISTS writeoff_total_cents integer
+  CHECK (writeoff_total_cents > 0);
 ALTER TABLE inventory_movements ADD COLUMN IF NOT EXISTS capital_cost_cents integer
   CHECK (capital_cost_cents >= 0);
 ALTER TABLE verified_purchase_costs ADD COLUMN IF NOT EXISTS supplier_label text;

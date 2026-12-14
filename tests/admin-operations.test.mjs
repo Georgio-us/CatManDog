@@ -640,19 +640,22 @@ test('an existing receipt accepts evidence without changing stock', async () => 
 test('marketing and personal writeoffs use only unreserved stock and are idempotent', async () => {
   let stock = 5;
   const reserved = 2;
-  let recorded;
+  let recorded, expense;
   const client = { async query(sql, params = []) {
     if (sql.includes('FROM inventory_movements WHERE idempotency_key=$1'))
       return { rows:recorded ? [recorded] : [] };
-    if (sql.startsWith('SELECT id,stock_quantity,reserved_quantity,purchase_price_cents'))
+    if (sql.includes('FOR UPDATE OF v'))
       return { rows:[{ id:'sku-1', stock_quantity:stock, reserved_quantity:reserved,
-        purchase_price_cents:700 }] };
+        name:"Food", purchase_price_cents:700, verified_quantity:4, verified_cost_cents:3202 }] };
     if (sql.startsWith('UPDATE catalog_variants SET')) {
       stock -= params[0];
       return { rows:[{ stock_quantity:stock, reserved_quantity:reserved }] };
     }
+    if (sql.startsWith('INSERT INTO owner_expenses')) expense = params;
     if (sql.startsWith('INSERT INTO inventory_movements')) {
-      recorded = { variant_id:params[1], reason:params[7],
+      assert.equal(params[14],true);
+      assert.equal(params[15],2402);
+      recorded = { id:params[0], variant_id:params[1], reason:params[7],
         delta_on_hand:params[8], note:params[12] };
     }
     return { rowCount:1, rows:[] };
@@ -675,11 +678,19 @@ test('marketing and personal writeoffs use only unreserved stock and are idempot
   assert.equal(stock, 5);
   const first = await writeoff('marketing', 3);
   assert.equal(first.status, 201);
-  assert.equal(first.body.expenseCents, 2100);
+  assert.equal(first.body.expenseCents, 2402);
   assert.equal(stock, 2);
   assert.equal((await writeoff('marketing', 3)).body.alreadyRecorded, true);
   assert.equal(stock, 2);
   assert.equal((await writeoff('personal', 3)).status, 409);
+  assert.equal(expense,undefined);
+  stock = 5;
+  recorded = null;
+  assert.equal((await writeoff('personal', 3)).status,201);
+  assert.equal(expense[5],2402);
+  assert.equal(expense[6],recorded.id);
+  assert.equal((await writeoff('personal', 3)).body.alreadyRecorded,true);
+  assert.equal(stock,2);
 });
 
 test('purchase request snapshots the offer and partial receipts increase stock exactly once', async () => {
