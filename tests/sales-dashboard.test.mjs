@@ -118,3 +118,21 @@ test('personal goods include direct purchases, gifts belong to paid orders, only
   assert.equal(result.totals.margin.resultCents,528);
   assert.deepEqual(result.marketing,[{name:'Prize',quantity:1,costCents:212}]);
 });
+
+test('purchases mix database dates and timestamps in Madrid calendar order, newest first', () => {
+  const site = (id, paid_at) => ({id, paid_at, payment_status:'paid', status:'delivering',
+    created_at:new Date('2026-10-12T08:00:00Z'), items:[]});
+  const manual = (id,saleDate) => ({id,saleDate,paymentStatus:'paid',items:[]});
+  const orders = [site('morning',new Date('2026-12-12T08:30:00Z')),
+    site('night','2026-12-11T23:15:00Z'), site('older',new Date('2026-11-12T12:00:00Z'))];
+  const outside = [manual('b',new Date(2026,11,12)),manual('nov',new Date(2026,10,24)),
+    manual('a','2026-12-12'),manual('unknown',null),
+    {...manual('late','2026-10-15'),expectedCents:100,paidOn:'2026-12-13'}];
+  for (const list of [outside,[...outside].reverse()]) {
+    const {sales,totals} = buildSalesDashboard(orders,list,{site_count:3,external_count:5});
+    assert.deepEqual(sales.map(s=>s.id),['late','morning','night','a','b','nov','older','unknown']);
+    assert.equal(sales[2].day,'2026-12-12');
+    assert.equal(totals.fulfillmentToConfirm,0);
+    assert.equal(sales[1].status,'delivering');
+  }
+});

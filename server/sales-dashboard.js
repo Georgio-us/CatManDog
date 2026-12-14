@@ -7,6 +7,28 @@ import { syncMissingStripeFees } from './stripe-fees.js';
 
 const money = value => Number(value || 0);
 
+const madridDay = new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Madrid' });
+
+function purchaseDay(sale) {
+  if (!sale.date) return '';
+  const date = new Date(sale.date);
+  if (!Number.isFinite(date.getTime())) return '';
+  // PostgreSQL DATE represents a calendar day in the server's local zone.
+  if (sale.kind === 'external' && sale.date instanceof Date)
+    return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
+  return madridDay.format(date);
+}
+
+function newestPurchase(a,b) {
+  if (!a.day && !b.day) return 0;
+  const byDay = b.day.localeCompare(a.day);
+  if (byDay) return byDay;
+  // Within a day put timed orders first. Manual entries have no time of sale.
+  if (a.kind !== b.kind) return a.kind === 'site' ? -1 : 1;
+  const byTime = a.kind === 'site' ? new Date(b.date) - new Date(a.date) : 0;
+  return byTime || String(a.id).localeCompare(String(b.id));
+}
+
 export function buildSalesDashboard(orders, externalSales, totals, personalExpenses = [], stockRows = []) {
   const site = orders.filter(order => !order.is_test && order.payment_status === 'paid' &&
     order.status !== 'cancelled');
@@ -62,7 +84,7 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
         quantity: item.quantity, unitPriceCents: item.unitPriceCents, purchaseCostCents: item.purchaseCostCents,
         purchaseTaxesConfirmed: item.purchaseTaxesConfirmed, imagePath: item.imagePath || '' }))
     }))
-  ].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  ].map(sale => ({ ...sale, day:purchaseDay(sale) })).sort(newestPurchase);
   // Marketing only includes standalone product issues. Order gifts already
   // reduce the order result, and personal purchases may bypass stock entirely.
   const marketing = stockRows.flatMap(row => (row.uses || [])
@@ -111,7 +133,7 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
       cashResultCents: costCoverageComplete && feeCoverageComplete ? sales.reduce((sum, sale) =>
         sum + sale.spreadCents - sale.stripeFeeCents, 0) : null,
       fulfillmentToConfirm: site.filter(order =>
-        ['received', 'packing', 'delivering'].includes(order.status)).length,
+        ['received', 'packing'].includes(order.status)).length,
       knownBuyers: new Set(sales.map(sale => sale.customer)
         .filter(name => !['Покупатель не указан','Соседка'].includes(name))).size,
       unknownBuyerPurchases: sales.filter(sale =>

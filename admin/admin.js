@@ -1430,13 +1430,14 @@ const salePaymentLabel = channel => ({ Stripe: 'Stripe', cash: 'Наличные
   privatbank_ua: 'PrivatBank', uah_card_transfer: 'Перевод гривны на карту',
   bank_transfer: 'Банковский перевод', card_terminal: 'Терминал',
   not_recorded: 'Способ оплаты не указан', other: 'Другое' })[channel] || channel || 'Не указан';
+const purchaseDate = sale => sale.day ? sale.day.split('-').reverse().join('.') : shortDate(sale.date);
 const purposeLabels = { personal:'Для себя', gift:'Подарки к заказам', marketing:'Маркетинг' };
 
 function purposePanel({totals = {}, sales = [], personalExpenses = [], marketing = []}) {
   const product = item => `<li><span>${escape(item.name)} · ${item.quantity} шт</span>
     <b>${item.costCents == null ? 'Нет цены' : euros(item.costCents)}</b></li>`;
   const gifts = sales.filter(sale => sale.giftCostCents > 0).map(sale =>
-    `<li><span>${escape(sale.customer)} · ${escape(shortDate(sale.date))}
+    `<li><span>${escape(sale.customer)} · ${escape(purchaseDate(sale))}
     <small>${(sale.giftItems || []).map(g => escape(g.name)).join(', ')}</small></span><b>${euros(sale.giftCostCents)}</b></li>`);
   const card = (key, amount, hint, rows) => `<details class="purpose-card">
     <summary><span>${purposeLabels[key]}${disclosureIcon}</span>
@@ -1569,7 +1570,7 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
         (sale.pendingCosts?.length ? `Уточняются: ${sale.pendingCosts.map(cost => externalPendingCostLabel[cost]).filter(Boolean).join(', ')}` : '');
       const saleResult = sale.kind === 'site' ? sale.salesMargin?.resultCents : sale.spreadCents;
       const purchaseCost = sale.productCostCents ?? sale.salesMargin?.purchaseCostCents;
-      return `<details class="admin-card sales-home-sale"><summary class="sales-home-sale-head"><span><strong>${escape(sale.customer)}</strong><small>${escape(shortDate(sale.date))}${sale.dateBasis === 'confirmation' ? ' · дата сообщения' : ''} · Оплачено · ${fulfillmentText(sale.status)}</small></span><span><strong>${euros(sale.grossCents)}</strong><small>${saleResult == null ? 'Расходы уточняются' : 'Осталось ' + euros(saleResult)}</small>${disclosureIcon}</span></summary>
+      return `<details class="admin-card sales-home-sale"><summary class="sales-home-sale-head"><span><strong>${escape(sale.customer)}</strong><small>${escape(purchaseDate(sale))}${sale.dateBasis === 'confirmation' ? ' · дата сообщения' : ''} · Оплачено · ${fulfillmentText(sale.status)}</small></span><span><strong>${euros(sale.grossCents)}</strong><small>${saleResult == null ? 'Расходы уточняются' : 'Осталось ' + euros(saleResult)}</small>${disclosureIcon}</span></summary>
       <div class="sales-home-sale-body"><p class="admin-muted">${escape(sale.reference)} · ${sale.kind === 'site' ? 'Сайт' : 'Вне сайта'} · ${escape(salePaymentLabel(sale.paymentChannel))}</p><div class="sales-home-products">${sale.items.map(item => `<div class="sales-home-product">${item.imagePath ? `<img src="${escape(item.imagePath)}" alt="" loading="lazy">` : '<span class="sales-home-no-image"></span>'}<span><strong>${escape(item.name)}</strong><small>${escape(item.variant || '')} · ${item.quantity} шт × ${euros(item.unitPriceCents)}</small>${batchLinks(item)}</span></div>`).join('')}</div>
       <div class="sales-home-sale-costs"><div><span>Получено</span><strong>${euros(sale.grossCents)}</strong></div>${sale.extraReceivedCents ? `<div><span>Сверх стоимости товаров</span><strong>${euros(sale.extraReceivedCents)}</strong></div>` : ''}
       ${sale.discountCents ? `<div><span>Скидка уже учтена в оплате</span><strong>${euros(sale.discountCents)}</strong></div>` : ''}
