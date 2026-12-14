@@ -108,6 +108,13 @@ test('full catalog import archives retired rows once and preserves edited produc
     release() {}
   }) };
   await importCatalog(db);
+  const careApprovals = queries.filter(([sql, params]) =>
+    sql.includes('SET price_confirmed=true') && sql.includes('price_override_cents IS NULL') &&
+    sql.includes('source_price_cents=$2') && String(params?.[0]).startsWith('albet-'));
+  assert.deepEqual(careApprovals.map(([, params]) => params), [
+    ['albet-116094-250ml', 689], ['albet-buddycare-2in1-shampoo-500ml', 1245],
+    ['albet-103010-200ml', 949], ['albet-103058-200ml', 999]
+  ]);
   assert.ok(queries.every(([sql]) => !sql.startsWith('DELETE FROM catalog_')));
   const litterMovements = queries.filter(([sql, params]) => sql.includes('INSERT INTO inventory_movements') &&
     params?.[1]?.startsWith('cat-litter-'));

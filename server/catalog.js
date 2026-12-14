@@ -210,6 +210,19 @@ export async function importCatalog(db, items = products) {
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [duvoBowlSpecsMigration]);
       }
+      const albetRelease = 'albet_dog_care_prices_2026_12_14';
+      const previousRelease = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [albetRelease]);
+      if (!previousRelease.rows.length) {
+        for (const [id, price] of [
+          ['albet-116094-250ml', 689], ['albet-buddycare-2in1-shampoo-500ml', 1245],
+          ['albet-103010-200ml', 949], ['albet-103058-200ml', 999]
+        ]) {
+          await client.query(`UPDATE catalog_variants SET price_confirmed=true,updated_at=now()
+            WHERE id=$1 AND product_id=$1 AND source_price_cents=$2
+              AND price_override_cents IS NULL AND price_confirmed=false`, [id, price]);
+        }
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [albetRelease]);
+      }
       // The owner approved this exact 15 kg retail price on 2026-12-10.
       await client.query(`UPDATE catalog_variants SET price_confirmed=true,updated_at=now()
         WHERE id='rc-energy-4300-15kg' AND source_price_cents=9499
