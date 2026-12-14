@@ -20,12 +20,20 @@ export function inventoryCapital(rows) {
       gap('Сверить приход и выбытия с количеством в закупке');
       continue;
     }
-    // Allocate cumulative amounts, so the last unit takes the rounding remainder.
+    // Keep booked writeoffs at line precision. The last category takes any
+    // rounding remainder so a fully issued batch never leaves phantom stock.
     const share = count => Math.round(cost * count / quantity);
-    const item = { ...label, stock, bought:cost, sold:share(sold),
-      pending:share(sold + pending) - share(sold),
-      written:share(quantity - stock) - share(sold + pending),
-      left:cost - share(quantity - stock) };
+    const writtenCost = written === quantity ? cost :
+      row.written_cost ?? (share(quantity - stock) - share(sold + pending));
+    const remaining = cost - writtenCost;
+    if (remaining < 0 || writtenCost < 0) {
+      gap('Списания превышают стоимость партии');
+      continue;
+    }
+    const issued = stock ? Math.min(remaining, share(sold + pending)) : remaining;
+    const soldCost = pending ? Math.min(issued, share(sold)) : issued;
+    const item = { ...label, stock, bought:cost, sold:soldCost,
+      pending:issued - soldCost, written:writtenCost, left:remaining - issued };
     for (const issue of prior) {
       item.bought += issue.cost;
       item[issue.kind] += issue.cost;
@@ -44,7 +52,7 @@ export function inventoryCapital(rows) {
 
 export const capitalQuery = `
 WITH issues AS (
-  SELECT m.variant_id, CASE WHEN i.sale_id IS NOT NULL THEN -coalesce(i.physical_quantity,i.quantity) ELSE m.delta_on_hand END AS delta, m.capital_cost_cents AS basis,
+  SELECT m.variant_id, CASE WHEN i.sale_id IS NOT NULL THEN -coalesce(i.physical_quantity,i.quantity) ELSE m.delta_on_hand END AS delta, m.capital_cost_cents AS basis,m.writeoff_total_cents AS issue_cost,
     CASE WHEN m.reason IN ('personal_expense','marketing_expense') THEN 'written'
       WHEN m.reason IN ('manual_sale','manual_sale_correction','order_fulfilled') THEN
         CASE WHEN coalesce(s.payment_status,o.payment_status,'paid')='paid' THEN 'sold' ELSE 'pending' END
@@ -65,7 +73,9 @@ WITH issues AS (
     coalesce(-sum(delta) FILTER(WHERE kind='sold' AND basis IS NULL),0)::int AS sold,
     coalesce(-sum(delta) FILTER(WHERE kind='pending' AND basis IS NULL),0)::int AS pending,
     coalesce(-sum(delta) FILTER(WHERE kind='written' AND basis IS NULL),0)::int AS written,
-    coalesce(json_agg(json_build_object('kind',kind,'cost',basis))
+    CASE WHEN count(*) FILTER(WHERE kind='written' AND basis IS NULL AND issue_cost IS NULL)=0
+      THEN sum(issue_cost) FILTER(WHERE kind='written' AND basis IS NULL)::int END AS written_cost,
+    coalesce(json_agg(json_build_object('kind',kind,'cost',coalesce(issue_cost,basis)))
       FILTER(WHERE basis IS NOT NULL AND kind<>'other'),'[]') AS prior,
     CASE WHEN count(*) FILTER(WHERE kind='sold' AND recorded IS NULL)=0
       THEN sum(recorded) FILTER(WHERE kind='sold')::int END AS recorded
@@ -75,7 +85,7 @@ SELECT v.id,concat_ws(' · ',p.name,nullif(v.label,'')) AS name,
   coalesce(c.supplier_label,t.supplier,p.brand) AS supplier,
   v.stock_quantity AS stock,c.quantity,c.total_cost_cents AS cost,
   coalesce(t.sold,0) AS sold,coalesce(t.written,0) AS written,coalesce(t.pending,0) AS pending,
-  coalesce(t.prior,'[]') AS prior,t.unverified,t.recorded
+  coalesce(t.prior,'[]') AS prior,t.unverified,t.recorded,t.written_cost
 FROM catalog_variants v JOIN catalog_products p ON p.id=v.product_id
 LEFT JOIN verified_purchase_costs c ON c.variant_id=v.id
 LEFT JOIN totals t ON t.variant_id=v.id
@@ -95,6 +105,6 @@ export async function preserveCapitalIssues(client, ids) {
         AND fix.reason='manual_sale_correction' AND fix.created_at>=c.updated_at)
   )
   UPDATE inventory_movements m SET capital_cost_cents=
-    round(p.cost*p.issued/p.quantity)-round(p.cost*(p.issued-p.units)/p.quantity)
+    coalesce(m.writeoff_total_cents,round(p.cost*p.issued/p.quantity)-round(p.cost*(p.issued-p.units)/p.quantity))
     FROM preceding p WHERE m.id=p.id AND p.issued<=p.quantity`, [ids]);
 }
