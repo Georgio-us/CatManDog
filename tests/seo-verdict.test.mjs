@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { editorialFingerprint, seoVerdict, seoWorkScope } from '../scripts/seo-verdict.mjs';
+import { editorialFingerprint, seoVerdict, seoWorkScope, seoExitCode } from '../scripts/seo-verdict.mjs';
 import { catalogEditorialContent } from '../catalog-editorial-content.js';
 import { readFileSync } from 'node:fs';
 
@@ -80,4 +80,28 @@ test('SEO work queue separates published families from closed review candidates'
   assert.equal(seoWorkScope({ ...closed, id: 'cats-atelier-sh-m-da100' }).workScope, 'проверяем сейчас');
   assert.equal(seoWorkScope({ ...closed, id: 'cmd-source-694e05cdc1b2582c' }).workScope, 'проверяем сейчас');
   assert.equal(seoWorkScope({ ...closed, id: 'leonardo-granula-start', status: 'ошибка' }).workScope, 'отложено');
+});
+
+test('live SEO separates review, errors and deferred pages from confirmed results', () => {
+  const ok = seoVerdict(input);
+  const unknown = seoVerdict({...input, liveChecked:false, liveUnavailable:'offline'});
+  const conflict = seoVerdict({...input, technical:['noindex']});
+  const deferred = {...conflict,id:'later',indexable:false};
+  assert.equal(seoExitCode([ok,deferred]),0);
+  assert.equal(seoExitCode([unknown,deferred]),2);
+  assert.equal(seoExitCode([unknown,conflict]),1);
+  assert.equal(seoExitCode([ok,deferred],'later'),1);
+  assert.equal(seoExitCode([], 'missing'),2);
+  const translation = seoVerdict({...input, translations:{...input.translations,uk:''}});
+  assert.notEqual(seoExitCode([translation]),0);
+});
+
+test('availability, proven conflicts and missing evidence remain distinct', () => {
+  const hidden = {...variant, availableForCart:false};
+  const result = seoVerdict({...input,variants:[hidden],review:undefined});
+  assert.equal(result.status,'ошибка');
+  assert.equal(result.failures.length,0);
+  assert.match(result.unavailable[0],/покупка недоступна/);
+  assert.ok(result.needsReview.length);
+  assert.ok(seoVerdict({...input, variants:[hidden], technical:['wrong canonical']}).failures.length);
 });
