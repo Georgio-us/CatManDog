@@ -11,6 +11,12 @@ const preferredStock = row => ((row.pickup_available ?? row.pickupAvailable) ||
   row.product_id?.startsWith('cmd-gift-box-')) && priced(row);
 
 export function defaultVariantId(product, rows) {
+  const deliverable = rows.filter(row => row.category === 'Корм' && searchSaleVariant(row) &&
+    (row.delivery_available ?? row.deliveryAvailable));
+  if (deliverable.length) rows = deliverable;
+  const winner = rows.find(row => row.detailPreferred && searchSaleVariant(row) &&
+    (row.delivery_available ?? row.deliveryAvailable));
+  if (winner) return winner.variant_id;
   const preferred = product?.defaultVariantId || product?.variants?.[0]?.defaultVariantId ||
     product?.variants?.[0]?.id;
   const configured = rows.find(row => row.variant_id === preferred);

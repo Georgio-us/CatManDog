@@ -1,3 +1,4 @@
+import { withFoodPackChoice } from './food-pack-demand.js';
 import { recordChecks } from './check-history.js';
 import { preserveCapitalIssues, issuePurpose } from './inventory-capital.js';
 import { skuPassport } from './sku-passport.js';
@@ -2613,7 +2614,7 @@ export async function handleApi(db, req, res, pathname) {
         testEnvironment: isStaging() });
     }
     if (pathname === '/api/catalog' && req.method === 'GET') {
-      const list = await liveCatalogSnapshot(db);
+      const list = await withFoodPackChoice(await liveCatalogSnapshot(db), db);
       return json(res, 200, { variants: storefrontCatalogRows(list) });
     }
     if (pathname === '/api/coupon/activate' && req.method === 'POST') {

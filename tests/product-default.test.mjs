@@ -1,3 +1,4 @@
+import { withFoodPackChoice } from '../server/food-pack-demand.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decemberProducts } from '../market-december-products.js';
@@ -85,4 +86,44 @@ test('food shelf weight order does not replace the configured product detail pac
   assert.equal(product.defaultVariantId, 'small');
   assert.equal(detailVariantId(product, product.id), 'large');
   assert.equal(detailVariantId(product, product.id, 'small'), 'small');
+});
+
+const foodRows = ['small','medium','large'].map(variant_id => ({
+  variant_id, product_id: 'p', category: 'Корм', delivery_available: true,
+  orderable: true, price_accepted: true, sale_price_cents: 500
+}));
+
+test('paid orders choose an available food pack, without exporting counts or changing explicit URLs', async () => {
+  let calls = 0;
+  const db = { query: async () => {
+    calls++;
+    return { rows: foodRows.map((row,i) => ({ variant_id: row.variant_id, pack_orders: [3,6,9][i] })) };
+  } };
+  const rows = foodRows.map(r => ({ ...r, delivery_available: r.variant_id !== 'large' }));
+  const result = await withFoodPackChoice(rows,db);
+  const p = {id:'p', defaultVariantId:'small'};
+  assert.equal(defaultVariantId(p,result),'medium');
+  assert.equal(detailVariantId({...p,detailVariantId:'medium'},'p','small'),'small');
+  assert.deepEqual(result[1],{...rows[1], detailPreferred:true});
+  assert.equal(defaultVariantId(p,await withFoodPackChoice(foodRows,db)),'large');
+  assert.equal(calls,1);
+  assert.equal(rows[1].detailPreferred,undefined);
+});
+
+test('tie, insufficient data and query failures use available configured fallback', async () => {
+  const rows = foodRows.map(r => ({ ...r, delivery_available: r.variant_id !== 'small' }));
+  for (const scores of [[0,3,3],[0,1,2],null]) {
+    const db = {query: async () => ({rows: rows.map((r,i) => ({variant_id:r.variant_id,pack_orders:scores[i]}))})};
+    const result = await withFoodPackChoice(rows,db);
+    assert.equal(defaultVariantId({defaultVariantId:'medium'},result),'medium');
+    assert.equal(defaultVariantId({defaultVariantId:'small'},result),'medium');
+  }
+});
+
+test('Sterilised 37 selects 2 kg only while available', async () => {
+  const rows = foodRows.slice(0,2).map((r,i) => ({...r,product_id:'rc-sterilised',
+    variant_id:i?'rc-sterilised-2000g':'rc-sterilised-400g'}));
+  assert.equal(defaultVariantId({},await withFoodPackChoice(rows,{})),rows[1].variant_id);
+  rows[1].delivery_available=false;
+  assert.equal(defaultVariantId({},await withFoodPackChoice(rows,{})),rows[0].variant_id);
 });
