@@ -103,3 +103,18 @@ test('an offsite handoff stays outside cash totals and an unknown purchase cost 
   assert.equal(result.totals.margin.resultCents, null);
   assert.equal(result.sales[0].productCostCents, null);
 });
+
+test('personal goods include direct purchases, gifts belong to paid orders, only standalone prizes are marketing', () => {
+  const personal = [{item_name:'Fountain',quantity:1,total_cost_cents:2927},
+    {item_name:'Food',quantity:1,total_cost_cents:3320}];
+  const rows = [{name:'Fountain',uses:[{purpose:'personal',quantity:1,cost:2927}]},
+    {name:'Pouch',uses:[{purpose:'gift',quantity:1,cost:103}]},
+    {name:'Prize',uses:[{purpose:'marketing',quantity:1,cost:212}]}];
+  const result = buildSalesDashboard([], [{paymentStatus:'paid',grossCents:1100,
+    productCostCents:469,giftCostCents:103,marginCents:528}], {external_count:1},personal,rows);
+  assert.equal(result.totals.personalExpenseCents,6247);
+  assert.equal(result.totals.giftCostCents,103);
+  assert.equal(result.totals.marketingProductCents,212);
+  assert.equal(result.totals.margin.resultCents,528);
+  assert.deepEqual(result.marketing,[{name:'Prize',quantity:1,costCents:212}]);
+});
