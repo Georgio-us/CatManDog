@@ -1,3 +1,4 @@
+import { albetCareCheckedAt, albetDogCareProducts } from '../albet-dog-care.js';
 import { duvoDogAccessories, duvoDogBowlRetailPrices, duvoDogBowlSupplierCheckedAt } from '../duvo-dog-accessories.js';
 
 // Direct B2B sources verified in the account, outside imported supplier price files.
@@ -37,6 +38,10 @@ const duvoBowlSources = Object.fromEntries(duvoDogAccessories.flatMap(product =>
     checkedAt: duvoDogBowlSupplierCheckedAt, supplier: 'Grupo Yagu', channel: 'B2B' }])));
 
 export const directSupplierSources = Object.freeze({
+  ...Object.fromEntries(albetDogCareProducts.map(({ id, supplier }) => [id, {
+    code: supplier.sku, url: supplier.url, checkedAt: albetCareCheckedAt,
+    supplier: supplier.name, channel: 'B2B'
+  }])),
   ...retailSources,
   ...duvoBowlSources,
   'cmd-source-sku-fed555ebbd6d68b1': {
@@ -57,3 +62,18 @@ export const directSupplierSource = (variantId, source) => {
   const verified = directSupplierSources[variantId];
   return verified && source?.supplierCode === verified.code ? verified : null;
 };
+
+// Keep B2B base prices out of the storefront bundle.
+const albetCareCosts = new Map([
+  ['116094', 4.10], ['103009', 6.25], ['103010', 5.00], ['103058', 5.00]
+]);
+
+export function withAlbetCareCost(variant) {
+  const source = directSupplierSources[variant.id];
+  if (source?.supplier !== 'Albet' || source.code !== variant.supplierCode) return variant;
+  const amount = albetCareCosts.get(source.code);
+  if (!amount) return variant;
+  return { ...variant, purchasePrice: amount, purchasePriceStatus: 'confirmed', purchasePriceTaxIncluded: false,
+    purchaseQuote: { amountExVat: amount, currency: 'EUR', supplier: source.supplier,
+      supplierCode: source.code, checkedAt: source.checkedAt, taxRatePercent: 21, sourceUrl: source.url } };
+}

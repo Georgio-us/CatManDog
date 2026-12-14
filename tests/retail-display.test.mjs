@@ -65,6 +65,7 @@ test('first dog assortment retains its 22 original families and 43 priced varian
   const selectedIds = new Set(selectedAcanaOrijenFormats.map(item => item.id));
   const addedFamilies = new Set(selectedAcanaOrijenFormats.map(item => item.productId));
   const dogs = catalogProducts.filter(item => item.pet === 'dog' && !item.id.startsWith('yagu-')
+    && !item.id.startsWith('albet-')
     && !item.id.startsWith('cmd-market-')
     && !item.id.startsWith('rc-labrador-')
     && item.id !== 'rc-energy-4300-15kg'

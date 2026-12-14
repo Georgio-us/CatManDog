@@ -13,7 +13,7 @@ import { retiredProductIds, retiredRoyalCaninVeterinaryIds, retiredGiftConceptId
 import { snapshots, confirmedPrice, canBuy } from '../variants.js';
 import { yaguRetailBenchmarks } from '../yagu-retail-benchmarks.js';
 import { supplierSourcingByVariant } from './sourcing-status.js';
-import { directSupplierSource, hillsAdvanceRetailPilot } from './direct-supplier-sources.js';
+import { directSupplierSource, hillsAdvanceRetailPilot, withAlbetCareCost } from './direct-supplier-sources.js';
 import { launchSelectedImageMap } from '../launch-selected-image-map.js';
 import { selectedAcanaOrijenFormats } from '../acana-orijen-selected-formats.js';
 import { salePriceDecision } from './sale-price-policy.js';
@@ -123,7 +123,7 @@ export function catalogRows(items = products) {
         Array.isArray(product.details) ? product.details : [],
       sourcePriceCents: cents(confirmedPrice(variant)),
       sourceOrderable: canBuy(variant),
-      source: variant
+      source: withAlbetCareCost(variant)
     }
   })));
 }

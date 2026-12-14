@@ -3,6 +3,10 @@ import { marketProducts } from './market-products.js';
 
 // Stable URL slugs for the current public catalog. Keep existing values when product names change.
 export const seoProductSlugs = Object.freeze({
+  'albet-116094-250ml': 'beaphar-puppy-extra-soft',
+  'albet-buddycare-2in1-shampoo-500ml': 'buddycare-dog-shampoo-conditioner-500ml',
+  'albet-103010-200ml': 'buddycare-spray-desenredante-perros',
+  'albet-103058-200ml': 'buddycare-limpiador-patas-avena',
   'rc-energy-4300-15kg': 'royal-canin-sporting-life-trail-4300-15kg',
   "cmd-gift-box-mix": "catmandog-casita-regalo-gato-churu-sobres-juguete",
   "cmd-gift-box-churu-12": "catmandog-casita-regalo-gato-12-sticks-churu",
