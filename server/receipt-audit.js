@@ -1,7 +1,7 @@
 // Follow movement IDs, never infer a past invoice from today's SKU cost.
 export const receiptsQuery = `
 SELECT m.id,m.variant_id,m.delta_on_hand AS units,m.created_at,
-  d.filename,r.id AS delivery_id,r.document_number,
+  d.filename,d.sha256,r.id AS delivery_id,r.document_number,
   CASE WHEN count(*) OVER (PARTITION BY m.variant_id)=1
     AND c.quantity=m.delta_on_hand AND c.updated_at>=m.created_at THEN c.document_ref END AS reference
 FROM inventory_movements m
@@ -9,7 +9,8 @@ LEFT JOIN inventory_receipt_evidence d ON d.movement_id=m.id
 LEFT JOIN supplier_delivery_imports r ON left(m.idempotency_key,58) =
   'supplier_receipt_' || left(r.document_sha256,40) || '_'
 LEFT JOIN verified_purchase_costs c ON c.variant_id=m.variant_id
-WHERE m.delta_on_hand>0 AND m.reason IN ('receipt','adjustment')
+WHERE (m.delta_on_hand>0 AND m.reason IN ('receipt','adjustment'))
+   OR (m.reason='adjustment' AND m.delta_on_hand<0 AND d.movement_id IS NOT NULL)
 ORDER BY m.created_at,m.id`;
 
 export const expensesQuery = `
@@ -35,17 +36,25 @@ WHERE NOT o.is_test AND o.status!='cancelled' AND o.payment_status='paid'
   AND (g.cost_cents=0 OR (g.expense_reference<>'' AND e.total_cost_cents IS DISTINCT FROM g.cost_cents))`;
 
 export function receiptAudit(sales, rows) {
-  const batches = new Map(), missing = new Map();
+  const batches = new Map(), missing = new Map(), byFile = new Map();
   for (const row of rows) {
+    const file = row.sha256 || row.delivery_id;
+    const key = file && JSON.stringify([row.variant_id,file]);
+    if (key && byFile.has(key)) {
+      byFile.get(key).units += row.units;
+      continue;
+    }
     const label = row.document_number || row.reference || row.filename;
     const batch = { id:row.id, label, date:row.created_at, units:row.units,
       deliveryId:row.delivery_id, attached:Boolean(row.filename || row.delivery_id) };
+    if (key) byFile.set(key,batch);
     if (!batches.has(row.variant_id)) batches.set(row.variant_id, []);
     batches.get(row.variant_id).push(batch);
     if (!batch.attached) {
       const key = row.reference || row.id;
-      if (!missing.has(key)) missing.set(key, { label:row.reference, variants:[] });
+      if (!missing.has(key)) missing.set(key, { label:row.reference, variants:[], ids:[] });
       missing.get(key).variants.push(row.variant_id);
+      missing.get(key).ids.push(row.id);
     }
   }
   for (const sale of sales) for (const item of sale.items) {

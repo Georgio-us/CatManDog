@@ -1,3 +1,4 @@
+import { recordDashboardChecks } from './check-history.js';
 import { receiptsQuery, expensesQuery, receiptAudit } from './receipt-audit.js';
 import { capitalQuery, inventoryCapital } from './inventory-capital.js';
 import { estimateOrderMargin, loadAdminOrders } from './order-operations.js';
@@ -149,7 +150,9 @@ export async function loadSalesDashboard(db) {
   ]);
   const dashboard = buildSalesDashboard(orders, externalSales, totals.rows[0], personal.rows, capital.rows);
   const [receipts, expenses] = await Promise.allSettled([db.query(receiptsQuery), db.query(expensesQuery)]);
-  return { ...dashboard, capital:inventoryCapital(capital.rows),
+  const result = { ...dashboard, capital:inventoryCapital(capital.rows),
     missingDocuments: receipts.status === 'fulfilled' ? receiptAudit(dashboard.sales, receipts.value.rows) : null,
     expenseIssues: expenses.status === 'fulfilled' ? expenses.value.rows : null };
+  await recordDashboardChecks(db,result);
+  return result;
 }
