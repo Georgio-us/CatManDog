@@ -32,7 +32,7 @@ export function inventoryCapital(rows) {
     }
     const issued = stock ? Math.min(remaining, share(sold + pending)) : remaining;
     const soldCost = pending ? Math.min(issued, share(sold)) : issued;
-    const item = { ...label, stock, bought:cost, sold:soldCost,
+    const item = { ...label, uses:row.uses || [], stock, bought:cost, sold:soldCost,
       pending:issued - soldCost, written:writtenCost, left:remaining - issued };
     for (const issue of prior) {
       item.bought += issue.cost;
@@ -50,9 +50,18 @@ export function inventoryCapital(rows) {
   return { ...aggregate(groups), groups, gaps, differences };
 }
 
+// A gift can be issued before the sale is linked. Resolve its purpose on read.
+export const issuePurpose = `CASE WHEN m.reason IN ('personal_expense','marketing_expense') THEN
+  CASE WHEN m.order_id IS NOT NULL
+    OR EXISTS (SELECT 1 FROM external_sales gift WHERE gift.gift_writeoff_id=m.id)
+    OR EXISTS (SELECT 1 FROM owner_expenses e WHERE e.stock_movement_id=m.id
+      AND (e.category='welcome_gift' OR e.related_sale_reference IS NOT NULL)) THEN 'gift'
+    WHEN m.reason='personal_expense' THEN 'personal' ELSE 'marketing' END END`;
+
 export const capitalQuery = `
 WITH issues AS (
   SELECT m.variant_id, CASE WHEN i.sale_id IS NOT NULL THEN -coalesce(i.physical_quantity,i.quantity) ELSE m.delta_on_hand END AS delta, m.capital_cost_cents AS basis,m.writeoff_total_cents AS issue_cost,
+    ${issuePurpose} AS purpose,
     CASE WHEN m.reason IN ('personal_expense','marketing_expense') THEN 'written'
       WHEN m.reason IN ('manual_sale','manual_sale_correction','order_fulfilled') THEN
         CASE WHEN coalesce(s.payment_status,o.payment_status,'paid')='paid' THEN 'sold' ELSE 'pending' END
@@ -69,6 +78,8 @@ WITH issues AS (
   WHERE m.delta_on_hand <> 0 AND (m.reason<>'manual_sale_correction' OR i.sale_id IS NOT NULL)
 ), totals AS (
   SELECT variant_id, max(supplier) AS supplier,
+    json_agg(json_build_object('purpose',purpose,'quantity',-delta,'cost',coalesce(issue_cost,basis)))
+      FILTER(WHERE kind='written') AS uses,
     bool_or(newer OR invalid) AS unverified,
     coalesce(-sum(delta) FILTER(WHERE kind='sold' AND basis IS NULL),0)::int AS sold,
     coalesce(-sum(delta) FILTER(WHERE kind='pending' AND basis IS NULL),0)::int AS pending,
@@ -85,11 +96,11 @@ SELECT v.id,concat_ws(' · ',p.name,nullif(v.label,'')) AS name,
   coalesce(c.supplier_label,t.supplier,p.brand) AS supplier,
   v.stock_quantity AS stock,c.quantity,c.total_cost_cents AS cost,
   coalesce(t.sold,0) AS sold,coalesce(t.written,0) AS written,coalesce(t.pending,0) AS pending,
-  coalesce(t.prior,'[]') AS prior,t.unverified,t.recorded,t.written_cost
+  coalesce(t.prior,'[]') AS prior,t.unverified,t.recorded,t.written_cost,t.uses
 FROM catalog_variants v JOIN catalog_products p ON p.id=v.product_id
 LEFT JOIN verified_purchase_costs c ON c.variant_id=v.id
 LEFT JOIN totals t ON t.variant_id=v.id
-WHERE c.variant_id IS NOT NULL OR v.stock_quantity>0 OR t.sold>0 OR t.written>0 OR t.pending>0`;
+WHERE c.variant_id IS NOT NULL OR v.stock_quantity>0 OR t.sold>0 OR t.written>0 OR t.pending>0 OR t.uses IS NOT NULL`;
 
 // A replacement verification covers only stock still present. Freeze earlier
 // issues at the previous valuation before replacing it, never at the new price.

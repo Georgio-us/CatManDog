@@ -1203,35 +1203,35 @@ function renderDeliveries(deliveries, writeoffs, expenses = []) {
   const stockOptions = deliveryVariants.filter(item =>
     (item.stock_quantity ?? 0) - (item.reserved_quantity || 0) > 0);
   $('admin-content').innerHTML = `<section class="admin-card delivery-import"><h2>Приёмка по накладной</h2>
-    <p class="admin-muted">Вся поставка поступает на склад. Личное и подарки можно списать позже отдельным действием</p>
+    <p class="admin-muted">После приёмки выбирайте «Для себя» или «Маркетинг и призы». Подарок добавляйте к заказу</p>
     <form id="delivery-upload" class="delivery-upload">
       <label>Накладная PDF<input name="document" type="file" accept="application/pdf,.pdf" required></label>
       <label>Подтверждение оплаты PDF, PNG или JPEG<input name="proof" type="file" accept="application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg"></label>
       <button type="submit">Разобрать накладную</button></form>
     <div id="delivery-preview"></div></section>
-    <section class="admin-card"><h2>Списать со склада</h2>
-      <p class="admin-muted">Выберите товар и причину. Зарезервированные для заказов единицы списать нельзя</p>
+    <section class="admin-card"><h2>Выдать товар</h2>
+      <p class="admin-muted">Подарок к заказу добавьте в самой продаже. Здесь выберите товар для себя или для акции</p>
       <form id="inventory-writeoff" class="delivery-writeoff">
         <input type="hidden" name="idempotencyKey" value="${crypto.randomUUID()}">
         <label>SKU<input name="variantId" list="writeoff-variant-options" required placeholder="Выберите товар со склада"></label>
         <datalist id="writeoff-variant-options">${stockOptions.map(item =>
           `<option value="${escape(item.variant_id)}">${escape(item.name)} · ${escape(item.label)} · свободно ${(item.stock_quantity ?? 0) - (item.reserved_quantity || 0)}</option>`).join('')}</datalist>
         <label>Количество<input name="quantity" type="number" min="1" max="99999" required></label>
-        <label>Причина<select name="category" required><option value="marketing">Маркетинг и подарки</option>
-          <option value="personal">Личное потребление</option></select></label>
+        <label>Причина<select name="category" required><option value="marketing">Маркетинг и призы</option>
+          <option value="personal">Для себя</option></select></label>
         <label>Комментарий<input name="note" maxlength="300" placeholder="При необходимости"></label>
-        <button type="submit">Списать</button></form>
+        <button type="submit">Записать выдачу</button></form>
       ${stockOptions.some(item => item.variant_id === 'cmd-source-sku-9c96bc24c8863222') ?
         '<p class="admin-muted">Чтобы отдельно учесть тюбики из смешанного короба Churu, сначала переведите короб в 20 тюбиков</p><button type="button" data-open-mixed-box>Разобрать 1 короб Churu на тюбики</button>' : ''}
-      ${expenses.length ? `<div class="delivery-history"><h3>Личные расходы и подарки</h3>
+      ${expenses.length ? `<div class="delivery-history"><h3>Для себя и подарки к заказам</h3>
         <p class="admin-muted">Стоимость по закупке с налогами. Подарки учитываются в своей продаже один раз</p>
         ${expenses.map(item => `<article><strong>${escape(item.item_name)}</strong>
-          <span>${item.category === 'personal' ? 'Личное потребление' : 'Welcome gift'} · ${item.quantity} шт · ${escape(item.recipient)} · ${euros(item.total_cost_cents)}</span>
-          <small>${item.stock_movement_id ? 'Списано с продаваемого склада' : 'Изначально вне продаваемого склада'} · ${escape(item.supplier_sku || '')}</small></article>`).join('')}</div>` : ''}
-      ${writeoffs.length ? `<div class="delivery-history"><h3>Последние списания</h3>${writeoffs.map(item =>
+          <span>${item.category === 'personal' ? 'Для себя' : 'Подарок к заказу'} · ${item.quantity} шт · ${escape(item.recipient)} · ${euros(item.total_cost_cents)}</span>
+          <small>${item.stock_movement_id ? 'Со склада' : 'Изначально вне продаваемого склада'} · ${escape(item.supplier_sku || '')}</small></article>`).join('')}</div>` : ''}
+      ${writeoffs.length ? `<div class="delivery-history"><h3>Выдачи вне заказов</h3>${writeoffs.map(item =>
         `<article><strong>${escape(item.name || item.variant_id)} · ${escape(item.label || '')}</strong>
-          <span>${item.reason === 'marketing_expense' ? 'Маркетинг и подарки' : 'Личное потребление'} · ${item.quantity} шт · ${escape(new Date(item.created_at).toLocaleString('ru-RU'))}</span>
-          ${item.total_cost_cents == null ? '<small>Нужна стоимость партии на дату списания</small>' : `<small>Списано по закупке с налогами · ${euros(item.total_cost_cents)}</small>`}
+          <span>${item.reason === 'marketing_expense' ? 'Маркетинг и призы' : 'Для себя'} · ${item.quantity} шт · ${escape(new Date(item.created_at).toLocaleString('ru-RU'))}</span>
+          ${item.total_cost_cents == null ? '<small>Нужна стоимость партии на дату списания</small>' : `<small>По закупке с налогами · ${euros(item.total_cost_cents)}</small>`}
           ${item.note ? `<small>${escape(item.note)}</small>` : ''}</article>`).join('')}</div>` : ''}</section>
     <section class="admin-card"><h2>Фактические поставки</h2>
       ${deliveries.length ? `<div class="delivery-history">${deliveries.map(item => {
@@ -1301,8 +1301,8 @@ async function loadStock(details) {
   const host = details.querySelector('.stock-content');
   const names = { receipt:'Приёмка', adjustment:'Инвентаризация', order_reserved:'Резерв заказа',
     order_released:'Снятие резерва', order_fulfilled:'Доставлен заказ',
-    legacy_order_cancelled:'Отмена старого заказа', marketing_expense:'Маркетинг и подарки',
-    personal_expense:'Личное потребление', manual_sale:'Продажа вне сайта' };
+    legacy_order_cancelled:'Отмена старого заказа', marketing_expense:'Маркетинг и призы',
+    personal_expense:'Для себя', manual_sale:'Продажа вне сайта' };
   try {
     const { movements } = await api(`/api/admin/inventory-movements?variantId=${encodeURIComponent(variantId)}`);
     host.innerHTML = `<form data-receipt-variant="${escape(variantId)}" class="offer-form">
@@ -1318,7 +1318,7 @@ async function loadStock(details) {
       <button type="submit">Записать приёмку</button></form>
       <p class="admin-muted">Если поставщик не выбран, добавьте примечание</p>
       ${movements.length ? `<ol class="movement-list">${movements.map(item => `<li>
-        <strong>${escape(names[item.reason] || item.reason)}</strong>
+        <strong>${escape(purposeLabels[item.purpose] || names[item.reason] || item.reason)}</strong>
         <span>${item.delta_on_hand > 0 ? '+' : ''}${item.delta_on_hand} на складе ·
           ${item.delta_reserved > 0 ? '+' : ''}${item.delta_reserved} резерв ·
           ${escape(new Date(item.created_at).toLocaleString('ru-RU'))}</span>
@@ -1429,10 +1429,39 @@ const salePaymentLabel = channel => ({ Stripe: 'Stripe', cash: 'Наличные
   privatbank_ua: 'PrivatBank', uah_card_transfer: 'Перевод гривны на карту',
   bank_transfer: 'Банковский перевод', card_terminal: 'Терминал',
   not_recorded: 'Способ оплаты не указан', other: 'Другое' })[channel] || channel || 'Не указан';
+const purposeLabels = { personal:'Для себя', gift:'Подарки к заказам', marketing:'Маркетинг' };
+
+function purposePanel({totals = {}, sales = [], personalExpenses = [], marketing = []}) {
+  const product = item => `<li><span>${escape(item.name)} · ${item.quantity} шт</span>
+    <b>${item.costCents == null ? 'Нет цены' : euros(item.costCents)}</b></li>`;
+  const gifts = sales.filter(sale => sale.giftCostCents > 0).map(sale =>
+    `<li><span>${escape(sale.customer)} · ${escape(shortDate(sale.date))}
+    <small>${(sale.giftItems || []).map(g => escape(g.name)).join(', ')}</small></span><b>${euros(sale.giftCostCents)}</b></li>`);
+  const card = (key, amount, hint, rows) => `<details class="purpose-card">
+    <summary><span>${purposeLabels[key]}${disclosureIcon}</span>
+    <strong>${amount == null ? 'Нет данных' : euros(amount)}</strong><small>${hint}</small></summary>
+    <ul>${rows.join('') || '<li>Нет записей</li>'}</ul></details>`;
+  return `<section class="purpose-panel" aria-label="Товары по назначению">
+    ${card('personal', totals.personalExpenseCents, 'Все личные покупки и товары для своих питомцев', personalExpenses.map(product))}
+    ${card('gift', totals.giftCostCents, 'Уже учтены в оплаченных заказах', gifts)}
+    ${card('marketing', totals.marketingProductCents, 'Товары для акций и призы без упаковки', marketing.map(product))}
+    </section>`;
+}
+
+function stockUse(items) {
+  const uses = items.flatMap(item => item.uses || []);
+  return Object.entries(purposeLabels).map(([key,title]) => {
+    const rows = uses.filter(row => row.purpose === key);
+    if (!rows.length) return '';
+    const value = rows.some(row => row.cost == null) ? 'нет цены' : euros(rows.reduce((sum,row) => sum + row.cost,0));
+    return `<small>${title} · ${value}</small>`;
+  }).join('');
+}
+
 function capitalPanel(data) {
   if (!data) return '';
   const percent = row => row.bought ? Math.round(row.sold * 1000 / row.bought) / 10 : 0;
-  const columns = [['bought','Закуплено'],['sold','Продано'],['written','Списано'],
+  const columns = [['bought','Закуплено'],['sold','Продано'],
     ...(data.pending ? [['pending','Ждём оплату']] : []),['left','На складе']];
   const values = row => columns.map(([key,title]) =>
     `<span><small>${title}</small>${euros(row[key])}</span>`).join('');
@@ -1440,10 +1469,10 @@ function capitalPanel(data) {
   const groups = data.groups.map(g => `<details class="capital-group">
     <summary class="${grid}"><span>${disclosureIcon}<b>${escape(g.name)}</b>
       <small>${percent(g).toLocaleString('ru-RU')}% продано</small>
-      <progress aria-label="Продано по себестоимости" value="${g.sold}" max="${g.bought}"></progress>
+      <progress aria-label="Продано по себестоимости" value="${g.sold}" max="${g.bought}"></progress>${stockUse(g.items)}
     </span>${values(g)}</summary>
     ${g.items.map(item => `<div class="${grid} capital-item"><span>${escape(item.name)}
-      <small>${escape(item.id)} · осталось ${item.stock} шт</small></span>${values(item)}</div>`).join('')}
+      <small>${escape(item.id)} · осталось ${item.stock} шт</small>${stockUse([item])}</span>${values(item)}</div>`).join('')}
     </details>`).join('');
   const issues = [...data.gaps.map(i => `${escape(i.name)} · ${escape(i.reason)}. Исключено из итогов`),
     ...data.differences.map(i => `${escape(i.name)} · в продаже закупка ${euros(i.recorded)}, по партии ${euros(i.cost)}`)];
@@ -1455,13 +1484,13 @@ function capitalPanel(data) {
     ${issues.length ? `<details class="capital-warnings"><summary>Проверить расхождения · ${issues.length}</summary><ul>${issues.map(i=>`<li>${i}</li>`).join('')}</ul></details>` : ''}
     <div class="${grid} capital-labels"><span>Поставщик</span>${columns.map(([,title])=>`<span>${title}</span>`).join('')}</div>
     ${groups || '<p>Нет подтверждённых закупок для расчёта</p>'}
-    <p>Продано - себестоимость оплаченного и выданного товара. Списано - подарки и личный расход со склада</p>
+    <p>В строках поставщиков показаны только товары со склада. Личные покупки вне склада входят в общий итог «Для себя»</p>
   </section>`;
 }
 
 function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, sales: [] }) {
   const realRecurringDue = recurringDue.filter(plan => !plan.isTest).length;
-  const { totals = {}, sales = [], personalExpenses = [] } = salesDashboard;
+  const { totals = {}, sales = [] } = salesDashboard;
   const missingFees = sales.filter(sale => sale.kind === 'site' && sale.stripeFeeCents === null);
   const estimate = totals.margin;
   const knownResult = estimate?.resultCents ?? null;
@@ -1475,7 +1504,7 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
   ];
   $('admin-content').innerHTML = `<section class="sales-home"><div class="sales-home-heading"><div><h2>Продажи магазина</h2>
     <p class="admin-muted">Все оплаченные покупки через сайт и вне сайта, без тестов</p></div>
-    <div class="sales-home-actions"><button type="button" data-manual-open="sale">${plusIcon} Продажа</button><button type="button" data-manual-open="personal">${plusIcon} Покупка для себя</button></div></div>
+    <div class="sales-home-actions"><button type="button" data-manual-open="sale">${plusIcon} Продажа</button><button type="button" data-manual-open="personal">${plusIcon} Для себя</button></div></div>
     <section id="manual-operation-panel" class="admin-card manual-operation" hidden></section>
     <div class="audit-overview overview-grid sales-home-metrics">
       <div><strong>${totals.purchases ?? 0}</strong><span>Покупки всего · ${totals.sitePurchases ?? 0} на сайте, ${totals.externalPurchases ?? 0} вне сайта</span></div>
@@ -1490,18 +1519,18 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
       <div><span>В том числе за доставку</span><strong>${euros(totals.deliveryRevenueCents || 0)}</strong></div>
       <div><span>Закупка проданных товаров</span><strong>${totals.productCostCents === null ? 'Нет данных по части продаж' : euros(totals.productCostCents)}</strong></div>
       <div><span>Фактически выданная упаковка</span><strong>${euros(totals.packagingCostCents || 0)}</strong></div>
-      <div><span>Подарки покупателям</span><strong>${euros(totals.giftCostCents || 0)}</strong></div>
+      <div><span>Подарки к заказам</span><strong>${totals.giftCostCents == null ? 'Нет данных' : euros(totals.giftCostCents)}</strong></div>
       <div><span>Фактически оплаченная доставка</span><strong>${euros(totals.deliveryCostCents || 0)}</strong></div>
       <div><span>Другие записанные расходы</span><strong>${euros(totals.otherCostCents || 0)}</strong></div>
       <div><span>Комиссия Stripe</span><strong>${totals.stripeFeeCents === null ? `Нет данных по ${missingFees.length} ${countNoun(missingFees.length,'заказу','заказам','заказам')}` : euros(totals.stripeFeeCents)}</strong></div>
       <div><span>Применённые скидки</span><strong>${euros(totals.discountCents || 0)}</strong></div>
       <div><span>До комиссии Stripe</span><strong>${totals.calculatedSpreadCents === null ? 'Нет данных по части продаж' : euros(totals.calculatedSpreadCents)}</strong></div>
     </div><p class="admin-muted">Скидки уже уменьшают полученную сумму и не вычитаются второй раз. В расходах на доставку показаны внесённые суммы</p></section>
-    <section class="sales-home-personal"><h3>Личный расход владельца · вне результата продаж</h3><strong>${euros(totals.personalExpenseCents || 0)}</strong><ul>${personalExpenses.map(item => `<li>${escape(item.name)} · ${item.quantity} шт · ${euros(item.costCents)}</li>`).join('') || '<li>Личных расходов в реестре пока нет</li>'}</ul></section>
     </details>
     ${totals.fulfillmentToConfirm ? `<div class="sales-home-alert"><strong>${totals.fulfillmentToConfirm} ${countNoun(totals.fulfillmentToConfirm,'заказ','заказа','заказов')} в системе не отмечено завершённым</strong><span>Если заказ уже передан покупателю, откройте «Продажи» и сохраните статус «Доставлен» или «Выдан»</span></div>` : ''}
     ${totals.missingPaymentChannel ? `<div class="sales-home-alert"><strong>У ${totals.missingPaymentChannel} продажи не записан способ оплаты</strong><span>Сумма получена; канал платежа ещё нужно уточнить</span></div>` : ''}
     ${totals.externalDocumentsPending ? `<p class="admin-muted">По ${totals.externalDocumentsPending} ${countNoun(totals.externalDocumentsPending,'продаже','продажам','продажам')} вне сайта вид, номер и оформление документа не записаны. Оплата и списание склада учитываются отдельно</p>` : ''}
+    ${purposePanel(salesDashboard)}
     ${capitalPanel(salesDashboard.capital)}
     <h3>Покупки</h3><div class="sales-home-list">${sales.length ? sales.map(sale => {
       const marginNote = salesMarginNote(sale.salesMargin) ||
@@ -1550,7 +1579,7 @@ function renderManualPanel() {
   const host = $('manual-operation-panel');
   if (!host) return;
   host.hidden = false;
-  host.innerHTML = `<div class="manual-head"><div><h2>${manualMode === 'sale' ? 'Продажа вне сайта' : 'Покупка для себя'}</h2><p class="admin-muted">${manualMode === 'sale' ? 'Запишите фактически выданные товары и укажите статус оплаты' : 'Запишите товары, взятые со склада для себя'}</p></div><button type="button" data-manual-close aria-label="Закрыть">Закрыть</button></div>
+  host.innerHTML = `<div class="manual-head"><div><h2>${manualMode === 'sale' ? 'Продажа вне сайта' : 'Для себя'}</h2><p class="admin-muted">${manualMode === 'sale' ? 'Запишите фактически выданные товары и укажите статус оплаты' : 'Запишите товары, взятые со склада для себя'}</p></div><button type="button" data-manual-close aria-label="Закрыть">Закрыть</button></div>
     <label class="manual-search-label">Найти товар<input id="manual-search" type="search" autocomplete="off" placeholder="Название или SKU"></label><div id="manual-search-results" class="manual-results"></div>
     <form id="manual-operation-form"><input type="hidden" name="idempotencyKey" value="${crypto.randomUUID()}">
       <h3>Товары</h3><div class="manual-lines">${manualLines.map((item,index) => manualLineHtml(item,index)).join('') || '<p class="admin-muted">Пока не выбраны</p>'}</div>
@@ -2628,7 +2657,7 @@ $('admin-content').addEventListener('submit', async event => {
         note: values.get('note'), idempotencyKey: values.get('idempotencyKey')
       });
       await load();
-      message(result.alreadyRecorded ? 'Списание уже записано' : `Списано по закупке с налогами · ${euros(result.expenseCents)}`);
+      message(result.alreadyRecorded ? 'Списание уже записано' : `По закупке с налогами · ${euros(result.expenseCents)}`);
       return;
     }
     if (form.hasAttribute('data-brand-match')) {
