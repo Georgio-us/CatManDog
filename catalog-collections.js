@@ -12,7 +12,7 @@ const catalogCollections = [
   { group: 'toys', id: 'lick-mats', ru: 'Коврики для вылизывания', es: 'Alfombrillas para lamer', uk: 'Килимки для вилизування',
     ids: new Set(['yagu-7515988', 'yagu-7515987-studio']) },
   { group: 'toys', id: 'beds', ru: 'Лежанки и подушки', es: 'Camas y cojines', uk: 'Лежанки та подушки',
-    ids: new Set([...market(13,20,21,27,47,57), 'cmd-market-hoppyd-bed', 'dog-yagu-donut-turquoise',
+    ids: new Set([...market(13,20,21,27,47,57), 'cmd-market-hoppyd-bed', 'cmd-local-stripes', 'dog-yagu-donut-turquoise',
       'yagu-donut-neutral', 'yagu-misi-pana', 'yagu-donut-pana', 'yagu-beti-prints', 'yagu-cubo-pana-green',
       'yagu-gulliver-pana-green', 'yagu-roma-prints', 'yagu-nico-cieza', 'yagu-cosmo-pana-ancha-t2',
       'yagu-1127850-studio', 'yagu-1127836-studio', 'yagu-1127841-studio']) },

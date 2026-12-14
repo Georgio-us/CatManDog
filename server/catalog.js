@@ -39,7 +39,7 @@ import { catalogEditorialWave6 } from '../catalog-editorial-wave6.js';
 import { catalogEditorialWave7 } from '../catalog-editorial-wave7.js';
 import { catalogEditorialLeonardoCorrections } from '../catalog-editorial-leonardo-corrections.js';
 import { publishYaguToys } from './yagu-toy-publication.js';
-import { publishAngelpetBags, publishMarketOrganicCopy, publishMarketProducts } from './market-product-publication.js';
+import { isDecemberMarketVariant, publishDecemberProducts, publishAngelpetBags, publishMarketOrganicCopy, publishMarketProducts } from './market-product-publication.js';
 import { catsAtelierLegacyCopy, catsAtelierProducts } from '../cats-atelier-products.js';
 import { seedInitialSalesLedger } from './initial-sales-ledger.js';
 import { giftBoxIds, giftBoxRemaining } from './gift-box-stock.js';
@@ -455,6 +455,7 @@ export async function importCatalog(db, items = products) {
       await publishMarketProducts(client);
       await publishMarketOrganicCopy(client);
       await publishAngelpetBags(client);
+      await publishDecemberProducts(client);
     }
     if (items === products) {
       const localMigration = await client.query("SELECT name FROM catalog_migrations WHERE name='local_only_products_archived'");
@@ -1799,8 +1800,9 @@ export async function catalogSnapshot(db) {
   return rows.map(({ price_source, ...row }) => {
     const supplier = supplierStates.get(row.variant_id);
     const directSource = directSupplierSource(row.variant_id, price_source);
-    const ownerConfirmedMarketRoute = row.product_id?.startsWith('cmd-market-') &&
-      price_source?.marketDraftCode?.startsWith('TEST-') && row.source_orderable;
+    const ownerConfirmedMarketRoute = row.source_orderable && (
+      (row.product_id?.startsWith('cmd-market-') && price_source?.marketDraftCode?.startsWith('TEST-')) ||
+      isDecemberMarketVariant(row.product_id, row.variant_id));
     const price = salePriceDecision({ ...row, price_source });
     const giftBox = giftBoxIds.includes(row.product_id);
     const physicalPickupAvailable = !giftBox && row.availability === 'on_hand' &&
