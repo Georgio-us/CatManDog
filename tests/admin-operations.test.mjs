@@ -555,7 +555,7 @@ test('receiving stock records one movement and duplicate submission does not add
     if (sql.startsWith('SELECT id FROM catalog_variants')) return { rows:[{ id:'sku-1' }] };
     if (sql.startsWith('SELECT id,variant_id,delta_on_hand'))
       return { rows:recorded?.idempotency_key === params[0] ? [recorded] : [] };
-    if (sql.startsWith('SELECT m.id FROM inventory_receipt_documents'))
+    if (sql.startsWith('SELECT m.id FROM inventory_receipt_evidence'))
       return { rows:document?.sha256 === params[1] ? [{ id:recorded.id }] : [] };
     if (sql.startsWith('UPDATE catalog_variants')) {
       stock += params[0]; return { rows:[{ stock_quantity:stock, reserved_quantity:0 }] };
@@ -570,7 +570,7 @@ test('receiving stock records one movement and duplicate submission does not add
       document = { movementId:params[0], filename:params[1], mime:params[2], sha256:params[3] };
       return { rowCount:1 };
     }
-    if (sql.startsWith('SELECT sha256 FROM inventory_receipt_documents'))
+    if (sql.startsWith('SELECT sha256 FROM inventory_receipt_evidence'))
       return { rows:document ? [{ sha256:document.sha256 }] : [] };
     return { rowCount:1, rows:[] };
   }, release() {} };
@@ -610,7 +610,7 @@ test('an existing receipt accepts evidence without changing stock', async () => 
   const client = { async query(sql, params) {
     if (sql.includes('FROM inventory_movements') && sql.includes('FOR UPDATE'))
       return { rows:[{ id:movementId }] };
-    if (sql.startsWith('SELECT sha256 FROM inventory_receipt_documents'))
+    if (sql.startsWith('SELECT sha256 FROM inventory_receipt_evidence'))
       return { rows:document ? [{ sha256:document.sha256 }] : [] };
     if (sql.startsWith('INSERT INTO inventory_receipt_documents')) {
       document = { movementId:params[0], sha256:params[3] };

@@ -1,3 +1,4 @@
+import { receiptsQuery, expensesQuery, receiptAudit } from './receipt-audit.js';
 import { capitalQuery, inventoryCapital } from './inventory-capital.js';
 import { estimateOrderMargin, loadAdminOrders } from './order-operations.js';
 import { listExternalSales } from './external-sales.js';
@@ -31,7 +32,7 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
         money(order.deliveryCostCents) - money(order.otherCostCents),
       status: order.status, paymentChannel: 'Stripe',
       packagingItems: order.packagingItems || [], giftItems: order.giftItems || [],
-      items: (order.items || []).map(item => ({ name: item.name,
+      items: (order.items || []).map(item => ({ name: item.name, variantId:item.variantId,
         variant: item.variantLabel, quantity: item.qty,
         unitPriceCents: item.unitPriceCents, imagePath: item.imagePath || '' }))
     })),
@@ -55,7 +56,8 @@ export function buildSalesDashboard(orders, externalSales, totals, personalExpen
       packagingItems: sale.packagingItems || [],
       giftItems: sale.giftCostCents ? [{
         name: sale.giftDescription || 'Подарок не указан', quantity: 1 }] : [],
-      items: (sale.items || []).filter(item => item.quantity > 0).map(item => ({ name: item.name, variant: '',
+      items: (sale.items || []).filter(item => item.quantity > 0).map(item => ({ name: item.name, variantId:item.variantId, variant: '',
+        purchaseDocumentRef:item.purchaseDocumentRef,
         quantity: item.quantity, unitPriceCents: item.unitPriceCents, purchaseCostCents: item.purchaseCostCents,
         purchaseTaxesConfirmed: item.purchaseTaxesConfirmed, imagePath: item.imagePath || '' }))
     }))
@@ -145,6 +147,9 @@ export async function loadSalesDashboard(db) {
       ORDER BY expense_date DESC,created_at DESC`),
     db.query(capitalQuery)
   ]);
-  return { ...buildSalesDashboard(orders, externalSales, totals.rows[0], personal.rows, capital.rows),
-    capital:inventoryCapital(capital.rows) };
+  const dashboard = buildSalesDashboard(orders, externalSales, totals.rows[0], personal.rows, capital.rows);
+  const [receipts, expenses] = await Promise.allSettled([db.query(receiptsQuery), db.query(expensesQuery)]);
+  return { ...dashboard, capital:inventoryCapital(capital.rows),
+    missingDocuments: receipts.status === 'fulfilled' ? receiptAudit(dashboard.sales, receipts.value.rows) : null,
+    expenseIssues: expenses.status === 'fulfilled' ? expenses.value.rows : null };
 }

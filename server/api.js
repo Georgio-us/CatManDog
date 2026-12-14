@@ -1922,7 +1922,7 @@ async function adminRoute(db, req, res, path) {
       d.filename AS evidence_filename,
       o.number AS order_number,po.number AS purchase_order_number,
       s.name AS supplier_name,a.email AS staff_email
-      FROM inventory_movements m LEFT JOIN inventory_receipt_documents d ON d.movement_id=m.id
+      FROM inventory_movements m LEFT JOIN inventory_receipt_evidence d ON d.movement_id=m.id
       LEFT JOIN orders o ON o.id=m.order_id
       LEFT JOIN purchase_order_items poi ON poi.id=m.purchase_order_item_id
       LEFT JOIN purchase_orders po ON po.id=poi.purchase_order_id
@@ -1993,7 +1993,7 @@ async function adminRoute(db, req, res, path) {
   }
   const receiptDocument = path.match(/^\/api\/admin\/inventory-movements\/([a-f0-9-]+)\/evidence$/);
   if (receiptDocument && req.method === 'GET') {
-    const { rows } = await db.query(`SELECT mime,bytes FROM inventory_receipt_documents
+    const { rows } = await db.query(`SELECT mime,bytes FROM inventory_receipt_evidence
       WHERE movement_id=$1`, [receiptDocument[1]]);
     if (!rows.length) bad('Файл не найден', 404);
     const file = rows[0];
@@ -2015,7 +2015,7 @@ async function adminRoute(db, req, res, path) {
         WHERE id=$1 AND reason IN ('receipt','adjustment') AND delta_on_hand>0 FOR UPDATE`,
       [receiptDocument[1]]);
       if (!rows.length) bad('Поступление не найдено', 404);
-      const saved = await client.query(`SELECT sha256 FROM inventory_receipt_documents
+      const saved = await client.query(`SELECT sha256 FROM inventory_receipt_evidence
         WHERE movement_id=$1`, [receiptDocument[1]]);
       if (saved.rows.length) {
         if (saved.rows[0].sha256 !== evidence.sha256)
@@ -2063,7 +2063,7 @@ async function adminRoute(db, req, res, path) {
           (recorded.unit_cost_includes_iva ?? null) !== costIncludesIva ||
           recorded.note !== note) bad('Ключ приёмки уже использован с другими данными', 409);
         if (evidence) {
-          const saved = await client.query(`SELECT sha256 FROM inventory_receipt_documents
+          const saved = await client.query(`SELECT sha256 FROM inventory_receipt_evidence
             WHERE movement_id=$1`, [recorded.id]);
           if (saved.rows[0]?.sha256 !== evidence.sha256)
             bad('Для этой приёмки уже записан другой файл', 409);
@@ -2076,7 +2076,7 @@ async function adminRoute(db, req, res, path) {
         if (!supplier.rows.length) bad('Поставщик не найден', 404);
       }
       if (evidence) {
-        const duplicate = await client.query(`SELECT m.id FROM inventory_receipt_documents d
+        const duplicate = await client.query(`SELECT m.id FROM inventory_receipt_evidence d
           JOIN inventory_movements m ON m.id=d.movement_id
           WHERE m.variant_id=$1 AND d.sha256=$2 LIMIT 1`, [variantId, evidence.sha256]);
         if (duplicate.rows.length) bad('Этот чек уже учтён для товара. Повторная приёмка не записана', 409);

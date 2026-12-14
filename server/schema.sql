@@ -656,6 +656,20 @@ CREATE TABLE IF NOT EXISTS inventory_receipt_documents (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- A single private file may cover several movements in one delivery.
+CREATE TABLE IF NOT EXISTS inventory_receipt_links (
+  movement_id uuid PRIMARY KEY REFERENCES inventory_movements(id) ON DELETE CASCADE,
+  document_movement_id uuid NOT NULL REFERENCES inventory_receipt_documents(movement_id),
+  CHECK (movement_id <> document_movement_id)
+);
+CREATE OR REPLACE VIEW inventory_receipt_evidence AS
+  SELECT movement_id,filename,mime,sha256,bytes FROM inventory_receipt_documents
+  UNION ALL
+  SELECT l.movement_id,d.filename,d.mime,d.sha256,d.bytes
+  FROM inventory_receipt_links l JOIN inventory_receipt_documents d
+    ON d.movement_id=l.document_movement_id
+  WHERE NOT EXISTS (SELECT 1 FROM inventory_receipt_documents own WHERE own.movement_id=l.movement_id);
+
 -- Physical supplier deliveries, separate from orders placed in supplier cabinets.
 -- PDF and payment evidence are private database records, never public static files.
 CREATE TABLE IF NOT EXISTS supplier_delivery_imports (
