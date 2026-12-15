@@ -197,7 +197,7 @@ test('the public languages have reciprocal canonical pages and stay out of held 
     }
   }
   for (const prefix of ['/ru', '/uk']) {
-    const held = await seoDocument(prefix + productHref('dog-nutriplus-adult-chicken'));
+    const held = await seoDocument(prefix + productHref('yagu-7502810'));
     assert.match(held, /content="noindex,follow"/u);
     assert.doesNotMatch(held, /hreflang=/u);
     assert.equal(await seoDocument(prefix + '/producto/unknown'), null);
@@ -217,7 +217,7 @@ test('the public languages have reciprocal canonical pages and stay out of held 
   for (const name of ['legal', 'privacy', 'purchase-terms']) {
     for (const suffix of ['', '-es', '-uk']) assert.ok(urls.includes(`https://catmandog.es/${name}${suffix}.html`));
   }
-  assert.ok(!body.includes(productHref('dog-nutriplus-adult-chicken')));
+  assert.ok(!body.includes(productHref('yagu-7502810')));
 
   const ru = await seoDocument('/ru/producto/churu-kuritsa');
   const uk = await seoDocument('/uk/producto/churu-kuritsa');
@@ -262,10 +262,10 @@ test('every public product has a distinct permanent URL while unreleased pages s
     assert.match(path, /^\/producto\/[a-z0-9-]+$/u);
     assert.equal(seoProductForPath(path)?.id, product.id);
   }
-  const path = productHref('dog-nutriplus-adult-chicken');
+  const path = productHref('yagu-7502810');
   const html = await seoDocument(path);
-  assert.match(html, /<h1>NutriPlus Perro Adulto Pollo<\/h1>/u);
-  assert.match(html, /<link rel="canonical" href="https:\/\/catmandog\.es\/producto\/nutriplus-perro-adulto-pollo">/u);
+  assert.match(html, /<h1>Duvo\+[^<]*<\/h1>/u);
+  assert.match(html, /<link rel="canonical" href="https:\/\/catmandog\.es\/producto\/duvo-tower-kogtetochka-bashnya">/u);
   assert.match(html, /<meta name="robots" content="noindex,follow">/u);
   let headers;
   const response = { writeHead(_status, value) { headers = value; }, end() {} };
@@ -286,7 +286,7 @@ test('database-only ACANA Pacifica has a stable product URL without premature in
 test('the verified product release has unique Spanish source content and crawlable category links', async () => {
   const released = seoProducts.filter(product => product.indexable &&
     !product.searchListingWithoutPurchase && !heyboConfirmationFamilies.has(product.id));
-  assert.equal(released.length, 426);
+  assert.equal(released.length, 428);
   const descriptions = new Set();
   const titles = new Set();
   for (const product of released) {
@@ -912,5 +912,21 @@ test('both dog ORIJEN filter URLs show the same complete list in each locale', a
     assert.deepEqual(await cardIds('pet=dog&group=dry-food&brand=ORIJEN'), expected);
     assert.deepEqual(await cardIds('pet=dog&group=dry-food&brand=ACANA'), ['acana-adult-dog']);
     assert.deepEqual(await cardIds('pet=cat&group=dry-food&brand=Orijen'), ['orijen-original']);
+  }
+});
+
+test('NutriPlus and Frida have local canonical pages in the sitemap with all language links', async () => {
+  const response = { writeHead() {}, end(body) { this.body = body; } };
+  await serveSeo({ method: 'GET' }, response, '/sitemap.xml');
+  for (const id of ['dog-nutriplus-adult-chicken', 'yagu-1128077-studio']) {
+    for (const prefix of ['', '/ru', '/uk']) {
+      const path = prefix + productHref(id);
+      const html = await seoDocument(path);
+      assert.ok(response.body.includes('<loc>https://catmandog.es' + path + '</loc>'));
+      assert.ok(html.includes('rel="canonical" href="https://catmandog.es' + path + '"'));
+      assert.doesNotMatch(html, /noindex/u);
+      assert.equal((html.match(/hreflang=/gu) || []).length, 4);
+      assert.match(html, id.startsWith('dog-') ? /3 (kg|кг).*12 (kg|кг)/u : /55 × 46 × 19/u);
+    }
   }
 });

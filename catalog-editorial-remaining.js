@@ -750,22 +750,33 @@ export const catalogEditorialRemaining = {
       "Паковання 10 л"
     ]
   },
+  "yagu-1128077-studio": {
+    "source": "https://odoo.grupoyagu.com/shop/product/yagu-descanso-cuna-gulliver-frida-caqui-turron-46875",
+    "previousDescription": "Лежанка для собаки в приглушённых оливковых и коричневых тонах",
+    "description": "У лежанки Yagu Gulliver Frida мягкие бортики и тёмная подушка. Размер T2 - 55 × 46 × 19 см. Перед покупкой сравните размеры с лежанкой, на которой собака спит сейчас.",
+    "details": ["Размер T2", "Цвет хаки и коричневый", "Бортики и тёмная подушка"],
+    "esDescription": "La cama para perros Yagu Gulliver Frida tiene bordes acolchados y un cojín oscuro. La talla T2 mide 55 × 46 × 19 cm. Compara estas medidas con las de la cama que usa tu perro.",
+    "esDetails": ["Talla T2", "Color caqui y marrón", "Bordes acolchados y cojín oscuro"],
+    "ukDescription": "Лежанка Yagu Gulliver Frida має м’які бортики й темну подушку. Розмір T2 - 55 × 46 × 19 см. Перед покупкою порівняйте розміри з лежанкою, на якій собака спить зараз.",
+    "ukDetails": ["Розмір T2", "Колір хакі та коричневий", "Бортики й темна подушка"]
+  },
   "dog-nutriplus-adult-chicken": {
     "source": "https://heyzine.com/flip-book/2fca30a7bd.html#page/97",
     "previousDescription": "Сухой корм NutriPlus с курицей для взрослых собак",
-    "description": "NutriPlus Pollo - сухой корм с курицей и рисом для взрослых собак. По каталогу поставщика эту рецептуру можно заказать в мешках 3 и 12 кг.",
+    "previousLiveDescription": "NutriPlus Pollo - сухой корм с курицей и рисом для взрослых собак. По каталогу поставщика эту рецептуру можно заказать в мешках 3 и 12 кг.",
+    "description": "NutriPlus Pollo - сухой корм с курицей и рисом для взрослых собак. Для знакомства с кормом можно выбрать мешок 3 кг. Если собака уже ест этот корм, есть упаковка 12 кг.",
     "details": [
       "Для взрослых собак",
       "Куриная рецептура с рисом",
       "Мешки 3 и 12 кг"
     ],
-    "esDescription": "NutriPlus Pollo es un pienso con pollo y arroz para perros adultos. El catálogo del proveedor incluye esta receta en bolsas de 3 y 12 kg.",
+    "esDescription": "NutriPlus Pollo es un pienso con pollo y arroz para perros adultos. Para probarlo, puedes elegir el saco de 3 kg. Si tu perro ya come este pienso, también tienes el formato de 12 kg.",
     "esDetails": [
       "Para perros adultos",
       "Receta de pollo con arroz",
       "Bolsas de 3 y 12 kg"
     ],
-    "ukDescription": "NutriPlus Pollo - сухий корм із куркою та рисом для дорослих собак. За каталогом постачальника цю рецептуру можна замовити в мішках 3 і 12 кг.",
+    "ukDescription": "NutriPlus Pollo - сухий корм із куркою та рисом для дорослих собак. Щоб спробувати корм, можна вибрати мішок 3 кг. Якщо собака вже їсть цей корм, є упаковка 12 кг.",
     "ukDetails": [
       "Для дорослих собак",
       "Куряча рецептура з рисом",
