@@ -82,3 +82,44 @@ test('only an exact Yagu article or explicitly accepted retail procurement yield
   assert.ok(skuPassport({variant_id:'other'},null,source).issues.cost);
   assert.ok(skuPassport(row,null,{productSource:{kind:'retailer',name:'Kiwoko'},retailPrice:15}).issues.cost);
 });
+
+test('Albet snack case is divided exactly once and only matches the recorded pack', () => {
+  for (const [variant_id,ean,article,cents,total] of [
+    ['tc-0ed7b07305-reference-pack','18859387700824','940203',169,188],
+    ['tc-61ec2b29f1-reference-pack','4262365738271','940577',83,92],
+    ['tc-db3fbe95f1-reference-pack','4262365738424','940550',83,92]
+  ]) {
+    const p = skuPassport({variant_id},null,{ean});
+    assert.equal(p.reference.cents,cents);
+    assert.equal(p.reference.estimate,total);
+    assert.equal(p.reference.caseCents,cents*12);
+    assert.equal(p.article,article);
+    assert.equal(p.unitCost,null);
+    assert.equal(skuPassport({variant_id},null,{ean:'different'}).reference,null);
+  }
+});
+
+test('gift estimates reflect the default toys and do not assign an actual batch cost', async () => {
+  const {normalizeGiftBoxState} = await import('../gift-box-ui.js');
+  const basic = normalizeGiftBoxState('mixed');
+  assert.deepEqual([basic.wetOne,basic.wetTwo,basic.toy],['royal','leonardo-wet-pure-chicken','mice']);
+  assert.equal(normalizeGiftBoxState('churu_only').toy,'mice');
+  for (const [variant_id,cents] of [['cmd-gift-box-mix',817],['cmd-gift-box-churu-12',882]]) {
+    const p = skuPassport({variant_id,product_id:variant_id},null,{});
+    assert.equal(p.reference.cents,cents);
+    assert.equal(p.unitCost,null);
+    assert.equal(p.issues.cost,undefined);
+    assert.equal(skuPassport({variant_id,supplier_cost_cents:800},null,{}).reference.cents,800);
+  }
+});
+
+test('missing exact formats explain the gap instead of copying the sale price', () => {
+  for (const [variant_id,reason] of [['rc-british-400g',/Royal Canin/],['rc-british-4000g',/Royal Canin/],
+    ['rc-maine-coon-400g',/Royal Canin/],['rc-sterilised-senior-10000g',/Royal Canin/],
+    ['orijen-regional-red-340g',/Distrivet/],['tc-4b391892b7-reference-pack',/Albet/]]) {
+    const p = skuPassport({variant_id,sale_price_cents:900},null,{retailPrice:9});
+    assert.equal(p.reference,null);
+    assert.match(p.issues.cost,reason);
+    assert.equal(skuPassport({variant_id,purchase_price_cents:500},null,{}).issues.cost,undefined);
+  }
+});

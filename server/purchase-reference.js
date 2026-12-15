@@ -8,6 +8,27 @@ const yagu = new Map(Object.entries({
   '40BW230':1946, 7514634:301, 2170001:411
 }));
 
+// Albet B2B, 3 November. Match both the storefront SKU and the recorded pack barcode.
+const albetCases = new Map([
+  ['tc-0ed7b07305-reference-pack', ['18859387700824','940203',2028,'bites-receta-pollo-churu-snack-gatos']],
+  ['tc-61ec2b29f1-reference-pack', ['4262365738271','940577',996,'broth-pollo-vieira-churu-gatos']],
+  ['tc-db3fbe95f1-reference-pack', ['4262365738424','940550',996,'stew-pollo-churu-gatos']]
+]);
+
+function defaultGiftCost(id) {
+  // Terra Decor 26001856, Albet VM/26349, RC SIP26181705, Yagu FA2607714.
+  // Keep fractional cents until the entire default configuration is priced.
+  const box = (1199 + 1158) / 12;
+  const stick = 2329 / 48;
+  const mouse = 414 / 2 / 2;
+  const churuOnly = id === 'cmd-gift-box-churu-12';
+  const contents = churuOnly ? 12 * stick + mouse :
+    4 * stick + 1401 / 12 + 1641 / 16 + 2 * mouse;
+  return { cents: Math.round(box + contents), date:'2026-11-28',
+    label:'Оценка стандартного состава с налогами · домик и наполнитель, ' +
+      (churuOnly ? '12 стиков Churu и 1 мышка' : '4 стика Churu, Royal Canin Sterilised, Leonardo Pure Chicken и 2 мышки') };
+}
+
 const positive = value => Number.isSafeInteger(value) && value > 0;
 const tax = basis => ({includes_iva:'с IVA', excludes_iva:'без IVA'})[basis] || 'налоги не уточнены';
 
@@ -35,6 +56,15 @@ export function purchaseReference(row, source, quote, baseCents) {
     return { ...unit, label:[item.supplier_name, item.source_file, tax(item.shop_price_tax_basis)].join(' · '),
       date:item.price_date, article:item.article };
   }
+  const pack = albetCases.get(row.variant_id);
+  if (pack && pack[0] === source?.ean) {
+    const [,article,caseCents,slug] = pack;
+    return { article, cents:caseCents / 12, caseCents, units:12, date:'2026-11-03',
+      label:'Albet · без IVA · коробка 12 шт', url:'https://www.albet.es/' + slug,
+      estimate:Math.round(caseCents * 1114 / 12000) };
+  }
+  if (['cmd-gift-box-mix','cmd-gift-box-churu-12'].includes(row.variant_id))
+    return defaultGiftCost(row.variant_id);
   const supplier = source?.supplier;
   if (['Yagu','Grupo Yagu'].includes(supplier?.name) && yagu.has(supplier.sku) &&
       row.variant_id.split('-').includes(supplier.sku))
