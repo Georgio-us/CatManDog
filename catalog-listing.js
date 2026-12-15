@@ -1,7 +1,7 @@
 import { catalogCollection } from './catalog-collections.js';
 import { catalogPrice, canBuy, resolveVariant, snapshots } from './variants.js';
 import { foodCategoryForQuery, matchesFoodCategory, searchCatalog } from './catalog-search.js';
-import { homeGroupForProduct, matchesHomeFeature, matchesHomePrice, prioritizeCatalogCategory, prioritizePetCatalog } from './home-catalog.js';
+import { homeGroupForProduct, matchesPet, matchesHomeFeature, matchesHomePrice, prioritizeCatalogCategory, prioritizePetCatalog } from './home-catalog.js';
 import { keepUnavailableLast } from './catalog-stock-sort.js';
 
 export const catalogBatchSize = 24;
@@ -17,6 +17,14 @@ export function categoryKey(product) {
   if (trayAccessories.has(product.id) || ['Лотки', 'Лотки и гигиена'].includes(product.category)) return 'Наполнитель';
   return product.category;
 }
+export const categoryLabel = name => name === 'Наполнитель' ? 'Наполнители и лотки' : name;
+
+export function catalogCategories(items, categories, pet) {
+  if (!pet) return categories;
+  const matching = new Set(items.filter(product => matchesPet(product, pet)).map(categoryKey));
+  return categories.filter(category => matching.has(category));
+}
+
 const displayedMinPrice = product => catalogPrice(product).min;
 
 export function catalogShownCount(params, total) {
@@ -43,7 +51,7 @@ export function filterCatalog(items, params, { translate, language, priceLimit =
   const collection = catalogCollection(group, feature);
   const popular = !sort || sort === 'popular';
   let list = items.filter(product =>
-    (!pet || product.pet === pet || product.pet === 'both') &&
+    (!pet || matchesPet(product, pet)) &&
     (!category || categoryKey(product) === category) &&
     (!group || catalogGroup(product) === group) &&
     (!(group || category === 'Корм') || !filterBrand || catalogBrandFilterValue(product.brand, pet) === filterBrand) &&

@@ -1,9 +1,8 @@
-import { products, catalogProducts } from '../data.js';
+import { products, catalogProducts, categories } from '../data.js';
 import { applyServerCatalog } from '../server-prices.js';
-import { catalogBatchSize, catalogShownCount, filterCatalog, normalizeCatalogParams } from '../catalog-listing.js';
+import { catalogBatchSize, catalogCategories, catalogShownCount, categoryLabel, filterCatalog, normalizeCatalogParams } from '../catalog-listing.js';
 import { catalogPrice, hasVariants, resolveVariant, storefrontPrice } from '../variants.js';
 import { seoProducts, seoProductForId } from '../seo-products.js';
-import { seoCategories } from '../seo-categories.js';
 import { renderCatFoodListingCard } from '../cat-food-storefront.js';
 import { intlLocale, translateFor } from '../locale.js';
 import { storefrontHref } from '../storefront-language-routes.js';
@@ -13,7 +12,7 @@ import { localizedProductCopy } from './storefront-language.js';
 const escape = value => String(value).replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 
-export function renderCatalogFirstPage(entries, language, query, shoppingLinks) {
+export function renderCatalogFirstPage(entries, language, query) {
   const params = normalizeCatalogParams(new URLSearchParams(query));
   const copy = text => translateFor(text, language);
   const money = new Intl.NumberFormat(intlLocale(language),
@@ -46,7 +45,9 @@ export function renderCatalogFirstPage(entries, language, query, shoppingLinks) 
       label: label || '', price, eager: index < 4
     });
   }).join('');
-  const petLinks = [['', 'Все питомцы'], ['cat', 'Для кошек'], ['dog', 'Для собак']].map(([value, name]) => {
+  const pet = params.get('pet');
+  const scoped = pet === 'cat' || pet === 'dog';
+  const petLinks = scoped ? '' : [['', 'Все питомцы'], ['cat', 'Для кошек'], ['dog', 'Для собак']].map(([value, name]) => {
     const petQuery = new URLSearchParams(params);
     petQuery.delete('shown');
     if (value) petQuery.set('pet', value);
@@ -54,10 +55,16 @@ export function renderCatalogFirstPage(entries, language, query, shoppingLinks) 
     const active = (params.get('pet') || '') === value;
     return `<a class="pill${active ? ' active' : ''}" href="${escape(hrefFor('/catalogo', petQuery))}"${active ? ' aria-current="page"' : ''}>${escape(copy(name))}</a>`;
   }).join('');
-  const categories = seoCategories.filter(category => category.indexable).map(category =>
-    `<a class="filter-category" href="${escape(hrefFor(category.path))}">${escape(storefrontPageCopy(category.path, language)?.[0] || category.title)}</a>`).join('');
+  const categoryLinks = ['', ...catalogCategories(items, categories, scoped ? pet : null)].map(category => {
+    const categoryQuery = new URLSearchParams(params);
+    for (const key of ['shown', 'foodType', 'brand', 'group', 'feature', 'maxPrice']) categoryQuery.delete(key);
+    if (category) categoryQuery.set('category', category);
+    else categoryQuery.delete('category');
+    const active = (params.get('category') || '') === category;
+    return `<a class="filter-category${active ? ' active' : ''}" href="${escape(hrefFor('/catalogo', categoryQuery))}"${active ? ' aria-current="page"' : ''}>${escape(copy(categoryLabel(category || 'Все товары')))}</a>`;
+  }).join('');
   const names = new Map(products.map(product => [product.id, product]));
-  const directory = seoProducts.filter(product => product.indexable && product.categoryPath === '/catalogo')
+  const directory = scoped ? '' : seoProducts.filter(product => product.indexable && product.categoryPath === '/catalogo')
     .map(item => {
       const product = names.get(item.id);
       const name = product && localizedProductCopy(product, language).name;
@@ -67,15 +74,16 @@ export function renderCatalogFirstPage(entries, language, query, shoppingLinks) 
   const more = new URLSearchParams(params);
   more.set('shown', String(Math.min(shown + catalogBatchSize, list.length)));
   return `<div class="page" data-catalog-initial>
-    <h1 class="page-title">${escape(heading)}</h1><p class="lead">${escape(description)}</p>
-    ${shoppingLinks}<div class="catalog-toolbar"><div class="pet-tabs">${petLinks}</div></div>
+    ${scoped ? `<div class="breadcrumbs"><a href="${hrefFor('/')}">${escape(copy('Главная'))}</a><span>/</span><a href="${hrefFor('/catalogo')}">${escape(copy('Каталог'))}</a></div>` : ''}
+    <h1 class="page-title">${escape(scoped ? copy(pet === 'dog' ? 'Для собак' : 'Для кошек') : heading)}</h1>
+    ${scoped ? '' : `<p class="lead">${escape(description)}</p><div class="catalog-toolbar"><div class="pet-tabs">${petLinks}</div></div>`}
     <div class="catalog-layout">
-      <aside class="filters"><h3>${escape(copy('Категории'))}</h3><div class="catalog-category-list">${categories}</div></aside>
+      <aside class="filters"><h3>${escape(copy('Категории'))}</h3><div class="catalog-category-list">${categoryLinks}</div></aside>
       <div><p class="results-count">${escape(copy(`Показано ${shown} из ${list.length}`))}</p>
         <div class="product-grid" id="catalog-grid">${cards || `<p>${escape(copy('Пока ничего не нашлось'))}</p>`}</div>
         ${shown < list.length ? `<div class="home-catalog-more"><a class="button button-secondary" href="${escape(hrefFor('/catalogo', more))}">${escape(copy('Посмотреть ещё'))}</a></div>` : ''}
       </div>
     </div>
-    <details class="catalog-initial-directory"><summary>${escape(copy('Все товары'))}</summary><ul>${directory}</ul></details>
+    ${directory ? `<details class="catalog-initial-directory"><summary>${escape(copy('Все товары'))}</summary><ul>${directory}</ul></details>` : ''}
   </div>`;
 }

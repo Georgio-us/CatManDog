@@ -451,7 +451,8 @@ test('catalog landing and the released category are indexable', async () => {
   const catalog = await seoDocument('/catalogo');
   assert.doesNotMatch(catalog, /<meta name="robots" content="noindex/u);
   assert.match(catalog, /<h1 class="page-title">Catálogo para gatos y perros<\/h1>/u);
-  assert.match(catalog, /<a class="filter-category" href="\/catalogo\/gatos\/pienso-seco">/u);
+  const footer = catalog.match(/<footer class="footer">[\s\S]+?<\/footer>/u)?.[0];
+  assert.ok(footer?.includes('href="/catalogo/gatos/pienso-seco"'));
   for (const prefix of ['', '/ru', '/uk']) {
     const initial = await seoDocument(`${prefix}/catalogo`);
     assert.equal((initial.match(/class="product-card real-product-card cat-food-ssr-card"/gu) || []).length, 24);
@@ -759,11 +760,19 @@ test('dog food and Royal Canin kitten storefronts expose localized, buyable sele
       assert.ok(footer, href(path));
       for (const target of [catFoodPath, dogFoodPath, '/catalogo/gatos/arena'])
         assert.ok(footer.includes(`href="${href(target)}"`), `${href(path)} → ${href(target)}`);
-      if (path === '/') {
-        const main = html.match(/<main id="app">[\s\S]+?<\/main>/u)?.[0];
-        assert.ok(main, href(path));
-        for (const target of [catFoodPath, dogFoodPath, '/catalogo/gatos/arena'])
-          assert.ok(!main.includes(`href="${href(target)}"`), href(target));
+      const main = html.match(/<main id="app"[^>]*>[\s\S]+?<\/main>/u)?.[0];
+      assert.ok(main, href(path));
+      for (const target of [catFoodPath, dogFoodPath, valenciaCatFoodPath,
+        ...seoCategories.filter(category => category.indexable).map(category => category.path)]) {
+        assert.ok(footer.includes(`href="${href(target)}"`), href(target));
+        assert.ok(!main.includes(`href="${href(target)}"`), href(target));
+      }
+      if (path === '/catalogo') {
+        const dogHtml = await seoDocument(href(path), db, null, 'pet=dog');
+        const dogMain = dogHtml.match(/<main id="app"[^>]*>[\s\S]+?<\/main>/u)?.[0];
+        assert.ok(dogMain, href(path));
+        assert.doesNotMatch(dogMain, /catalog-food-links|pet-tabs|catalog-initial-directory|%D0%9D%D0%B0%D0%BF%D0%BE%D0%BB%D0%BD%D0%B8%D1%82%D0%B5%D0%BB%D1%8C/iu);
+        assert.match(dogMain, /pet=dog/u);
       }
     }
     for (const [page, target] of [

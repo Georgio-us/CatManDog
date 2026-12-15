@@ -138,7 +138,7 @@ function localizedListings(items, language) {
 }
 
 function foodStorefrontEntrance(path, language) {
-  const cat = path === '/catalogo' || path === '/selecciones/gatos' || Object.values(catFoodCategoryPaths).includes(path)
+  const cat = path === '/selecciones/gatos' || Object.values(catFoodCategoryPaths).includes(path)
     ? catFoodNavigation(language) : '';
   const links = cat + commercialFoodLink(path, language);
   return links ? `<div class="catalog-food-links">${links}</div>` : '';
@@ -347,7 +347,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
       `${storefrontPageCopy(pathname, language)[0]} | CatManDog`,
     description: storefrontPageCopy(pathname, language)[1],
     content: renderCatalogFirstPage(db ? storefrontCatalogRows(snapshot) : null,
-      language, query, foodStorefrontEntrance(pathname, language))
+      language, query)
   };
   const data = journal ?? (catalogPage || await pageData(pathname, rows, selectedVariantId, language));
   if (!data) return null;

@@ -1033,6 +1033,7 @@ button:hover:not(:disabled) {
 }
 
 .catalog-toolbar select {
+  color: inherit;
   border: 1px solid var(--line);
   background: white;
   border-radius: 8px;
