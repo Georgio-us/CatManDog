@@ -698,7 +698,7 @@ function auditRow(row, index) {
   return `<article class="audit-row passport" data-search="${escape([row.name,row.brand,row.label,row.variant_id,supplier,p.article,p.publication?.gtin,row.document_ref].join(' ').toLowerCase())}" data-pet="${escape(row.pet)}">
     <div class="audit-identity"><strong>${escape(row.name)}</strong><small>${escape(row.label)} · ${escape(row.variant_id)}</small></div>
     <div><small>Розница</small><strong>${row.sale_price_cents == null ? 'Нет данных' : euros(row.sale_price_cents)}</strong>${row.price_review ? `<small>${escape(row.price_review)}</small>` : ''}</div>
-    <div><small>Источники закупки</small><strong>${escape(supplier || 'Нет данных')}</strong><small>${escape(p.checkedAt || '')}</small></div>
+    <div><small>Источники закупки</small><strong>${escape(supplier || 'Нет данных')}</strong>${p.reference ? `<small>Закупка · ${euros(p.reference.cents)} · ${escape(p.reference.label)}</small>` : ''}<small>${escape(p.checkedAt || '')}</small></div>
     <div><small>${issues.length ? 'Проверить' : 'Проверка полей'}</small><strong class="${issues.length ? 'audit-warning' : 'audit-ready'}">${escape(issues.join(' · ') || 'Пропусков не найдено')}</strong></div>
     <details class="audit-details"><summary>Паспорт товара</summary>
       <div data-passport="${index}"></div>
@@ -1187,9 +1187,9 @@ async function loadOffers(details) {
       <label>Цена закупки, €<input type="number" name="costEuros" min="0" step="0.01" placeholder="Например, 12.50"></label>
       <label>Минимум, шт<input type="number" name="minimumQuantity" min="1" max="99999" value="1"></label>
       <label>Источник<input type="url" name="sourceUrl" placeholder="https://"></label>
-      <label>Заметка<input name="note" maxlength="500"></label>
+      <label>Основание цены<input name="note" maxlength="500" placeholder="Например, договорённость с поставщиком"></label>
       <label class="supplier-check"><input type="checkbox" name="vatIncluded" checked> Цена с IVA</label>
-      <label class="supplier-check"><input type="checkbox" name="preferred"> Основной поставщик</label>
+      <label class="supplier-check"><input type="checkbox" name="preferred"> Основной поставщик для расчёта закупки</label>
       <button type="submit">Сохранить предложение</button></form>`;
   } catch (error) { host.textContent = error.message; }
 }
@@ -2859,6 +2859,8 @@ function passportDetails(row) {
   const fields = [
     ['Категория', row.category], ['Артикул',p.article],
     ['Канал закупки',p.route || p.suppliers.join(', ')],
+    ...(p.reference ? [['Закупка за единицу',money(p.reference.cents)],['Основание',p.reference.label],
+      ...(p.reference.units ? [['Коробка',money(p.reference.caseCents) + ' за ' + p.reference.units + ' шт']] : [])] : []),
     ...(p.baseCents != null ? [['Без IVA за единицу',money(p.baseCents)],
       ['IVA закупки',percent(p.iva)],['Recargo',percent(p.recargo)],
       ['С IVA и recargo',p.estimate == null ? 'Расчёт неполный' : money(p.estimate)]] : []),
