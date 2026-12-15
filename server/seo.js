@@ -23,9 +23,9 @@ import { yaguChewTestEs } from '../locales/yagu-chew-test.js';
 import { customerFacts, orderedVariants } from '../product-content.js';
 import { seoCategories, seoCategoryForPath } from '../seo-categories.js';
 import { isRetiredProductPath, seoProducts, seoProductForPath, seoProductForId } from '../seo-products.js';
-import { catFoodAssortment, catFoodCategoryPaths, catFoodNavigation, catFoodPage, renderCatFoodListingCard, renderCatFoodPage } from '../cat-food-storefront.js';
+import { catFoodAssortment, catFoodPage, renderCatFoodListingCard, renderCatFoodPage } from '../cat-food-storefront.js';
 import { accessoryPage, accessoryFooterLinks, renderAccessoryPage } from '../accessory-storefronts.js';
-import { commercialFoodAssortment, commercialFoodLink, commercialFoodPage, footerShoppingLinks, renderCommercialFoodPage } from '../commercial-food-storefronts.js';
+import { commercialFoodAssortment, commercialFoodPage, footerShoppingLinks, renderCommercialFoodPage } from '../commercial-food-storefronts.js';
 import { litterDeliveryNotice } from '../delivery-page.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot, storefrontCatalogRows } from './catalog.js';
@@ -137,13 +137,6 @@ function localizedListings(items, language) {
   }).join('');
 }
 
-function foodStorefrontEntrance(path, language) {
-  const cat = path === '/selecciones/gatos' || Object.values(catFoodCategoryPaths).includes(path)
-    ? catFoodNavigation(language) : '';
-  const links = cat + commercialFoodLink(path, language);
-  return links ? `<div class="catalog-food-links">${links}</div>` : '';
-}
-
 function storefrontServerCard(row, language, money, single) {
   const product = seoProductForId(row.product_id);
   const href = storefrontHref(product.path, language);
@@ -173,7 +166,7 @@ function localizedLanding(pathname, language, category, pick, ui) {
   const catalogLink = category || pick
     ? `<p><a href="${storefrontHref('/catalogo', language)}">${ui.catalog}</a></p>` : '';
   return { title: `${title} | CatManDog`, description, robots,
-    content: `<div class="page"><h1 class="page-title">${escapeHtml(title)}</h1><p class="lead">${escapeHtml(description)}</p>${delivery}${catalogLink}${foodStorefrontEntrance(pathname, language)}<div class="journal-grid">${links}</div></div>` };
+    content: `<div class="page"><h1 class="page-title">${escapeHtml(title)}</h1><p class="lead">${escapeHtml(description)}</p>${delivery}${catalogLink}<div class="journal-grid">${links}</div></div>` };
 }
 
 async function pageData(pathname, rows, selectedVariantId, language) {
@@ -201,7 +194,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const page = catFood || commercialFood;
     const content = commercialFood
       ? renderCommercialFoodPage(page, language, commercialFoodAssortment(listingRows, page.dog), renderCard)
-      : renderCatFoodPage({ ...page, collectionLink: commercialFoodLink(pathname, language) }, language,
+      : renderCatFoodPage(page, language,
         catFoodAssortment(listingRows, page.local), renderCard);
     return { title: page.title, description: page.description, content };
   }
@@ -277,13 +270,13 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const otherLabel = pick.pet === 'cat' ? 'Ver la selección para perros' : 'Ver la selección para gatos';
     return {
       title: `${pick.title} | CatManDog`, description: pick.description,
-      content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">Selección CatManDog</p><h1>${escapeHtml(pick.title)}</h1><p class="editorial-deck">${escapeHtml(pick.intro)}</p></header><div class="editorial-body"><h2>${pick.pet === 'cat' ? 'Alimentación, agua y juego' : 'Alimentación y juego'}</h2><p>${escapeHtml(pick.description)}</p>${foodStorefrontEntrance(pathname, language)}<div class="journal-grid">${links}</div><p><a class="text-link" href="${other}">${otherLabel}</a></p><p><a class="text-link" href="/catalogo">Ver todo el catálogo</a></p></div></article></div>`
+      content: `<div class="page"><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">Selección CatManDog</p><h1>${escapeHtml(pick.title)}</h1><p class="editorial-deck">${escapeHtml(pick.intro)}</p></header><div class="editorial-body"><h2>${pick.pet === 'cat' ? 'Alimentación, agua y juego' : 'Alimentación y juego'}</h2><p>${escapeHtml(pick.description)}</p><div class="journal-grid">${links}</div><p><a class="text-link" href="${other}">${otherLabel}</a></p><p><a class="text-link" href="/catalogo">Ver todo el catálogo</a></p></div></article></div>`
     };
   }
   if (category) return {
     title: `${category.title} | CatManDog`, description: category.description,
     robots: category.indexable ? null : 'noindex,follow',
-    content: `<div class="page"><h1 class="page-title">${escapeHtml(category.title)}</h1><p class="lead">${escapeHtml(category.intro)}</p>${category.group === 'litter' ? litterDeliveryNotice(language) : ''}<p><a class="text-link" href="/catalogo">Todo el catálogo</a></p>${foodStorefrontEntrance(pathname, language)}${productLinks(pathname)}</div>`
+    content: `<div class="page"><h1 class="page-title">${escapeHtml(category.title)}</h1><p class="lead">${escapeHtml(category.intro)}</p>${category.group === 'litter' ? litterDeliveryNotice(language) : ''}<p><a class="text-link" href="/catalogo">Todo el catálogo</a></p>${productLinks(pathname)}</div>`
   };
   if (pathname === '/recogida') return {
     title: 'Disponible para recogida | CatManDog',

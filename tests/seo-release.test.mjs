@@ -693,18 +693,19 @@ test('cat food storefronts localize each route and link only eligible delivery v
       const main = html.match(/<main id="app"[^>]*>([\s\S]*?)<\/main>/u)[1];
       assert.equal(main.includes('24-48'), basePath === valenciaCatFoodPath);
       const navigation = main.match(/<nav class="catalog-food-links"[^>]*>([\s\S]*?)<\/nav>/u)[1];
-      if (basePath === catFoodPath) {
-        for (const category of ['/catalogo/gatos/pienso-seco', '/catalogo/gatos/comida-humeda'])
-          assert.ok(navigation.includes(`href="${storefrontHref(category, language)}"`), path);
-      } else {
-        assert.match(navigation, /#cat-food-dry/);
-        assert.match(navigation, /#cat-food-wet/);
-      }
+      assert.match(navigation, /#cat-food-dry/);
+      assert.match(navigation, /#cat-food-wet/);
+      assert.doesNotMatch(navigation.replaceAll(`href="${path}#`, 'href="#'), /href="\//u);
     }
-    for (const path of ['/catalogo', '/selecciones/gatos', '/catalogo/gatos/pienso-seco', '/catalogo/gatos/comida-humeda']) {
+    for (const path of ['/catalogo', '/selecciones/gatos', '/selecciones/perros',
+      '/catalogo/gatos/pienso-seco', '/catalogo/gatos/comida-humeda', '/catalogo/perros/pienso-seco']) {
       const html = await seoDocument(storefrontHref(path, language));
-      for (const target of [catFoodPath, valenciaCatFoodPath])
-        assert.ok(html.includes(`href="${storefrontHref(target, language)}"`), path);
+      const main = html.match(/<main id="app"[^>]*>([\s\S]*?)<\/main>/u)[1];
+      const footer = html.match(/<footer class="footer">[\s\S]+?<\/footer>/u)?.[0];
+      assert.doesNotMatch(main, /catalog-food-links/u, path);
+      for (const target of [catFoodPath, valenciaCatFoodPath, dogFoodPath, kittenFoodPath]) {
+        assert.ok(footer?.includes(`href="${storefrontHref(target, language)}"`), path);
+      }
     }
   }
 });
@@ -776,8 +777,7 @@ test('dog food and Royal Canin kitten storefronts expose localized, buyable sele
       }
     }
     for (const [page, target] of [
-      [catFoodPath, kittenFoodPath], [dryDogFoodPath, dogFoodPath], ['/catalogo', dogFoodPath],
-      ['/selecciones/perros', dogFoodPath], [journalPath(language, 'choosing-cat-food'), catFoodPath]
+      [journalPath(language, 'choosing-cat-food'), catFoodPath]
     ]) {
       const html = await seoDocument(href(page), db);
       assert.ok(html.includes(`href="${href(target)}"`), page);

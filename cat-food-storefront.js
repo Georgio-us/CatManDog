@@ -21,7 +21,6 @@ const copy = {
     localShipping: 'La entrega urgente se acuerda tras confirmar la dirección y la disponibilidad. El coste y las opciones de entrega para tu dirección se muestran al tramitar el pedido.',
     details: 'Condiciones de entrega',
     toLocal: 'Entrega de comida para gatos en Valencia',
-    toNational: 'Ver toda la comida para gatos con envío en España',
     seeProducts: 'Ver productos',
     dry: 'Pienso seco para gatos', wet: 'Comida húmeda para gatos',
     allDry: 'Ver todo el pienso seco', allWet: 'Ver toda la comida húmeda',
@@ -40,7 +39,6 @@ const copy = {
     localShipping: 'Срочную доставку согласуем после проверки адреса и доступности. Стоимость и варианты доставки по вашему адресу увидите при оформлении заказа.',
     details: 'Условия доставки',
     toLocal: 'Доставка корма для кошек по Валенсии',
-    toNational: 'Весь корм для кошек с доставкой по Испании',
     seeProducts: 'К товарам',
     dry: 'Сухой корм для кошек', wet: 'Влажный корм для кошек',
     allDry: 'Весь сухой корм', allWet: 'Весь влажный корм',
@@ -59,7 +57,6 @@ const copy = {
     localShipping: 'Термінову доставку погодимо після перевірки адреси й доступності. Вартість і варіанти доставки за вашою адресою побачите під час оформлення замовлення.',
     details: 'Умови доставки',
     toLocal: 'Доставка корму для котів у Валенсії',
-    toNational: 'Увесь корм для котів із доставкою по Іспанії',
     seeProducts: 'До товарів',
     dry: 'Сухий корм для котів', wet: 'Вологий корм для котів',
     allDry: 'Увесь сухий корм', allWet: 'Увесь вологий корм',
@@ -77,13 +74,6 @@ export function catFoodPage(path, language) {
   return { path, local, text, heading: local ? text.local : text.national,
     title: `${local ? text.localTitle : text.nationalTitle} | CatManDog`,
     description: local ? text.localDescription : text.nationalDescription };
-}
-
-export function catFoodNavigation(language, currentPath) {
-  const text = copy[language];
-  const pages = [[catFoodPath, text.national], [valenciaCatFoodPath, text.toLocal]];
-  return pages.filter(([path]) => path !== currentPath).map(([path, label]) =>
-    `<a class="pill" data-no-translate href="${storefrontHref(path, language)}">${label}</a>`).join('');
 }
 
 export function catFoodAssortment(rows, local) {
@@ -130,7 +120,6 @@ export function renderFoodShelves(categoryPaths, text, language, groups, renderC
 export function renderCatFoodPage(page, language, groups, renderCard) {
   const { path, local, text, heading } = page;
   const href = path => storefrontHref(path, language);
-  const related = local ? [catFoodPath, text.toNational] : [valenciaCatFoodPath, text.toLocal];
   return `<div class="page cat-food-storefront">
     <div class="breadcrumbs"><a href="${href('/')}">${text.home}</a><span>/</span><a href="${href('/catalogo')}">${text.catalog}</a><span>/</span>${local ? `<a href="${href(catFoodPath)}">${text.national}</a><span>/</span>` : ''}<span aria-current="page">${heading}</span></div>
     <header class="cat-food-intro${local ? ' cat-food-intro-local' : ''}">
@@ -140,10 +129,8 @@ export function renderCatFoodPage(page, language, groups, renderCard) {
       <a class="text-link" href="${href('/#/info/delivery')}">${text.details}</a>
     </header>
     <nav class="catalog-food-links" id="cat-food-products" aria-label="${heading}">
-      <a class="pill" href="${local ? `${href(path)}#cat-food-dry` : href(catFoodCategoryPaths.dry)}">${local ? text.dry : text.allDry}</a>
-      <a class="pill" href="${local ? `${href(path)}#cat-food-wet` : href(catFoodCategoryPaths.wet)}">${local ? text.wet : text.allWet}</a>
-      <a class="pill" href="${href(related[0])}">${related[1]}</a>
-      ${page.collectionLink || ''}
+      <a class="pill" href="${href(path)}#cat-food-dry">${text.dry}</a>
+      <a class="pill" href="${href(path)}#cat-food-wet">${text.wet}</a>
     </nav>
     ${renderFoodShelves(catFoodCategoryPaths, text, language, groups, renderCard)}
   </div>`;
