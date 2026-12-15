@@ -32,7 +32,7 @@ const releasedByCategory = {
     'yagu-7845778', 'yagu-7517046', 'yagu-7514634',
     'yagu-misi-pana', 'yagu-beti-prints', 'yagu-cubo-pana-green',
     'yagu-roma-prints', 'yagu-nico-cieza', 'yagu-cosmo-pana-ancha-t2',
-    'yagu-1127850-studio', 'yagu-1127836-studio', 'yagu-1127841-studio',
+    'yagu-1128077-studio', 'yagu-1127850-studio', 'yagu-1127836-studio', 'yagu-1127841-studio',
     'yagu-9235150-studio', 'yagu-7588782-studio', 'yagu-1126841-studio',
     'yagu-1126845-studio', 'tc-0c0460f2f4', 'tc-157b188bba',
     'tc-ea417c8cdd', 'tc-b85b72cc24', 'yagu-2170014',
@@ -162,7 +162,7 @@ const releasedByCategory = {
     'albet-103058-200ml',
   ],
   '/catalogo/perros/pienso-seco': [
-    'rc-energy-4300-15kg',
+    'dog-nutriplus-adult-chicken', 'rc-energy-4300-15kg',
     'rc-labrador-puppy-3kg', 'rc-labrador-puppy-12kg',
     'rc-labrador-adult-3kg', 'rc-labrador-adult-12kg',
     'rc-labrador-sterilised-12kg', 'rc-labrador-adult5-12kg',

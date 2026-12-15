@@ -1,3 +1,4 @@
+import { catalogEditorialRemaining } from './catalog-editorial-remaining.js';
 import { defaultVariantId } from './product-default.js?v=middle-size-20261214';
 import { hasVariants } from './variants.js?v=sale-price-policy-20261109';
 import { orderedVariants } from './product-content.js?v=catalog-sku-audit-20261110';
@@ -57,6 +58,10 @@ export function applyServerCatalog(products, catalogProducts, entries) {
   const next = [];
   for (const [id, rows] of grouped) {
     const first = rows[0];
+    const copy = catalogEditorialRemaining[id];
+    const oldText = copy?.previousLiveDescription || copy?.previousDescription;
+    const refreshed = (id === 'yagu-1128077-studio' || id === 'dog-nutriplus-adult-chicken') &&
+      oldText && first.description === oldText;
     const original = current.get(id);
     const product = original || { id, isReal: true, tag: '', line: first.brand || 'CatManDog',
       optionLabel: 'Вариант', defaultVariantId: first.variant_id, variants: [] };
@@ -83,8 +88,8 @@ export function applyServerCatalog(products, catalogProducts, entries) {
     product.pet = first.pet;
     product.foodType = first.food_type || undefined;
     if (product.category === 'Корм' && rows.length > 1) product.optionLabel = 'Фасовка';
-    product.description = editorialDescription || first.description || '';
-    product.details = Array.isArray(first.details) ? first.details : [];
+    product.description = editorialDescription || (refreshed ? copy.description : first.description) || '';
+    product.details = refreshed ? copy.details : Array.isArray(first.details) ? first.details : [];
     product.displayPriority = Math.max(...rows.map(row => Number(row.display_priority) || 0));
     if (first.image_path) product.image = catalogImage(first.image_path, [previousProductImage], product.name);
     const existing = new Map((Array.isArray(product.variants) ? product.variants : []).map(variant => [variant.id, variant]));
@@ -104,8 +109,10 @@ export function applyServerCatalog(products, catalogProducts, entries) {
         ? catalogImage(row.variant_image_path,
           [previousVariantImages.get(row.variant_id), previousProductImage], product.name)
         : product.image;
-      sku.description = atelierEditorial ? product.description : row.variant_description || product.description;
-      sku.details = Array.isArray(row.variant_details) && row.variant_details.length
+      const refreshVariant = refreshed && row.variant_description === oldText;
+      sku.description = atelierEditorial || refreshVariant
+        ? product.description : row.variant_description || product.description;
+      sku.details = !refreshVariant && Array.isArray(row.variant_details) && row.variant_details.length
         ? row.variant_details : product.details;
       // Keep the stock record separate from checkout eligibility. An unconfirmed
       // price can block checkout without turning supplier stock into "sold out".
