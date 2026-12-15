@@ -50,3 +50,35 @@ test('a one-off exhausted batch does not redefine the brand route or flag curren
   assert.match(retail.route,/розничный ориентир/);
   assert.ok(retail.issues.supplier);
 });
+
+test('Ownat uses the exact tariff unit and keeps case precision without assigning stock cost', () => {
+  const item = {brand:'Ownat',ean:'123',article:'057019',shop_price_tax_basis:'excludes_iva',
+    raw_prices:{kind:'recommended_shop_ex_iva',unitsPerCase:12,recommendedShopCaseCents:2258}};
+  const row = {variant_id:'example',tariffs:[item]};
+  const p = skuPassport(row,null,{ean:'123'});
+  assert.equal(p.reference.cents,188);
+  assert.equal(p.reference.caseCents,2258);
+  assert.equal(p.article,'057019');
+  assert.equal(p.unitCost,null);
+  assert.equal(p.issues.cost,undefined);
+  assert.ok(skuPassport(row,null,{ean:'456'}).issues.cost);
+  assert.equal(skuPassport({...row,tariffs:[{...item,raw_prices:{},shop_price_cents:818}]},null,{ean:'123'}).reference.cents,818);
+});
+
+test('Atelier uses standard price independently of sale promotions, with explicit offer precedence', () => {
+  const item = {variant_id:'cats-atelier-rd-st',sale_price_cents:2000};
+  const source = {supplier:{name:'Cat’s Atelier'},retailPrice:38,pricingBasis:{kind:'exact_retail'}};
+  assert.equal(skuPassport(item,null,source).reference.cents,2470);
+  const p = skuPassport({...item,supplier_cost_cents:1800,supplier_note:'agreement'},null,source);
+  assert.equal(p.reference.cents,1800);
+  assert.match(p.reference.label,/agreement/);
+  assert.ok(skuPassport(item,null,{...source,retailPrice:null}).issues.cost);
+});
+
+test('only an exact Yagu article or explicitly accepted retail procurement yields a price', () => {
+  const row = {variant_id:'yagu-40BW230-studio'};
+  const source = {supplier:{name:'Grupo Yagu',sku:'40BW230'}};
+  assert.equal(skuPassport(row,null,source).reference.cents,1946);
+  assert.ok(skuPassport({variant_id:'other'},null,source).issues.cost);
+  assert.ok(skuPassport(row,null,{productSource:{kind:'retailer',name:'Kiwoko'},retailPrice:15}).issues.cost);
+});

@@ -1,3 +1,4 @@
+import { catalogUnitPrice } from './purchase-reference.js';
 import { recordChecks } from './check-history.js';
 import { preserveCapitalIssues, issuePurpose } from './inventory-capital.js';
 import { skuPassport } from './sku-passport.js';
@@ -1542,11 +1543,17 @@ async function adminRoute(db, req, res, path) {
       v.price_confirmed,v.source_orderable,v.availability,v.stock_quantity,v.reserved_quantity,v.tax_rate_bps,
       v.display_priority,v.review_note,v.reviewed_at,
       so.cost_cents AS supplier_cost_cents,so.vat_included AS supplier_vat_included,
-      so.checked_at AS supplier_checked_at,s.name AS supplier_name,
+      so.checked_at AS supplier_checked_at,so.note AS supplier_note,so.source_url AS supplier_url,
+      s.name AS supplier_name,matches.tariffs,
       vc.quantity AS cost_quantity,vc.total_cost_cents,vc.document_ref,
       array_remove(array_append(matches.names,format_source.supplier_name),NULL) AS matched_suppliers
       FROM catalog_variants v JOIN catalog_products p ON p.id=v.product_id
-      LEFT JOIN (SELECT m.variant_id,array_agg(DISTINCT c.supplier_name ORDER BY c.supplier_name) AS names
+      LEFT JOIN (SELECT m.variant_id,array_agg(DISTINCT c.supplier_name ORDER BY c.supplier_name) AS names,
+        jsonb_agg(jsonb_build_object('brand',c.brand,'supplier_name',c.supplier_name,'source_file',c.source_file,
+          'price_date',c.price_date,'shop_price_tax_basis',c.shop_price_tax_basis,'article',i.article,
+          'ean',i.ean,'shop_price_cents',i.shop_price_cents,'raw_prices',i.raw_prices)
+          ORDER BY c.price_date DESC,c.imported_at DESC,c.id) FILTER (WHERE m.match_method <> 'draft'
+          AND (c.brand='Ownat' OR c.supplier_name IN ('Yagu','Grupo Yagu'))) AS tariffs
         FROM supplier_catalog_matches m JOIN supplier_catalog_items i ON i.id=m.item_id
         JOIN supplier_catalog_sources c ON c.id=i.source_id GROUP BY m.variant_id) matches ON matches.variant_id=v.id
       LEFT JOIN supplier_catalog_items format_item ON format_item.id=(v.source#>>'{retailFormat,sourceItemId}')
@@ -1566,6 +1573,7 @@ async function adminRoute(db, req, res, path) {
         gross_spread_cents: Number.isInteger(cost) && price.accepted
           ? price.priceCents - cost : null };
       result.passport = skuPassport(result, byId.get(row.variant_id), price_source);
+      delete result.tariffs;
       return result;
     });
     let historyUnavailable = false;
@@ -1680,12 +1688,15 @@ async function adminRoute(db, req, res, path) {
       db.query(`SELECT o.*,s.name AS supplier_name FROM supplier_offers o
         JOIN suppliers s ON s.id=o.supplier_id WHERE o.variant_id=$1 ORDER BY o.preferred DESC,s.name`, [variantId]),
       db.query(`SELECT s.supplier_name,s.price_date,s.shop_price_tax_basis,
-        i.article,i.shop_price_cents,i.recommended_price_cents,i.minimum_price_cents
+        s.brand,i.raw_prices,i.article,i.shop_price_cents,i.recommended_price_cents,i.minimum_price_cents
         FROM supplier_catalog_matches m JOIN supplier_catalog_items i ON i.id=m.item_id
         JOIN supplier_catalog_sources s ON s.id=i.source_id
         WHERE m.variant_id=$1 ORDER BY s.price_date DESC`, [variantId])
     ]);
-    return json(res, 200, { offers: offers.rows, catalogPrices: catalogPrices.rows });
+    return json(res, 200, { offers: offers.rows, catalogPrices: catalogPrices.rows.map(item => {
+      const { raw_prices, ...fields } = item;
+      return { ...fields, shop_price_cents:catalogUnitPrice(item)?.cents ?? item.shop_price_cents };
+    }) });
   }
   if (path === '/api/admin/supplier-offers' && req.method === 'PUT') {
     const body = await readJson(req);

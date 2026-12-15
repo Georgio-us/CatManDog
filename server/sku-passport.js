@@ -1,3 +1,4 @@
+import { purchaseReference } from './purchase-reference.js';
 import { isDecemberMarketVariant } from './market-product-publication.js';
 import { skuPublication } from './seo.js';
 import { directSupplierSource, hillsAdvanceRetailPilot } from './direct-supplier-sources.js';
@@ -19,9 +20,6 @@ export function skuPassport(row, live, source) {
   const retail = source?.productSource?.kind === 'retailer' ? source.productSource : null;
   const route = suppliers.length ? suppliers.join(', ') : channel ? channel + (market || local ? '' : ' · по бренду') :
     retail?.name ? retail.name + ' · розничный ориентир' : null;
-  const url = source?.supplier?.url || quote?.url || retail?.url;
-  const referenceUrl = /^https?:\/\//i.test(url) ? url : null;
-  const article = source?.supplier?.sku || direct?.code || quote?.supplierCode || quote?.article || source?.supplierCode || null;
   const units = Number.isInteger(quote?.unitsPerPurchase) && quote.unitsPerPurchase > 0 ? quote.unitsPerPurchase : 1;
   const quoteCents = (!quote?.currency || quote.currency === 'EUR') ?
     quote?.priceCents ?? (Number.isFinite(quote?.amountExVat) ? Math.round(quote.amountExVat * 100) : null) : null;
@@ -36,10 +34,18 @@ export function skuPassport(row, live, source) {
   const estimate = baseCents != null && iva != null && recargo != null ?
     Math.round(baseCents * (100 + iva + recargo) / 100) : null;
   const unitCost = row.cost_quantity > 0 ? Math.round(row.total_cost_cents / row.cost_quantity) : null;
+  const reference = purchaseReference(row, source, quoted ? {
+    cents:Math.round(quoteCents / units), label:[quote.supplier || 'Предложение',
+      baseCents != null ? 'без IVA' : quote.taxBasis === 'includes_iva' ? 'с IVA' : 'налоги не уточнены'].join(' · '),
+    date:quote.checkedAt, url:quote.url || quote.sourceUrl
+  } : null, baseCents);
+  const article = reference?.article || source?.supplier?.sku || direct?.code || quote?.supplierCode || quote?.article || source?.supplierCode || null;
+  const url = reference?.url || source?.supplier?.url || quote?.url || retail?.url;
+  const referenceUrl = /^https?:\/\//i.test(url) ? url : null;
   const issues = {};
   if (!row.price_accepted) issues.price = 'Розница не подтверждена';
   if (!suppliers.length && !channel) issues.supplier = retail ? 'Уточнить основной канал закупки' : 'Нет канала закупки';
-  if (unitCost == null && !quoted && baseCents == null && row.purchase_price_cents == null && row.supplier_cost_cents == null)
+  if (unitCost == null && !reference)
     issues.cost = 'Нет закупочной цены';
   if (baseCents != null && (iva == null || recargo == null))
     issues.tax = 'Уточнить ' + [iva == null && 'IVA', recargo == null && 'recargo'].filter(Boolean).join(' и ');
@@ -56,6 +62,6 @@ export function skuPassport(row, live, source) {
   }
   if (row.price_accepted && row.stock_quantity > 0 && unitCost != null && row.sale_price_cents <= unitCost)
     issues.margin = 'Цена не выше себестоимости партии';
-  return { publication, route, referenceUrl, suppliers, article, estimate, baseCents, iva, recargo, unitCost, issues,
-    checkedAt: quote?.checkedAt || direct?.checkedAt || null };
+  return { publication, reference, route, referenceUrl, suppliers, article, estimate, baseCents, iva, recargo, unitCost, issues,
+    checkedAt: reference ? String(reference.date || '').slice(0,10) || null : direct?.checkedAt || null };
 }
