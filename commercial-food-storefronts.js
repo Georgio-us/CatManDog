@@ -97,18 +97,11 @@ export function footerShoppingLinks(language) {
   const text = copy[language];
   return [
     [catFoodPath, text.cat], [dogFoodPath, text.dog.heading], [litterPath, text.litter],
+    [kittenFoodPath, text.kitten.heading],
     ...seoCategories.filter(({ path, indexable }) => indexable && path !== litterPath)
       .map(({ path, title }) => [path, storefrontPageCopy(path, language)?.[0] || title]),
     [valenciaCatFoodPath, catFoodPage(valenciaCatFoodPath, language).text.toLocal]
   ].map(([path, label]) => `<a data-no-translate href="${storefrontHref(path, language)}">${label}</a>`).join('');
-}
-
-export function commercialFoodLink(path, language) {
-  const text = copy[language];
-  if (path === catFoodPath) return categoryLink(kittenFoodPath, text.kitten.heading, language);
-  if (['/catalogo', dryDogFoodPath, '/selecciones/perros'].includes(path))
-    return categoryLink(dogFoodPath, text.dog.heading, language);
-  return '';
 }
 
 export function renderCommercialFoodPage(page, language, groups, renderCard) {
