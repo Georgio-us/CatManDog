@@ -3,6 +3,15 @@ import { isDecemberMarketVariant } from './market-product-publication.js';
 import { skuPublication } from './seo.js';
 import { directSupplierSource, hillsAdvanceRetailPilot } from './direct-supplier-sources.js';
 
+function missingCostReason(id) {
+  if (['rc-british-400g','rc-british-4000g','rc-maine-coon-400g','rc-sterilised-senior-10000g'].includes(id))
+    return 'Этой фасовки нет в прайсе Royal Canin PSR от 01.03.2026';
+  if (id === 'orijen-regional-red-340g') return 'В прайсе Distrivet строка 340 г без цены';
+  if (id === 'tc-4b391892b7-reference-pack') return 'В Albet не найден точный Hairball Salmon 4 × 14 г';
+  if (id === 'heybopet-hb-pwfs-s30s-black') return 'Цена чёрной поилки не подтверждена отдельно';
+  return 'Нет закупочной цены';
+}
+
 export function skuPassport(row, live, source) {
   const publication = live ? skuPublication(live) : null;
   const quote = row.purchase_quote || source?.purchaseQuote;
@@ -46,7 +55,7 @@ export function skuPassport(row, live, source) {
   if (!row.price_accepted) issues.price = 'Розница не подтверждена';
   if (!suppliers.length && !channel) issues.supplier = retail ? 'Уточнить основной канал закупки' : 'Нет канала закупки';
   if (unitCost == null && !reference)
-    issues.cost = 'Нет закупочной цены';
+    issues.cost = missingCostReason(row.variant_id);
   if (baseCents != null && (iva == null || recargo == null))
     issues.tax = 'Уточнить ' + [iva == null && 'IVA', recargo == null && 'recargo'].filter(Boolean).join(' и ');
   if (row.stock_quantity > 0 && !row.document_ref?.trim()) issues.document = 'Остаток без ссылки на документ стоимости';
