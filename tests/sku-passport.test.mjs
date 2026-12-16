@@ -123,3 +123,30 @@ test('missing exact formats explain the gap instead of copying the sale price', 
     assert.equal(skuPassport({variant_id,purchase_price_cents:500},null,{}).issues.cost,undefined);
   }
 });
+
+test('Yagu uses the regular unit tariff plus IVA and recargo, even before the first receipt', () => {
+  for (const [variant_id, sku, net, gross, retail] of [
+    ['dog-nutriplus-adult-chicken-4000026','4000026',3905,4350,4990],
+    ['tc-84ace3f3f7-yagu-T68670','T68670',576,642,439],
+    ['dog-yagu-harness-blue-1128110','1128110',1090,1376,1345],
+    ['yagu-7514968-studio','7514968',1134,1431,1830],
+    ['yagu-7845778-catalog-pack','7845778',2778,3506,5602]
+  ]) {
+    const row = { variant_id, price_accepted:true, sale_price_cents:retail, stock_quantity:0 };
+    const source = { supplier:{name:'Grupo Yagu',sku} };
+    const p = skuPassport(row,null,source);
+    assert.equal(p.baseCents,net);
+    assert.equal(p.estimate,gross);
+    assert.equal(p.reference.cents,gross);
+    assert.equal(p.unitCost,null);
+    assert.equal(Boolean(p.issues.margin),retail <= gross);
+    assert.equal(skuPassport(row,null,{supplier:{name:'Yagu',sku:'7845785'}}).reference,null);
+    assert.equal(skuPassport(row,null,{supplier:{name:'Other',sku}}).reference,null);
+    const batch = skuPassport({...row,total_cost_cents:2300,cost_quantity:2},null,source);
+    assert.equal(batch.unitCost,1150);
+    assert.equal(batch.estimate,gross);
+    const manual = skuPassport({...row,supplier_cost_cents:360,supplier_vat_included:true},null,source);
+    assert.equal(manual.reference.cents,360);
+    assert.equal(manual.estimate,null);
+  }
+});

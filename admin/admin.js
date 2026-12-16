@@ -2865,6 +2865,8 @@ function passportDetails(row) {
     ...(p.baseCents != null ? [['Без IVA за единицу',money(p.baseCents)],
       ['IVA закупки',percent(p.iva)],['Recargo',percent(p.recargo)],
       ['С IVA и recargo',p.estimate == null ? 'Расчёт неполный' : money(p.estimate)]] : []),
+    ...(p.reference?.netCents != null && row.sale_price_cents != null ?
+      [['Розница минус базовая закупка',money(row.sale_price_cents - p.estimate)]] : []),
     ...(row.purchase_price_cents != null ? [['Закупка в карточке',money(row.purchase_price_cents)]] : []),
     ...(row.supplier_cost_cents != null ? [[row.supplier_vat_included ? 'Предложение с IVA' : 'Предложение без IVA',money(row.supplier_cost_cents)]] : []),
     ...(p.unitCost == null ? [['Себестоимость партии','Не подтверждена']] :

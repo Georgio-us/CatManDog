@@ -33,21 +33,25 @@ export function skuPassport(row, live, source) {
   const quoteCents = (!quote?.currency || quote.currency === 'EUR') ?
     quote?.priceCents ?? (Number.isFinite(quote?.amountExVat) ? Math.round(quote.amountExVat * 100) : null) : null;
   const quoted = quoteCents != null;
-  const baseCents = quoted ? (quote.taxBasis === 'excludes_iva' || Number.isFinite(quote.amountExVat)
+  const quotedBase = quoted ? (quote.taxBasis === 'excludes_iva' || Number.isFinite(quote.amountExVat)
     ? Math.round(quoteCents / units) : null)
     : Number.isFinite(basis?.supplierCostExVat) ? Math.round(basis.supplierCostExVat * 100) : null;
-  const iva = quoted ? quote.taxRatePercent ?? (Number.isFinite(quote.taxRateBps) ? quote.taxRateBps / 100 : null)
+  const quotedIva = quoted ? quote.taxRatePercent ?? (Number.isFinite(quote.taxRateBps) ? quote.taxRateBps / 100 : null)
     : Number.isFinite(basis?.taxRate) ? basis.taxRate * 100 : null;
-  const recargo = quoted ? quote.recargoRatePercent ?? null :
+  const quotedRecargo = quoted ? quote.recargoRatePercent ?? null :
     Number.isFinite(basis?.recargoRate) ? basis.recargoRate * 100 : null;
-  const estimate = baseCents != null && iva != null && recargo != null ?
-    Math.round(baseCents * (100 + iva + recargo) / 100) : null;
   const unitCost = row.cost_quantity > 0 ? Math.round(row.total_cost_cents / row.cost_quantity) : null;
   const reference = purchaseReference(row, source, quoted ? {
     cents:Math.round(quoteCents / units), label:[quote.supplier || 'Предложение',
-      baseCents != null ? 'без IVA' : quote.taxBasis === 'includes_iva' ? 'с IVA' : 'налоги не уточнены'].join(' · '),
+      quotedBase != null ? 'без IVA' : quote.taxBasis === 'includes_iva' ? 'с IVA' : 'налоги не уточнены'].join(' · '),
     date:quote.checkedAt, url:quote.url || quote.sourceUrl
-  } : null, baseCents);
+  } : null, quotedBase);
+  const baseCents = reference?.netCents ?? quotedBase;
+  const iva = reference?.iva ?? quotedIva;
+  const recargo = reference?.recargo ?? quotedRecargo;
+  const estimate = reference?.netCents != null ? reference.cents :
+    baseCents != null && iva != null && recargo != null ?
+      Math.round(baseCents * (100 + iva + recargo) / 100) : null;
   const article = reference?.article || source?.supplier?.sku || direct?.code || quote?.supplierCode || quote?.article || source?.supplierCode || null;
   const url = reference?.url || source?.supplier?.url || quote?.url || retail?.url;
   const referenceUrl = /^https?:\/\//i.test(url) ? url : null;
@@ -71,6 +75,9 @@ export function skuPassport(row, live, source) {
   }
   if (row.price_accepted && row.stock_quantity > 0 && unitCost != null && row.sale_price_cents <= unitCost)
     issues.margin = 'Цена не выше себестоимости партии';
+  else if (row.price_accepted && reference?.netCents != null &&
+      Number.isInteger(row.sale_price_cents) && row.sale_price_cents <= estimate)
+    issues.margin = 'Розница не выше базовой закупки с налогами';
   return { publication, reference, route, referenceUrl, suppliers, article, estimate, baseCents, iva, recargo, unitCost, issues,
     checkedAt: reference ? String(reference.date || '').slice(0,10) || null : direct?.checkedAt || null };
 }
