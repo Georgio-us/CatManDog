@@ -1792,6 +1792,61 @@ export async function importCatalog(db, items = products) {
           [id, previous, price]);
         }
       }
+      // Add an editable note once. A later review can remove the tag without a redeploy.
+      const watch = await client.query(`INSERT INTO catalog_migrations(name)
+        VALUES('assortment_watch_20261216') ON CONFLICT DO NOTHING RETURNING name`);
+      if (watch.rowCount) {
+        const notes = [
+          ['tc-84ace3f3f7-yagu-T68669', 'Проверить розницу и альтернативный тариф до решения по ассортименту.'],
+          ['tc-84ace3f3f7-yagu-T68670', 'Проверить розницу и альтернативный тариф до решения по ассортименту.'],
+          ['dog-duvo-huggi-rabbit-7516407', 'Проверить розницу и альтернативный тариф до решения по ассортименту.'],
+          ['dog-yagu-harness-blue-1128110', 'Проверить розницу и альтернативный тариф до решения по ассортименту.'],
+          ['yagu-2170004-catalog-pack', 'Проверить розницу и альтернативный тариф до решения по ассортименту.'],
+          ['dog-yagu-harness-blue-1128108', 'Проверить розницу и альтернативный тариф до решения по ассортименту.'],
+          ['dog-yagu-harness-blue-1128109', 'Проверить розницу и альтернативный тариф до решения по ассортименту.'],
+          ['yagu-7552371-catalog-pack', 'У TodoMascota есть точный товар. В B2B Yagu не найден по коду и EAN.'],
+          ['yagu-7500815-catalog-pack', 'Витрина 100 г, текущий формат Yagu 70 г. Не подменять при заказе.'],
+          ['yagu-9235142-catalog-pack', 'Закупка Yagu и розница MisMascotas подтверждены. Пересмотреть ассортимент.'],
+          ['yagu-1128044-studio', 'У Yagu нельзя выбрать T2. Проверить заказ нужного размера и цвета.'],
+          ['yagu-1128038-studio', 'У Yagu нельзя выбрать T2. Проверить заказ нужного размера и цвета.'],
+          ['rc-british-400g', 'В испанской рознице есть. В Webshop Royal Canin этой фасовки нет.'],
+          ['rc-british-4000g', 'В испанской рознице есть. В Webshop Royal Canin этой фасовки нет.'],
+          ['rc-maine-coon-400g', 'В испанской рознице есть. В Webshop Royal Canin этой фасовки нет.'],
+          ['rc-sterilised-senior-10000g', 'В испанской рознице есть. В Webshop Royal Canin этой фасовки нет.'],
+          ['tc-4b391892b7-reference-pack', 'Albet предлагает лосось в ассорти. Проверить одиночную пачку в Terranova.'],
+          ['orijen-regional-red-340g', 'В Distrivet по EAN указана собачья версия. Для кошек проверять отдельно в Barakaldo.'],
+          ['tc-b121011ccc-reference-pack', 'Пересмотреть ассортимент и цену по базовому тарифу.'],
+          ['tc-b85b72cc24-reference-pack', 'В Albet есть тариф, но при проверке 16.12 кнопка заказа была отключена. Перепроверить.'],
+          ['tc-7934eaf44b-reference-pack', 'В Albet есть тариф, но при проверке 16.12 кнопка заказа была отключена. Перепроверить.'],
+          ['tc-b5a74b28d5-reference-pack', 'Пересмотреть ассортимент и цену по базовому тарифу.'],
+          ['tc-0e0e3831a6-reference-pack', 'Формат 15 × 10 г. Проверить цену Catit España для артикула 44459.'],
+          ['tc-82b5e1f561-reference-pack', 'Подтверждена только розница. Пересмотреть цену и канал закупки.'],
+          ['tc-c4fc3a3e21-reference-pack', 'Подтверждена только розница. Пересмотреть цену и канал закупки.'],
+          ['tc-57f941fe4f-reference-pack', 'Пересмотреть ассортимент и цену по базовому тарифу.'],
+          ['tc-185b159101-reference-pack', 'Пересмотреть ассортимент и цену по базовому тарифу.'],
+          ['tc-5da4b0e874-reference-pack', 'Пересмотреть ассортимент и цену по базовому тарифу.'],
+          ['tc-0206d66a70-reference-pack', 'Пересмотреть ассортимент и цену по базовому тарифу.'],
+          ['tc-84ace3f3f7-reference-pack', 'Пересмотреть ассортимент и цену по базовому тарифу.'],
+          ['tc-629d7d8db7-reference-pack', 'Подтверждена только розница. Пересмотреть цену и канал закупки.'],
+          ['tc-719843e78f-reference-pack', 'Подтверждена только розница. Пересмотреть цену и канал закупки.'],
+          ['tc-5477267745-reference-pack', 'Подтверждена только розница. Пересмотреть цену и канал закупки.'],
+          ['tc-bfbb53d6d1-reference-pack', 'Подтверждена только розница. Пересмотреть цену и канал закупки.'],
+          ['tc-06a4db0143-reference-pack', 'Подтверждена только розница. Пересмотреть цену и канал закупки.'],
+          ['tc-1877f4a340-reference-pack', 'Подтверждена только розница. Пересмотреть цену и канал закупки.'],
+          ['tc-ea417c8cdd-reference-pack', 'Пересмотреть ассортимент и цену по базовому тарифу.'],
+          ['tc-157b188bba-reference-pack', 'Пересмотреть ассортимент и цену по базовому тарифу.'],
+          ['tc-0c0460f2f4-reference-pack', 'Пересмотреть ассортимент и цену по базовому тарифу.'],
+          ['tc-636d6973f1-reference-pack', 'Сравнить тариф Distrivet с Kiwoko. Разница существенная.'],
+          ['tc-f617e6e32b-reference-pack', 'Подтверждена только розница. Пересмотреть цену и канал закупки.'],
+          ['tc-24dd160a68-reference-pack', 'Сверить EAN Liquid Snack. В Kiwoko и Zooplus другой код.'],
+        ];
+        for (const [id, note] of notes) {
+          await client.query(`UPDATE catalog_variants
+            SET review_note=concat_ws(' ', $2::text, nullif(review_note,'')),updated_at=now()
+            WHERE id=$1 AND review_note NOT LIKE 'Под наблюдением%'
+              AND length(review_note)+length($2::text)<500`, [id, 'Под наблюдением · ' + note]);
+        }
+      }
       await seedInitialSalesLedger(client);
     }
     await client.query('COMMIT');
