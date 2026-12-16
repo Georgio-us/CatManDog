@@ -19,13 +19,19 @@ export const yaguOwnerPrices = new Map([
   ['yagu-2170004-catalog-pack', [849, 1091]],
 ]);
 
+export const careOwnerPrices = new Map([
+  ['tc-636d6973f1-reference-pack', [1099, 2048]],
+  ['tc-b85b72cc24-reference-pack', [749, 1134]],
+  ['tc-7934eaf44b-reference-pack', [1199, 1682]],
+]);
+
 export function salePriceDecision(row) {
   const priceCents = row.price_override_cents ?? row.source_price_cents;
   if (!Number.isInteger(priceCents) || priceCents <= 0)
     return { priceCents: null, accepted: false, basis: 'missing', review: 'Нет розничной цены' };
   if (row.price_confirmed === true)
     return { priceCents, accepted: true, basis: 'owner',
-      review: yaguOwnerPrices.get(row.variant_id)?.[1] === priceCents
+      review: (yaguOwnerPrices.get(row.variant_id) ?? careOwnerPrices.get(row.variant_id))?.[1] === priceCents
         ? 'Решение владельца от 16.12.2026 · закупка с налогами +30%. Перепроверить поставщика и розницу'
         : null };
   if (row.price_override_cents !== null && row.price_override_cents !== undefined)

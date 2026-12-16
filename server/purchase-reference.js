@@ -1,4 +1,4 @@
-import { hillsAdvanceRetailPilot } from './direct-supplier-sources.js';
+import { directSupplierSource, hillsAdvanceRetailPilot } from './direct-supplier-sources.js';
 
 // Exact B2B articles from the signed-in Yagu selection and style audit, 29 Oct.
 // 40BW230 is sold as the whole display. 7514634 uses the ordinary pre-sale tariff.
@@ -143,6 +143,15 @@ export function purchaseReference(row, source, quote, baseCents) {
     if (item.brand !== 'Ownat' && item.article !== source?.supplier?.sku) continue;
     return { ...unit, label:[item.supplier_name, item.source_file, tax(item.shop_price_tax_basis)].join(' · '),
       date:item.price_date, article:item.article };
+  }
+  const b2b = directSupplierSource(row.variant_id, source);
+  if (b2b?.caseCents) {
+    const { supplier, code, caseCents, units, iva, url, checkedAt } = b2b;
+    const recargo = iva === 21 ? 5.2 : 1.4;
+    const netCents = caseCents / units;
+    return { article:code, caseCents, units, netCents, iva, recargo, date:checkedAt, url,
+      cents:Math.round(caseCents * (iva === 21 ? 1262 : 1114) / (units * 1000)),
+      label:supplier + ' · базовая закупка с IVA и recargo' + (units > 1 ? ' · коробка ' + units + ' шт' : '') };
   }
   const pack = albetCases.get(row.variant_id);
   if (pack && pack[0] === source?.ean) {

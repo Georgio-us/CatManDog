@@ -114,15 +114,16 @@ test('Heybo request families cannot start a payment even with a confirmed price'
   assert.equal(priceQuote([{ productId: row.product_id, variantId: row.variant_id, qty: 1 }], [row]).orderable, false);
 });
 
-test('Yagu temporary owner prices use taxed cost and stay under review', async () => {
-  const { yaguOwnerPrices } = await import('../server/sale-price-policy.js');
+test('Yagu and care temporary owner prices use taxed cost and stay under review', async () => {
+  const { yaguOwnerPrices, careOwnerPrices } = await import('../server/sale-price-policy.js');
   const { purchaseReference } = await import('../server/purchase-reference.js');
   assert.equal(yaguOwnerPrices.size, 7);
-  for (const [id, [, price]] of yaguOwnerPrices) {
+  assert.equal(careOwnerPrices.size, 3);
+  for (const [id, [, price]] of [...yaguOwnerPrices, ...careOwnerPrices]) {
     const row = rowFor(id, { price_confirmed:true, price_override_cents:price });
     const cost = purchaseReference(row, variants.get(id).variant.source);
     assert.ok(cost?.cents, id);
-    assert.equal(price, Math.round(cost.cents * 1.3), id);
+    assert.equal(price, Math.round(cost.cents * 13 / 10), id);
     const decision = salePriceDecision(row);
     assert.equal(decision.basis, 'owner');
     assert.match(decision.review, /30%/);
