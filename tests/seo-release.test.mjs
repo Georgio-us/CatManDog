@@ -609,16 +609,19 @@ test('owner-approved request listings enter organic search without marking goods
   for (const prefix of ['', '/ru', '/uk']) {
     const hillHtml = await seoDocument(prefix + hill.path, db);
     const heyboHtml = await seoDocument(prefix + path, db);
-    for (const html of [hillHtml, heyboHtml]) {
-      assert.doesNotMatch(html, /noindex|schema\.org\/InStock/u);
-    }
+    assert.doesNotMatch(hillHtml, /noindex|schema\.org\/InStock/u);
+    assert.equal(heyboHtml, null);
+    const res = { writeHead(status, headers) { this.status=status; this.headers=headers; }, end() {} };
+    await serveSeo({ method:'GET' }, res, prefix + path, db);
+    assert.equal(res.status, 404);
+    assert.equal(res.headers['X-Robots-Tag'], 'noindex');
     const invalid = await seoDocument(prefix + hill.path, db, 'invalid');
     assert.match(invalid, /noindex,follow/u);
   }
   const sitemap = { writeHead() {}, end(body) { this.body = body; } };
   await serveSeo({ method:'GET' }, sitemap, '/sitemap.xml', db);
-  for (const productPath of [hill.path, path])
-    assert.ok(sitemap.body.includes(`<loc>https://catmandog.es${productPath}</loc>`));
+  assert.ok(sitemap.body.includes(hill.path));
+  assert.ok(!sitemap.body.includes(path));
 });
 
 test('removed gift concepts and Little Elf have no storefront listing or product content', async () => {
@@ -847,18 +850,18 @@ test('toy, window shelf and cat grooming pages publish only buyable products for
   }
 });
 
-test('cat fountain storefront distinguishes stocked products, supplier orders, requests and filters', async () => {
+test('cat fountain storefront only shows stocked HeyboPet models and other brands', async () => {
   const available = { pet: 'cat', price_confirmed: true, source_price_cents: 5490,
     sale_status: 'available', availability: 'on_hand', stock_quantity: 0 };
   const rows = [
-    { ...available, product_id: 'heybopet-hb-pwfs-s30s', variant_id: 'white-fountain',
+    { ...available, product_id: 'heybopet-hb-pwfs-s30s', variant_id: 'heybopet-hb-pwfs-s30s-white',
       name: 'HeyboPet fountain', stock_quantity: 2 },
-    { ...available, product_id: 'heybopet-hb-pwfs-s30s', variant_id: 'black-fountain', name: 'HeyboPet fountain' },
+    { ...available, product_id: 'heybopet-hb-pwfs-s30s', variant_id: 'heybopet-hb-pwfs-s30s-black', name: 'HeyboPet fountain' },
     { ...available, product_id: 'heybopet-faucet-fountain', variant_id: 'request-fountain',
       name: 'HeyboPet faucet', sale_status: 'preorder', source_price_cents: 3495 },
     { ...available, product_id: 'heybopet-app-fountain', variant_id: 'unavailable-fountain',
       name: 'HeyboPet app', sale_status: 'unavailable' },
-    { ...available, product_id: 'heybopet-pwf-filters-3', variant_id: 'heybo-filter',
+    { ...available, product_id: 'heybopet-pwf-filters-3', variant_id: 'heybopet-pwf-filters-3-box',
       name: 'HeyboPet PWF', source_price_cents: 699, stock_quantity: 3 },
     { ...available, product_id: 'yagu-7815320', variant_id: 'ebi-filter',
       name: 'EBI Mango / Cascade', source_price_cents: 720 },
@@ -882,16 +885,11 @@ test('cat fountain storefront distinguishes stocked products, supplier orders, r
       assert.ok(html.includes(`hreflang="${alternate}" href="https://catmandog.es${storefrontHref(catFountainsPath, alternate)}"`));
     const sections = [...html.matchAll(/<section class="cat-food-shelf" aria-labelledby="accessory-(\w+)-title">([\s\S]+?)<\/section>/gu)];
     assert.deepEqual(sections.map(([, id, body]) => [id, [...body.matchAll(/data-listing-sku="([^"]+)"/gu)].map(match => match[1])]), [
-      ['stock', ['white-fountain']], ['order', ['black-fountain']],
-      ['request', ['request-fountain']], ['filters', ['heybo-filter', 'ebi-filter']]
+      ['stock', ['heybopet-hb-pwfs-s30s-white']], ['filters', ['heybopet-pwf-filters-3-box', 'ebi-filter']]
     ]);
-    assert.doesNotMatch(html, /noindex|24-48|data-listing-sku="unavailable-fountain|data-listing-sku="feeder/u);
-    assert.match(sections[0][2], /href="[^"]+\?variant=white-fountain"/u);
-    assert.match(sections[1][2], /href="[^"]+\?variant=black-fountain"/u);
-    assert.doesNotMatch(sections[3][2], /\?variant=/u);
+    assert.doesNotMatch(html, /noindex|heybopet-hb-pwfs-s30s-black|request-fountain|unavailable-fountain|data-listing-sku="feeder/u);
     assert.match(sections[0][2], /54,90/u);
-    assert.match(sections[2][2], /34,95/u);
-    assert.match(sections[3][2], /6,99[\s\S]+7,20/u);
+    assert.match(sections[1][2], /6,99[\s\S]+7,20/u);
   }
 });
 

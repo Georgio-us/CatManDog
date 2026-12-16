@@ -12,3 +12,12 @@ export const heyboConfirmationFamilies = new Set([
   'heybopet-fresh-food-cooker',
   'heybopet-open-litter-box'
 ]);
+
+// Keep all models in the internal ledger. Only these stocked units go on the shelf.
+export const heyboStockSkus = ['heybopet-hb-pwfs-s30s-white', 'heybopet-pwf-filters-3-box'];
+export function heyboStockAllows(row, quantity = 1) {
+  if (!row.product_id?.startsWith('heybopet-')) return true;
+  return heyboStockSkus.includes(row.variant_id) && row.availability === 'on_hand' &&
+    Number(row.stock_quantity) - Number(row.reserved_quantity || 0) -
+      Number(row.committed_quantity || 0) >= quantity;
+}

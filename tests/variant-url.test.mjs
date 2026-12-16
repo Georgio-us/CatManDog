@@ -44,7 +44,9 @@ test('server HTML and Merchant use the live SKU family when the boot product has
   for (const prefix of ['', '/ru', '/uk']) {
     const html = await seoDocument(prefix + path, db, rows[1].variant_id);
     assert.match(html, new RegExp(`rel="canonical" href="https://catmandog.es${prefix}${path}"`, 'u'));
-    for (const row of rows) assert.ok(html.includes(`href="${prefix}${path}?variant=${row.variant_id}"`), `${prefix} ${row.variant_id}`);
+    assert.match(html, /aria-disabled="true">6 (кг|kg)/u);
+    assert.ok(!html.includes(`href="${prefix}${path}?variant=${rows[2].variant_id}"`));
+    for (const row of rows.slice(0, 2)) assert.ok(html.includes(`href="${prefix}${path}?variant=${row.variant_id}"`), `${prefix} ${row.variant_id}`);
   }
   const response = { body: '', writeHead() {}, end(value) { this.body = value; } };
   await serveMerchantFeed({ method: 'GET' }, response, '/google-products.xml', db);

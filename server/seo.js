@@ -50,7 +50,7 @@ function generatedMerchantText(attribute, text) {
   return `<g:structured_${attribute}><g:digital_source_type>trained_algorithmic_media</g:digital_source_type><g:content>${escapeXml(text)}</g:content></g:structured_${attribute}>`;
 }
 const safeJson = value => JSON.stringify(value).replace(/</gu, '\\u003c');
-const searchListingVariant = (product, row) => product?.searchListingWithoutPurchase || searchSaleVariant(row);
+const searchListingVariant = (product, row) => !row.storefront_hidden && (product?.searchListingWithoutPurchase || searchSaleVariant(row));
 const merchantVariant = row => row?.merchant_availability === 'in_stock' &&
   !heyboConfirmationFamilies.has(row.product_id);
 const retailGtin = (product, variantId) => {
@@ -208,12 +208,14 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     // The database is the current SKU list. The boot product can still contain
     // only the original pack of a family expanded by a later supplier import.
     const formatVariants = rows.length
-      ? rows.map(row => ({ id: row.variant_id, label: row.label, packageWeightKg: row.package_weight_kg }))
+      ? rows.map(row => ({ id: row.variant_id, label: row.label, saleStatus:row.sale_status, packageWeightKg: row.package_weight_kg }))
       : product.variants || [];
     const formats = formatVariants.length
       ? orderedVariants({ variants: formatVariants }).map(variant => {
         const label = escapeHtml(labelFor(variant.label));
         if (formatVariants.length === 1) return label;
+        if (variant.saleStatus === 'unavailable' && formatVariants.some(v => v.saleStatus === 'available'))
+          return `<span aria-disabled="true">${label} · ${({es:'No disponible',ru:'Недоступно',uk:'Недоступно'})[language]}</span>`;
         return `<a href="${escapeHtml(productPath)}?variant=${encodeURIComponent(variant.id)}">${label}</a>`;
       })
       : (product.sizes || []).map(label => escapeHtml(labelFor(label)));
@@ -332,8 +334,10 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const published = seoProductForPath(pathname);
   const catFood = catFoodPage(pathname, language);
   const snapshot = db && (pathname === '/catalogo' || published || catFood || commercialFoodPage(pathname, language) || accessoryPage(pathname, language))
-    ? await catalogSnapshot(db) : [];
+    ? (await catalogSnapshot(db)).filter(row => !row.storefront_hidden) : [];
   const rows = published ? snapshot.filter(row => row.product_id === published.id) : snapshot;
+  if (db && published?.id.startsWith('heybopet-') &&
+      !rows.some(row => !selectedVariantId || row.variant_id === selectedVariantId)) return null;
   const journal = journalPage(requestPath);
   const catalogPage = pathname === '/catalogo' && {
     title: language === 'es' ? 'Catálogo de productos para gatos y perros | CatManDog' :
@@ -451,16 +455,17 @@ export async function serveSeo(req, res, pathname, db = null) {
     return true;
   }
   const { pathname: basePath, language } = storefrontRoute(pathname);
-  if (isRetiredProductPath(basePath)) {
+  function unavailablePage(status) {
     const message = { es: 'Este producto ya no está disponible', ru: 'Товар снят с продажи',
       uk: 'Товар знято з продажу' }[language];
     const catalogLabel = { es: 'Ver catálogo', ru: 'В каталог', uk: 'До каталогу' }[language];
     const body = `<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${message} · CatManDog</title><main><h1>${message}</h1><a href="${storefrontHref('/catalogo', language)}">${catalogLabel}</a></main></html>`;
-    res.writeHead(410, { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex',
+    res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex',
       'Cache-Control': 'no-cache' });
     res.end(req.method === 'HEAD' ? undefined : body);
     return true;
   }
+  if (isRetiredProductPath(basePath)) return unavailablePage(410);
   const query = new URL(req.url || pathname, origin).search;
   const legacyJournal = legacyJournalRoute(pathname);
   if (legacyJournal || pathname === '/index.html' || pathname === '/ru' || pathname === '/uk') {
@@ -490,6 +495,9 @@ export async function serveSeo(req, res, pathname, db = null) {
   }
   const params = new URL(req.url || pathname, origin).searchParams;
   const body = await seoDocument(pathname, db, params.get('variant'), params);
+  if (!body && db && seoProductForPath(basePath)?.id.startsWith('heybopet-')) {
+    return unavailablePage(404);
+  }
   if (!body) return false;
   const noindex = body.includes('<meta name="robots" content="noindex,follow">');
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
@@ -669,7 +677,7 @@ export async function serveMerchantFeed(req, res, pathname, db) {
   const language = merchantFeedLanguages.get(pathname);
   if (!language || !['GET', 'HEAD'].includes(req.method)) return false;
   if (!db) { res.writeHead(503, { 'Cache-Control': 'no-store' }); res.end(); return true; }
-  const snapshot = await catalogSnapshot(db);
+  const snapshot = (await catalogSnapshot(db)).filter(row => !row.storefront_hidden);
   const variantCountByProduct = new Map();
   for (const row of snapshot) variantCountByProduct.set(row.product_id,
     (variantCountByProduct.get(row.product_id) || 0) + 1);

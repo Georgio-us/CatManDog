@@ -21,6 +21,8 @@ test('availability request accepts one reply channel and blocks checkout for unp
         assert.match(sql, /v\.price_confirmed=false/);
         if (params[0] === 'birthday-bandana')
           return { rows: [{ product_id:'birthday-bandana', name:'Бандана Birthday Star', label:'1 шт' }] };
+        if (params[0] === 'unpriced')
+          return { rows: [{ product_id:'unpriced', name:'Тест', label:'1 кг' }] };
         assert.ok(params[1].includes('heybopet-open-litter-box'));
         return { rows: [{ product_id:'heybopet-open-litter-box', name:'Автоматический лоток', label:'ICB-19' }] };
       }
@@ -38,10 +40,11 @@ test('availability request accepts one reply channel and blocks checkout for unp
       await handleApi(db, req, res, '/api/availability-requests');
       return status;
     };
-    const base = { name:'Тест', variantId:'heybopet-hbzh-icb-19', consent:true };
+    const base = { name:'Тест', variantId:'unpriced', consent:true };
+    assert.equal(await run({ ...base, variantId:'heybopet-hbzh-icb-19', phone:'+34600111222' }, 'hidden'), 409);
     assert.equal(await run({ ...base, phone:'+34600111222' }, 'phone'), 202);
     assert.equal(stored[0][1], '');
-    assert.match(stored[0][6], /Заказ на согласование.*ICB-19/);
+    assert.match(stored[0][6], /Запрос на поступление.*1 кг/);
     assert.equal(sent.length, 1);
     assert.equal(sent[0].to[0], 'support@catmandog.es');
     assert.equal(await run({ ...base, email:'buyer@example.test' }, 'email'), 202);

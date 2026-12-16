@@ -2,7 +2,7 @@ import { catalogUnitPrice } from './purchase-reference.js';
 import { recordChecks } from './check-history.js';
 import { preserveCapitalIssues, issuePurpose } from './inventory-capital.js';
 import { skuPassport } from './sku-passport.js';
-import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
+import { heyboConfirmationFamilies, heyboStockSkus } from '../heybopet-merchandising.js';
 import { journalIds } from '../journal-routes.js';
 import { journalFeedbackSummary, saveJournalFeedback, journalFeedbackInbox } from './journal-feedback.js';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
@@ -2242,6 +2242,8 @@ async function adminRoute(db, req, res, path) {
     const reason = body.status === 'unavailable' ? cap(body.reason, 300) : null;
     if (reason === '') bad('Укажите причину отключения продажи');
     const variantId = decodeURIComponent(saleStatusVariant[1]);
+    if (variantId.startsWith('heybopet-') && !heyboStockSkus.includes(variantId))
+      bad('Эта модель скрыта с витрины по правилу HeyboPet');
     const client = await db.connect();
     try {
       await client.query('BEGIN');
@@ -2272,7 +2274,8 @@ async function adminRoute(db, req, res, path) {
           AND coalesce(p.source->>'gift','')=''
           AND coalesce(p.source->>'catalogHidden','false')!='true'
           AND ($2::text='' OR lower(p.brand)=lower($2))
-          AND v.sale_status IS DISTINCT FROM $1 RETURNING v.id`, [body.status, brand, reason]);
+          AND (p.id NOT LIKE 'heybopet-%' OR v.id=ANY($4::text[]))
+          AND v.sale_status IS DISTINCT FROM $1 RETURNING v.id`, [body.status, brand, reason, heyboStockSkus]);
       await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
         VALUES($1,$2,'variant_sale_status_bulk_updated',$3,$4)`,
       [randomUUID(), operator.id, brand || 'all', { reason, status: body.status, count: rows.length }]);
@@ -2892,7 +2895,7 @@ export async function handleApi(db, req, res, pathname) {
         WHERE v.id=$1 AND p.active=true AND v.active=true
           AND (v.sale_status='unavailable' OR v.price_confirmed=false OR p.id=ANY($2::text[]))`,
         [variantId, [...heyboConfirmationFamilies]]);
-      if (!rows.length) bad('Этот товар уже доступен или не найден', 409);
+      if (!rows.length || rows[0].product_id.startsWith('heybopet-')) bad('Этот товар уже доступен или не найден', 409);
       const sizeOptions = {
         'birthday-bandana': ['XS', 'S'],
         'halloween-bandana': ['XS', 'S']
