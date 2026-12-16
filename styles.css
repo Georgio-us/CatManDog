@@ -5801,3 +5801,7 @@ details .text-link {
 .catalog-initial-directory li {
   margin-block: 4px;
 }
+
+.size-options:has(.format-disabled) { flex-wrap: wrap; align-items: stretch; }
+.size-options .size.format-disabled { display: grid; align-content: center; gap: 2px; color: #646962; background: #f3f4f1; cursor: not-allowed; }
+.size.format-disabled small { font-size: 11px; font-weight: 400; }

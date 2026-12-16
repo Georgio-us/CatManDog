@@ -142,7 +142,8 @@ export function applyServerCatalog(products, catalogProducts, entries) {
     if (!original || Array.isArray(original.variants) || rows.length > 1) {
       product.variants = variants;
       if (product.category === 'Корм' && variants.length > 1)
-        product.defaultVariantId = orderedVariants(product)[0].id;
+        product.defaultVariantId = (orderedVariants(product).find(v => v.saleStatus === 'available') ||
+          orderedVariants(product)[0]).id;
       else if (product.displayPriority > 0 || !variants.some(variant => variant.id === product.defaultVariantId))
         product.defaultVariantId = variants[0].id;
     }

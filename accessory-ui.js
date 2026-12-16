@@ -99,12 +99,16 @@ export function accessoryDetail(product, helpers) {
   const variants = hasVariants(product) && product.variants.length > 1;
   const displayVariants = orderedVariants(product);
   const label = translate(product.optionLabel || p.optionLabel || 'Вариант');
+  const mixed = displayVariants.some(v => v.saleStatus === 'available');
+  const disabledOption = v => mixed && v.saleStatus === 'unavailable'
+    ? `<span class="size format-disabled" aria-disabled="true">${escape(translate(v.label))}<small>${language === 'es' ? 'No disponible' : 'Недоступно'}</small></span>` : '';
   const optionMarkup = specialAvailability && variants
     ? displayVariants.map(v => {
+      if (disabledOption(v)) return disabledOption(v);
       const optionState = pickupMode ? (v.pickupAvailable ? 'on_hand' : 'unavailable') : displayedAvailability(v, customerAvailability(v));
       return `<a href="${escape(variantHref(v.id))}" class="size availability-option ${v.id===p.id?'active':''} ${optionState==='unavailable'?'availability-option-unavailable':''}" data-variant="${escape(v.id)}" ${v.id===p.id?'aria-current="true"':''}><strong>${escape(translate(v.label))}</strong><small>${escape(pickupMode ? (v.pickupAvailable ? pickupText.ready : pickupText.missing) : t[optionState][0])}</small></a>`;
     }).join('')
-    : variants ? displayVariants.map(v=>`<a href="${escape(variantHref(v.id))}" class="size ${v.id===p.id?'active':''}" data-variant="${escape(v.id)}" ${v.id===p.id?'aria-current="true"':''}>${escape(translate(v.label))}</a>`).join('')
+    : variants ? displayVariants.map(v=>disabledOption(v)||`<a href="${escape(variantHref(v.id))}" class="size ${v.id===p.id?'active':''}" data-variant="${escape(v.id)}" ${v.id===p.id?'aria-current="true"':''}>${escape(translate(v.label))}</a>`).join('')
       : marketProduct && p.label ? `<span class="size active">${escape(translate(p.label))}</span>`
         : (p.sizes || []).map(s=>`<span class="size active">${escape(s)}</span>`).join('');
   const confirmationNote = {

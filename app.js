@@ -13,7 +13,7 @@ import { orderedVariants } from './product-content.js?v=pack-weight-20261128';
 import { createUsefulUI } from './useful.js?v=yagu-toys-20261116';
 import { createAccountUI } from './account.js?v=delivery-regions-20261122';
 import { hasVariants, snapshots, resolveVariant, storefrontPrice, canBuy, catalogPrice, normalizeCart, cartSku, sameCartSku } from './variants.js?v=giftbox-sale-20261128';
-import { accessoryDetail, customerDetails } from './accessory-ui.js?v=market-single-size-20261201';
+import { accessoryDetail, customerDetails } from './accessory-ui.js?v=option-visibility-20261216';
 import { atelierDescriptionMarkup } from './atelier-description.js';
 import { deliveryPage, litterDeliveryNotice } from './delivery-page.js?v=all-spain-20261128';
 import { productDeliveryKind, deliveryTiming, importChargesNotice } from './delivery-timing.js?v=all-spain-20261128';
@@ -22,14 +22,14 @@ import { productGallery } from './product-gallery.js?v=atelier-hidden-studio-202
 import { basketGroups, fulfillmentState, renderLiveBasket } from './live-basket-ui.js?v=all-spain-final-20261128';
 import { recommendForProduct } from './recommendations.js?v=atelier-related-20261121';
 import { homeGroups, homeGroupsForPet, homeGroupForProduct, homeFeatureOptions, matchesHomeFeature, matchesHomePrice, homePriceOptions, matchesPet, homeCatOrder, homeDogOrder, homeFeaturedVariant, prioritizeHomeShelf } from './home-catalog.js?v=category-shelves';
-import { categories, products, catalogProducts } from './data.js?v=rc-energy-4300-20261210';
+import { categories, products as initialProducts } from './data.js?v=rc-energy-4300-20261210';
 import { churuGiftCartLabel, giftBoxDetail, giftBoxLanding, normalizeGiftBoxState, replaceGiftBoxFlavor } from './gift-box-ui.js?v=giftbox-sale-20261128';
 import { giftBoxSelection, sameCartConfiguration } from './gift-box-configuration.js';
 import { createCheckoutUI } from './checkout-ui.js?v=classic-checkout-20261201';
 import { normalizeRecurringDraft, recurringChoiceFromCart, renderRecurringCart, recurringKey } from './recurring-cart.js?v=quick-basket-20261127';
 import { availabilityRequestPage } from './availability-request-ui.js?v=yagu-toys-20261116';
 import { orderVariantId } from './order-progress.js';
-import { applyServerCatalog } from './server-prices.js?v=middle-size-20261214';
+import { applyServerCatalog } from './server-prices.js?v=option-visibility-20261216';
 import { pickupBasketPage, pickupCheckoutPage, pickupConfirmationPage, pickupCopy } from './pickup-flow.js?v=pickup-shared-ui-20261121';
 
 import { activeHomeLanding } from './collections.js?v=yagu-toys-20261116';
@@ -57,6 +57,9 @@ import { rememberProductOrigin, productOrigin, browserProductReturn, requestProd
   takeProductReturnScroll } from './product-return.js';
 import { variantHref } from './variant-url.js';
 
+// HeyboPet must have confirmed free stock before its cards are shown.
+const products = initialProducts.filter(p => !p.id.startsWith('heybopet-'));
+const catalogProducts = products.filter(p => !p.catalogHidden);
 const app = document.querySelector('#app');
 const analyticsConsent = document.querySelector('#analytics-consent');
 const toastElement = document.querySelector('#toast');

@@ -1,4 +1,4 @@
-import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
+import { heyboConfirmationFamilies, heyboStockAllows } from '../heybopet-merchandising.js';
 import { deliveryTiming, availableDeliverySlots } from '../checkout-model.js';
 import { LOCAL_DELIVERY_FEE_CENTS, LOCAL_FREE_DELIVERY_FROM_CENTS, isFreeLocalDeliveryAddress,
   isSupportedSpanishPostcode } from '../shipping-policy.js';
@@ -81,7 +81,7 @@ export function priceQuote(lines, variants, promo = null, shippingCents = null, 
       variantLabel: selection ? `${variant.label} · ${selection.label}` : variant.label,
       ...(selection ? { configuration: selection.options } : {}), qty: line.qty, unitPriceCents: price,
       lineCents: price * line.qty, sourceMode,
-      orderable: !heyboConfirmationFamilies.has(variant.product_id) && (saleStatus
+      orderable: heyboStockAllows(variant, line.qty) && !heyboConfirmationFamilies.has(variant.product_id) && (saleStatus
         ? decision.accepted && saleStatus !== 'unavailable' :
         decision.accepted && variant.source_orderable !== false &&
         variant.sourcing_availability !== 'unavailable' && variant.supplier_matched !== false &&

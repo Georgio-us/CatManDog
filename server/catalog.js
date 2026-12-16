@@ -8,7 +8,7 @@ import { orijenPackImages, orijenPackImageUrl } from '../orijen-pack-images.js';
 import { leonardoStudioImages } from '../leonardo-variant-images.js';
 import { ownatPackImages, ownatPackImageUrl } from '../ownat-pack-images.js';
 import { royalCaninPackImageBatches, royalCaninOriginalPackImageUrl } from '../royal-canin-pack-images.js';
-import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
+import { heyboConfirmationFamilies, heyboStockAllows } from '../heybopet-merchandising.js';
 import { retiredProductIds, retiredRoyalCaninVeterinaryIds, retiredGiftConceptIds } from '../catalog-policy.js';
 import { snapshots, confirmedPrice, canBuy } from '../variants.js';
 import { yaguRetailBenchmarks } from '../yagu-retail-benchmarks.js';
@@ -1767,6 +1767,13 @@ export async function importCatalog(db, items = products) {
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [retailPilotMigration]);
       }
+      const visibility = await client.query(`INSERT INTO catalog_migrations(name)
+        VALUES('rc_pack_and_heybo_visibility_20261216') ON CONFLICT DO NOTHING RETURNING name`);
+      if (visibility.rowCount) {
+        await client.query(`UPDATE catalog_variants SET sale_status='unavailable',
+          sale_reason='Фасовка есть у производителя, отсутствует в прайсе Royal Canin Tienda',updated_at=now()
+          WHERE id=ANY($1::text[])`, [['rc-british-400g','rc-british-4000g','rc-maine-coon-400g','rc-sterilised-senior-10000g']]);
+      }
       await seedInitialSalesLedger(client);
     }
     await client.query('COMMIT');
@@ -1806,6 +1813,8 @@ export async function catalogSnapshot(db) {
       Number(row.stock_quantity) - Number(row.reserved_quantity || 0) -
       Number(row.committed_quantity || 0) > 0;
     // Procurement evidence is informational. Only free stock qualifies for pickup.
+    const storefront_hidden = !heyboStockAllows(row);
+    if (storefront_hidden) row = { ...row, sale_status:'unavailable', sale_reason:'HeyboPet · скрыто с витрины по правилу наличия' };
     const orderable = row.sale_status !== 'unavailable' && price.accepted &&
       Number.isInteger(price.priceCents) && price.priceCents > 0 && (!giftBox || giftRemaining > 0);
     const sellableNow = orderable && !heyboConfirmationFamilies.has(row.product_id) && row.sale_status !== 'preorder';
@@ -1819,7 +1828,7 @@ export async function catalogSnapshot(db) {
       variant_image_path: merchantImageUrl(row.variant_image_path),
       sale_price_cents: price.priceCents, price_accepted: price.accepted,
       price_basis: price.basis, price_review: price.review,
-      sourcing_availability: sourcingAvailability,
+      storefront_hidden, sourcing_availability: sourcingAvailability,
       pickup_available: physicalPickupAvailable && sellableNow,
       delivery_available: sellableNow,
       merchant_approved: merchantApproved,
@@ -1833,8 +1842,8 @@ export async function catalogSnapshot(db) {
 }
 
 export function storefrontCatalogRows(rows) {
-  return rows.map(({
-    price_override_cents, source_price_cents, purchase_price_cents, sale_price_cents,
+  return rows.filter(row => !row.storefront_hidden).map(({
+    storefront_hidden, price_override_cents, source_price_cents, purchase_price_cents, sale_price_cents,
     stock_quantity, reserved_quantity, committed_quantity, reorder_point, target_stock,
     tax_rate_bps, selected_supplier_units, supplier_source_count, sourcing_availability,
     price_basis, price_review, pickup_available, merchant_availability, merchant_approved,
