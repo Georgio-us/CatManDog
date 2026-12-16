@@ -1,3 +1,4 @@
+import { offerPrice, couponBase, allocateCoupon } from '../sku-offers.js';
 import { heyboConfirmationFamilies, heyboPublished } from '../heybopet-merchandising.js';
 import { deliveryTiming, availableDeliverySlots } from '../checkout-model.js';
 import { LOCAL_DELIVERY_FEE_CENTS, LOCAL_FREE_DELIVERY_FROM_CENTS, isFreeLocalDeliveryAddress,
@@ -68,7 +69,7 @@ export function priceQuote(lines, variants, promo = null, shippingCents = null, 
     const decision = typeof variant.price_accepted === 'boolean'
       ? { priceCents: variant.sale_price_cents, accepted: variant.price_accepted }
       : salePriceDecision(variant);
-    const price = decision.priceCents;
+    const price = offerPrice(decision.priceCents, variant.offer_percent);
     if (!Number.isInteger(price) || price <= 0) throw invalidQuote('Цена товара уточняется');
     const saleStatus = variant.sale_status;
     const sourceMode = saleStatus === 'preorder' ? 'source_on_demand' :
@@ -81,6 +82,7 @@ export function priceQuote(lines, variants, promo = null, shippingCents = null, 
       variantLabel: selection ? `${variant.label} · ${selection.label}` : variant.label,
       ...(selection ? { configuration: selection.options } : {}), qty: line.qty, unitPriceCents: price,
       lineCents: price * line.qty, sourceMode,
+      ...(price !== decision.priceCents ? { offerPercent: variant.offer_percent, regularPriceCents: decision.priceCents } : {}),
       orderable: heyboPublished(variant) && !heyboConfirmationFamilies.has(variant.product_id) && (saleStatus
         ? decision.accepted && saleStatus !== 'unavailable' :
         decision.accepted && variant.source_orderable !== false &&
@@ -92,10 +94,12 @@ export function priceQuote(lines, variants, promo = null, shippingCents = null, 
   });
   const subtotalCents = items.reduce((sum, item) => sum + item.lineCents, 0);
   const percent = promo?.percent_off ?? 0;
-  const discountCents = Math.round(subtotalCents * percent / 100);
+  const eligible = couponBase(items);
+  const discountCents = Math.round(eligible * percent / 100);
+  if (items.some(item => item.offerPercent)) allocateCoupon(items, discountCents, eligible);
   const productsCents = subtotalCents - discountCents;
   const deliveryCents = shippingCents === null
-    ? productsCents >= FREE_DELIVERY_FROM_CENTS || promo?.free_delivery ||
+    ? productsCents >= FREE_DELIVERY_FROM_CENTS || (eligible > 0 && promo?.free_delivery) ||
       isFreeLocalDeliveryAddress(address) ? 0 : DELIVERY_FEE_CENTS
     : shippingCents;
   return { items, subtotalCents, discountCents, deliveryCents,
@@ -103,5 +107,5 @@ export function priceQuote(lines, variants, promo = null, shippingCents = null, 
     orderable: items.every(item => item.orderable),
     addressVerification: 'manual_required',
     deliverySlot: 'requested_not_reserved',
-    promoCode: promo?.code || null };
+    promoCode: eligible > 0 ? promo?.code || null : null };
 }

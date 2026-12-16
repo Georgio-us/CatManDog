@@ -162,7 +162,7 @@ export async function loadAdminOrders(db) {
   const ids = orders.map(order => order.id);
   const [items, demand, adjustments] = await Promise.all([
     db.query(`SELECT i.order_id,i.variant_id,i.name,i.variant_label,i.quantity,
-      i.unit_price_cents,i.source_mode,i.tax_rate_bps,
+      i.unit_price_cents,i.coupon_cents,i.source_mode,i.tax_rate_bps,
       v.stock_quantity,v.reserved_quantity,v.purchase_price_cents,
       v.image_path AS variant_image,p.image_path AS product_image,
       verified.quantity AS verified_quantity,

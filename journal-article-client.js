@@ -14,7 +14,14 @@ export function mountJournalArticleTools(article, getProduct) {
     const button = card.querySelector('[data-add-variant]');
     const item = getProduct(button.dataset.productId, button.dataset.addVariant);
     if (!item) continue;
-    card.querySelector('[data-journal-price]').textContent = item.price;
+    const price = card.querySelector('[data-journal-price]');
+    price.textContent = item.price;
+    if (item.offerPercent) {
+      const previous = document.createElement('del');
+      previous.className = 'offer-regular';
+      previous.textContent = item.regularPrice;
+      price.append(' ', previous, ` (-${item.offerPercent}%)`);
+    }
     if (item.image) {
       const img = document.createElement('img');
       img.src = item.image;

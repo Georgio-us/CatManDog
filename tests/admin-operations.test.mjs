@@ -812,3 +812,33 @@ test('closing sales requires a reason, reopening clears it for one SKU or a bran
   }
   assert.deepEqual(updates,['Пауза',null,'Пауза',null]);
 });
+
+test('manual offer endpoint checks previous values and records exact owner actions', async () => {
+  let percent = 0;
+  const history = [];
+  const db = { connect:async()=>db, release(){}, async query(sql,args) {
+    if(sql.includes('FROM staff_sessions')) return {rows:[{id:'owner-1',role:'owner'}]};
+    if(sql.includes('FOR UPDATE')) return {rows:[{variant_id:'item',price_confirmed:true,source_price_cents:5000,offer_percent:percent}]};
+    if(sql.startsWith('UPDATE catalog_variants')) {
+      assert.doesNotMatch(sql,/price_override|source_price|purchase_price/);
+      percent=args[0];
+    }
+    if(sql.includes('variant_offer_updated')) history.push(args[3].priceCents);
+    return {rows:[]};
+  }};
+  async function change(value,previousPercent=percent){
+    const {state,res}=response();
+    await handleApi(db,{method:'PATCH',headers:{cookie:'cmd_staff_session='+'c'.repeat(64)},
+      socket:{remoteAddress:'offer-test'},async *[Symbol.asyncIterator](){
+        yield JSON.stringify({percent:value,previousPercent,expectedPriceCents:5000});
+      }},res,'/api/admin/variants/item/offer');
+    return state.status;
+  }
+  assert.equal(await change(100),400);
+  assert.equal(await change(10),200);
+  assert.equal(await change(5,0),409);
+  assert.equal(await change(15),200);
+  assert.equal(await change(7),200);
+  assert.equal(await change(0),200);
+  assert.deepEqual(history,[4500,4250,4650,5000]);
+});

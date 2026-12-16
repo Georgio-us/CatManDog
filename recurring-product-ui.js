@@ -1,3 +1,4 @@
+import { offerBadge, oldPrice } from './sku-offers.js';
 export function recurringProductCard({ item, sku, product, imageBlock, escape, money,
   selected = false, input = '', language = 'ru' }) {
   const copy = {
@@ -27,6 +28,6 @@ export function recurringProductCard({ item, sku, product, imageBlock, escape, m
     <span class="recurring-product-details"><strong>${escape(name)}</strong>
       <span class="recurring-product-variant">${escape(label || words.variant)}</span>
       ${code ? `<small>${escape(code)}</small>` : ''}<small>${words.quantity}: ${quantity}</small></span>
-    <span class="recurring-product-price"><small>${words.price}</small><strong>${price}</strong></span>
+    <span class="recurring-product-price"><small>${words.price}</small><strong>${price}${oldPrice(sku, money)}${offerBadge(sku)}</strong></span>
   </${tag}>`;
 }

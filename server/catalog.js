@@ -1,3 +1,4 @@
+import { offerRow } from '../sku-offers.js';
 import { duvoDogBowlRetailPrices } from '../duvo-dog-accessories.js';
 import { merchantDeliverySkuApproved } from './merchant-delivery-assortment.js';
 import { randomUUID } from 'node:crypto';
@@ -1793,7 +1794,7 @@ export async function catalogSnapshot(db) {
     v.description AS variant_description,v.details AS variant_details,
     v.label,v.source AS price_source,v.source->>'weight' AS declared_weight,
     v.source->>'packageWeightKg' AS package_weight_kg,
-    v.source_price_cents,v.price_override_cents,v.purchase_price_cents,
+    v.offer_percent,v.source_price_cents,v.price_override_cents,v.purchase_price_cents,
     v.price_confirmed,v.source_orderable,v.availability,v.sale_status,v.sale_reason,v.stock_quantity,v.reserved_quantity,
     (SELECT coalesce(sum(i.quantity),0)::integer FROM order_items i JOIN orders o ON o.id=i.order_id
       WHERE i.variant_id=v.id AND i.source_mode!='on_hand' AND o.payment_status='paid'
@@ -1845,8 +1846,8 @@ export async function catalogSnapshot(db) {
 }
 
 export function storefrontCatalogRows(rows) {
-  return rows.filter(row => !row.storefront_hidden).map(({
-    storefront_hidden, price_override_cents, source_price_cents, purchase_price_cents, sale_price_cents,
+  return rows.filter(row => !row.storefront_hidden).map(offerRow).map(({
+    offer_percent, storefront_hidden, price_override_cents, source_price_cents, purchase_price_cents, sale_price_cents,
     stock_quantity, reserved_quantity, committed_quantity, reorder_point, target_stock,
     tax_rate_bps, selected_supplier_units, supplier_source_count, sourcing_availability,
     price_basis, price_review, pickup_available, merchant_availability, merchant_approved,

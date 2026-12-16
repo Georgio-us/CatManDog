@@ -5805,3 +5805,25 @@ details .text-link {
 .size-options:has(.format-disabled) { flex-wrap: wrap; align-items: stretch; }
 .size-options .size.format-disabled { display: grid; align-content: center; gap: 2px; color: #646962; background: #f3f4f1; cursor: not-allowed; }
 .size.format-disabled small { font-size: 11px; font-weight: 400; }
+
+.header .nav-picks {position:relative}
+.nav-picks summary {cursor:pointer;list-style:none;display:flex;align-items:center;gap:5px}
+.nav-picks summary::-webkit-details-marker {display:none}
+.nav-picks[open] svg {transform:rotate(180deg)}
+.nav-picks > div {position:absolute;top:calc(100% + 12px);left:-16px;display:grid;gap:4px;padding:8px;min-width:max-content;border:1px solid #e6e6de;background:white;border-radius:16px;box-shadow:0 10px 24px #17260c12}
+.nav-picks > div a {display:block;padding:10px 12px;border-radius:10px}
+.nav-picks > div a:hover,.nav-picks > div a:focus-visible {background:#f5f8e9}
+.header nav .nav-offers {font-weight:750}
+@media (max-width:1190px) {
+  .nav-picks > div {position:static;box-shadow:none;border:0;padding:4px 0}
+  .header nav.open {max-height:75vh;overflow-y:auto}
+}
+.offer-badge {display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;border-radius:100px;padding:5px 10px;background:#d9f56a;color:#202514;font-size:13px;font-weight:800;line-height:1.15;letter-spacing:normal}
+.product-media > .offer-badge {position:absolute;left:12px;top:12px;pointer-events:none}
+.variant-options .offer-badge {font-size:11px;padding:3px 6px}
+.offer-regular {font-size:.82em;font-weight:500;color:#686b62;white-space:nowrap;letter-spacing:normal}
+.detail-price .offer-regular {font-size:.72em}
+.offer-note {font-size:14px;line-height:1.45;color:#51554b}
+.offers-page .product-grid {margin-top:24px}
+
+.detail-price .offer-regular,.detail-price .offer-badge,.size .offer-badge {margin-inline-start:6px}

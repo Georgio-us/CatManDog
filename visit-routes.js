@@ -3,7 +3,7 @@ import { storefrontHref, storefrontRoute } from './storefront-language-routes.js
 
 const publicHashRoute = /^\/(?:catalog|journal(?:\/[a-z0-9-]+)?|product\/[a-z0-9-]+|picks\/(?:cat|dog))$/i;
 const analyticsOnlyHashRoute = /^\/(?:cart|checkout|account\/(?:login|register))$/i;
-const publicStorefrontPath = /^\/(?:catalogo|recogida|selecciones\/(?:gatos|perros)|producto\/[a-z0-9-]+|catalogo\/(?:gatos|perros)(?:\/[a-z0-9-]+)*|valencia\/comida-para-gatos)$/i;
+const publicStorefrontPath = /^\/(?:catalogo|ofertas|recogida|selecciones\/(?:gatos|perros)|producto\/[a-z0-9-]+|catalogo\/(?:gatos|perros)(?:\/[a-z0-9-]+)*|valencia\/comida-para-gatos)$/i;
 
 export function publicVisitPath(pathname, hash = '') {
   const { pathname: path, language } = storefrontRoute(pathname);

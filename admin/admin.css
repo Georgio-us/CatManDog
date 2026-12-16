@@ -475,3 +475,8 @@ nav{flex-wrap:wrap}
 .purpose-card ul{list-style:none;margin:0;padding:0 18px 10px}
 .purpose-card li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid #e6eae3;padding:10px 0;font-size:13px}
 .purpose-card li b{white-space:nowrap}
+
+.sku-offer {padding:14px 0;border-top:1px solid var(--catalog-line)}
+.sku-offer input {max-width:108px;height:44px}
+.sku-offer strong {align-self:center}
+.sku-offer button[aria-pressed=true] {background:#d9f36c}

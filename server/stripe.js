@@ -65,8 +65,8 @@ export async function createStripeCheckout(order, language = 'es', fetcher = fet
   let charged = 0;
   let index = 0;
   order.items.forEach((item, position) => {
-    const portion = position === order.items.length - 1 ? remainingDiscount
-      : Math.floor(order.discount_cents * item.lineCents / order.subtotal_cents);
+    const portion = item.couponCents ?? (position === order.items.length - 1 ? remainingDiscount
+      : Math.floor(order.discount_cents * item.lineCents / order.subtotal_cents));
     remainingDiscount -= portion;
     const amount = item.lineCents - portion;
     if (amount <= 0) return;

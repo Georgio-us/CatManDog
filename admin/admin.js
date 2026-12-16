@@ -513,22 +513,31 @@ function renderProductDetail() {
     };
     const sale = live?.price_override_cents ?? live?.source_price_cents;
     const confirmed = live?.price_accepted === true;
+    const percent = live.offer_percent || 0;
+    const offer = confirmed && percent ? Math.max(1, Math.round(sale * (100 - percent) / 100)) : null;
     const saleInput = confirmed && sale ? (sale / 100).toFixed(2) :
       live?.price_override_cents ? (live.price_override_cents / 100).toFixed(2) : '';
     const stock = live?.stock_quantity === null || live?.stock_quantity === undefined
       ? 'Остаток не указан' : `На складе ${live.stock_quantity}`;
     return `<details class="catalog-sku" data-catalog-sku="${escape(variant.id)}"><summary><span><strong>${escape(variant.label)}</strong><small>${escape(variant.id)}</small></span>
-      <span>${sale ? euros(sale) : 'Цена не указана'}<small>${confirmed ? 'Цена для продажи установлена' : 'Цена уточняется'}</small></span>
+      <span>${offer ? `<del>${euros(sale)}</del> ${euros(offer)} (-${percent}%)` : sale ? euros(sale) : 'Цена не указана'}<small>${confirmed ? 'Цена для продажи установлена' : 'Цена уточняется'}</small></span>
       <span>${stock}</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="catalog-sku-body"><div class="catalog-sku-facts"><span>Доступность: ${escape(({on_hand:'На складе',source_on_demand:'Под заказ',pending:'Уточняется',unavailable:'Недоступен'})[live?.availability] || 'Не указана')}</span>
         <span>${stock}</span>${live?.source_price_cents ? `<span>Исходный ориентир: ${euros(live.source_price_cents)}</span>` : ''}</div>
         ${live ? `<form data-sale-price="${escape(variant.id)}" class="catalog-price-form" data-price-base="${confirmed ? sale : ''}">
           <label>Цена продажи, €<input type="number" name="priceEuros" min="0.01" step="0.01" required value="${saleInput}" placeholder="Введите цену"></label>
-          <div class="catalog-price-discounts" role="group" aria-label="Скидка от текущей цены"><button type="button" data-price-discount="5" ${confirmed ? '' : 'disabled'}>-5%</button>
-            <button type="button" data-price-discount="10" ${confirmed ? '' : 'disabled'}>-10%</button></div>
           <button type="submit" class="catalog-price-save">Сохранить цену</button>
-          <small class="catalog-price-note">Сохранение устанавливает цену продажи. Скидка считается от текущей цены. Закупочная цена не меняется</small></form>` : '<p>Данные цены пока не загружены</p>'}
+          <small class="catalog-price-note">Сохранение меняет обычную цену. Процент акции сохраняется.</small></form>
+          <form class="catalog-price-form sku-offer" data-offer="${escape(variant.id)}" data-base="${sale || 0}" data-percent="${percent}">
+            <strong>${percent ? `Акция -${percent}%` : 'Акция'}</strong>
+            <label>Свой процент<input type="number" min="1" max="99" required name="customPercent" ${confirmed ? '' : 'disabled'}></label>
+            <button type="submit" ${confirmed ? '' : 'disabled'}>Применить</button>
+            <div class="catalog-price-discounts">${[5,10,15].map(value =>
+              `<button type="submit" formnovalidate value="${value}" ${confirmed ? '' : 'disabled'} aria-pressed="${value===percent}">-${value}%</button>`).join('')}</div>
+            ${percent ? '<button type="submit" formnovalidate value="0">Убрать скидку</button>' : ''}
+            <small class="catalog-price-note">Кнопки применяют скидку сразу от сохранённой обычной цены. Акция действует до снятия.</small>
+          </form>` : '<p>Данные цены пока не загружены</p>'}
         <details class="catalog-product-offers" data-product-offers-id="${escape(variant.id)}"><summary>Закупочные предложения для этого SKU <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="offer-content">Загружаю</div></details></div></details>`;
   }).join('');
   $('admin-content').innerHTML = `<section class="product-workspace product-detail">
@@ -568,7 +577,9 @@ function renderProductList() {
       <label>Изменить ${productBrand === 'all' ? 'все SKU' : `бренд ${escape(productBrand)}`}<select id="catalog-sale-bulk"><option value="">Выберите статус</option>${Object.entries(labels).map(([status,label]) =>
       `<option value="${status}">${label}</option>`).join('')}</select></label><button type="button" data-sale-bulk>Применить к ${productBrand === 'all' ? 'всему каталогу' : 'бренду'}</button></div>
       <div class="catalog-sale-table-wrap"><table class="catalog-sale-table"><thead><tr><th>Товар и SKU</th><th>Бренд</th><th>Категория</th><th>Цена продажи</th><th>Статус продажи</th></tr></thead><tbody>${matching.slice(0,productVisibleCount).map(item =>
-      `<tr><td><strong>${escape(item.name)}</strong><small>${escape(item.label)} · ${escape(item.variant_id)}</small></td><td>${escape(item.brand || 'Без бренда')}</td><td>${escape(item.category || '')}</td><td>${item.price_accepted && item.sale_price_cents ? euros(item.sale_price_cents) : 'Цена уточняется'}</td><td><select class="catalog-sale-select" ${item.storefront_hidden ? 'disabled' : ''} data-sale-variant="${escape(item.variant_id)}" aria-label="Статус продажи ${escape(item.name)} ${escape(item.label)}">${Object.entries(labels).map(([status,label]) =>
+      `<tr><td><strong>${escape(item.name)}</strong><small>${escape(item.label)} · ${escape(item.variant_id)}</small></td><td>${escape(item.brand || 'Без бренда')}</td><td>${escape(item.category || '')}</td><td>${item.price_accepted && item.sale_price_cents ? (item.offer_percent
+        ? `<del>${euros(item.sale_price_cents)}</del> <strong>${euros(Math.max(1,Math.round(item.sale_price_cents*(100-item.offer_percent)/100)))}</strong> (-${item.offer_percent}%)`
+        : euros(item.sale_price_cents)) : 'Цена уточняется'}</td><td><select class="catalog-sale-select" ${item.storefront_hidden ? 'disabled' : ''} data-sale-variant="${escape(item.variant_id)}" aria-label="Статус продажи ${escape(item.name)} ${escape(item.label)}">${Object.entries(labels).map(([status,label]) =>
       `<option value="${status}" ${item.sale_status === status ? 'selected' : ''}>${label}</option>`).join('')}</select>
       ${item.sale_status === 'unavailable' ? `<small>${escape(item.sale_reason || (!item.price_accepted ? 'Цена не подтверждена' : /^(Advance|Hill[’']s)$/i.test(item.brand) ? 'Фасовка вне списка открытых продаж' : 'Отключено ранее, причина не указана'))}</small>` :
         !item.orderable ? `<small>${item.price_accepted ? 'Лимит исчерпан' : 'Цена не подтверждена'}</small>` : ''}
@@ -2235,16 +2246,6 @@ $('admin-content').addEventListener('click', async event => {
     window.scrollTo(0, 0);
     return;
   }
-  const discount = event.target.closest('[data-price-discount]');
-  if (discount) {
-    const form = discount.closest('[data-sale-price]');
-    const base = Number(form.dataset.priceBase);
-    if (Number.isInteger(base) && base > 0) {
-      form.elements.priceEuros.value = (Math.round(base * (100 - Number(discount.dataset.priceDiscount)) / 100) / 100).toFixed(2);
-      form.elements.priceEuros.focus();
-    }
-    return;
-  }
   if (event.target.id === 'request-prev' || event.target.id === 'request-next') {
     requestPage = Math.max(0, requestPage + (event.target.id === 'request-next' ? 1 : -1));
     loadRequests().catch(error => message(error.message));
@@ -2572,7 +2573,7 @@ $('admin-content').addEventListener('submit', async event => {
   if (!form) return;
   event.preventDefault();
   const values = new FormData(form);
-  const submitButton = form.querySelector('button[type="submit"], button:not([type])');
+  const submitButton = form.dataset.offer ? event.submitter : form.querySelector('button[type="submit"], button:not([type])');
   if (submitButton) submitButton.disabled = true;
   try {
     let formResultMessage = '';
@@ -2738,6 +2739,16 @@ $('admin-content').addEventListener('submit', async event => {
         { name: values.get('name'), description: values.get('description'), active: values.has('active') });
       openedProductId = form.dataset.productContent;
     }
+    else if (form.dataset.offer) {
+      if (form.dataset.saving) return;
+      form.dataset.saving = '1';
+      const percent = Number(event.submitter?.value || values.get('customPercent'));
+      try {
+        await api(`/api/admin/variants/${encodeURIComponent(form.dataset.offer)}/offer`, 'PATCH',
+          { percent, expectedPriceCents: Number(form.dataset.base), previousPercent: Number(form.dataset.percent) });
+        formResultMessage = percent ? `Акция -${percent}% применена` : 'Скидка снята';
+      } finally { delete form.dataset.saving; }
+    }
     else if (form.dataset.salePrice) {
       const eurosValue = String(values.get('priceEuros') || '').trim();
       const cents = Math.round(Number(eurosValue.replace(',', '.')) * 100);
@@ -2835,9 +2846,9 @@ $('admin-content').addEventListener('submit', async event => {
     await load();
     if (form.dataset.requestId || form.dataset.replyId || form.dataset.urgentOffer || form.dataset.urgentExternal || form.dataset.urgentHandoff)
       void refreshRequestCount();
-    if (form.dataset.salePrice) {
+    if (form.dataset.salePrice || form.dataset.offer) {
       const selected = [...document.querySelectorAll('[data-catalog-sku]')]
-        .find(item => item.dataset.catalogSku === form.dataset.salePrice);
+        .find(item => item.dataset.catalogSku === (form.dataset.salePrice || form.dataset.offer));
       if (selected) selected.open = true;
     }
     message(formResultMessage || (form.dataset.replyId ? 'Ответ отправлен' : 'Сохранено'));

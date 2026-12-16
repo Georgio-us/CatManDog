@@ -10,7 +10,7 @@ export function storefrontRoute(pathname) {
 }
 
 export function isStorefrontPage(pathname) {
-  return pathname === '/' || pathname === '/index.html' || pathname === '/recogida'
+  return pathname === '/' || pathname === '/index.html' || pathname === '/recogida' || pathname === '/ofertas'
     || pathname === '/valencia/comida-para-gatos'
     || /^\/(?:catalogo|selecciones|producto|revista)(?:\/|$)/u.test(pathname);
 }

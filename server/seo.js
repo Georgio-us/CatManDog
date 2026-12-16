@@ -1,3 +1,4 @@
+import { offerRow, offersPage, offerCopy } from '../sku-offers.js';
 import { defaultVariantId, searchSaleVariant } from '../product-default.js';
 import { productBreadcrumbs, productSection, productTrail } from '../product-navigation.js';
 import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
@@ -144,7 +145,8 @@ function storefrontServerCard(row, language, money, single) {
   return renderCatFoodListingCard({
     id: row.product_id, sku: row.variant_id, href: single ? href : `${href}?variant=${encodeURIComponent(row.variant_id)}`,
     name: localizedProductCopy({ id: row.product_id, name: row.name }, language).name,
-    label, price: money.format(row.sale_price_cents / 100), image: productImage(null, row)
+    label, offerPercent: row.offerPercent, regular: row.offerPercent ? money.format(row.regularPriceCents / 100) : null,
+    price: money.format(row.sale_price_cents / 100), image: productImage(null, row)
   });
 }
 
@@ -170,6 +172,14 @@ function localizedLanding(pathname, language, category, pick, ui) {
 }
 
 async function pageData(pathname, rows, selectedVariantId, language) {
+  if (pathname === '/ofertas') {
+    const money = new Intl.NumberFormat(intlLocale(language), { style: 'currency', currency: 'EUR' });
+    const cards = rows.filter(row => row.offerPercent && seoProductForId(row.product_id))
+      .map(row => storefrontServerCard(row, language, money, false)).join('');
+    const [title] = offerCopy[language];
+    return { title: `${title} | CatManDog`, description: title, robots: cards ? null : 'noindex,follow',
+      content: offersPage(cards, language, storefrontHref('/catalogo', language)) };
+  }
   if (pathname === '/') {
     const { title, description, imageAlt } = homeSeoCopy[language];
     return { title, description, imageAlt, image: `${origin}/storefront-media/hero-studio-white-desktop.webp`,
@@ -333,8 +343,8 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const { pathname, language } = storefrontRoute(requestPath);
   const published = seoProductForPath(pathname);
   const catFood = catFoodPage(pathname, language);
-  const snapshot = db && (pathname === '/catalogo' || published || catFood || commercialFoodPage(pathname, language) || accessoryPage(pathname, language))
-    ? (await catalogSnapshot(db)).filter(row => !row.storefront_hidden) : [];
+  const snapshot = db && (pathname === '/catalogo' || pathname === '/ofertas' || published || catFood || commercialFoodPage(pathname, language) || accessoryPage(pathname, language))
+    ? (await catalogSnapshot(db)).filter(row => !row.storefront_hidden).map(offerRow) : [];
   const rows = published ? snapshot.filter(row => row.product_id === published.id) : snapshot;
   if (db && published?.id.startsWith('heybopet-') &&
       !rows.some(row => !selectedVariantId || row.variant_id === selectedVariantId)) return null;
@@ -397,7 +407,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
     }
     if (hasStorefrontOffer) {
       const label = language === 'es' ? spanishVariantLabel(selected.label) : localizedText(selected.label, language);
-      data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${price(selected.sale_price_cents)} € · ${(!selected.pickup_available && !product.giftBoxType) ? deliveryAvailabilityCopy[language] : copyByLanguage[language].available}</p>`);
+      data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${selected.offerPercent ? `<del>${price(selected.regularPriceCents)} €</del> -${selected.offerPercent}% ` : ''}${price(selected.sale_price_cents)} € · ${(!selected.pickup_available && !product.giftBoxType) ? deliveryAvailabilityCopy[language] : copyByLanguage[language].available}</p>`);
     }
   }
   const siteNameMarkup = isHome ? '<meta property="og:site_name" content="CatManDog">' : '';
