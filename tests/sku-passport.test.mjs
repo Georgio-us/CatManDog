@@ -150,3 +150,21 @@ test('Yagu uses the regular unit tariff plus IVA and recargo, even before the fi
     assert.equal(manual.estimate,null);
   }
 });
+
+test('B2B purchase estimates match shop packs, keep case precision and leave sales alone', async () => {
+  const { directSupplierSources } = await import('../server/direct-supplier-sources.js');
+  const offers = Object.entries(directSupplierSources).filter(([, v]) => v.caseCents);
+  assert.equal(offers.length, 13);
+  for (const [variant_id, offer] of offers) {
+    const row = { variant_id };
+    const source = { ean:offer.ean };
+    const p = skuPassport(row, null, source);
+    assert.equal(p.route, offer.supplier);
+    assert.equal(p.unitCost, null);
+    assert.equal(p.estimate, Math.round(offer.caseCents * (offer.iva === 21 ? 1.262 : 1.114) / offer.units));
+    assert.equal(skuPassport(row, null, {ean:'other'}).reference, null);
+    assert.equal(skuPassport({...row, purchase_price_cents:900}, null, source).reference.cents,900);
+  }
+  const review = skuPassport({price_basis:'owner', price_review:'Проверить розницу'}, null, {});
+  assert.equal(review.issues.retailReview,'Проверить розницу');
+});

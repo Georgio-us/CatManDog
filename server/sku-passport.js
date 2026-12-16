@@ -5,8 +5,8 @@ import { directSupplierSource, hillsAdvanceRetailPilot } from './direct-supplier
 
 function missingCostReason(id) {
   if (['rc-british-400g','rc-british-4000g','rc-maine-coon-400g','rc-sterilised-senior-10000g'].includes(id))
-    return 'Этой фасовки нет в прайсе Royal Canin PSR от 01.03.2026';
-  if (id === 'orijen-regional-red-340g') return 'В прайсе Distrivet строка 340 г без цены';
+    return 'Фасовка есть в рознице. В Royal Canin Webshop и прайсе PSR её нет на 16.12.2026';
+  if (id === 'orijen-regional-red-340g') return 'Distrivet по коду 064992282349 показывает корм для собак ORD115. Проверить кошачий вариант отдельно';
   if (id === 'tc-4b391892b7-reference-pack') return 'В Albet не найден точный Hairball Salmon 4 × 14 г';
   if (id === 'heybopet-hb-pwfs-s30s-black') return 'Цена чёрной поилки не подтверждена отдельно';
   return 'Нет закупочной цены';
@@ -56,6 +56,7 @@ export function skuPassport(row, live, source) {
   const url = reference?.url || source?.supplier?.url || quote?.url || retail?.url;
   const referenceUrl = /^https?:\/\//i.test(url) ? url : null;
   const issues = {};
+  if (row.price_basis === 'owner' && row.price_review) issues.retailReview = row.price_review;
   if (!row.price_accepted) issues.price = 'Розница не подтверждена';
   if (!suppliers.length && !channel) issues.supplier = retail ? 'Уточнить основной канал закупки' : 'Нет канала закупки';
   if (unitCost == null && !reference)

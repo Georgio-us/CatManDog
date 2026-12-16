@@ -37,12 +37,34 @@ const duvoBowlSources = Object.fromEntries(duvoDogAccessories.flatMap(product =>
   .map(variant => [variant.id, { code: variant.supplierCode, url: variant.supplier.url,
     checkedAt: duvoDogBowlSupplierCheckedAt, supplier: 'Grupo Yagu', channel: 'B2B' }])));
 
+// 16 Dec 2026, authenticated B2B. Regular case price in net cents, before promotions.
+// Match the shop unit barcode, not the barcode printed on the wholesale case.
+const decemberTreats = [
+  ['tc-b121011ccc-reference-pack', '5060333434649', 'APP9504MLA', 2009, 12, 10, 'https://tienda.distrivet.es/webshop-producto.asp?NoProducto=APP9504MLA'],
+  ['tc-b85b72cc24-reference-pack', '8711231156856', '116022', 691, 1, 21, 'https://www.albet.es/beaphar-gel-dental-perros-gatos'],
+  ['tc-7934eaf44b-reference-pack', '8711231112951', '116001', 1162, 1, 10, 'https://www.albet.es/beaphar-aceite-salmon'],
+  ['tc-b5a74b28d5-reference-pack', '8711231129478', '116036', 541, 1, 10, 'https://www.albet.es/beaphar-pasta-malta-gatos'],
+  ['tc-57f941fe4f-reference-pack', '4262365738264', '940576', 996, 12, 10, 'https://www.albet.es/broth-pollo-atun-churu-gatos'],
+  ['tc-185b159101-reference-pack', '4262365730664', '946508', 684, 6, 10, 'https://www.albet.es/dashi-delights-churu-complementos-gatos-14262365730661-2'],
+  ['tc-5da4b0e874-reference-pack', '4262365730657', '946507', 684, 6, 10, 'https://www.albet.es/dashi-delights-churu-complementos-gatos-14262365730654-2'],
+  ['tc-0206d66a70-reference-pack', '4262365731937', '946524', 684, 6, 10, 'https://www.albet.es/products/89531'],
+  ['tc-84ace3f3f7-reference-pack', '4002064407524', '750801', 261, 1, 10, 'https://www.albet.es/gimcat-malta-gatos'],
+  ['tc-ea417c8cdd-reference-pack', '7350055513516', 'FP0320', 1639, 1, 10, 'https://tienda.distrivet.es/webshop-producto.asp?NoProducto=FP0320'],
+  ['tc-157b188bba-reference-pack', '8445290040923', '880124', 2367, 1, 10, 'https://www.albet.es/fortiflora-gatos'],
+  ['tc-0c0460f2f4-reference-pack', '8445290020574', '880081', 990, 1, 10, 'https://www.albet.es/skin-coat-gato-suplemento-pro-plan-8445290020574-2'],
+  ['tc-636d6973f1-reference-pack', '3605874367432', '407881', 1414, 1, 10, 'https://tienda.distrivet.es/webshop-producto.asp?NoProducto=407881'],
+];
+const treatsSources = Object.fromEntries(decemberTreats.map(([id, ean, code, caseCents, units, iva, url]) =>
+  [id, { ean, code, caseCents, units, iva, url, supplier: url.startsWith('https://www.albet.es/') ? 'Albet' : 'Distrivet',
+    checkedAt:'2026-12-16', channel:'B2B' }]));
+
 export const directSupplierSources = Object.freeze({
   ...Object.fromEntries(albetDogCareProducts.map(({ id, supplier }) => [id, {
     code: supplier.sku, url: supplier.url, checkedAt: albetCareCheckedAt,
     supplier: supplier.name, channel: 'B2B'
   }])),
   ...retailSources,
+  ...treatsSources,
   ...duvoBowlSources,
   'cmd-source-sku-fed555ebbd6d68b1': {
     code: 'ACR205', url: 'https://tienda.distrivet.es/webshop-producto.asp?NoProducto=ACR205',
@@ -60,6 +82,8 @@ export const directSupplierSources = Object.freeze({
 
 export const directSupplierSource = (variantId, source) => {
   const verified = directSupplierSources[variantId];
+  if (verified?.ean) return source?.ean === verified.ean &&
+    (!source.supplierCode || source.supplierCode === verified.code) ? verified : null;
   return verified && source?.supplierCode === verified.code ? verified : null;
 };
 
