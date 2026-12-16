@@ -17,7 +17,7 @@ import { supplierSourcingByVariant } from './sourcing-status.js';
 import { directSupplierSource, hillsAdvanceRetailPilot, withAlbetCareCost } from './direct-supplier-sources.js';
 import { launchSelectedImageMap } from '../launch-selected-image-map.js';
 import { selectedAcanaOrijenFormats } from '../acana-orijen-selected-formats.js';
-import { salePriceDecision } from './sale-price-policy.js';
+import { salePriceDecision, yaguOwnerPrices } from './sale-price-policy.js';
 import { catalogEditorialRemaining } from '../catalog-editorial-remaining.js';
 import { catalogEditorialContent } from '../catalog-editorial-content.js';
 import { catalogEditorialCats } from '../catalog-editorial-cats.js';
@@ -1777,6 +1777,16 @@ export async function importCatalog(db, items = products) {
           WHERE sale_status='unavailable'
             AND sale_reason='Фасовка есть у производителя, отсутствует в прайсе Royal Canin Tienda'
             AND id=ANY($1::text[])`, [['rc-british-400g','rc-british-4000g','rc-maine-coon-400g','rc-sterilised-senior-10000g']]);
+      }
+      const ownerPrices = await client.query(`INSERT INTO catalog_migrations(name)
+        VALUES('yagu_owner_markup_20261216') ON CONFLICT DO NOTHING RETURNING name`);
+      if (ownerPrices.rowCount) {
+        for (const [id, [previous, price]] of yaguOwnerPrices) {
+          await client.query(`UPDATE catalog_variants SET
+            price_override_cents=$3,price_confirmed=true,updated_at=now()
+            WHERE id=$1 AND active=true AND coalesce(price_override_cents,source_price_cents)=$2`,
+          [id, previous, price]);
+        }
       }
       await seedInitialSalesLedger(client);
     }

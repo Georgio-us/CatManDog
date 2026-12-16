@@ -7,12 +7,27 @@ const researched = new Map(products.flatMap(product => snapshots(product)
   .map(variant => [variant.id, variant])));
 const cents = value => Number.isFinite(value) ? Math.round(value * 100) : null;
 
+// One-time owner decision. Keep the original market evidence and flag these
+// prices for review until a different price is set. Amounts in cents.
+export const yaguOwnerPrices = new Map([
+  ['tc-84ace3f3f7-yagu-T68669', [789, 1396]],
+  ['tc-84ace3f3f7-yagu-T68670', [439, 835]],
+  ['dog-duvo-huggi-rabbit-7516407', [529, 781]],
+  ['dog-yagu-harness-blue-1128108', [1345, 1542]],
+  ['dog-yagu-harness-blue-1128109', [1345, 1542]],
+  ['dog-yagu-harness-blue-1128110', [1345, 1789]],
+  ['yagu-2170004-catalog-pack', [849, 1091]],
+]);
+
 export function salePriceDecision(row) {
   const priceCents = row.price_override_cents ?? row.source_price_cents;
   if (!Number.isInteger(priceCents) || priceCents <= 0)
     return { priceCents: null, accepted: false, basis: 'missing', review: 'Нет розничной цены' };
   if (row.price_confirmed === true)
-    return { priceCents, accepted: true, basis: 'owner', review: null };
+    return { priceCents, accepted: true, basis: 'owner',
+      review: yaguOwnerPrices.get(row.variant_id)?.[1] === priceCents
+        ? 'Решение владельца от 16.12.2026 · закупка с налогами +30%. Перепроверить поставщика и розницу'
+        : null };
   if (row.price_override_cents !== null && row.price_override_cents !== undefined)
     return { priceCents: row.source_price_cents ?? null, accepted: false,
       basis: 'unapproved_override', review: 'Изменение цены не утверждено' };

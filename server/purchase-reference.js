@@ -4,13 +4,15 @@ import { hillsAdvanceRetailPilot } from './direct-supplier-sources.js';
 // 40BW230 is sold as the whole display. 7514634 uses the ordinary pre-sale tariff.
 const yagu = new Map(Object.entries({
   1128085:1662, 1128083:1978, 1127723:1163, 1127724:1696, 7611509:624,
-  7611510:852, 7516407:476, 7516408:862, 7517046:314, 1126845:436,
+  7611510:852, 7516408:862, 7517046:314, 1126845:436,
   '40BW230':1946, 7514634:301, 2170001:411
 }));
 
 // Signed-in Yagu, 16 Dec. Regular net cents per storefront unit, before
 // promotional discounts. Bow Wow is one display, the owl and NutriPlus one unit.
 const yaguDecember = new Map([
+  ['dog-duvo-huggi-rabbit-7516407', 476],
+  ['yagu-9235142-catalog-pack', 680],
   ['yagu-40BW822-studio', 1831],
   ['yagu-7588782-studio', 1038],
   ['yagu-7571313-studio', 678],
