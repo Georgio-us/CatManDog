@@ -8,6 +8,92 @@ const yagu = new Map(Object.entries({
   '40BW230':1946, 7514634:301, 2170001:411
 }));
 
+// Signed-in Yagu, 16 Dec. Regular net cents per storefront unit, before
+// promotional discounts. Bow Wow is one display, the owl and NutriPlus one unit.
+const yaguDecember = new Map([
+  ['yagu-40BW822-studio', 1831],
+  ['yagu-7588782-studio', 1038],
+  ['yagu-7571313-studio', 678],
+  ['yagu-7571307-studio', 634],
+  ['yagu-7515812-catalog-pack', 1178],
+  ['yagu-7515813-studio', 1178],
+  ['yagu-7515814-studio', 2158],
+  ['yagu-7514968-studio', 1134],
+  ['yagu-7845778-catalog-pack', 2778],
+  ['yagu-7815320-catalog-pack', 230],
+  ['tc-84ace3f3f7-yagu-T68669', 964],
+  ['tc-84ace3f3f7-yagu-T68670', 576],
+  ['yagu-9235036-catalog-pack', 6116],
+  ['yagu-9235038-catalog-pack', 234],
+  ['yagu-9235123-catalog-pack', 72],
+  ['yagu-9235044-catalog-pack', 234],
+  ['yagu-9235121-catalog-pack', 1131],
+  ['yagu-9235150-studio', 2183],
+  ['yagu-9235071-catalog-pack', 201],
+  ['dog-mp-sensibowl-slomo-9235074', 762],
+  ['dog-mp-sensibowl-slomo-9235073', 762],
+  ['dog-nutriplus-wet-lamb-4000202', 250],
+  ['dog-nutriplus-adult-chicken-4000026', 3905],
+  ['dog-nutriplus-adult-chicken-4000004', 1045],
+  ['yagu-2170005-catalog-pack', 678],
+  ['yagu-2170004-catalog-pack', 665],
+  ['yagu-2170014-catalog-pack', 997],
+  ['dog-yagu-harness-blue-1128108', 940],
+  ['dog-yagu-harness-blue-1128109', 940],
+  ['dog-yagu-harness-blue-1128110', 1090],
+  ['yagu-1128224', 873],
+  ['yagu-1128225', 992],
+  ['yagu-1128226', 1196],
+  ['yagu-1128227', 1624],
+  ['yagu-1128216', 873],
+  ['yagu-1128217', 992],
+  ['yagu-1128218', 1196],
+  ['yagu-1128219', 1624],
+  ['yagu-1128188', 858],
+  ['yagu-1128189', 1370],
+  ['yagu-1128184', 858],
+  ['yagu-1128185', 1370],
+  ['yagu-1128244', 957],
+  ['yagu-1128245', 1530],
+  ['yagu-1127850-studio', 2072],
+  ['yagu-1127353', 1696],
+  ['yagu-1127354', 2582],
+  ['yagu-1127355', 1163],
+  ['yagu-1127356', 1696],
+  ['yagu-1127357', 2582],
+  ['yagu-1128035', 1288],
+  ['yagu-1128037', 2855],
+  ['yagu-1128029', 1288],
+  ['yagu-1128030', 1897],
+  ['yagu-1128031', 2855],
+  ['yagu-1128077-studio', 1687],
+  ['yagu-1127836-studio', 1646],
+  ['yagu-1128084', 2370],
+  ['yagu-1127841-studio', 1996],
+  ['yagu-1128027', 1960],
+  ['yagu-1128028', 2090],
+  ['yagu-1128023', 1960],
+  ['yagu-1128024', 2090],
+  ['yagu-1126841-studio', 500],
+  ['duvo-dog-7563103', 154],
+  ['duvo-dog-7563101', 82],
+  ['duvo-dog-7563102', 110],
+  ['duvo-dog-7563143', 720],
+]);
+const yaguFood = new Set(['40BW822', 'T68669', 'T68670', '4000202', '4000026', '4000004']);
+
+function yaguBasePrice(variantId, supplier) {
+  const net = yaguDecember.get(variantId);
+  const article = supplier?.sku;
+  if (!net || !['Yagu', 'Grupo Yagu'].includes(supplier?.name) ||
+      !article || !variantId.split('-').includes(article) || !/^(?:[0-9]{7}|T[0-9]{5}|40BW822)$/.test(article)) return null;
+  const [ivaBps, recargoBps] = yaguFood.has(article) ? [1000, 140] : [2100, 520];
+  const cents = Math.round(net * (10000 + ivaBps + recargoBps) / 10000);
+  return { cents, article, date:'2026-12-16', label:'Yagu · базовая закупка с IVA и recargo',
+    netCents:net, iva:ivaBps / 100, recargo:recargoBps / 100,
+    url:'https://odoo.grupoyagu.com/shop?search=' + article };
+}
+
 // Albet B2B, 3 November. Match both the storefront SKU and the recorded pack barcode.
 const albetCases = new Map([
   ['tc-0ed7b07305-reference-pack', ['18859387700824','940203',2028,'bites-receta-pollo-churu-snack-gatos']],
@@ -66,6 +152,8 @@ export function purchaseReference(row, source, quote, baseCents) {
   if (['cmd-gift-box-mix','cmd-gift-box-churu-12'].includes(row.variant_id))
     return defaultGiftCost(row.variant_id);
   const supplier = source?.supplier;
+  const regular = yaguBasePrice(row.variant_id, supplier);
+  if (regular) return regular;
   if (['Yagu','Grupo Yagu'].includes(supplier?.name) && yagu.has(supplier.sku) &&
       row.variant_id.split('-').includes(supplier.sku))
     return { cents:yagu.get(supplier.sku), label:'Yagu B2B · тариф без IVA', date:'2026-10-29',

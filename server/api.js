@@ -1573,6 +1573,8 @@ async function adminRoute(db, req, res, path) {
         gross_spread_cents: Number.isInteger(cost) && price.accepted
           ? price.priceCents - cost : null };
       result.passport = skuPassport(result, byId.get(row.variant_id), price_source);
+      if (result.passport.reference?.netCents != null && result.passport.unitCost == null && price.accepted)
+        result.gross_spread_cents = price.priceCents - result.passport.estimate;
       delete result.tariffs;
       return result;
     });
