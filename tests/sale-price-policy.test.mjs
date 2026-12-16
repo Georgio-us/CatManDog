@@ -113,3 +113,21 @@ test('Heybo request families cannot start a payment even with a confirmed price'
   assert.equal(salePriceDecision(row).accepted, true);
   assert.equal(priceQuote([{ productId: row.product_id, variantId: row.variant_id, qty: 1 }], [row]).orderable, false);
 });
+
+test('Yagu temporary owner prices use taxed cost and stay under review', async () => {
+  const { yaguOwnerPrices } = await import('../server/sale-price-policy.js');
+  const { purchaseReference } = await import('../server/purchase-reference.js');
+  assert.equal(yaguOwnerPrices.size, 7);
+  for (const [id, [, price]] of yaguOwnerPrices) {
+    const row = rowFor(id, { price_confirmed:true, price_override_cents:price });
+    const cost = purchaseReference(row, variants.get(id).variant.source);
+    assert.ok(cost?.cents, id);
+    assert.equal(price, Math.round(cost.cents * 1.3), id);
+    const decision = salePriceDecision(row);
+    assert.equal(decision.basis, 'owner');
+    assert.match(decision.review, /30%/);
+    assert.equal(salePriceDecision({ ...row, price_override_cents:price + 1 }).review, null);
+  }
+  const id = 'yagu-9235142-catalog-pack';
+  assert.equal(purchaseReference(rowFor(id), variants.get(id).variant.source).cents, 858);
+});
