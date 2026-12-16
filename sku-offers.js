@@ -50,10 +50,32 @@ export const offerCopy = {
   uk: ['Акції', 'Зараз немає акційних товарів', 'Перейти до каталогу']
 };
 
+export const offerSeo = {
+  es: ['Ofertas en productos para perros y gatos', 'Consulta el precio anterior y el precio con descuento de cada formato. Los códigos promocionales solo se aplican a productos sin oferta.'],
+  ru: ['Скидки на товары для кошек и собак', 'Сравните обычную цену и цену со скидкой для каждой фасовки. Промокоды действуют только на товары без скидки.'],
+  uk: ['Знижки на товари для котів і собак', 'Порівняйте звичайну ціну й ціну зі знижкою для кожного фасування. Промокоди діють лише на товари без знижки.']
+};
+
+// A shelf shows one format per product. Keep its position and prefer an eligible offer.
+export function preferOfferRows(rows) {
+  const featured = new Map();
+  for (const row of rows) {
+    if (row.deliveryAvailable && row.offerPercent && !featured.has(row.product_id))
+      featured.set(row.product_id, row);
+  }
+  const seen = new Set();
+  return rows.flatMap(row => {
+    if (!row.deliveryAvailable || !featured.has(row.product_id)) return [row];
+    if (seen.has(row.product_id)) return [];
+    seen.add(row.product_id);
+    return [featured.get(row.product_id)];
+  });
+}
+
 export function offersPage(cards, language, catalogHref) {
   const [title, empty, link] = offerCopy[language];
   return `<div class="page offers-page"><h1 class="page-title">${title}</h1>${cards
-    ? `<div class="product-grid">${cards}</div>`
+    ? `<p class="lead" data-no-translate>${offerSeo[language][1]}</p><a class="text-link" data-no-translate href="${catalogHref}#/catalog?offers=1">${{es:'Filtrar y ordenar ofertas',ru:'Фильтровать и сортировать акции',uk:'Фільтрувати та сортувати акції'}[language]}</a><div class="product-grid">${cards}</div>`
     : `<p class="lead">${empty}</p><a class="button button-primary" href="${catalogHref}">${link}</a>`}</div>`;
 }
 

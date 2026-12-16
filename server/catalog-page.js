@@ -29,7 +29,7 @@ export function renderCatalogFirstPage(entries, language, query) {
   const shown = catalogShownCount(params, list.length);
   const hrefFor = (path, query) => storefrontHref(path, language) + (query?.size ? `?${query}` : '');
   const cards = list.slice(0, shown).map((product, index) => {
-    const featured = exact.get(product.id) || product.variants?.find(v => v.offerPercent);
+    const featured = exact.get(product.id) || product.variants?.find(v => v.offerPercent) || (product.offerPercent ? product : null);
     const sku = featured || resolveVariant(product);
     const single = featured ? storefrontPrice(sku) : null;
     const { min, max } = featured ? { min: single, max: single } : catalogPrice(product);

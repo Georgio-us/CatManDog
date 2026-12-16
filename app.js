@@ -1,4 +1,4 @@
-import { offerCopy, offersPage, hasOffer, offerBadge, oldPrice } from './sku-offers.js';
+import { offerSeo, offersPage, hasOffer, offerBadge, oldPrice } from './sku-offers.js';
 import { detailVariantId } from './product-default.js?v=middle-size-20261214';
 import { catalogCollection } from './catalog-collections.js';
 import { productBreadcrumbs, productTrail } from './product-navigation.js';
@@ -52,7 +52,7 @@ import { analyticsItem, announceCommerce } from './analytics-events.js?v=deliver
 import { installAnalytics } from './analytics-consent.js?v=pet-connect-20261206';
 import { createCartActivity } from './cart-activity.js?v=internal-browser-20261117';
 import { foodCategoryForQuery } from './catalog-search.js?v=brand-alias-20261127';
-import { catalogBatchSize, catalogBrandFilterValue, catalogCategories, catalogShownCount, categoryKey, categoryLabel, filterCatalog, findStoreProducts as findCatalogProducts, normalizeCatalogParams } from './catalog-listing.js';
+import { catalogBatchSize, catalogBrandFilterValue, catalogCategories, catalogShownCount, categoryKey, categoryLabel, filterCatalog, offerProducts, findStoreProducts as findCatalogProducts, normalizeCatalogParams } from './catalog-listing.js';
 import { keepUnavailableLast } from './catalog-stock-sort.js?v=heybo-stock-order3-20261125';
 import { rememberProductOrigin, productOrigin, browserProductReturn, requestProductReturn,
   takeProductReturnScroll } from './product-return.js';
@@ -138,7 +138,7 @@ let catalogPriceMax = Math.max(100, Math.ceil(Math.max(...catalogProducts.map(p 
 let catalogUnavailable = false;
 let catalogLoading = ['http:', 'https:'].includes(location.protocol);
 const cartActivity = createCartActivity(() => catalogLoading ? [] : cart, () => activityStage());
-let homePet='cat', homeGroup='', homeBrand='', homePrice='', homeFeature='', homeVisible=homePageSize(), selectedSize='', detailQuantity=1, detailOptions={}, priceLimit=catalogPriceMax, journalCategory='';
+let homeOffers=false, homePet='cat', homeGroup='', homeBrand='', homePrice='', homeFeature='', homeVisible=homePageSize(), selectedSize='', detailQuantity=1, detailOptions={}, priceLimit=catalogPriceMax, journalCategory='';
 const browserReturn = browserProductReturn(location.pathname + location.search + location.hash,
   performance.getEntriesByType('navigation')[0]?.type);
 let browserReturnPending = Boolean(browserReturn);
@@ -147,6 +147,7 @@ if (browserReturn?.path === '/') {
   if (home && (home.pet === 'cat' || home.pet === 'dog')) {
     homePet = home.pet;
     homeGroup = home.group || '';
+    homeOffers = home.offers === true;
     homeBrand = home.brand || '';
     homePrice = home.price || '';
     homeFeature = home.feature || '';
@@ -321,12 +322,12 @@ document.addEventListener('click', event => {
     (href.startsWith('#/product/') ? href.slice('#/product/'.length).split('?')[0] : null);
   if (!id || route().path === `/product/${id}`) return;
   const sourcePath = route().path;
-  if (!['/', '/catalog', '/commercial-storefront', '/favorites', '/picks/cat', '/picks/dog', '/gift-boxes'].includes(sourcePath) &&
+  if (!['/', '/catalog', '/commercial-storefront', '/ofertas', '/pickup', '/favorites', '/picks/cat', '/picks/dog', '/gift-boxes'].includes(sourcePath) &&
       !sourcePath.startsWith('/product/')) return;
   rememberProductOrigin(id, { url: location.pathname + location.search + location.hash,
     path: sourcePath, scrollY: window.scrollY,
     home: sourcePath === '/' ? { pet:homePet, group:homeGroup, brand:homeBrand,
-      price:homePrice, feature:homeFeature, visible:homeVisible } : null });
+      offers:homeOffers, price:homePrice, feature:homeFeature, visible:homeVisible } : null });
 }, true);
 const journalHref = id => journalPath(locale(), id);
 let lastCommerceView = '';
@@ -382,7 +383,9 @@ function crumbs(title){
     origin?.path === '/picks/dog' ? 'Подборка для собак' :
       origin?.path === '/favorites' ? 'Избранное' : origin?.path === '/' ? 'Главная' :
         previousProduct?.name || 'Каталог';
-  const back = source === 'Подарочные наборы'
+  const back = origin?.path === '/ofertas' ? {es:'Volver a las ofertas',uk:'Назад до акцій',ru:'Назад к акциям'}[locale()] :
+    origin?.path === '/pickup' ? {es:'Volver a recogida',uk:'Назад до самовивозу',ru:'Назад к самовывозу'}[locale()] :
+    source === 'Подарочные наборы'
     ? ({ es: 'Volver a los sets', uk: 'Назад до наборів', ru: 'Назад к наборам' }[locale()] || 'Назад к наборам')
     : locale() === 'es' ? `Volver ${source === 'Главная' ? 'al inicio' : source === 'Каталог' ? 'al catálogo' : source === 'Избранное' ? 'a favoritos' : previousProduct ? 'al producto' : 'a la selección'}` :
       locale() === 'uk' ? `Назад ${source === 'Главная' ? 'на головну' : source === 'Каталог' ? 'до каталогу' : source === 'Избранное' ? 'до обраного' : previousProduct ? 'до товару' : 'до добірки'}` :
@@ -406,7 +409,7 @@ function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect='',s
   const pricing=exactSku?{amount:exactPrice,min:exactPrice,max:exactPrice}:catalogPrice(p);
   const sku=exactSku||resolveVariant(p);
   const image=exactSku||p.brand==='Royal Canin' ? sku.image||p.image : p.image;
-  const sourcingStates=(featuredSku?[featuredSku]:snapshots(p)).map(variant=>p.id.startsWith('heybopet-')
+  const sourcingStates=(exactSku?[exactSku]:snapshots(p)).map(variant=>p.id.startsWith('heybopet-')
     ? (variant.orderConfirmationRequired && variant.saleStatus !== 'unavailable' ? 'preorder' :
       canBuy(variant) ? (productDeliveryKind(p,variant)==='heybo' ? 'source_on_demand' : 'on_hand') : 'unavailable')
     : variant.saleStatus || variant.serverSourcingAvailability).filter(Boolean);
@@ -546,8 +549,9 @@ function pickupPage(){
   }[locale()]||{};
   const params=route().params;
   const selectedPet=['cat','dog'].includes(params.get('pet'))?params.get('pet'):'';
+  const offersOnly=params.get('offers')==='1';
   const available=catalogProducts.flatMap(product=>snapshots(product)
-    .filter(sku=>sku.pickupAvailable===true && sku.saleStatus!=='unavailable' && !sku.storefrontRetired && canBuy(sku) &&
+    .filter(sku=>(!offersOnly||hasOffer(sku)) && sku.pickupAvailable===true && sku.saleStatus!=='unavailable' && !sku.storefrontRetired && canBuy(sku) &&
       (!selectedPet || product.pet===selectedPet))
     .map(sku=>({product,sku})));
   available.sort((left,right)=>(pickupMerchandisingOrder.get(left.sku.id)??Infinity)
@@ -563,10 +567,10 @@ function pickupPage(){
   }
   const selectedGroup=groups.some(group=>group.id===params.get('group'))?params.get('group'):'';
   const list=selectedGroup?available.filter(({product})=>homeGroupForProduct(product)===selectedGroup):available;
-  const pickupHref=group=>{const query=new URLSearchParams();if(selectedPet)query.set('pet',selectedPet);if(group)query.set('group',group);return `/recogida${query.size?`?${query}`:''}`;};
+  const pickupHref=(group,pet=selectedPet)=>{const query=new URLSearchParams();if(offersOnly)query.set('offers','1');if(pet)query.set('pet',pet);if(group)query.set('group',group);return `${offersOnly?'#/pickup':'/recogida'}${query.size?`?${query}`:''}`;};
   const categoryLinks=[{id:'',label:copy.allProducts},...groups.map(group=>({id:group.id,label:translate(group.label)}))].map(group=>`<a class="pickup-category ${selectedGroup===group.id?'active':''}" href="${escape(pickupHref(group.id))}" ${selectedGroup===group.id?'aria-current="page"':''}>${escape(group.label)}<span>${group.id?available.filter(({product})=>homeGroupForProduct(product)===group.id).length:available.length}</span></a>`).join('');
   const cards=list.map(({product,sku})=>card(product,sku)).join('');
-  return `<div class="page pickup-page">${crumbs(copy.title)}<header class="pickup-header"><h1 class="page-title">${escape(copy.title)}</h1><p class="lead">${escape(copy.intro)}</p></header><div class="pet-tabs pickup-pet-tabs" role="group" aria-label="${escape(copy.title)}">${[['',copy.all],['cat',copy.cat],['dog',copy.dog]].map(([pet,label])=>`<a class="pill ${selectedPet===pet?'active':''}" href="/recogida${pet?`?pet=${pet}`:''}" ${selectedPet===pet?'aria-current="page"':''}>${escape(label)}</a>`).join('')}</div><div class="pickup-layout"><aside class="pickup-sidebar"><h2>${escape(copy.categories)}</h2><nav class="pickup-categories" aria-label="${escape(copy.categories)}">${categoryLinks}</nav></aside><div class="pickup-results"><p class="results-count" role="status">${catalogUnavailable?escape(copy.unavailable):itemCount(list.length)}</p>${list.length?`<div class="product-grid">${cards}</div>`:empty(catalogUnavailable?copy.unavailable:copy.empty,'',copy.contact,'/#/support')}</div></div>${pickupBar()}</div>`;
+  return `<div class="page pickup-page">${crumbs(copy.title)}<header class="pickup-header"><h1 class="page-title">${escape(copy.title)}</h1><p class="lead">${escape(copy.intro)}</p></header><div class="pet-tabs pickup-pet-tabs" role="group" aria-label="${escape(copy.title)}">${[['',copy.all],['cat',copy.cat],['dog',copy.dog]].map(([pet,label])=>`<a class="pill ${selectedPet===pet?'active':''}" href="${escape(pickupHref('',pet))}" ${selectedPet===pet?'aria-current="page"':''}>${escape(label)}</a>`).join('')}${offerToggle('pickup',offersOnly)}</div><div class="pickup-layout"><aside class="pickup-sidebar"><h2>${escape(copy.categories)}</h2><nav class="pickup-categories" aria-label="${escape(copy.categories)}">${categoryLinks}</nav></aside><div class="pickup-results"><p class="results-count" role="status">${catalogUnavailable?escape(copy.unavailable):itemCount(list.length)}</p>${list.length?`<div class="product-grid">${cards}</div>`:empty(catalogUnavailable?copy.unavailable:offersOnly?translate('Пока ничего не нашлось'):copy.empty,'',copy.contact,'/#/support')}</div></div>${pickupBar()}</div>`;
 }
 function goodTogether(product){
   const suggestions=recommendForProduct(product,catalogProducts,{cart});
@@ -576,7 +580,7 @@ function goodTogether(product){
 function pickupTogether(product) {
   const copy = {es:'También disponible para recoger',ru:'Ещё можно забрать',uk:'Також можна забрати'}[locale()];
   const suggestions = catalogProducts.filter(candidate => candidate.id !== product.id)
-    .map(candidate => ({product:candidate,sku:snapshots(candidate).find(sku => sku.pickupAvailable && canBuy(sku))}))
+    .map(candidate => ({product:candidate,sku:snapshots(candidate).find(sku=>hasOffer(sku)&&sku.pickupAvailable&&canBuy(sku)) || snapshots(candidate).find(sku => sku.pickupAvailable && canBuy(sku))}))
     .filter(entry => entry.sku && (entry.product.pet === product.pet || entry.product.pet === 'both' || product.pet === 'both') &&
       (locale() !== 'es' || !/[А-Яа-яЁё]/u.test(translate(entry.product.name))))
     .sort((a,b) => Number(b.product.category === product.category) - Number(a.product.category === product.category))
@@ -595,7 +599,7 @@ function favoritePage(){
 }
 function service(){return `<section class="service" aria-label="Наш подход"><div class="service-item">${icon('leaf')}<div><h3>Выбрано с заботой</h3><p>Продуманные вещи для маленьких и больших ежедневных ритуалов</p></div></div><div class="service-item">${icon('truck')}<div><h3>Доставка по Валенсии и Испании</h3><p>По Валенсии - 24-48 часов, по материку - 2-4 дня, на острова, в Сеуту и Мелилью - 2-10 рабочих дней для обычных товаров</p></div></div><div class="service-item">${icon('heart')}<div><h3>Всегда рядом</h3><p>Помогаем разобраться, выбрать и сделать жизнь вместе лучше</p></div></div></section>`;}
 function homeShelfOrder(){
-  if(homeGroup||homeBrand||homePrice||homeFeature)return null;
+  if(homeOffers||homeGroup||homeBrand||homePrice||homeFeature)return null;
   return homePet==='cat'?homeCatOrder:homeDogOrder;
 }
 function homePageSize(){
@@ -607,6 +611,7 @@ function homeCatalogProducts(){
     const filterBrand = catalogBrandFilterValue(homeBrand, homePet);
     list = list.filter(p => catalogBrandFilterValue(p.brand, homePet) === filterBrand);
   }
+  if(homeOffers) list = offerProducts(list);
   if(homePrice) list = list.filter(p => matchesHomePrice(p,homePrice));
   if(homeFeature) list = list.filter(p => matchesHomeFeature(p,homeGroup,homeFeature));
   const order = homeShelfOrder();
@@ -616,13 +621,14 @@ function homeFacet(label,key,value,options){
   return `<label class="home-facet"><span>${label}</span><select data-home-facet="${key}" aria-label="${label}"><option value="">${key==='brand'?'Все бренды':key==='price'?'Любая цена':'Все варианты'}</option>${options.map(option=>`<option value="${escape(option.value)}" ${option.value===value?'selected':''}>${escape(option.label)}</option>`).join('')}</select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>`;
 }
 function homeCatalogUrl(){
-  if(homeGroup&&!homeBrand&&!homePrice&&!homeFeature){
+  if(!homeOffers&&homeGroup&&!homeBrand&&!homePrice&&!homeFeature){
     const landing=seoCategoryPath(homePet,homeGroup);
     if(landing&&locale()==='es')return landing;
   }
   const params = new URLSearchParams({pet:homePet});
   if(homeGroup)params.set('group',homeGroup);
   if(homeBrand)params.set('brand',catalogBrandFilterValue(homeBrand,homePet));
+  if(homeOffers)params.set('offers','1');
   if(homePrice)params.set('maxPrice',homePrice);
   if(homeFeature)params.set('feature',homeFeature);
   return '#/catalog?'+params.toString();
@@ -639,14 +645,14 @@ function homeCatalog(){
   const hasFacets = brands.length>1 || prices.length>0 || features.length>0;
   const emptyAction = homePet==='dog'&&!catalogProducts.some(p=>matchesPet(p,'dog'))
     ? 'data-home-pet="cat"'
-    : groupProducts.length && (homeBrand || homePrice || homeFeature) ? 'data-home-clear' : `data-home-group="${escape(homeGroup)}"`;
+    : homeOffers || groupProducts.length && (homeBrand || homePrice || homeFeature) ? 'data-home-clear' : `data-home-group="${escape(homeGroup)}"`;
   const emptyLabel = emptyAction==='data-home-clear'?'Сбросить фильтры':homePet==='dog'?'Посмотреть товары для кошек':'Показать все товары';
   return `<div class="section-head selection-head"><h2 id="home-catalog-title">Каталог товаров</h2><div class="tabs" role="group" aria-label="Для кого товары">${[['cat','Для кошек'],['dog','Для собак']].map(([value,label])=>`<button class="tab ${homePet===value?'active':''}" data-home-pet="${value}" aria-pressed="${homePet===value}">${label}</button>`).join('')}</div><a href="${homeCatalogUrl()}" class="text-link">Смотреть всё</a></div>
   ${catalogUnavailable?'<p class="food-catalog-note">Каталог временно недоступен. Обновите страницу позже.</p>':''}
   ${groups.length?`<div class="home-catalog-filters" role="group" aria-label="Категории для ${homePet==='cat'?'кошек':'собак'}">${groups.map(group=>`<button class="home-category ${homeGroup===group.id?'active':''}" data-home-group="${escape(group.id)}" aria-pressed="${homeGroup===group.id}">${escape(group.label)}</button>`).join('')}</div>`:''}
   ${homeGroup&&hasFacets?`<div class="home-catalog-facets" role="group" aria-label="Фильтры категории">${brands.length>1?homeFacet('Бренд','brand',catalogBrandFilterValue(homeBrand,homePet),brands.map(brand=>({value:brand,label:brand}))):''}${prices.length?homeFacet('Цена','price',homePrice,prices.map(price=>({value:String(price),label:`До ${money(price)}`}))):''}${features.length?homeFacet('Особенности','feature',homeFeature,features.map(feature=>({value:feature.id,label:feature.label}))):''}${homeBrand||homePrice||homeFeature?'<button class="home-facet-reset" data-home-clear>Сбросить фильтры</button>':''}</div>`:''}
-  <p class="home-catalog-count" role="status">Показано ${shown.length} из ${list.length}</p>
-  <div class="product-grid" id="selection-grid">${shown.length?shown.map(product=>card(product,null,order?homeFeaturedVariant(product,order):undefined)).join(''):`<div class="home-catalog-empty"><p>${homePet==='dog'&&!catalogProducts.some(p=>matchesPet(p,'dog'))?'Для собак ничего не нашлось':homeGroup?'В этой категории пока ничего не нашлось':'Пока здесь нет товаров'}</p><button class="text-link" ${emptyAction}>${emptyLabel}</button></div>`}</div>
+  <div class="offer-tools">${offerToggle("home",homeOffers)}<p class="home-catalog-count" role="status">Показано ${shown.length} из ${list.length}</p></div>
+  <div class="product-grid" id="selection-grid">${shown.length?shown.map(product=>card(product,null,order&&!snapshots(product).some(hasOffer)?homeFeaturedVariant(product,order):undefined)).join(''):`<div class="home-catalog-empty"><p>${homePet==='dog'&&!catalogProducts.some(p=>matchesPet(p,'dog'))?'Для собак ничего не нашлось':homeGroup?'В этой категории пока ничего не нашлось':'Пока здесь нет товаров'}</p><button class="text-link" ${emptyAction}>${emptyLabel}</button></div>`}</div>
   ${shown.length<list.length?'<div class="home-catalog-more"><button class="button button-secondary" data-home-more>Посмотреть ещё</button></div>':''}`;
 }
 function refreshHomeCatalog(attribute,value){
@@ -671,6 +677,7 @@ app.addEventListener('click',event=>{
     homeBrand='';homePrice='';homeFeature='';homeVisible=homePageSize();
     refreshHomeCatalog('data-home-group',button.dataset.homeGroup);
   }else if(button.hasAttribute('data-home-clear')){
+    homeOffers=false;
     homeBrand='';homePrice='';homeFeature='';homeVisible=homePageSize();
     refreshHomeCatalog('data-home-group',homeGroup);
   }
@@ -766,7 +773,7 @@ function quickBasketCards(){
     ? findStoreProducts(eligible,quickBasketQuery).filter(({variant})=>variant.available)
       .map(({entry,variant})=>[entry.product,variant.sku])
     : prioritizeHomeShelf(quickBasketPet,eligible,order)
-      .map(product=>[product,homeFeaturedVariant(product,order)
+      .map(product=>[product,snapshots(product).find(sku=>hasOffer(sku)&&canBuy(sku)) || homeFeaturedVariant(product,order)
         || (canBuy(resolveVariant(product)) ? resolveVariant(product) : snapshots(product).find(canBuy))]);
   if(!matches.length) return `<p role="status">${escape(quickCopy()[4])}</p>`;
   const shown=matches;
@@ -994,6 +1001,32 @@ function home(){
     <div class="hero-studio-right" aria-hidden="true"></div>
     <div class="hero-copy"><h1 class="hero-title"><span>${headline[0]}</span><span>${headline[1]}</span></h1><p>${summary}</p><form class="hero-search search-combo" data-search-form="hero" role="search"><label class="visually-hidden" for="hero-search">Поиск товаров</label><div class="search-combo-field">${icon('search')}<input id="hero-search" data-search-input type="search" placeholder="Найти товар или бренд" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="hero-search-suggestions" aria-expanded="false"></div><div class="search-suggestions" id="hero-search-suggestions" hidden></div></form><div class="hero-actions"><a class="button hero-catalog-cta" href="#home-catalog"><span>В каталог</span><svg class="hero-catalog-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a></div></div></section>${quickBasket()}<section class="section home-categories"><div class="section-head"><h2>Категории товаров</h2><a class="text-link" href="#/catalog">Весь каталог</a></div><div class="categories">${categories.filter(c=>c!=='Подарочные наборы').map((c,i)=>`<a class="category" href="#/catalog?category=${encodeURIComponent(c)}"><div class="category-image" style="${categoryImageStyle(c)}"></div><span>${categoryLabel(c)}</span></a>`).join('')}</div></section>${homePromotions(icon,locale())}<section class="section home-catalog" id="home-catalog" aria-labelledby="home-catalog-title">${homeCatalog()}</section>${service()}<section class="section journal-section"><div class="section-head journal-section-head"><div><span class="eyebrow">Идеи для жизни вместе</span><h2>Журнал о питомцах</h2><p class="journal-intro">Про уютный дом, игры и поездки с питомцем</p></div><a class="text-link" href="${journalHref()}">Весь журнал</a></div><div class="journal-grid">${displayArticles.slice(0, 3).map(articleCard).join('')}</div></section>${homeUseful()}<section class="brand-story"><h2>Они делают нашу жизнь лучше<br>А мы - их</h2><div><p>CatManDog - про жизнь вместе Про утренние прогулки, тёплые носы и вещи, которые помогают заботиться каждый день</p><a class="text-link" href="#/about">Ближе познакомиться</a></div></section>`;}
 function foodFilters(params){return `<div class="food-filters"><div class="food-types" aria-label="Тип корма">${[['','Весь корм'],['dry','Сухой'],['wet','Влажный']].map(([value,label])=>`<button class="pill ${(params.get('foodType')||'')===value?'active':''}" data-food-type="${value}" aria-pressed="${(params.get('foodType')||'')===value}">${label}</button>`).join('')}</div><label class="food-brand">Бренд <select id="food-brand"><option value="">Все бренды</option>${[...new Set(catalogProducts.filter(p=>p.isReal&&p.category==='Корм'&&(!params.get('pet')||matchesPet(p,params.get('pet')))).map(p=>catalogBrandFilterValue(p.brand,params.get('pet'))))].sort((a,b)=>a.localeCompare(b)).map(brand=>`<option value="${escape(brand)}" ${params.get('brand')===brand?'selected':''}>${escape(brand)}</option>`).join('')}</select></label></div>`;}
+function offerToggle(area, active) {
+  const label={es:'Solo ofertas',ru:'Только со скидкой',uk:'Тільки зі знижкою'}[locale()];
+  return `<button type="button" class="offer-toggle" data-offer-filter="${area}" aria-pressed="${active}" data-no-translate>${label}</button>`;
+}
+
+app.addEventListener('click', event => {
+  const button = event.target.closest('[data-offer-filter]');
+  if (!button) return;
+  const area = button.dataset.offerFilter;
+  if (area === 'home') {
+    homeOffers = !homeOffers;
+    homeVisible = homePageSize();
+    refreshHomeCatalog('data-offer-filter', area);
+    return;
+  }
+  const enabled = route().params.get('offers') !== '1';
+  if (area === 'catalog') {
+    setParam('offers', enabled ? '1' : '');
+    return;
+  }
+  const params = route().params;
+  if (enabled) params.set('offers','1');
+  else params.delete('offers');
+  location.hash = '/pickup' + (params.size ? '?' + params : '');
+});
+
 function filteredProducts(params, matchedVariants) {
   return filterCatalog(catalogProducts, params, {
     translate, language: intlLocale(), priceLimit, matchedVariants
@@ -1085,7 +1118,7 @@ function catalog(){const {params}=route();const landing=!location.hash?seoCatego
   const intro = (landingCopy?.[1] || landing?.intro) ??
     (Object.hasOwn(categoryIntro, category) ? categoryIntro[category] : scoped ? '' :
       'От любимого корма до новой игрушки Нужные вещи, выбранные с заботой');
-  return `<div class="page">${breadcrumbs}<h1 class="page-title">${escape(title)}</h1>${intro ? `<p class="lead">${escape(intro)}</p>` : ''}${pathname === seoCategoryPath('cat', 'litter') && params.get('group') === 'litter' ? litterDeliveryNotice(locale()) : ''}<div class="catalog-toolbar">${scoped?'':`<div class="pet-tabs">${[['','Все питомцы'],['cat','Для кошек'],['dog','Для собак']].map(([value,label])=>`<button class="pill ${(params.get('pet')||'')===value?'active':''}" data-pet="${value}">${label}</button>`).join('')}</div>`}<form class="catalog-search search-combo" data-search-form="catalog" role="search"><label class="visually-hidden" for="catalog-search">Поиск по каталогу</label><div class="search-combo-field">${icon('search')}<input id="catalog-search" data-search-input type="search" value="${escape(params.get('q')||'')}" placeholder="Название товара или бренд" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="catalog-search-suggestions" aria-expanded="false"></div><div class="search-suggestions" id="catalog-search-suggestions" hidden></div></form><select id="sort" aria-label="Сортировка товаров"><option value="popular">По умолчанию</option><option value="low" ${params.get('sort')==='low'?'selected':''}>Сначала дешевле</option><option value="high" ${params.get('sort')==='high'?'selected':''}>Сначала дороже</option><option value="name" ${params.get('sort')==='name'?'selected':''}>По названию</option></select></div><div class="catalog-layout"><aside class="filters" aria-label="Фильтры товаров"><h3>Категории</h3><div class="catalog-category-list">${['Все товары',...availableCategories].map((c,i)=>`<button class="filter-category ${(!params.get('category')&&!params.get('group')&&i===0)||params.get('category')===c?'active':''}" data-category="${i?c:''}">${categoryLabel(c)}</button>`).join('')}</div><div class="filter-price"><h3>Цена</h3><label for="price-range">До <span id="price-label">${money(shownPriceLimit)}</span></label><input id="price-range" type="range" min="1" max="${catalogPriceMax}" value="${shownPriceLimit}" step="1"><button class="text-link" style="background:none" data-reset>Сбросить фильтры</button></div></aside><div>${params.get('category')==='Корм'?foodFilters(params):''}${homeSelection}<p class="results-count" id="results-count" role="status"><span id="catalog-shown">${catalogShownText(shown,total)}</span><span id="catalog-query">${params.get('q')?` · ${translate('Поиск')}: «${escape(params.get('q'))}»`:''}</span></p><div class="product-grid" id="catalog-grid">${total?cards:searchEmpty(params)|| (params.get('pet')==='dog'?empty('Пока ничего не нашлось','Попробуйте другую категорию или измените запрос','Сбросить фильтры','#/catalog?pet=dog'):params.get('category')&&categories.includes(params.get('category'))&&!catalogProducts.some(p=>categoryKey(p)===params.get('category'))?empty('В этой категории нет товаров','Посмотрите другие товары для вашего питомца','Открыть каталог','#/catalog'):empty('Пока ничего не нашлось','Попробуйте другую категорию или измените запрос','Сбросить фильтры','#/catalog'))}</div><div class="home-catalog-more" id="catalog-more"${shown>=total?' hidden':''}><button class="button button-secondary" type="button" data-catalog-more aria-controls="catalog-grid">Посмотреть ещё</button></div></div></div></div>`;}
+  return `<div class="page">${breadcrumbs}<h1 class="page-title">${escape(title)}</h1>${intro ? `<p class="lead">${escape(intro)}</p>` : ''}${pathname === seoCategoryPath('cat', 'litter') && params.get('group') === 'litter' ? litterDeliveryNotice(locale()) : ''}<div class="catalog-toolbar">${scoped?'':`<div class="pet-tabs">${[['','Все питомцы'],['cat','Для кошек'],['dog','Для собак']].map(([value,label])=>`<button class="pill ${(params.get('pet')||'')===value?'active':''}" data-pet="${value}">${label}</button>`).join('')}</div>`}<form class="catalog-search search-combo" data-search-form="catalog" role="search"><label class="visually-hidden" for="catalog-search">Поиск по каталогу</label><div class="search-combo-field">${icon('search')}<input id="catalog-search" data-search-input type="search" value="${escape(params.get('q')||'')}" placeholder="Название товара или бренд" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="catalog-search-suggestions" aria-expanded="false"></div><div class="search-suggestions" id="catalog-search-suggestions" hidden></div></form><select id="sort" aria-label="Сортировка товаров"><option value="popular">По умолчанию</option><option value="low" ${params.get('sort')==='low'?'selected':''}>Сначала дешевле</option><option value="high" ${params.get('sort')==='high'?'selected':''}>Сначала дороже</option><option value="name" ${params.get('sort')==='name'?'selected':''}>По названию</option></select></div><div class="catalog-layout"><aside class="filters" aria-label="Фильтры товаров">${offerToggle('catalog',params.get('offers')==='1')}<h3>Категории</h3><div class="catalog-category-list">${['Все товары',...availableCategories].map((c,i)=>`<button class="filter-category ${(!params.get('category')&&!params.get('group')&&i===0)||params.get('category')===c?'active':''}" data-category="${i?c:''}">${categoryLabel(c)}</button>`).join('')}</div><div class="filter-price"><h3>Цена</h3><label for="price-range">До <span id="price-label">${money(shownPriceLimit)}</span></label><input id="price-range" type="range" min="1" max="${catalogPriceMax}" value="${shownPriceLimit}" step="1"><button class="text-link" style="background:none" data-reset>Сбросить фильтры</button></div></aside><div>${params.get('category')==='Корм'?foodFilters(params):''}${homeSelection}<p class="results-count" id="results-count" role="status"><span id="catalog-shown">${catalogShownText(shown,total)}</span><span id="catalog-query">${params.get('q')?` · ${translate('Поиск')}: «${escape(params.get('q'))}»`:''}</span></p><div class="product-grid" id="catalog-grid">${total?cards:searchEmpty(params)|| (params.get('pet')==='dog'?empty('Пока ничего не нашлось','Попробуйте другую категорию или измените запрос','Сбросить фильтры','#/catalog?pet=dog'):params.get('category')&&categories.includes(params.get('category'))&&!catalogProducts.some(p=>categoryKey(p)===params.get('category'))?empty('В этой категории нет товаров','Посмотрите другие товары для вашего питомца','Открыть каталог','#/catalog'):empty('Пока ничего не нашлось','Попробуйте другую категорию или измените запрос','Сбросить фильтры','#/catalog'))}</div><div class="home-catalog-more" id="catalog-more"${shown>=total?' hidden':''}><button class="button button-secondary" type="button" data-catalog-more aria-controls="catalog-grid">Посмотреть ещё</button></div></div></div></div>`;}
 const findStoreProducts = (list, query, alternatives) => findCatalogProducts(list, query, translate, alternatives);
 
 function searchResultLink({entry,variant}){
@@ -1112,7 +1145,7 @@ function allSearchResults(query){
 function searchEmpty(params){
   const query=params.get('q');
   if (!query?.trim())return null;
-  const scoped=['pet','category','group','brand','feature','foodType','maxPrice'].some(key=>params.has(key))||priceLimit<catalogPriceMax;
+  const scoped=['pet','category','group','brand','feature','foodType','maxPrice','offers'].some(key=>params.has(key))||priceLimit<catalogPriceMax;
   if(scoped)return empty(translate('Пока ничего не нашлось'),translate('Попробуйте другую категорию или измените запрос'),translate('Искать по всему каталогу'),allSearchResults(query));
   const alternatives=findStoreProducts(catalogProducts,query,true).filter(hit=>hit.alternative).slice(0,4);
   return `<div class="empty-state"><h2>${escape(translate('Пока ничего не нашлось'))}</h2><p>${escape(translate('Попробуйте другое название или бренд'))}</p>${alternatives.length?`<h3>${escape(translate('Похожие товары'))}</h3><div class="search-alternatives">${alternatives.map(searchResultLink).join('')}</div>`:''}</div>`;
@@ -1124,14 +1157,16 @@ function searchSuggestions(form){
   const query=input.value.trim();
   const params=form.dataset.searchForm==='catalog'?route().params:null;
   const pet=params?.get('pet');
-  const scope=pet?catalogProducts.filter(product=>matchesPet(product,pet)):catalogProducts;
+  const offersOnly=params?.get('offers')==='1';
+  const pool=offersOnly?offerProducts(catalogProducts):catalogProducts;
+  const scope=pet?pool.filter(product=>matchesPet(product,pet)):pool;
   const suggestions=query.length>=2?findStoreProducts(scope,query,true).slice(0,6):[];
   const alternative=suggestions[0]?.alternative;
-  const foodType=pet?null:foodCategoryForQuery(query);
+  const foodType=pet||offersOnly?null:foodCategoryForQuery(query);
   const resultParams=new URLSearchParams(params);
   resultParams.delete('shown');
   resultParams.set('q',query);
-  const resultsHref=pet?`#/catalog?${resultParams}`:allSearchResults(query);
+  const resultsHref=pet||offersOnly?`#/catalog?${resultParams}`:allSearchResults(query);
   const category=foodType?`<a class="search-suggestion search-all search-category" href="${foodCategoryHref(foodType)}"><span>${escape(({ru:'Категория',es:'Categoría',uk:'Категорія'})[locale()]||'Категория')} · ${escape(foodCategoryLabel(foodType))}</span>${icon('arrow')}</a>`:'';
 
   panel.innerHTML=query.length>=2?`${alternative||!suggestions.length?`<p class="search-panel-note" role="status">${escape(translate(alternative?'Похожие товары':'Пока ничего не нашлось'))}</p>`:''}${category}${suggestions.map(searchResultLink).join('')}<a class="search-suggestion search-all" href="${escape(resultsHref)}">${escape(translate('Все результаты'))} ${icon('arrow')}</a>`:'';
@@ -1302,7 +1337,7 @@ function render(){
   if (path === '/commercial-storefront')
     document.title = (catFoodPage(pathname, locale()) || commercialFoodPage(pathname, locale()) || accessoryPage(pathname, locale())).title;
   if (path === '/') document.title = homeSeoCopy[locale()].title;
-  if(path==='/ofertas')document.title=offerCopy[locale()][0]+' · CatManDog';
+  if(path==='/ofertas')document.title=offerSeo[locale()][0]+' · CatManDog';
   if(path==='/pickup')document.title=`${{es:'Disponible para recogida',ru:'Доступно к самовывозу',uk:'Доступно для самовивозу'}[locale()]||'Доступно к самовывозу'} · CatManDog`;if(path==='/pickup-cart'||path==='/pickup-checkout')document.title=`${(pickupCopy[locale()]||pickupCopy.es)[path==='/pickup-cart'?'cart':'checkout']} · CatManDog`;const categoryPage=!location.hash?seoCategoryForPath(pathname):null;if(categoryPage&&locale()==='es')document.title=`${categoryPage.title} · CatManDog`;const productPage=!location.hash?seoProductForPath(pathname):null;
   const localizedProductTitle=productPage?.localizedTitles?.[locale()];
   if(localizedProductTitle)document.title=`${localizedProductTitle} | CatManDog`;

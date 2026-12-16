@@ -1,3 +1,4 @@
+import { preferOfferRows } from './sku-offers.js';
 import { catFoodPage, catFoodPath, valenciaCatFoodPath, foodDeliveryCopy, renderFoodShelves } from './cat-food-storefront.js';
 import { seoCategories } from './seo-categories.js';
 import { storefrontPageCopy } from './storefront-language-copy.js';
@@ -75,7 +76,7 @@ export function commercialFoodPage(path, language) {
 export function commercialFoodAssortment(rows, dog) {
   const groups = { dry: [], wet: [] };
   const families = new Set();
-  for (const row of rows) {
+  for (const row of preferOfferRows(rows)) {
     if (!row.deliveryAvailable || row.category !== 'Корм' || !Object.hasOwn(groups, row.food_type) ||
         families.has(row.product_id)) continue;
     if (dog ? !['dog', 'both'].includes(row.pet) : !kittenFamilies.has(row.product_id)) continue;

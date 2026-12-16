@@ -1,3 +1,4 @@
+import { preferOfferRows } from './sku-offers.js';
 import { storefrontHref } from './storefront-language-routes.js';
 
 export const catFoodPath = '/catalogo/gatos/comida';
@@ -79,7 +80,7 @@ export function catFoodPage(path, language) {
 export function catFoodAssortment(rows, local) {
   const groups = { dry: [], wet: [] };
   const families = new Set();
-  for (const row of rows) {
+  for (const row of preferOfferRows(rows)) {
     if (!row.deliveryAvailable || row.category !== 'Корм' || !['cat', 'both'].includes(row.pet) ||
         !Object.hasOwn(groups, row.food_type) || families.has(row.product_id)) continue;
     groups[row.food_type].push(row);

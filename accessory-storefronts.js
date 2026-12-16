@@ -128,7 +128,7 @@ function accessoryRows(path, rows) {
   const available = new Map();
   const ids = assortment[path];
   for (const row of rows) {
-    if (row.deliveryAvailable && ids.has(row.product_id) && !available.has(row.product_id))
+    if (row.deliveryAvailable && ids.has(row.product_id) && (!available.has(row.product_id) || (row.offerPercent && !available.get(row.product_id).offerPercent)))
       available.set(row.product_id, row);
   }
   return [...ids].flatMap(id => available.has(id) ? [available.get(id)] : []);
