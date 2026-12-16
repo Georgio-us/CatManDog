@@ -707,7 +707,7 @@ function auditRow(row, index) {
   const issues = Object.values(p.issues);
   const supplier = p.route || p.suppliers.join(', ');
   return `<article class="audit-row passport" data-search="${escape([row.name,row.brand,row.label,row.variant_id,supplier,p.article,p.publication?.gtin,row.document_ref].join(' ').toLowerCase())}" data-pet="${escape(row.pet)}">
-    <div class="audit-identity"><strong>${escape(row.name)}</strong><small>${escape(row.label)} · ${escape(row.variant_id)}</small></div>
+    <div class="audit-identity"><strong>${escape(row.name)}</strong><small>${escape(row.label)} · ${escape(row.variant_id)}</small>${row.review_note?.startsWith('Под наблюдением') ? `<small>${escape(row.review_note)}</small>` : ''}</div>
     <div><small>Розница</small><strong>${row.sale_price_cents == null ? 'Нет данных' : euros(row.sale_price_cents)}</strong>${row.price_review ? `<small>${escape(row.price_review)}</small>` : ''}</div>
     <div><small>Источники закупки</small><strong>${escape(supplier || 'Нет данных')}</strong>${p.reference ? `<small>Закупка · ${euros(p.reference.cents)} · ${escape(p.reference.label)}</small>` : ''}<small>${escape(p.checkedAt || '')}</small></div>
     <div><small>${issues.length ? 'Проверить' : 'Проверка полей'}</small><strong class="${issues.length ? 'audit-warning' : 'audit-ready'}">${escape(issues.join(' · ') || 'Пропусков не найдено')}</strong></div>
@@ -723,7 +723,7 @@ function auditRow(row, index) {
     </details></article>`;
 }
 function renderAudit() {
-  const options = {all:'Все товары',any:'Есть замечания',price:'Розница',supplier:'Поставщик',cost:'Закупка',
+  const options = {all:'Все товары',watch:'Под наблюдением',any:'Есть замечания',price:'Розница',supplier:'Поставщик',cost:'Закупка',
     tax:'IVA и recargo',document:'Документ стоимости',copy:'Переводы',content:'Название и категория',
     image:'Фото',page:'Страница',feed:'Фид',gtin:'GTIN',margin:'Себестоимость выше или равна цене'};
   $('admin-content').innerHTML = `<div class="audit-intro"><h2>Проверка SKU</h2>${auditHistoryUnavailable ? '<p>История проверок недоступна</p>' : ''}
@@ -747,7 +747,7 @@ function filterAudit() {
     const row = auditRows[index];
     const visible = (!query || element.dataset.search.includes(query)) &&
       (pet === 'all' || row.pet === pet) &&
-      (filter === 'all' || (filter === 'any' ? Object.keys(row.passport.issues).length > 0 : Object.hasOwn(row.passport.issues,filter)));
+      (filter === 'all' || (filter === 'watch' ? row.review_note?.startsWith('Под наблюдением') : filter === 'any' ? Object.keys(row.passport.issues).length > 0 : Object.hasOwn(row.passport.issues,filter)));
     element.hidden = !visible;
     if (visible) count++;
   });
