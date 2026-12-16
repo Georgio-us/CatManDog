@@ -850,7 +850,7 @@ test('toy, window shelf and cat grooming pages publish only buyable products for
   }
 });
 
-test('cat fountain storefront only shows stocked HeyboPet models and other brands', async () => {
+test('cat fountain storefront only shows published HeyboPet models and other brands', async () => {
   const available = { pet: 'cat', price_confirmed: true, source_price_cents: 5490,
     sale_status: 'available', availability: 'on_hand', stock_quantity: 0 };
   const rows = [

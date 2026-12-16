@@ -57,7 +57,7 @@ import { rememberProductOrigin, productOrigin, browserProductReturn, requestProd
   takeProductReturnScroll } from './product-return.js';
 import { variantHref } from './variant-url.js';
 
-// HeyboPet must have confirmed free stock before its cards are shown.
+// Use the public catalog to select the published HeyboPet models.
 const products = initialProducts.filter(p => !p.id.startsWith('heybopet-'));
 const catalogProducts = products.filter(p => !p.catalogHidden);
 const app = document.querySelector('#app');

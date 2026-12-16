@@ -2,7 +2,7 @@ import { catalogUnitPrice } from './purchase-reference.js';
 import { recordChecks } from './check-history.js';
 import { preserveCapitalIssues, issuePurpose } from './inventory-capital.js';
 import { skuPassport } from './sku-passport.js';
-import { heyboConfirmationFamilies, heyboStockSkus } from '../heybopet-merchandising.js';
+import { heyboConfirmationFamilies, heyboPublishedSkus } from '../heybopet-merchandising.js';
 import { journalIds } from '../journal-routes.js';
 import { journalFeedbackSummary, saveJournalFeedback, journalFeedbackInbox } from './journal-feedback.js';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
@@ -303,10 +303,11 @@ async function createOrder(db, payload, customer, manual = null) {
     if (manual?.expectedProductsCents != null &&
         quote.subtotalCents - quote.discountCents !== manual.expectedProductsCents)
       bad('Скидка изменилась. Проверьте заявку и согласуйте сумму заново', 409);
+    const heyboOnDemand = quote.items.some(item =>
+      item.productId.startsWith('heybopet-') && item.sourceMode !== 'on_hand');
     if (!pickup && !manual && delivery.mode !== 'national' && variants.rows.every(row => row.sale_status)) {
       if (delivery.mode !== 'slot' && !(delivery.mode === 'preorder' &&
-        variants.rows.some(row => row.product_id.startsWith('cats-atelier-') ||
-          (row.product_id.startsWith('heybopet-') && (row.availability !== 'on_hand' || row.stock_quantity <= 0)))))
+        (heyboOnDemand || variants.rows.some(row => row.product_id.startsWith('cats-atelier-')))))
         bad('Проверьте выбранный способ доставки');
     }
     const orderId = randomUUID();
@@ -331,8 +332,7 @@ async function createOrder(db, payload, customer, manual = null) {
         window:delivery.window, reserved:false }
       : delivery.mode === 'preorder' ? { mode:'preorder',
         ...(variants.rows.some(row => row.product_id.startsWith('cats-atelier-')) &&
-          !variants.rows.some(row => row.product_id.startsWith('heybopet-') &&
-            (row.availability !== 'on_hand' || row.stock_quantity <= 0))
+          !heyboOnDemand
           ? { estimateBusinessDays:[4,6] } : {}), reserved:false }
       : { mode: 'scheduled', date: delivery.date, time: delivery.time, reserved: Boolean(manual) };
     const billingProfile = await client.query('SELECT delivery_tax_rate_bps FROM billing_profile WHERE id=true');
@@ -2242,7 +2242,7 @@ async function adminRoute(db, req, res, path) {
     const reason = body.status === 'unavailable' ? cap(body.reason, 300) : null;
     if (reason === '') bad('Укажите причину отключения продажи');
     const variantId = decodeURIComponent(saleStatusVariant[1]);
-    if (variantId.startsWith('heybopet-') && !heyboStockSkus.includes(variantId))
+    if (variantId.startsWith('heybopet-') && !heyboPublishedSkus.includes(variantId))
       bad('Эта модель скрыта с витрины по правилу HeyboPet');
     const client = await db.connect();
     try {
@@ -2275,7 +2275,7 @@ async function adminRoute(db, req, res, path) {
           AND coalesce(p.source->>'catalogHidden','false')!='true'
           AND ($2::text='' OR lower(p.brand)=lower($2))
           AND (p.id NOT LIKE 'heybopet-%' OR v.id=ANY($4::text[]))
-          AND v.sale_status IS DISTINCT FROM $1 RETURNING v.id`, [body.status, brand, reason, heyboStockSkus]);
+          AND v.sale_status IS DISTINCT FROM $1 RETURNING v.id`, [body.status, brand, reason, heyboPublishedSkus]);
       await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
         VALUES($1,$2,'variant_sale_status_bulk_updated',$3,$4)`,
       [randomUUID(), operator.id, brand || 'all', { reason, status: body.status, count: rows.length }]);
