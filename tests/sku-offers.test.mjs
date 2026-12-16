@@ -77,3 +77,61 @@ test('offers landing has localized routes and no static campaign dates', async (
     assert.ok(html.includes(`href="${path}"`));
   }
 });
+
+test('offers filter isolates formats before search, price filtering and sorting', async () => {
+  const {filterCatalog} = await import('../catalog-listing.js');
+  const products = [{ id:'food', name:'Puppy', brand:'ACANA', pet:'dog', category:'Корм',
+    defaultVariantId:'mini', variants:[
+      {id:'mini', label:'1 kg', price:4, saleStatus:'available'},
+      {id:'large', label:'6 kg', price:36, offerPercent:10, regularPriceCents:4000, saleStatus:'available'},
+      {id:'mid', label:'2 kg', price:19, offerPercent:5, regularPriceCents:2000, saleStatus:'available'},
+      {id:'old', price:10, offerPercent:5, regularPriceCents:1050, storefrontRetired:true}
+    ]}];
+  const filter = query => filterCatalog(products, new URLSearchParams('offers=1&'+query),
+    {translate:x=>x,language:'en',matchedVariants:new Map()}).map(p=>p.defaultVariantId);
+  assert.deepEqual(filter('sort=low&category=Корм&brand=ACANA&pet=dog'), ['mid','large']);
+  assert.deepEqual(filter('maxPrice=22'), ['mid']);
+  assert.deepEqual(filter('q=Puppy+6+kg'), ['large']);
+  assert.deepEqual(filter('q=Puppy+1+kg'), []);
+  assert.deepEqual(filter('pet=cat'), []);
+  assert.equal(products[0].variants.length,4);
+});
+
+test('localized offers, sitemap, orderable preorder markup and removal stay in sync', async () => {
+  const { serveSeo } = await import('../server/seo.js');
+  const row = {...rows[0], product_id:'acana-wet-salmon',variant_id:'acana-wet-salmon-85g',
+    name:'ACANA Salmon', label:'85 г', image_path:'/assets/food/editorial/acana-wet-salmon-v1.webp',
+    sale_status:'preorder', availability:'source_on_demand',stock_quantity:0,brand:'Acana'};
+  const db = {query:async sql=>({rows:sql.includes('SELECT v.id AS variant_id,v.product_id,p.name')?[row]:[]})};
+  const sitemap = {writeHead(){}, end(body){this.body=body}};
+  await serveSeo({method:'GET'},sitemap,'/sitemap.xml',db);
+  for (const prefix of ['', '/ru','/uk']) {
+    const path=prefix+'/ofertas';
+    assert.ok(sitemap.body.includes(path+'</loc>'));
+    const html=await seoDocument(path,db);
+    assert.ok(html.includes('"@type":"ItemList"'));
+    assert.ok(!html.includes('noindex'));
+    const detail=prefix+'/producto/acana-premium-pate-salmon-chicken';
+    assert.ok(html.includes(detail+'?variant='+row.variant_id));
+    const product=await seoDocument(detail,db,row.variant_id);
+    assert.ok(product.includes('https://schema.org/PreOrder'));
+    assert.ok(product.includes('<del>50.00 €</del> -10% 45.00 €'));
+    assert.ok(product.includes('rel="canonical" href="https://catmandog.es'+detail+'"'));
+  }
+  row.offer_percent=0;
+  await serveSeo({method:'GET'},sitemap,'/sitemap.xml',db);
+  assert.ok(!sitemap.body.includes('/ofertas</loc>'));
+  assert.ok((await seoDocument('/ofertas',db)).includes('noindex,follow'));
+});
+
+test('food shelves prefer the discounted format only if it belongs on that shelf', async () => {
+  const {catFoodAssortment} = await import('../cat-food-storefront.js');
+  const {commercialFoodAssortment} = await import('../commercial-food-storefronts.js');
+  const family = { product_id:'food', variant_id:'regular', pet:'both', category:'Корм', food_type:'dry', deliveryAvailable:true };
+  const rows = [family,{...family,variant_id:'pickup',deliveryAvailable:false,offerPercent:15},
+    {...family,variant_id:'sale',offerPercent:5}];
+  for (const list of [catFoodAssortment(rows,false),commercialFoodAssortment(rows,true)]) {
+    assert.deepEqual(list.dry.map(row=>row.variant_id),['sale']);
+  }
+  assert.equal(catFoodAssortment(rows.slice(0,2),false).dry[0].variant_id,'regular');
+});

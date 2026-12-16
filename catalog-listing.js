@@ -1,3 +1,4 @@
+import { hasOffer } from './sku-offers.js';
 import { catalogCollection } from './catalog-collections.js';
 import { catalogPrice, canBuy, resolveVariant, snapshots } from './variants.js';
 import { foodCategoryForQuery, matchesFoodCategory, searchCatalog } from './catalog-search.js';
@@ -25,6 +26,17 @@ export function catalogCategories(items, categories, pet) {
   return categories.filter(category => matching.has(category));
 }
 
+// Restrict the search index and price facets to the discounted formats.
+export function offerProducts(items) {
+  return items.flatMap(product => {
+    const variants = snapshots(product).filter(hasOffer);
+    if (!variants.length) return [];
+    return product.variants?.length
+      ? variants.map(sku => ({ ...product, variants: [sku], defaultVariantId: sku.id }))
+      : [product];
+  });
+}
+
 const displayedMinPrice = product => catalogPrice(product).min;
 
 export function catalogShownCount(params, total) {
@@ -50,7 +62,8 @@ export function filterCatalog(items, params, { translate, language, priceLimit =
   const filterBrand = catalogBrandFilterValue(brand, pet);
   const collection = catalogCollection(group, feature);
   const popular = !sort || sort === 'popular';
-  let list = items.filter(product =>
+  const offersOnly = params.get('offers') === '1';
+  let list = (offersOnly ? offerProducts(items) : items).filter(product =>
     (!pet || matchesPet(product, pet)) &&
     (!category || categoryKey(product) === category) &&
     (!group || catalogGroup(product) === group) &&
@@ -59,7 +72,7 @@ export function filterCatalog(items, params, { translate, language, priceLimit =
     (category !== 'Корм' || !foodType || product.foodType === foodType) &&
     (maxPrice ? matchesHomePrice(product, maxPrice) : (displayedMinPrice(product) ?? 0) <= priceLimit));
 
-  if (!q && popular) list = category || group
+  if (!offersOnly && !q && popular) list = category || group
     ? prioritizeCatalogCategory(list, category, group) : prioritizePetCatalog(list, pet);
   if (q) {
     const exactFormat = /\d\s*(?:kg|кг|g|г|ml|мл|l|л)(?![\p{L}])/iu.test(q);
@@ -76,10 +89,11 @@ export function filterCatalog(items, params, { translate, language, priceLimit =
     list.sort((a, b) => Number(b.productType === 'window') - Number(a.productType === 'window'));
   }
 
-  if (sort === 'low') list.sort((a, b) => (displayedMinPrice(a) ?? Infinity) - (displayedMinPrice(b) ?? Infinity));
+  const shownPrice = product => matchedVariants?.get(product.id)?.price ?? snapshots(product).find(hasOffer)?.price ?? displayedMinPrice(product);
+  if (sort === 'low') list.sort((a, b) => (shownPrice(a) ?? Infinity) - (shownPrice(b) ?? Infinity));
   if (sort === 'high') list.sort((a, b) => {
-    const left = displayedMinPrice(a);
-    const right = displayedMinPrice(b);
+    const left = shownPrice(a);
+    const right = shownPrice(b);
     if (left === null) return right === null ? 0 : 1;
     return right === null ? -1 : right - left;
   });
@@ -95,7 +109,7 @@ export function findStoreProducts(list, query, translate, alternatives = false){
     title: translate(product.name),
     brand: product.brand,
     details: [product.name, translate(product.category), translate(product.tag||''), translate(product.description||''), ...(product.details||[]).map(translate)].join(' '),
-    variants: snapshots(product).filter(sku=>!sku.storefrontRetired).toSorted((a,b)=>Number(b.id===product.defaultVariantId)-Number(a.id===product.defaultVariantId)).map(sku=>({
+    variants: snapshots(product).filter(sku=>!sku.storefrontRetired).toSorted((a,b)=>Number(hasOffer(b))-Number(hasOffer(a))||Number(b.id===product.defaultVariantId)-Number(a.id===product.defaultVariantId)).map(sku=>({
       sku,
       label: [sku.label, sku.weight, ...(sku.sizes||[]), sku.manufacturerSku, sku.model].filter(Boolean).join(' '),
       available: canBuy(sku)

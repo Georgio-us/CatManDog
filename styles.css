@@ -922,6 +922,7 @@ button:hover:not(:disabled) {
 }
 
 .product-info {
+  grid-template-columns: minmax(0, 1fr);
   font-size: var(--card-font-size);
   display: grid;
   grid-template-rows: 1.6em calc(var(--card-title-lines) * var(--card-title-line)) 1.5em var(--card-price-height);
@@ -991,6 +992,7 @@ button:hover:not(:disabled) {
 
 .product-price {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0,1fr) 36px;
   gap: 8px;
   align-items: end;
@@ -5827,3 +5829,19 @@ details .text-link {
 .offers-page .product-grid {margin-top:24px}
 
 .detail-price .offer-regular,.detail-price .offer-badge,.size .offer-badge {margin-inline-start:6px}
+
+.offer-tools {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+.offer-tools .home-catalog-count {margin:0}
+.offer-toggle {display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:10px 15px;border-radius:32px;border:1px solid #d6dacd;background:white;color:#21251d;font:inherit;font-weight:650;font-size:14px;cursor:pointer}
+.offer-toggle::before {content:'';width:26px;height:16px;border-radius:16px;background:radial-gradient(circle at 8px center,white 5px,transparent 6px),#76796f}
+.offer-toggle[aria-pressed=true] {background:#d9f56a;border-color:#c5df5a}
+.offer-toggle[aria-pressed=true]::before {background:radial-gradient(circle at 18px center,white 5px,transparent 6px),#24281f}
+.offer-toggle:hover {border-color:#727961}
+.filters .offer-toggle {margin-bottom:16px}
+.pickup-pet-tabs:has(.offer-toggle) {flex-wrap:wrap}
+.offers-page .lead {max-width:68ch}
+
+@media (max-width: 370px) {
+  .product-card .product-card-action {white-space:normal;line-height:1.15;text-align:center;padding:2px 6px;gap:4px;font-size:11px}
+  .product-price-values {font-size:13px;gap:0 4px}
+}
