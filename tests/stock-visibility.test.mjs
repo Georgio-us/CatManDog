@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { catalogSnapshot, storefrontCatalogRows } from '../server/catalog.js';
 import { priceQuote } from '../server/pricing.js';
 
-test('HeyboPet keeps internal rows but only sells free white fountains and filters', async () => {
+test('HeyboPet sells white fountains and filters independently of free stock', async () => {
   const white = { product_id:'heybopet-hb-pwfs-s30s', variant_id:'heybopet-hb-pwfs-s30s-white',
     name:'HeyboPet', sale_status:'available', availability:'on_hand', price_confirmed:true,
     source_price_cents:5490, stock_quantity:3, reserved_quantity:1, committed_quantity:1 };
@@ -17,9 +17,18 @@ test('HeyboPet keeps internal rows but only sells free white fountains and filte
   assert.deepEqual(storefrontCatalogRows(rows).map(r => r.variant_id), [white.variant_id, filters.variant_id]);
   const canOrder = (row, qty) => priceQuote([{ productId:row.product_id, variantId:row.variant_id, qty }], [row]).orderable;
   assert.equal(canOrder(white, 1), true);
-  assert.equal(canOrder(white, 2), false);
+  assert.equal(canOrder(white, 2), true);
   assert.equal(canOrder(black, 1), false);
-  white.reserved_quantity++;
-  filters.availability = 'source_on_demand';
-  assert.equal(storefrontCatalogRows(await catalogSnapshot(db)).length, 0);
+  for (const stock of [2, 0, -1]) {
+    white.stock_quantity = filters.stock_quantity = stock;
+    filters.availability = 'source_on_demand';
+    const shelf = storefrontCatalogRows(await catalogSnapshot(db));
+    assert.deepEqual(shelf.map(r => r.variant_id), [white.variant_id, filters.variant_id]);
+    assert.ok(shelf.every(r => r.orderable && r.deliveryAvailable && !r.pickupAvailable));
+    for (const row of [white, filters]) {
+      const quote = priceQuote([{ productId:row.product_id, variantId:row.variant_id, qty:1 }], [row]);
+      assert.equal(quote.orderable, true);
+      assert.equal(quote.items[0].sourceMode, 'open_order');
+    }
+  }
 });

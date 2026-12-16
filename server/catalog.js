@@ -8,7 +8,7 @@ import { orijenPackImages, orijenPackImageUrl } from '../orijen-pack-images.js';
 import { leonardoStudioImages } from '../leonardo-variant-images.js';
 import { ownatPackImages, ownatPackImageUrl } from '../ownat-pack-images.js';
 import { royalCaninPackImageBatches, royalCaninOriginalPackImageUrl } from '../royal-canin-pack-images.js';
-import { heyboConfirmationFamilies, heyboStockAllows } from '../heybopet-merchandising.js';
+import { heyboConfirmationFamilies, heyboPublished } from '../heybopet-merchandising.js';
 import { retiredProductIds, retiredRoyalCaninVeterinaryIds, retiredGiftConceptIds } from '../catalog-policy.js';
 import { snapshots, confirmedPrice, canBuy } from '../variants.js';
 import { yaguRetailBenchmarks } from '../yagu-retail-benchmarks.js';
@@ -1767,12 +1767,15 @@ export async function importCatalog(db, items = products) {
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [retailPilotMigration]);
       }
-      const visibility = await client.query(`INSERT INTO catalog_migrations(name)
-        VALUES('rc_pack_and_heybo_visibility_20261216') ON CONFLICT DO NOTHING RETURNING name`);
-      if (visibility.rowCount) {
-        await client.query(`UPDATE catalog_variants SET sale_status='unavailable',
-          sale_reason='Фасовка есть у производителя, отсутствует в прайсе Royal Canin Tienda',updated_at=now()
-          WHERE id=ANY($1::text[])`, [['rc-british-400g','rc-british-4000g','rc-maine-coon-400g','rc-sterilised-senior-10000g']]);
+      // Undo only the four tariff-based closures made by the previous release.
+      const restore = await client.query(`INSERT INTO catalog_migrations(name)
+        VALUES('rc_restore_cabinet_sizes_20261216') ON CONFLICT DO NOTHING RETURNING name`);
+      if (restore.rowCount) {
+        await client.query(`UPDATE catalog_variants SET sale_status='available',
+          sale_reason=NULL,updated_at=now()
+          WHERE sale_status='unavailable'
+            AND sale_reason='Фасовка есть у производителя, отсутствует в прайсе Royal Canin Tienda'
+            AND id=ANY($1::text[])`, [['rc-british-400g','rc-british-4000g','rc-maine-coon-400g','rc-sterilised-senior-10000g']]);
       }
       await seedInitialSalesLedger(client);
     }
@@ -1813,8 +1816,8 @@ export async function catalogSnapshot(db) {
       Number(row.stock_quantity) - Number(row.reserved_quantity || 0) -
       Number(row.committed_quantity || 0) > 0;
     // Procurement evidence is informational. Only free stock qualifies for pickup.
-    const storefront_hidden = !heyboStockAllows(row);
-    if (storefront_hidden) row = { ...row, sale_status:'unavailable', sale_reason:'HeyboPet · скрыто с витрины по правилу наличия' };
+    const storefront_hidden = !heyboPublished(row);
+    if (storefront_hidden) row = { ...row, sale_status:'unavailable', sale_reason:'HeyboPet · модель скрыта с витрины' };
     const orderable = row.sale_status !== 'unavailable' && price.accepted &&
       Number.isInteger(price.priceCents) && price.priceCents > 0 && (!giftBox || giftRemaining > 0);
     const sellableNow = orderable && !heyboConfirmationFamilies.has(row.product_id) && row.sale_status !== 'preorder';
