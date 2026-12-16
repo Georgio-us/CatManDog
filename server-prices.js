@@ -30,6 +30,8 @@ export function applyServerPrices(products, entries) {
       const row = byId.get(sku.id);
       if (!row || row.product_id !== product.id || row.price_confirmed !== true ||
           !Number.isInteger(row.priceCents) || row.priceCents <= 0) continue;
+      sku.offerPercent = row.offerPercent || 0;
+      sku.regularPriceCents = row.regularPriceCents ?? null;
       sku.price = row.priceCents / 100;
       sku.priceStatus = 'confirmed';
       sku.serverPriceConfirmed = true;
@@ -109,6 +111,8 @@ export function applyServerCatalog(products, catalogProducts, entries) {
         ? row.variant_details : product.details;
       // Keep the stock record separate from checkout eligibility. An unconfirmed
       // price can block checkout without turning supplier stock into "sold out".
+      sku.offerPercent = row.offerPercent || 0;
+      sku.regularPriceCents = row.regularPriceCents ?? null;
       sku.serverAvailabilityStatus = row.availability;
       sku.saleStatus = row.saleStatus || row.sale_status || null;
       sku.serverSourcingAvailability = row.sourcingAvailability || null;

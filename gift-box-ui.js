@@ -1,3 +1,4 @@
+import { offerBadge, oldPrice } from './sku-offers.js';
 import { churuGiftToy, giftBoxToyIds as toyIds } from './gift-box-configuration.js';
 
 const text = {
@@ -114,7 +115,9 @@ export function churuGiftCartLabel(product, configuration, language) {
 export function giftBoxLanding(products, helpers) {
   const { escape, money, language, productHref } = helpers;
   const copy = landingCopy[language] || landingCopy.ru;
-  const cards = ['cmd-gift-box-mix', 'cmd-gift-box-churu-12'].map((id, index) => {
+  const ids = ['cmd-gift-box-mix', 'cmd-gift-box-churu-12'];
+  const showIntro = ids.every(id => products.find(item => item.id === id)?.price === 14.99);
+  const cards = ids.map((id, index) => {
     const product = products.find(item => item.id === id);
     if (!product) return '';
     const name = product.localized?.[language]?.name || product.name;
@@ -126,9 +129,9 @@ export function giftBoxLanding(products, helpers) {
       const src = optionImage(item, products, Boolean(index));
       return `<span class="giftbox-landing-preview-item">${src ? `<img src="${escape(src)}" alt="" loading="lazy">` : ''}<span>${escape(previewLabels[itemIndex])}</span></span>`;
     }).join('');
-    return `<a class="giftbox-landing-card" href="${href}"><img class="giftbox-landing-photo" src="${escape(image.src)}" alt="${escape(name)}" width="1254" height="1254" loading="lazy"><span class="giftbox-landing-card-copy"><strong>${escape(index ? copy.churu : copy.mixed)}</strong><span class="giftbox-landing-contents">${escape(index ? copy.churuContents : copy.mixedContents)}</span><span class="giftbox-landing-preview"><span class="giftbox-landing-preview-title">${escape(index ? copy.churuPreview : copy.mixedPreview)}</span><span class="giftbox-landing-preview-items${index ? ' giftbox-landing-preview-items-churu' : ''}">${previews}</span></span><span class="giftbox-landing-footer"><span class="giftbox-landing-price">${money(product.price)}</span><span class="giftbox-landing-action">${escape(copy.action)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></span></span></a>`;
+    return `<a class="giftbox-landing-card" href="${href}"><img class="giftbox-landing-photo" src="${escape(image.src)}" alt="${escape(name)}" width="1254" height="1254" loading="lazy"><span class="giftbox-landing-card-copy"><strong>${escape(index ? copy.churu : copy.mixed)}</strong><span class="giftbox-landing-contents">${escape(index ? copy.churuContents : copy.mixedContents)}</span><span class="giftbox-landing-preview"><span class="giftbox-landing-preview-title">${escape(index ? copy.churuPreview : copy.mixedPreview)}</span><span class="giftbox-landing-preview-items${index ? ' giftbox-landing-preview-items-churu' : ''}">${previews}</span></span><span class="giftbox-landing-footer"><span class="giftbox-landing-price">${money(product.price)}${oldPrice(product,money)}${offerBadge(product)}</span><span class="giftbox-landing-action">${escape(copy.action)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></span></span></a>`;
   }).join('');
-  return `<div class="page giftbox-landing"><header class="giftbox-landing-intro"><span class="eyebrow">${escape(copy.eyebrow)}</span><h1>${escape(copy.title)}</h1><p>${escape(copy.intro)}</p></header><div class="giftbox-landing-grid">${cards}</div></div>`;
+  return `<div class="page giftbox-landing"><header class="giftbox-landing-intro"><span class="eyebrow">${escape(copy.eyebrow)}</span><h1>${escape(copy.title)}</h1>${showIntro ? `<p>${escape(copy.intro)}</p>` : ''}</header><div class="giftbox-landing-grid">${cards}</div></div>`;
 }
 
 export function normalizeGiftBoxState(type, input = {}) {
@@ -260,7 +263,7 @@ export function giftBoxDetail(product, state, helpers) {
       <div class="detail-copy giftbox-copy">
         <span class="eyebrow">CatManDog</span>
         <h1>${escape(product.localized?.[language]?.name || product.name)}</h1>
-        <div class="giftbox-price-line"><div class="detail-price">${money(product.price)}</div><span class="giftbox-status">${escape(canBuy?.(product) === false ? copy.unavailable : copy.draft)}</span></div>
+        <div class="giftbox-price-line"><div class="detail-price">${money(product.price)}${oldPrice(product,money)}${offerBadge(product)}</div><span class="giftbox-status">${escape(canBuy?.(product) === false ? copy.unavailable : copy.draft)}</span></div>
         <div class="giftbox-builder"><h2>${escape(copy.start)}</h2><div class="giftbox-fields">${fields}${toyRow}</div>${adjustCounts}${countError}</div>
         <div class="giftbox-purchase-actions">
           <button type="button" class="button giftbox-buy" data-giftbox-buy="${escape(product.id)}" ${churuOnly && chosenCount !== 12 || canBuy?.(product) === false ? 'disabled' : ''}>${escape(copy.buy)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16l-1.5 13h-13L4 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg></button>

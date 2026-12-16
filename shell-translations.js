@@ -5,6 +5,7 @@ export const shellTranslations = {
   'Язык сайта': 'Idioma del sitio',
   'Подборка для кошек': 'Selección para gatos',
   'Подборка для собак': 'Selección para perros',
+  'Акции': 'Ofertas',
   'Подборки': 'Selecciones',
   'Для кошек': 'Para gatos',
   'Для собак': 'Para perros',

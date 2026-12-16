@@ -8,9 +8,9 @@ export function financePreview(order, items, profile = {}) {
   let allocatedDiscount = 0;
   const lines = items.map((item, index) => {
     const beforeDiscountCents = item.unit_price_cents * item.quantity;
-    const discountCents = index === items.length - 1 ? order.discount_cents - allocatedDiscount :
+    const discountCents = item.coupon_cents ?? (index === items.length - 1 ? order.discount_cents - allocatedDiscount :
       Math.min(order.discount_cents - allocatedDiscount,
-        Math.round(order.discount_cents * beforeDiscountCents / (subtotal || 1)));
+        Math.round(order.discount_cents * beforeDiscountCents / (subtotal || 1))));
     allocatedDiscount += discountCents;
     const grossCents = beforeDiscountCents - discountCents;
     const rate = item.tax_rate_bps;

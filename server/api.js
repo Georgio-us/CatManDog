@@ -1,3 +1,4 @@
+import { offerPrice } from '../sku-offers.js';
 import { catalogUnitPrice } from './purchase-reference.js';
 import { recordChecks } from './check-history.js';
 import { preserveCapitalIssues, issuePurpose } from './inventory-capital.js';
@@ -262,7 +263,7 @@ async function createOrder(db, payload, customer, manual = null) {
     const variants = await client.query(`SELECT v.id AS variant_id,v.product_id,v.label,v.source->>'weight' AS declared_weight,
       v.source->>'packageWeightKg' AS package_weight_kg,v.source AS price_source,
       p.category,v.source_price_cents,
-      v.price_override_cents,v.price_confirmed,v.source_orderable,v.availability,v.sale_status,v.tax_rate_bps,
+      v.offer_percent,v.price_override_cents,v.price_confirmed,v.source_orderable,v.availability,v.sale_status,v.tax_rate_bps,
       v.stock_quantity,v.reserved_quantity,p.name,
       (SELECT coalesce(sum(i.quantity),0)::integer FROM order_items i
         JOIN orders o ON o.id=i.order_id WHERE i.variant_id=v.id
@@ -285,11 +286,13 @@ async function createOrder(db, payload, customer, manual = null) {
     const shipping = delivery.mode === 'national'
       ? await nationalShippingQuote({ postalCode: address.postcode, lines, variants: variants.rows,
         productsCents: productsQuote.subtotalCents - productsQuote.discountCents,
-        freeDelivery: promo?.free_delivery === true }) : null;
+        freeDelivery: Boolean(productsQuote.promoCode && promo?.free_delivery) }) : null;
     if (shipping && !shipping.available) bad('Для этой корзины доставка по Испании пока недоступна');
     const quote = priceQuote(lines, variants.rows, promo,
       pickup ? 0 : manual?.deliveryCents ?? shipping?.deliveryCents ?? null,
       pickup || manual || delivery.mode === 'national' ? null : address);
+    if (payload.expectedTotalCents != null && quote.totalCents !== payload.expectedTotalCents)
+      bad('Стоимость заказа изменилась. Обновите корзину перед оплатой', 409);
     if (!quote.orderable) bad('Один из товаров пока нельзя заказать');
     if (pickup && quote.items.some(item => item.sourceMode !== 'on_hand'))
       bad('Для самовывоза доступны только товары с подтверждённым свободным остатком', 409);
@@ -363,12 +366,13 @@ async function createOrder(db, payload, customer, manual = null) {
       furthest_stage='payment',updated_at=now() WHERE id=$1`, [linkedCartId]);
     for (const item of quote.items) {
       await client.query(`INSERT INTO order_items(id,order_id,product_id,variant_id,name,variant_label,quantity,
-        unit_price_cents,source_mode,tax_rate_bps,configuration) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        unit_price_cents,source_mode,tax_rate_bps,configuration,coupon_cents,offer_percent,regular_price_cents) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
       [randomUUID(), orderId, item.productId, item.variantId, item.name, item.variantLabel,
         item.qty, item.unitPriceCents, item.sourceMode,
         outsideIvaTerritory ? 0 :
           variants.rows.find(row => row.variant_id === item.variantId)?.tax_rate_bps ?? null,
-        item.configuration ? JSON.stringify(item.configuration) : null]);
+        item.configuration ? JSON.stringify(item.configuration) : null, item.couponCents ?? null,
+        item.offerPercent || 0, item.regularPriceCents ?? null]);
       if (item.sourceMode === 'on_hand') {
         const changed = await client.query(`UPDATE catalog_variants
           SET reserved_quantity=reserved_quantity+$1,updated_at=now() WHERE id=$2
@@ -381,7 +385,7 @@ async function createOrder(db, payload, customer, manual = null) {
     }
     await client.query('INSERT INTO order_events(id,order_id,type,actor) VALUES($1,$2,$3,$4)',
       [randomUUID(), orderId, 'received', 'system']);
-    if (promo) await client.query('UPDATE promo_codes SET used_count=used_count+1 WHERE code=$1', [promo.code]);
+    if (quote.promoCode) await client.query('UPDATE promo_codes SET used_count=used_count+1 WHERE code=$1', [promo.code]);
     const session = await createStripeCheckout({ id: orderId, number, email,
       items: quote.items, subtotal_cents: quote.subtotalCents, discount_cents: quote.discountCents,
       delivery_cents: quote.deliveryCents, delivery_mode: delivery.mode,
@@ -1000,7 +1004,7 @@ async function adminRoute(db, req, res, path) {
     const [order, items, profile] = await Promise.all([
       db.query(`SELECT id,number,customer_name,payment_status,status,subtotal_cents,discount_cents,
         delivery_cents,delivery_tax_rate_bps,total_cents,created_at FROM orders WHERE id=$1`, [orderId]),
-      db.query(`SELECT variant_id,name,variant_label,quantity,unit_price_cents,tax_rate_bps
+      db.query(`SELECT variant_id,name,variant_label,quantity,unit_price_cents,tax_rate_bps,coupon_cents
         FROM order_items WHERE order_id=$1 ORDER BY id`, [orderId]),
       db.query('SELECT * FROM billing_profile WHERE id=true')
     ]);
@@ -1539,7 +1543,7 @@ async function adminRoute(db, req, res, path) {
     const [{ rows }, snapshot] = await Promise.all([db.query(`SELECT v.id AS variant_id,v.product_id,p.name,p.brand,p.category,p.pet,
       v.label,v.source AS price_source,v.source->'purchaseQuote' AS purchase_quote,
       v.source->'supplier'->>'name' AS documented_supplier_name,
-      v.source_price_cents,v.price_override_cents,v.purchase_price_cents,
+      v.offer_percent,v.source_price_cents,v.price_override_cents,v.purchase_price_cents,
       v.price_confirmed,v.source_orderable,v.availability,v.stock_quantity,v.reserved_quantity,v.tax_rate_bps,
       v.display_priority,v.review_note,v.reviewed_at,
       so.cost_cents AS supplier_cost_cents,so.vat_included AS supplier_vat_included,
@@ -2286,6 +2290,37 @@ async function adminRoute(db, req, res, path) {
     } catch (error) { await client.query('ROLLBACK'); throw error; }
     finally { client.release(); }
   }
+  const offerRoute = path.match(/^\/api\/admin\/variants\/([^/]+)\/offer$/);
+  if (offerRoute && req.method === 'PATCH') {
+    const { percent, expectedPriceCents, previousPercent } = await readJson(req);
+    if (!Number.isInteger(percent) || percent < 0 || percent > 99) bad('Укажите целый процент от 1 до 99 или 0 для снятия скидки');
+    const id = decodeURIComponent(offerRoute[1]);
+    const client = await db.connect();
+    try {
+      await client.query('BEGIN');
+      const { rows: [row] } = await client.query(`SELECT id AS variant_id,source_price_cents,
+        price_override_cents,price_confirmed,source AS price_source,offer_percent
+        FROM catalog_variants WHERE id=$1 FOR UPDATE`, [id]);
+      if (!row) bad('Вариант не найден', 404);
+      const base = salePriceDecision(row);
+      if (row.offer_percent !== previousPercent || (percent && expectedPriceCents !== base.priceCents))
+        bad('Цена или скидка изменилась. Обновите карточку', 409);
+      const priceCents = offerPrice(base.priceCents, percent);
+      if (percent && (!base.accepted || priceCents >= base.priceCents))
+        bad('Установите цену продажи и выберите скидку не меньше одного цента');
+      if (percent !== row.offer_percent) {
+        await client.query('UPDATE catalog_variants SET offer_percent=$1,updated_at=now() WHERE id=$2', [percent, id]);
+        await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
+          VALUES($1,$2,'variant_offer_updated',$3,$4)`, [randomUUID(), operator.id, id,
+          { previousPercent, percent, regularPriceCents: base.priceCents, priceCents }]);
+      }
+      await client.query('COMMIT');
+      return json(res, 200, { ok: true, percent, priceCents });
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally { client.release(); }
+  }
   const variantSalePrice = path.match(/^\/api\/admin\/variants\/([^/]+)\/sale-price$/);
   if (variantSalePrice && req.method === 'PATCH') {
     const body = await readJson(req);
@@ -2687,7 +2722,7 @@ export async function handleApi(db, req, res, pathname) {
         ? await nationalShippingQuote({ postalCode: body.address?.postcode,
           lines: body.items, variants,
           productsCents: productsQuote.subtotalCents - productsQuote.discountCents,
-          freeDelivery: promo?.free_delivery === true }) : null;
+          freeDelivery: Boolean(productsQuote.promoCode && promo?.free_delivery) }) : null;
       const quote = priceQuote(body.items, variants, promo,
         body.delivery?.mode === 'pickup' ? 0 : shipping?.available ? shipping.deliveryCents : null,
         ['national','pickup'].includes(body.delivery?.mode) ? null : body.address);
@@ -2718,7 +2753,7 @@ export async function handleApi(db, req, res, pathname) {
       const shipping = await nationalShippingQuote({ postalCode: body.postcode,
         lines: body.items, variants,
         productsCents: productsQuote.subtotalCents - productsQuote.discountCents,
-        freeDelivery: promo?.free_delivery === true });
+        freeDelivery: Boolean(productsQuote.promoCode && promo?.free_delivery) });
       return json(res, 200, { ...publicNationalShipping(shipping),
         nationalCheckoutEnabled: true });
     }

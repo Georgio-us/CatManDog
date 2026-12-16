@@ -29,7 +29,7 @@ export function renderCatalogFirstPage(entries, language, query) {
   const shown = catalogShownCount(params, list.length);
   const hrefFor = (path, query) => storefrontHref(path, language) + (query?.size ? `?${query}` : '');
   const cards = list.slice(0, shown).map((product, index) => {
-    const featured = exact.get(product.id);
+    const featured = exact.get(product.id) || product.variants?.find(v => v.offerPercent);
     const sku = featured || resolveVariant(product);
     const single = featured ? storefrontPrice(sku) : null;
     const { min, max } = featured ? { min: single, max: single } : catalogPrice(product);
@@ -42,6 +42,7 @@ export function renderCatalogFirstPage(entries, language, query) {
     return renderCatFoodListingCard({
       href: hrefFor(path, variantQuery), id: product.id, name: localizedProductCopy(product, language).name,
       image: (featured || product.brand === 'Royal Canin' ? sku?.image || product.image : product.image)?.src,
+      offerPercent: sku?.offerPercent, regular: sku?.offerPercent ? money.format(sku.regularPriceCents / 100) : null,
       label: label || '', price, eager: index < 4
     });
   }).join('');

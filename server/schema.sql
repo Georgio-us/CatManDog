@@ -372,6 +372,11 @@ CREATE TABLE IF NOT EXISTS order_items (
   source_mode text NOT NULL CHECK (source_mode IN ('on_hand','open_order','source_on_demand'))
 );
 CREATE INDEX IF NOT EXISTS order_items_order_id_idx ON order_items(order_id);
+ALTER TABLE catalog_variants ADD COLUMN IF NOT EXISTS offer_percent smallint NOT NULL DEFAULT 0
+  CHECK (offer_percent BETWEEN 0 AND 99);
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS coupon_cents integer CHECK (coupon_cents >= 0);
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS offer_percent smallint NOT NULL DEFAULT 0;
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS regular_price_cents integer;
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS configuration jsonb;
 
 CREATE TABLE IF NOT EXISTS product_review_invitations (

@@ -1,3 +1,4 @@
+import { couponBase } from './sku-offers.js';
 import { LOCAL_FREE_DELIVERY_FROM_CENTS, LOCAL_DELIVERY_FEE_CENTS, isFreeLocalDeliveryAddress,
   isSupportedSpanishPostcode } from './shipping-policy.js?v=all-spain-20261128';
 
@@ -11,10 +12,11 @@ const cents = amount => Math.round(Number(amount) * 100);
 export function checkoutTotals(items, promo = null, shippingCents = null, address = null) {
   const subtotalCents = items.reduce((sum, item) => sum + cents(item.price) * item.qty, 0);
   const percent = Math.max(0, Math.min(100, Number(promo?.percent) || 0));
-  const discountCents = Math.round(subtotalCents * percent / 100);
+  const eligible = couponBase(items);
+  const discountCents = Math.round(eligible * percent / 100);
   const productsCents = subtotalCents - discountCents;
   const deliveryCents = shippingCents === null
-    ? !items.length || productsCents >= cents(FREE_DELIVERY_FROM) || promo?.freeShipping ||
+    ? !items.length || productsCents >= cents(FREE_DELIVERY_FROM) || (eligible > 0 && promo?.freeShipping) ||
       isFreeLocalDeliveryAddress(address) ? 0 : cents(DELIVERY_FEE)
     : shippingCents;
   return {
