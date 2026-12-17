@@ -1876,6 +1876,12 @@ export async function importCatalog(db, items = products) {
   } finally { client.release(); }
 }
 
+// Two original Duvo sizes predate the second colours. Only replace those legacy labels.
+const legacyColourSizes = new Map([
+  ['yagu-7515812-catalog-pack', '30 × 30 × 45 см'],
+  ['yagu-7515817-catalog-pack', '30 × 30 × 28 см']
+]);
+
 export async function catalogSnapshot(db) {
   const [{ rows }, supplierStates] = await Promise.all([db.query(`SELECT v.id AS variant_id,v.product_id,p.name,p.brand,p.category,p.pet,p.image_path,
     p.description,p.details,p.food_type,v.image_path AS variant_image_path,
@@ -1897,6 +1903,11 @@ export async function catalogSnapshot(db) {
   const giftRemaining = rows.some(row => giftBoxIds.includes(row.product_id))
     ? await giftBoxRemaining(db) : 0;
   return rows.map(({ price_source, ...row }) => {
+    if (row.label && legacyColourSizes.get(row.variant_id) === row.label) {
+      const colour = products.find(p => p.id === row.product_id && p.optionLabel === 'Цвет')
+        ?.variants.find(v => v.id === row.variant_id)?.label;
+      if (colour) row = { ...row, label:colour };
+    }
     const supplier = supplierStates.get(row.variant_id);
     const directSource = directSupplierSource(row.variant_id, price_source);
     const price = salePriceDecision({ ...row, price_source });

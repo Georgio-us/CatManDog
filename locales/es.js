@@ -1,6 +1,8 @@
 // Spanish copy is written and reviewed here. Russian remains the source language
 // for internal category IDs, routes and saved customer data.
 export const es = {
+  'Формат': 'Formato',
+  'Аромат': 'Aroma',
   'Добавить товары': 'Añadir productos',
   'Акции': 'Ofertas',
   'Подборки': 'Selecciones',

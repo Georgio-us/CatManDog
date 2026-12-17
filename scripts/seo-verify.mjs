@@ -1,3 +1,4 @@
+import { revisionCheck } from './seo-revision.mjs';
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { catalogEditorialContent } from '../catalog-editorial-content.js';
@@ -79,6 +80,10 @@ const decode = value => value.replaceAll('&amp;', '&').replaceAll('&quot;', '"')
   .replaceAll('&#39;', "'");
 const match = (html, pattern) => decode(html.match(pattern)?.[1]?.trim() || '');
 const checks = new Map();
+const full = args.includes('--full');
+if (full && !args.includes('--live')) throw new Error('--full требует --live');
+const reference = full && JSON.parse(await readFile(new URL('../seo-revision.json',import.meta.url),'utf8'));
+const compare = full && revisionCheck({fetchWithRetry,origin,sitemap,baseline:reference.records});
 if (args.includes('--live')) {
   let cursor = 0;
   // Audit all released pages even when displaying one ID, so duplicate SEO
@@ -100,8 +105,10 @@ if (args.includes('--live')) {
         const html = await response.text();
         const noindex = /noindex/iu.test(`${response.headers.get('x-robots-tag')} ${match(html, /<meta name="robots" content="([^"]*)"/u)}`);
         if (!product.indexable && !noindex) problems.push('ожидался запрет индексации');
+        const revision = full && !catalogUnavailable && !sitemapUnavailable && (!targetId || product.id === targetId)
+          ? await compare(product, variantsByProduct.get(product.id) || [], html, problems) : null;
         if (product.expectedState === 'hidden') {
-          checks.set(product.id, { problems });
+          checks.set(product.id, { problems, revision });
           continue;
         }
         if (product.indexable && noindex) {
@@ -124,7 +131,7 @@ if (args.includes('--live')) {
             problems.push('основное изображение не загружается');
           }
         }
-        checks.set(product.id, { problems, title, description, h1 });
+        checks.set(product.id, { problems, revision, title, description, h1 });
       } catch (error) {
         checks.set(product.id, { problems, unavailable: `Не удалось подтвердить живую страницу: ${error.message}` });
       }
@@ -198,17 +205,24 @@ const rows = products.map(product => {
       details: reviewedCopy.details.map((_, index) => ({ es: reviewedCopy.esDetails[index], uk: reviewedCopy.ukDetails[index] })) }
       : copy ? { es: editorialEs[copy.description], uk: editorialUk[copy.description],
         details: copy.details?.map(detail => ({ es: editorialEs[detail], uk: editorialUk[detail] })) } : null,
-    review: atelierReview || reviews[product.id], technical,
+    review: atelierReview || reviews[product.id], technical, revisionChanges:check?.revision?.changes,
     liveChecked: Boolean(check && !check.unavailable && !sitemapUnavailable && !catalogUnavailable),
     liveUnavailable: check?.unavailable || sitemapUnavailable || catalogUnavailable,
     catalogUnavailable, sitemapUnavailable, knownIssue: atelierIssue, catalogIsLive: !catalogPath,
     priorCopy: stockSeoCopy[product.id] ? 'Предметный испанский SEO-текст: stock-seo-copy.js, проверка 22 ноября 2026'
       : seoWave2Copy[product.id] ? 'Предметный испанский SEO-текст: seo-wave2-copy.js, предыдущая проверка'
         : null });
-  return { ...verdict, ...seoWorkScope(verdict) };
+  return { ...verdict, ...seoWorkScope(verdict), revision:check?.revision || undefined };
 });
 if (!targetId) {
   const pageIds = new Set(products.map(product => product.id));
+  if (full) for (const id of Object.keys(reference.records)) {
+    if (pageIds.has(id)) continue;
+    const change = 'ID отсутствует в текущем реестре страниц, сверить снятие';
+    if (!variantsByProduct.has(id)) rows.push({id,path:reference.records[id].path,indexable:false,expectedState:'removed',
+      status:'проверить',signal:'проверить',failures:[],reasons:[change],needsReview:[change],unavailable:[],
+      evidenceGaps:[],matchedPacks:[],evidence:[],workScope:'проверяем сейчас',scopeReason:change});
+  }
   for (const id of variantsByProduct.keys()) {
     if (pageIds.has(id)) continue;
     const failure = 'В публичном каталоге есть товар без постоянной страницы';
@@ -227,7 +241,7 @@ const breakdown = {
   reviewOnly: published.filter(r => r.signal === 'проверить').length,
   passed: published.filter(r => r.status === 'прошло').length
 };
-const report = { scope:targetId ? 'signoff' : 'scan', published:breakdown, result: ['прошло','ошибка','проверить'][result], checkedAt: new Date().toISOString(), mode: args.includes('--live') ? 'live' : 'catalog-file',
+const report = { full, baselineAt:reference?.checkedAt, scope:targetId ? 'signoff' : 'scan', published:breakdown, result: ['прошло','ошибка','проверить'][result], checkedAt: new Date().toISOString(), mode: args.includes('--live') ? 'live' : 'catalog-file',
   origin, totals: { families: rows.length, passed: count('прошло'), errors: count('ошибка'),
     review: count('проверить'), workNow: rows.filter(row => row.workScope === 'проверяем сейчас').length,
     deferred: rows.filter(row => row.workScope === 'отложено').length,
@@ -238,7 +252,7 @@ if (args.includes('--live') && !catalogPath) {
   const signals = rows.filter(r => r.signal !== 'без отклонений')
     .map(({id, failures, needsReview}) => ({id, failures, needsReview}));
   await appendFile(new URL('history.jsonl', directory), JSON.stringify({
-    checkedAt:report.checkedAt, origin, targetId:targetId || null, result:report.result,
+    checkedAt:report.checkedAt, full, origin, targetId:targetId || null, result:report.result,
     checked:rows.length, published:breakdown, signals,
     incompleteRecords:rows.filter(r => r.evidenceGaps.length).map(r => r.id)
   }) + '\n');
