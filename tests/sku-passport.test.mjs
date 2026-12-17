@@ -56,13 +56,16 @@ test('Ownat uses the exact tariff unit and keeps case precision without assignin
     raw_prices:{kind:'recommended_shop_ex_iva',unitsPerCase:12,recommendedShopCaseCents:2258}};
   const row = {variant_id:'example',tariffs:[item]};
   const p = skuPassport(row,null,{ean:'123'});
-  assert.equal(p.reference.cents,188);
+  assert.equal(p.reference.cents,210);
+  assert.equal(p.estimate,210);
+  assert.equal(p.baseCents,2258/12);
   assert.equal(p.reference.caseCents,2258);
   assert.equal(p.article,'057019');
   assert.equal(p.unitCost,null);
   assert.equal(p.issues.cost,undefined);
   assert.ok(skuPassport(row,null,{ean:'456'}).issues.cost);
-  assert.equal(skuPassport({...row,tariffs:[{...item,raw_prices:{},shop_price_cents:818}]},null,{ean:'123'}).reference.cents,818);
+  assert.equal(skuPassport({...row,tariffs:[{...item,raw_prices:{},shop_price_cents:818}]},null,{ean:'123'}).reference.cents,911);
+  assert.equal(skuPassport({...row,tariffs:[{...item,raw_prices:{},shop_price_tax_basis:"includes_iva",shop_price_cents:818}]},null,{ean:"123"}).reference.cents,818);
 });
 
 test('Atelier uses standard price independently of sale promotions, with explicit offer precedence', () => {
@@ -78,7 +81,10 @@ test('Atelier uses standard price independently of sale promotions, with explici
 test('only an exact Yagu article or explicitly accepted retail procurement yields a price', () => {
   const row = {variant_id:'yagu-40BW230-studio'};
   const source = {supplier:{name:'Grupo Yagu',sku:'40BW230'}};
-  assert.equal(skuPassport(row,null,source).reference.cents,1946);
+  assert.equal(skuPassport(row,null,source).estimate,2168);
+  const toy = skuPassport({variant_id:'yagu-7514634-catalog-pack',price_accepted:true,sale_price_cents:379},null,{supplier:{name:'Yagu',sku:'7514634'}});
+  assert.equal(toy.estimate,380);
+  assert.ok(toy.issues.margin);
   assert.ok(skuPassport({variant_id:'other'},null,source).issues.cost);
   assert.ok(skuPassport(row,null,{productSource:{kind:'retailer',name:'Kiwoko'},retailPrice:15}).issues.cost);
 });
@@ -90,8 +96,9 @@ test('Albet snack case is divided exactly once and only matches the recorded pac
     ['tc-db3fbe95f1-reference-pack','4262365738424','940550',83,92]
   ]) {
     const p = skuPassport({variant_id},null,{ean});
-    assert.equal(p.reference.cents,cents);
-    assert.equal(p.reference.estimate,total);
+    assert.equal(p.baseCents,cents);
+    assert.equal(p.reference.cents,total);
+    assert.equal(p.estimate,total);
     assert.equal(p.reference.caseCents,cents*12);
     assert.equal(p.article,article);
     assert.equal(p.unitCost,null);

@@ -709,7 +709,7 @@ function auditRow(row, index) {
   return `<article class="audit-row passport" data-search="${escape([row.name,row.brand,row.label,row.variant_id,supplier,p.article,p.publication?.gtin,row.document_ref].join(' ').toLowerCase())}" data-pet="${escape(row.pet)}">
     <div class="audit-identity"><strong>${escape(row.name)}</strong><small>${escape(row.label)} · ${escape(row.variant_id)}</small>${row.review_note?.startsWith('Под наблюдением') ? `<small>${escape(row.review_note)}</small>` : ''}</div>
     <div><small>Розница</small><strong>${row.sale_price_cents == null ? 'Нет данных' : euros(row.sale_price_cents)}</strong>${row.price_review ? `<small>${escape(row.price_review)}</small>` : ''}</div>
-    <div><small>Источники закупки</small><strong>${escape(supplier || 'Нет данных')}</strong>${p.reference ? `<small>Закупка · ${euros(p.reference.cents)} · ${escape(p.reference.label)}</small>` : ''}<small>${escape(p.checkedAt || '')}</small></div>
+    <div><small>Источники закупки</small><strong>${escape(supplier || 'Нет данных')}</strong>${p.reference ? `<small>${p.reference.example ? "Пример" : "Закупка"} · ${euros(p.reference.cents)} · ${escape(p.reference.label)}</small>` : ''}<small>${escape(p.checkedAt || '')}</small></div>
     <div><small>${issues.length ? 'Проверить' : 'Проверка полей'}</small><strong class="${issues.length ? 'audit-warning' : 'audit-ready'}">${escape(issues.join(' · ') || 'Пропусков не найдено')}</strong></div>
     <details class="audit-details"><summary>Паспорт товара</summary>
       <div data-passport="${index}"></div>
@@ -2870,9 +2870,8 @@ function passportDetails(row) {
   const fields = [
     ['Категория', row.category], ['Артикул',p.article],
     ['Канал закупки',p.route || p.suppliers.join(', ')],
-    ...(p.reference ? [['Закупка за единицу',money(p.reference.cents)],['Основание',p.reference.label],
-      ...(p.reference.units ? [['Коробка',money(p.reference.caseCents) + ' за ' + p.reference.units + ' шт']] : []),
-      ...(p.reference.estimate ? [['С IVA 10% и recargo 1,4% за единицу',money(p.reference.estimate)]] : [])] : []),
+    ...(p.reference ? [[p.reference.example ? 'Пример комплектации' : 'Закупка за единицу',money(p.reference.cents)],['Основание',p.reference.label],
+      ...(p.reference.units ? [[p.reference.netCents != null ? 'Коробка без IVA' : 'Коробка',money(p.reference.caseCents) + ' за ' + p.reference.units + ' шт']] : [])] : []),
     ...(p.baseCents != null ? [['Без IVA за единицу',money(p.baseCents)],
       ['IVA закупки',percent(p.iva)],['Recargo',percent(p.recargo)],
       ['С IVA и recargo',p.estimate == null ? 'Расчёт неполный' : money(p.estimate)]] : []),
