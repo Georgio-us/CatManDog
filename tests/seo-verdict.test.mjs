@@ -23,7 +23,7 @@ test('SEO verdict passes only with live technical and explicit product evidence'
   assert.equal(seoVerdict(input).status, 'прошло');
   const missing = seoVerdict({ ...input, review: undefined });
   assert.equal(missing.status, 'проверить');
-  assert.match(missing.reasons.join(' '), /продаваемой единицы и точного фото/);
+  assert.match(missing.evidenceGaps.join(' '), /продаваемой единицы и точного фото/);
   assert.match(missing.evidence.join(' '), /Редакционный источник/);
   const stale = seoVerdict({ ...input, review: { ...review, editorialSha256: 'old' } });
   assert.equal(stale.status, 'проверить');
@@ -100,9 +100,9 @@ test('availability, proven conflicts and missing evidence remain distinct', () =
   const hidden = {...variant, availableForCart:false};
   const result = seoVerdict({...input,variants:[hidden],review:undefined});
   assert.equal(result.status,'ошибка');
-  assert.equal(result.failures.length,0);
+  assert.equal(result.failures.length,1);
   assert.match(result.unavailable[0],/покупка недоступна/);
-  assert.ok(result.needsReview.length);
+  assert.ok(result.evidenceGaps.length);
   assert.ok(seoVerdict({...input, variants:[hidden], technical:['wrong canonical']}).failures.length);
 });
 
@@ -119,4 +119,36 @@ test('expected exclusions still fail if a hidden model returns or noindex is mis
   assert.deepEqual(run([]).failures,[]);
   assert.equal(seoExitCode([run([variant])]),1);
   assert.equal(seoExitCode([run([],['noindex missing'])]),1);
+});
+
+test('full scan separates missing history from drift and keeps single-product signoff strict', () => {
+  const absent = seoVerdict({...input, review:null});
+  assert.equal(seoExitCode([absent]),0);
+  assert.equal(seoExitCode([absent], product.id),2);
+  assert.equal(seoExitCode([seoVerdict({...input,review:{...review,editorialSha256:'old'}})]),2);
+  assert.equal(seoExitCode([seoVerdict({...input,variants:[{...variant,image_path:'other'}]})]),2);
+});
+
+test('paused, mixed and discounted variants are states, a contradictory cart is a defect', () => {
+  const paused = {...variant, availableForCart:false, orderable:false, saleStatus:'unavailable'};
+  const run = variants => seoVerdict({...input, variants, review:null});
+  assert.equal(seoExitCode([run([paused])]),0);
+  assert.equal(seoExitCode([run([paused,{...variant,variant_id:'larger',referencePriceCents:1200}])]),0);
+  assert.equal(seoExitCode([run([{...paused,availableForCart:true}])]),1);
+  assert.equal(seoExitCode([run([{...variant, saleStatus:'available',availableForCart:false}])]),1);
+  assert.equal(seoExitCode([run([])]),1);
+});
+
+test('unlisted pages still require noindex and a successful scan', () => {
+  const closed = {...product,indexable:false,expectedState:'unlisted'};
+  const run = extra => seoVerdict({product:closed,variants:[],liveChecked:true,...extra});
+  assert.equal(seoExitCode([run({})]),0);
+  assert.equal(seoExitCode([run({technical:['noindex missing']})]),1);
+  assert.equal(seoExitCode([run({liveChecked:false})]),2);
+});
+
+test('a different pack URL raises a signal even without an editorial record', () => {
+  const row = seoVerdict({...input,review:null,variants:[{...variant,variant_id:'leonardo-poultry-300g'}]});
+  assert.equal(seoExitCode([row]),2);
+  assert.match(row.needsReview.join(), /фасовки/);
 });
