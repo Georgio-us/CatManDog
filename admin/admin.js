@@ -251,7 +251,9 @@ function orderCard(order) {
     ${!order.is_test && order.payment_status === 'paid' && order.status === 'delivered'
       ? `<div class="admin-controls"><button type="button" data-review-invite="${escape(order.id)}">Скопировать ссылку на отзыв</button>
       <span class="admin-muted" data-review-order-status>${order.store_review_status || order.review_count
-        ? `Магазин: ${reviewStatusLabels[order.store_review_status] || 'оценки нет'} · оценок товаров: ${order.review_count}, на проверке: ${order.review_pending_count}`
+        ? [order.review_count ? 'Отзыв о товаре получен · ' + order.review_count : 'Нет отзыва о товаре',
+          order.review_pending_count ? 'На проверке · ' + order.review_pending_count : '',
+          order.store_review_status ? 'Магазин · ' + reviewStatusLabels[order.store_review_status] : ''].filter(Boolean).join(' · ')
         : order.review_invited ? 'Ссылка создана · отзыв ещё не получен' : 'Ссылка на отзыв ещё не создана'}</span>
       <label hidden>Ссылка покупателю<input class="wide-input" data-review-link readonly aria-label="Ссылка покупателю"></label></div>` : ''}
     ${!order.is_test ? `<details data-order-visit-attribution="${escape(order.id)}"><summary>Визиты перед заказом</summary><p class="admin-muted" data-order-visit-result role="status">Загружаю данные</p></details>` : ''}
@@ -367,7 +369,20 @@ function saleSummary(item, outside) {
     <div><strong>${amount == null ? '—' : euros(amount)}</strong><small>${result}</small></div>${disclosureIcon}</summary>
     ${outside ? externalSaleCard(item) : orderCard(item)}</details>`;
 }
-function renderOrders(orders, externalSales, reviews, storeReviews, journalFeedback) {
+function productRatingsSummary(progress) {
+  if (!progress) return '';
+  const exclusions = [['pending','На проверке'],['blank','Без текста'],['hidden','Скрыты'],['missingPage','Нет активной карточки']]
+    .filter(([key]) => progress[key]).map(([key,title]) => `${title} · ${progress[key]}`);
+  return `<section class="ratings-progress">
+    <strong>${progress.ready < 50 ? 'До 50 осталось ' + (50-progress.ready) : 'Порог достигнут. Проверьте фид перед отправкой'}</strong>
+    <progress aria-label="Товарные отзывы с текстом" max="50" value="${Math.min(progress.ready,50)}"></progress>
+    <div>Опубликованные отзывы с текстом о купленных товарах</div>
+    ${exclusions.length ? `<div class="admin-muted">${exclusions.join(' · ')}</div>` : ''}
+    <div class="admin-muted">Отзывы о магазине считаются отдельно. Данные в Google не отправлены.</div>
+  </section>`;
+}
+
+function renderOrders(orders, externalSales, reviews, storeReviews, journalFeedback, progress) {
   const real = orders.filter(order => !order.is_test);
   const tests = orders.filter(order => order.is_test);
   const stripeReceived = real.filter(order => order.payment_status === 'paid')
@@ -383,7 +398,7 @@ function renderOrders(orders, externalSales, reviews, storeReviews, journalFeedb
     ${externalSales.length ? externalSales.map(item => saleSummary(item,true)).join('') : '<p class="admin-card">Продаж вне сайта пока нет</p>'}
     <section class="admin-section-head"><div><h2>Заказы сайта · Stripe</h2><p class="admin-muted">Оплаченные и ожидающие обработки заказы магазина</p></div></section>
     ${real.length ? real.map(item => saleSummary(item,false)).join('') : '<p class="admin-card">Заказов покупателей пока нет</p>'}
-    <details class="admin-card" id="reviews" ${location.hash === '#reviews' ? 'open' : ''}><summary>Отзывы · На проверке ${[...reviews,...storeReviews].filter(r=>r.status==='pending').length}</summary>${reviewList(storeReviews, 'store')}${reviewList(reviews, 'product')}</details>
+    <details class="admin-card" id="reviews" ${location.hash === '#reviews' ? 'open' : ''}><summary>Отзывы · На проверке ${[...reviews,...storeReviews].filter(r=>r.status==='pending').length}${progress ? ` · Google Product Ratings · ${progress.ready}/50` : ''}</summary>${productRatingsSummary(progress)}${reviewList(reviews, 'product')}${reviewList(storeReviews, 'store')}</details>
     ${journalFeedback ? `<details class="admin-card"><summary>Обратная связь по журналу</summary>
       ${journalFeedback.articles.length ? `<ul>${journalFeedback.articles.map(item =>
         `<li><strong>${escape(item.article_id)}</strong> · Помогла разобраться: ${item.yes} из ${item.total}</li>`).join('')}</ul>`
@@ -1796,7 +1811,7 @@ async function load() {
     const [result, external, reviewData, journalFeedback] = await Promise.all([
       api('/api/admin/orders'), api('/api/admin/external-sales'), api('/api/admin/product-reviews'),
       api('/api/admin/journal-feedback').catch(() => null)]);
-    renderOrders(result.orders, external.sales, reviewData.reviews, reviewData.storeReviews || [], journalFeedback);
+    renderOrders(result.orders, external.sales, reviewData.reviews, reviewData.storeReviews || [], journalFeedback, reviewData.progress);
     if (location.hash === '#reviews') $('reviews')?.scrollIntoView();
     message(`Заказов сайта: ${result.orders.filter(order => !order.is_test).length} · Продаж вне сайта: ${external.sales.length}`);
   } catch (error) { message(error.message); }

@@ -1,4 +1,4 @@
-import { escapeReviewText as escape, reviewCopy, reviewStar } from './product-reviews.js?v=order-review-20261130';
+import { escapeReviewText as escape, reviewCopy, reviewStar } from './product-reviews.js?v=product-feedback-20261217';
 
 const params = new URL(location.href).searchParams;
 const requestedLanguage = params.get('lang');
@@ -32,13 +32,13 @@ async function request(path, body = {}) {
   return response.json();
 }
 
-function ratingFields(key, required = false) {
+function ratingFields(key) {
   return `<fieldset class="review-rating">
     <legend>${copy.rating}</legend>
     <div class="review-stars">${[1, 2, 3, 4, 5].map(rating => `<label class="review-star">
-      <input type="radio" name="${key}" value="${rating}" ${required ? 'required' : ''} aria-label="${rating}/5">${reviewStar}</label>`).join('')}</div>
+      <input type="radio" name="${key}" value="${rating}" aria-label="${rating}/5">${reviewStar}</label>`).join('')}</div>
   </fieldset>
-  <label class="review-field">${copy.comment}<textarea name="${key}-comment" maxlength="1200" rows="3"></textarea></label>`;
+  <label class="review-field">${key === 'store' ? copy.comment : copy.productComment}<textarea name="${key}-comment" maxlength="1200" rows="3" placeholder="${key === 'store' ? '' : escape(copy.prompt)}"></textarea></label>`;
 }
 
 function itemMarkup(item, index) {
@@ -53,23 +53,27 @@ function itemMarkup(item, index) {
 }
 
 function showReviewForm({ items: purchased, storeSubmitted }) {
-  if (storeSubmitted && purchased.every(item => item.submitted)) {
+  if (purchased.every(item => item.submitted)) {
     items.innerHTML = `<p class="review-confirmation">${copy.sent}</p>`;
     return;
   }
+  const pending = purchased.filter(item => !item.submitted);
+  const title = document.querySelector('#review-title');
+  title.textContent = copy.productQuestion;
+  hint.hidden = pending.length < 2;
+  hint.textContent = copy.productHint;
+  const storeFields = `<div class="review-store"><p>${copy.storeHint}</p>${ratingFields('store')}</div>`;
   items.innerHTML = `<section class="product-review-form">
     <form data-order-review>
-      <div class="review-store">
-        <h2>${copy.storeQuestion}</h2>
-        <p>${copy.storeHint}</p>
-        ${storeSubmitted ? `<p class="review-confirmation">${copy.storeSubmitted}</p>` : ratingFields('store', true)}
-      </div>
-      <details class="review-product-options" ${storeSubmitted ? 'open' : ''}>
-        <summary>${copy.productQuestion}</summary>
-        <p>${copy.productHint}</p>
-        ${purchased.map(itemMarkup).join('')}
-      </details>
-      <label class="review-field">${copy.name}<input name="name" required maxlength="60" autocomplete="off"></label>
+      ${itemMarkup(pending[0],0)}
+      ${pending.length > 1 ? `<details class="review-product-options">
+        <summary>${copy.more} (${pending.length-1})</summary>
+        ${pending.slice(1).map((item,i)=>itemMarkup(item,i+1)).join('')}
+      </details>` : ''}
+      ${storeSubmitted ? '' : `<details class="review-product-options">
+        <summary>${copy.optionalStore}</summary>${storeFields}
+      </details>`}
+      <small>${copy.hint}</small>
       <button class="review-cta" type="submit">${copy.submit}</button>
       <p role="status"></p>
     </form>
@@ -130,30 +134,41 @@ items.addEventListener('submit', async event => {
   const evaluation = key => ({ rating: Number(data.get(key)), comment: data.get(key + '-comment') || '' });
   const store = data.has('store') ? evaluation('store') : null;
   const productSections = [...form.querySelectorAll('[data-review-variant]')];
-  const incomplete = productSections.find(({ dataset: { reviewKey } }) =>
-    !data.has(reviewKey) && data.get(reviewKey + '-comment')?.trim());
-  if (incomplete) {
-    incomplete.closest('details').open = true;
-    feedback.textContent = copy.missingProductRating;
-    incomplete.querySelector('input[type="radio"]').focus();
-    return;
+  function explain(input, message) {
+    const details = input.closest('details');
+    if (details) details.open = true;
+    feedback.textContent = message;
+    input.setCustomValidity(message);
+    input.focus();
+    input.reportValidity();
+    input.setCustomValidity('');
   }
+  for (const section of productSections) {
+    const key = section.dataset.reviewKey;
+    const field = section.querySelector('textarea');
+    if (data.has(key) && !/[\p{L}\p{N}]/u.test(field.value))
+      return explain(field, copy.missingText);
+    if (!data.has(key) && field.value.trim())
+      return explain(section.querySelector('input'), copy.missingProductRating);
+  }
+  if (!store && data.get('store-comment')?.trim())
+    return explain(form.querySelector('[name="store"]'), copy.missingStore);
   const products = productSections
     .filter(section => data.has(section.dataset.reviewKey))
     .map(section => ({ variantId: section.dataset.reviewVariant, ...evaluation(section.dataset.reviewKey) }));
-  if (!store && !products.length) {
-    feedback.textContent = copy.chooseRating;
-    return;
+  if (!products.length) {
+    return explain(form.querySelector('input[type=radio]'), copy.chooseRating);
   }
   button.disabled = true;
   feedback.textContent = '';
   try {
-    await request('/api/order-reviews', { name: data.get('name'), store, products });
+    await request('/api/order-reviews', { store, products });
     const thanks = document.createElement('p');
     thanks.className = 'review-confirmation';
     thanks.setAttribute('role', 'status');
     thanks.tabIndex = -1;
     thanks.textContent = copy.sent;
+    hint.hidden = true;
     form.replaceWith(thanks);
     thanks.focus();
   } catch (error) {
@@ -168,8 +183,6 @@ else {
   try {
     const result = await request('/api/product-reviews/invitation');
     status.textContent = '';
-    hint.textContent = copy.hint;
-    hint.hidden = false;
     showReviewForm(result);
   } catch (error) {
     if (error.code === 'review_email_required') {

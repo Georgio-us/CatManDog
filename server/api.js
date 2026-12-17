@@ -53,7 +53,7 @@ import { listCampaignClicks } from './campaign-links.js';
 import { isStaging } from './environment.js';
 import { checkoutReviewOffer } from './google-customer-reviews.js';
 import { createReviewInvitation, requestReviewProof, reviewInvitation, submitProductReview, productReviews,
-  adminProductReviews, moderateProductReview, adminStoreReviews, moderateStoreReview,
+  adminProductReviews, productRatingsProgress, moderateProductReview, adminStoreReviews, moderateStoreReview,
   storeReviews, submitOrderReviews } from './product-reviews.js';
 import { saveObservedCart, deleteObservedCart, listObservedCarts,
   observedCartEvents, validCartId } from './cart-activity.js';
@@ -2129,8 +2129,8 @@ async function adminRoute(db, req, res, path) {
     return json(res, 201, await createReviewInvitation(db, reviewInvite[1]));
   }
   if (path === '/api/admin/product-reviews' && req.method === 'GET') {
-    const [reviews, store] = await Promise.all([adminProductReviews(db), adminStoreReviews(db)]);
-    return json(res, 200, { reviews, storeReviews: store });
+    const [reviews, store, progress] = await Promise.all([adminProductReviews(db), adminStoreReviews(db), productRatingsProgress(db)]);
+    return json(res, 200, { reviews, storeReviews: store, progress });
   }
   const reviewModeration = path.match(/^\/api\/admin\/(store|product)-reviews\/([^/]+)$/);
   if (reviewModeration && req.method === 'PATCH') {
