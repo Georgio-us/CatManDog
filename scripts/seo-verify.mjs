@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { catalogEditorialContent } from '../catalog-editorial-content.js';
 import { catsAtelierProducts } from '../cats-atelier-products.js';
@@ -18,6 +18,7 @@ const outputPath = valueAfter('--out');
 const targetId = valueAfter('--id');
 if (args.includes('--id') && (!targetId || targetId.startsWith('--'))) throw new Error('Укажи ID товара');
 const origin = process.env.SEO_AUDIT_ORIGIN || 'https://catmandog.es';
+if (args.includes('--live') && catalogPath) throw new Error('Для живой проверки нужен текущий каталог');
 if (!args.includes('--live') && !catalogPath) {
   throw new Error('Укажи --live для текущего сайта или --catalog-file <снимок> для офлайн-проверки');
 }
@@ -54,7 +55,7 @@ for (const variant of catalog.variants) {
   variantsByProduct.get(variant.product_id).push(variant);
 }
 const auditProducts = seoProducts.map(product => {
-  if (!product.indexable || catalogUnavailable) return product;
+  if (catalogUnavailable) return product;
   const expectedState = expectedSeoState(product, variantsByProduct.get(product.id) || []);
   return { ...product, expectedState, indexable:expectedState === 'published' };
 });
@@ -67,7 +68,7 @@ const sitemap = args.includes('--live')
       return null;
     }
   })()
-  : await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
+  : null; // A static build cannot prove current exclusions.
 const decode = value => value.replaceAll('&amp;', '&').replaceAll('&quot;', '"')
   .replaceAll('&#39;', "'");
 const match = (html, pattern) => decode(html.match(pattern)?.[1]?.trim() || '');
@@ -115,7 +116,7 @@ if (args.includes('--live')) {
         }
         checks.set(product.id, { problems, title, description, h1 });
       } catch (error) {
-        checks.set(product.id, { unavailable: `Не удалось подтвердить живую страницу: ${error.message}` });
+        checks.set(product.id, { problems, unavailable: `Не удалось подтвердить живую страницу: ${error.message}` });
       }
     }
   }));
@@ -196,31 +197,53 @@ const rows = products.map(product => {
         : null });
   return { ...verdict, ...seoWorkScope(verdict) };
 });
+if (!targetId) {
+  const pageIds = new Set(products.map(product => product.id));
+  for (const id of variantsByProduct.keys()) {
+    if (pageIds.has(id)) continue;
+    const failure = 'В публичном каталоге есть товар без постоянной страницы';
+    rows.push({id, path:null, indexable:false, expectedState:'missing', status:'ошибка', signal:'ошибка',
+      failures:[failure], reasons:[failure], unavailable:[], needsReview:[], evidenceGaps:[], matchedPacks:[],
+      evidence:[], workScope:'проверяем сейчас', scopeReason:failure});
+  }
+}
 const count = status => rows.filter(row => row.status === status).length;
 const result = seoExitCode(rows, targetId);
 const published = rows.filter(row => row.indexable);
 const breakdown = {
   defects: published.filter(r => r.failures.length).length,
-  availabilityOnly: published.filter(r => !r.failures.length && r.unavailable.length).length,
-  reviewOnly: published.filter(r => r.status === 'проверить').length,
+  unavailableIncluded: published.filter(r => r.unavailable.length).length,
+  evidenceOnly: published.filter(r => r.signal === 'без отклонений' && r.evidenceGaps.length).length,
+  reviewOnly: published.filter(r => r.signal === 'проверить').length,
   passed: published.filter(r => r.status === 'прошло').length
 };
-const report = { published:breakdown, result: ['прошло','ошибка','проверить'][result], checkedAt: new Date().toISOString(), mode: args.includes('--live') ? 'live' : 'catalog-file',
+const report = { scope:targetId ? 'signoff' : 'scan', published:breakdown, result: ['прошло','ошибка','проверить'][result], checkedAt: new Date().toISOString(), mode: args.includes('--live') ? 'live' : 'catalog-file',
   origin, totals: { families: rows.length, passed: count('прошло'), errors: count('ошибка'),
     review: count('проверить'), workNow: rows.filter(row => row.workScope === 'проверяем сейчас').length,
     deferred: rows.filter(row => row.workScope === 'отложено').length,
     needsDecision: rows.filter(row => row.workScope === 'нужно решение').length }, rows };
+if (args.includes('--live') && !catalogPath) {
+  const directory = new URL('../.seo-checks/', import.meta.url);
+  await mkdir(directory, { recursive:true });
+  const signals = rows.filter(r => r.signal !== 'без отклонений')
+    .map(({id, failures, needsReview}) => ({id, failures, needsReview}));
+  await appendFile(new URL('history.jsonl', directory), JSON.stringify({
+    checkedAt:report.checkedAt, origin, targetId:targetId || null, result:report.result,
+    checked:rows.length, published:breakdown, signals,
+    incompleteRecords:rows.filter(r => r.evidenceGaps.length).map(r => r.id)
+  }) + '\n');
+}
 if (outputPath) await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`);
 if (args.includes('--json')) console.log(JSON.stringify(report, null, 2));
 else {
-  console.log(`Проверено ${rows.length}: прошло ${report.totals.passed}, ошибка ${report.totals.errors}, проверить ${report.totals.review}`);
+  console.log(`${targetId ? 'Приёмка карточки' : 'Автопроверка'} — ${report.result}. Проверено ${rows.length} · ошибок ${report.totals.errors} · отклонений для сверки ${rows.filter(r => r.signal === 'проверить').length}`);
   console.log(`Из закрытых: проверяем сейчас ${report.totals.workNow}, отложено ${report.totals.deferred}, нужно решение ${report.totals.needsDecision}`);
   const shown = targetId || args.includes('--all') ? rows
-    : rows.filter(row => row.indexable ? row.status === 'ошибка' : row.expectedState && row.failures.length);
+    : rows.filter(row => row.signal !== 'без отклонений');
   for (const row of shown) {
     console.log(`${row.status.toUpperCase()} ${row.id} ${row.path}`);
     console.log(`  Очередь: ${row.workScope} - ${row.scopeReason}`);
-    for (const [label, reasons] of [['Ошибка', row.failures], ['Доступность', row.unavailable], ['Проверить', row.needsReview]]) {
+    for (const [label, reasons] of [['Ошибка', row.failures], ['Доступность', row.unavailable], ['Проверить', row.needsReview], ['История',row.evidenceGaps]]) {
       for (const reason of reasons) console.log(`  ${label}: ${reason}`);
     }
     if (targetId) for (const item of row.evidence) console.log(`  Основание: ${item}`);
@@ -228,8 +251,8 @@ else {
   const opened = rows.filter(row => row.indexable);
   const closed = rows.filter(row => !row.indexable);
   if (!targetId) {
-    console.log(`Открытые ${opened.length} · ошибки ${breakdown.defects} · из блокеров только недоступность покупки ${breakdown.availabilityOnly} · требуют сверки ${breakdown.reviewOnly} · прошло ${breakdown.passed}`);
-    console.log(`Закрытые: блокеров ${closed.filter(row => row.status === 'ошибка').length}, проверить ${closed.filter(row => row.status === 'проверить').length}`);
+    console.log(`Открытые ${opened.length} · ошибки ${breakdown.defects} · неполная история ${breakdown.evidenceOnly} · требуют сверки ${breakdown.reviewOnly} · прошло ${breakdown.passed}`);
+    console.log(`Закрытые ${closed.length} · ошибок ${closed.filter(row => row.status === 'ошибка').length}`);
     console.log('Полная очередь: --all или --json; конкретный товар: --id <ID>');
   }
 }
