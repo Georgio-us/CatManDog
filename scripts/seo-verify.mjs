@@ -8,7 +8,7 @@ import { editorialEs, editorialUk } from '../locales/editorial-translations.js';
 import { seoProducts } from '../seo-products.js';
 import { stockSeoCopy } from '../stock-seo-copy.js';
 import { seoWave2Copy } from '../seo-wave2-copy.js';
-import { editorialFingerprint, seoVerdict, seoWorkScope, seoExitCode } from './seo-verdict.mjs';
+import { expectedSeoState, editorialFingerprint, seoVerdict, seoWorkScope, seoExitCode } from './seo-verdict.mjs';
 import { sourceLinkProblems } from './verify-source-links.mjs';
 
 const args = process.argv.slice(2);
@@ -53,6 +53,11 @@ for (const variant of catalog.variants) {
   if (!variantsByProduct.has(variant.product_id)) variantsByProduct.set(variant.product_id, []);
   variantsByProduct.get(variant.product_id).push(variant);
 }
+const auditProducts = seoProducts.map(product => {
+  if (!product.indexable || catalogUnavailable) return product;
+  const expectedState = expectedSeoState(product, variantsByProduct.get(product.id) || []);
+  return { ...product, expectedState, indexable:expectedState === 'published' };
+});
 let sitemapUnavailable;
 const sitemap = args.includes('--live')
   ? await (async () => {
@@ -71,7 +76,7 @@ if (args.includes('--live')) {
   let cursor = 0;
   // Audit all released pages even when displaying one ID, so duplicate SEO
   // metadata cannot hide behind the --id filter.
-  const released = catalogUnavailable ? [] : seoProducts.filter(product => product.indexable);
+  const released = auditProducts.filter(product => product.expectedState);
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (cursor < released.length) {
       const product = released[cursor++];
@@ -80,12 +85,19 @@ if (args.includes('--live')) {
       try {
         const response = await fetchWithRetry(url);
         const html = await response.text();
+        const noindex = /noindex/iu.test(`${response.headers.get('x-robots-tag')} ${match(html, /<meta name="robots" content="([^"]*)"/u)}`);
+        if (!product.indexable && !noindex) problems.push('ожидался запрет индексации');
+        if (product.expectedState === 'hidden') {
+          if (response.status !== 404 || response.url !== url) problems.push('скрытая модель должна возвращать 404');
+          checks.set(product.id, { problems });
+          continue;
+        }
         if (response.status !== 200 || response.url !== url) problems.push('ответ страницы или редирект');
-        if (/noindex/iu.test(`${response.headers.get('x-robots-tag')} ${match(html, /<meta name="robots" content="([^"]*)"/u)}`)) {
+        if (product.indexable && noindex) {
           problems.push('страница содержит noindex');
         }
         if (match(html, /<link rel="canonical" href="([^"]*)"/u) !== url) problems.push('неверный canonical');
-        if (sitemap && !sitemap.includes(`<loc>${url}</loc>`)) problems.push('URL отсутствует в sitemap');
+        if (product.indexable && sitemap && !sitemap.includes(`<loc>${url}</loc>`)) problems.push('URL отсутствует в sitemap');
         const title = match(html, /<title>([^<]*)<\/title>/u);
         const description = match(html, /<meta name="description" content="([^"]*)"/u);
         const h1 = match(html, /<h1[^>]*>([^<]*)<\/h1>/u);
@@ -119,7 +131,7 @@ if (args.includes('--live')) {
     }
   }
 }
-const products = targetId ? seoProducts.filter(product => product.id === targetId) : seoProducts;
+const products = targetId ? auditProducts.filter(product => product.id === targetId) : auditProducts;
 if (targetId && !products.length) throw new Error(`Неизвестный ID товара: ${targetId}`);
 const rows = products.map(product => {
   const atelierProduct = atelierProducts.get(product.id);
@@ -204,7 +216,7 @@ else {
   console.log(`Проверено ${rows.length}: прошло ${report.totals.passed}, ошибка ${report.totals.errors}, проверить ${report.totals.review}`);
   console.log(`Из закрытых: проверяем сейчас ${report.totals.workNow}, отложено ${report.totals.deferred}, нужно решение ${report.totals.needsDecision}`);
   const shown = targetId || args.includes('--all') ? rows
-    : published.filter(row => row.status === 'ошибка');
+    : rows.filter(row => row.indexable ? row.status === 'ошибка' : row.expectedState && row.failures.length);
   for (const row of shown) {
     console.log(`${row.status.toUpperCase()} ${row.id} ${row.path}`);
     console.log(`  Очередь: ${row.workScope} - ${row.scopeReason}`);

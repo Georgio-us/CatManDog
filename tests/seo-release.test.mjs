@@ -927,3 +927,19 @@ test('both dog ORIJEN filter URLs show the same complete list in each locale', a
     assert.deepEqual(await cardIds('pet=cat&group=dry-food&brand=Orijen'), ['orijen-original']);
   }
 });
+
+test('Spanish food titles and H1 translate wet-food textures even on request-only pages', async () => {
+  const packs = catalogProducts.filter(p => p.name.endsWith(' - в соусе'));
+  assert.ok(packs.some(p => p.brand === 'Advance'));
+  assert.ok(packs.some(p => p.id.startsWith('hills-')));
+  for (const pack of packs) {
+    const path = productHref(pack.id);
+    const html = await seoDocument(path);
+    for (const tag of ['title','h1']) {
+      const value = html.match(new RegExp('<'+tag+'[^>]*>(.*?)</'+tag+'>'))?.[1];
+      assert.match(value,/en salsa/u,path);
+      assert.doesNotMatch(value,/\p{Script=Cyrillic}/u,path);
+    }
+    assert.match(await seoDocument('/ru'+path), /<h1[^>]*>[^<]*в соусе/u, path);
+  }
+});

@@ -159,6 +159,7 @@ for (const product of catalogProducts) {
     }
   } else if (product.category === 'Корм') {
     const name = words(product.name);
+    if (name !== product.name) text[product.name] = name;
     if (/^Полнорационный сухой корм Royal Canin /u.test(product.description))
       text[product.description] = `Pienso completo ${product.description.slice('Полнорационный сухой корм '.length)}.`;
     else if (/^Влажный корм Royal Canin /u.test(product.description))

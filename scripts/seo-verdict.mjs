@@ -1,3 +1,4 @@
+import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
 import { createHash } from 'node:crypto';
 
 export const editorialFingerprint = copy => createHash('sha256').update(JSON.stringify({
@@ -10,12 +11,22 @@ export const editorialFingerprint = copy => createHash('sha256').update(JSON.str
   ukDetails: copy.ukDetails
 })).digest('hex');
 
+// Compare the response to the intended storefront state, including deliberate exclusions.
+export function expectedSeoState(product, variants) {
+  if (heyboConfirmationFamilies.has(product.id)) return 'hidden';
+  if (!product.searchListingWithoutPurchase && variants.length &&
+      variants.every(v => v.saleStatus === 'unavailable')) return 'paused';
+  return 'published';
+}
+
 export const variantImagePath = variant => variant.variant_image_path || variant.image_path;
 
 // SEO readiness and the owner's current work queue are separate questions.
 // A closed, unbuyable page can correctly remain on the site without becoming
 // an editorial task. The owner deferred the non-stock HeyboPet models for SEO.
 export const seoWorkScope = row => {
+  if (row.expectedState === 'hidden' || row.expectedState === 'paused')
+    return { workScope:'отложено', scopeReason:row.expectedState === 'hidden' ? 'Модель скрыта' : 'Продажа всех вариантов временно отключена' };
   if (row.indexable) return { workScope: 'поддержка', scopeReason: 'Страница уже открыта' };
   if (row.id === 'cmd-source-4c1d8462a78eb6de') {
     return { workScope: 'отложено', scopeReason: 'ACANA Pacifica удержана отдельно до уточнения точного SKU' };
@@ -39,7 +50,10 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
   if (knownIssue) failures.push(`Подтверждённое расхождение: ${knownIssue}`);
   if (catalogUnavailable) needsReview.push(catalogUnavailable);
   if (sitemapUnavailable) needsReview.push(sitemapUnavailable);
-  if (!catalogUnavailable && !variants.length) failures.push('У товара нет вариантов в опубликованном каталоге');
+  if (product.expectedState === 'hidden') {
+    if (variants.length) failures.push('Скрытая модель вернулась в публичный каталог');
+    else if (!catalogUnavailable) evidence.push('Модель скрыта по решению владельца');
+  } else if (!catalogUnavailable && !variants.length) failures.push('У товара нет вариантов в опубликованном каталоге');
   for (const variant of variants) {
     if (!variant.availableForCart) unavailable.push(`${variant.variant_id}: покупка недоступна`);
     if (!variant.price_accepted || !(variant.priceCents > 0)) {
@@ -109,10 +123,10 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
     if (review.imageEvidenceUrl) evidence.push(`Образец фото: ${review.imageEvidenceUrl}`);
     if (review.reviewedAt) evidence.push(`Проверено ${review.reviewedAt}`);
   }
-  if (product.indexable && !liveChecked) {
+  if ((product.indexable || product.expectedState) && !liveChecked) {
     needsReview.push(liveUnavailable || 'Опубликованная SEO-страница ещё не проверена этим запуском');
   }
-  if (!product.indexable) evidence.push('Страница пока закрыта от индексации');
+  if (!product.indexable && !failures.length && liveChecked) evidence.push('Страница пока закрыта от индексации');
   const status = failures.length || unavailable.length ? 'ошибка' : needsReview.length ? 'проверить' : 'прошло';
   if (status === 'прошло') {
     evidence.push(sharedImageApproved
@@ -120,7 +134,7 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
       : 'Проверены точный SKU, цена, покупка, текст RU/ES/UK и идентичность фото');
     if (product.indexable) evidence.push('Живая страница: canonical, sitemap, метаданные и загрузка фото в порядке');
   }
-  return { id: product.id, path: product.path, indexable: product.indexable, status,
+  return { id: product.id, path: product.path, indexable: product.indexable, expectedState:product.expectedState, status,
     failures:[...new Set(failures)], unavailable, needsReview:[...new Set(needsReview)],
     reasons: [...new Set([...failures, ...unavailable, ...needsReview])], evidence };
 };
@@ -128,7 +142,7 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
 // A process that ran successfully can still leave a product unverified.
 // Unrelated closed pages must not block an audit of published products.
 export function seoExitCode(rows, targetId) {
-  const relevant = rows.filter(row => targetId ? row.id === targetId : row.indexable);
+  const relevant = rows.filter(row => targetId ? row.id === targetId : row.indexable || Boolean(row.expectedState && row.failures?.length));
   if (relevant.some(row => row.status === 'ошибка')) return 1;
   if (!relevant.length || relevant.some(row => row.status !== 'прошло')) return 2;
   return 0;
