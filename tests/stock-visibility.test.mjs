@@ -32,3 +32,21 @@ test('HeyboPet sells white fountains and filters independently of free stock', a
     }
   }
 });
+
+test('a temporary pause keeps the pack visible and priced, blocks checkout and can be reversed', async () => {
+  const pack = { product_id:'rc-british', variant_id:'rc-british-400g', sale_status:'unavailable',
+    availability:'on_hand', price_confirmed:true, source_price_cents:935, stock_quantity:1, reserved_quantity:0 };
+  const sibling = { ...pack, variant_id:'rc-british-2000g', sale_status:'available', source_price_cents:3283 };
+  const db = {query:async sql => ({rows: sql.includes('FROM catalog_variants v JOIN catalog_products p') ? [pack,sibling] : []})};
+  const [paused, active] = storefrontCatalogRows(await catalogSnapshot(db));
+  assert.equal(paused.priceCents,935);
+  assert.equal(paused.saleStatus,'unavailable');
+  assert.equal(paused.availableForCart,false);
+  assert.equal(paused.pickupAvailable,false);
+  assert.equal(paused.deliveryAvailable,false);
+  assert.equal(active.availableForCart,true);
+  const quote = () => priceQuote([{productId:pack.product_id,variantId:pack.variant_id,qty:1}],[pack]);
+  assert.equal(quote().orderable,false);
+  pack.sale_status='available';
+  assert.equal(quote().orderable,true);
+});
