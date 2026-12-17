@@ -10,7 +10,7 @@ import { leonardoStudioImages } from '../leonardo-variant-images.js';
 import { ownatPackImages, ownatPackImageUrl } from '../ownat-pack-images.js';
 import { royalCaninPackImageBatches, royalCaninOriginalPackImageUrl } from '../royal-canin-pack-images.js';
 import { heyboConfirmationFamilies, heyboPublished } from '../heybopet-merchandising.js';
-import { retiredProductIds, retiredRoyalCaninVeterinaryIds, retiredGiftConceptIds } from '../catalog-policy.js';
+import { archivedTreatIds, retiredProductIds, retiredRoyalCaninVeterinaryIds, retiredGiftConceptIds } from '../catalog-policy.js';
 import { snapshots, confirmedPrice, canBuy } from '../variants.js';
 import { yaguRetailBenchmarks } from '../yagu-retail-benchmarks.js';
 import { supplierSourcingByVariant } from './sourcing-status.js';
@@ -513,6 +513,10 @@ export async function importCatalog(db, items = products) {
           [[...retiredProductIds]]);
         await client.query("INSERT INTO catalog_migrations(name) VALUES('retired_products_archived')");
       }
+      const treatsArchive = 'archive_unmatched_treats_20261217';
+      const archive = await client.query('INSERT INTO catalog_migrations(name) VALUES($1) ON CONFLICT DO NOTHING RETURNING name', [treatsArchive]);
+      if (archive.rows.length)
+        await client.query('UPDATE catalog_products SET active=false WHERE id=ANY($1::text[])', [archivedTreatIds]);
       const retiredBandanasMigration = 'retire_bandanas_2026_11_29';
       const retiredBandanas = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',
         [retiredBandanasMigration]);
