@@ -57,9 +57,9 @@ export const seoWorkScope = row => {
 // an error, even when the public page is technically crawlable.
 export const seoVerdict = ({ product, variants, copy, translations, review, technical, liveChecked,
   knownIssue, liveUnavailable, catalogUnavailable, sitemapUnavailable, priorCopy,
-  catalogIsLive = true }) => {
+  revisionChanges = [], catalogIsLive = true }) => {
   const failures = [];
-  const needsReview = [];
+  const needsReview = [...revisionChanges];
   const unavailable = [];
   const evidence = [];
   const sharedImageApproved = /^\d{4}-\d{2}-\d{2}$/u.test(review?.sharedManufacturerImageApprovedAt || '');
