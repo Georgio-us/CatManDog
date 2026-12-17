@@ -152,3 +152,13 @@ test('a different pack URL raises a signal even without an editorial record', ()
   assert.equal(seoExitCode([row]),2);
   assert.match(row.needsReview.join(), /фасовки/);
 });
+
+test('only the intended HTTP response can enter the metadata checks', async () => {
+  const {pageResponseIssue} = await import('../scripts/seo-verdict.mjs');
+  const url = 'https://example.org/producto/foo';
+  assert.equal(pageResponseIssue({url,status:404},url,'hidden'),null);
+  assert.match(pageResponseIssue({url,status:404},url,'published'),/404/);
+  assert.match(pageResponseIssue({url,status:200},url,'hidden'),/404/);
+  assert.match(pageResponseIssue({url:url+'/',status:200},url,'published'),/редирект/);
+  assert.equal(pageResponseIssue({url,status:200},url,'paused'),null);
+});
