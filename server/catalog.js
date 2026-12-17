@@ -1851,6 +1851,21 @@ export async function importCatalog(db, items = products) {
               AND length(review_note)+length($2::text)<500`, [id, 'Под наблюдением · ' + note]);
         }
       }
+      // One-time owner decision. Subsequent reactivation belongs to the admin sale status.
+      const pause = await client.query(`INSERT INTO catalog_migrations(name)
+        VALUES('pause_rc_yagu_formats_20261217') ON CONFLICT DO NOTHING RETURNING name`);
+      if (pause.rowCount) {
+        for (const [ids, reason] of [
+          [['rc-british-400g','rc-british-4000g','rc-maine-coon-400g','rc-sterilised-senior-10000g'],
+            'Royal Canin - фасовки нет в тарифе PSR, заказ через Webshop не подтверждён'],
+          [['yagu-1128044-studio','yagu-1128038-studio'], 'Yagu - нельзя выбрать лежанку T2 в этом цвете'],
+          [['yagu-7552371-catalog-pack'], 'Yagu - мышка 7552371 не найдена в B2B по коду и EAN'],
+          [['yagu-7500815-catalog-pack'], 'Yagu - предлагается 70 г, на витрине 100 г']
+        ]) {
+          await client.query(`UPDATE catalog_variants SET sale_status='unavailable',sale_reason=$2,updated_at=now()
+            WHERE id=ANY($1::text[]) AND active=true AND sale_status='available'`, [ids, reason]);
+        }
+      }
       await seedInitialSalesLedger(client);
     }
     await client.query('COMMIT');
