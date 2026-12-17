@@ -59,3 +59,15 @@ test('both review routes reject a product score without written feedback', async
     await assert.rejects(submitProductReview(db,{token,name:'Ana',...item}),{status:400});
   }
 });
+
+test('a store rating alone needs neither a public name nor product feedback', async () => {
+  const db = { async query(sql, values) {
+    assert.equal(values[3],'Anonymous');
+    assert.equal(values[4],4);
+    assert.deepEqual(JSON.parse(values[2]),[]);
+    return {rows:[{allowed:true,number:'CMD-TEST',store_added:true,products_added:0}]};
+  }};
+  const result = await submitOrderReviews(db,{token,store:{rating:4,comment:''},products:[]});
+  assert.equal(result.notification.storeRating,4);
+  assert.equal(result.notification.products,0);
+});
