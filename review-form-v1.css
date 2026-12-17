@@ -64,3 +64,19 @@
   .review-star{width:43px;height:43px}
   .review-stars{gap:.35rem}
 }
+.product-review-form form{margin-top:0;gap:14px}
+.product-review-form form>*{min-width:0}
+.product-review-form form>.review-product{padding:0;border:0}
+.review-product-card>div:last-child{min-width:0;overflow-wrap:anywhere}
+.review-product-options .review-store{margin-top:12px}
+.product-review-form small{color:#54584b;margin-top:-8px}
+.product-review-form .review-cta{width:100%}
+.product-review-form form>[role=status]{color:#902e19;margin:0}
+@media(max-width:480px){
+  .review-masthead{height:56px}
+  .review-masthead img{width:120px;height:40px}
+  .product-review-page{padding:18px 0}
+  .product-review-page h1,.product-review-page>p{margin-bottom:10px}
+  .review-product-card{padding:10px;gap:10px}
+  .review-field input,.review-field textarea{font-size:16px}
+}

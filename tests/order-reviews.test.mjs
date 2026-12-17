@@ -36,3 +36,26 @@ test('public store and SKU ratings have separate accessible headings', () => {
   assert.match(renderProductReviews(review, 'ru'), /aria-label="Отзывы о товаре"/u);
   assert.equal(renderProductReviews({ count: 0 }, 'ru', 'store'), '');
 });
+
+test('one product with text can be submitted without a store rating or a public name', async () => {
+  const product = { variantId:'sku', rating:1, comment:'No le gustó a mi gato' };
+  const db = { async query(sql, values) {
+    assert.equal(values[3],'Anonymous');
+    assert.equal(values[4],null);
+    assert.deepEqual(JSON.parse(values[2]),[{variantid:'sku',rating:1,comment:product.comment}]);
+    return {rows:[{allowed:true,number:'CMD-TEST',store_added:false,products_added:1}]};
+  }};
+  const result = await submitOrderReviews(db,{token,products:[product]});
+  assert.equal(result.notification.storeRating,null);
+  assert.equal(result.notification.products,1);
+});
+
+test('both review routes reject a product score without written feedback', async () => {
+  const { submitProductReview } = await import('../server/product-reviews.js');
+  const db = { query:()=>assert.fail('invalid entry reached storage') };
+  for (const comment of ['', '   ', '...']) {
+    const item = {variantId:'sku', rating:5, comment};
+    await assert.rejects(submitOrderReviews(db,{token,products:[item]}),{status:400});
+    await assert.rejects(submitProductReview(db,{token,name:'Ana',...item}),{status:400});
+  }
+});

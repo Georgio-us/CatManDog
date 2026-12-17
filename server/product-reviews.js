@@ -1,3 +1,6 @@
+import { translateFor } from '../locale.js';
+import { seoProducts } from '../seo-products.js';
+import { heyboConfirmationFamilies } from '../heybopet-merchandising.js';
 import { randomBytes } from 'node:crypto';
 import { tokenDigest } from './auth.js';
 import { sendProductReviewAccess } from './email.js';
@@ -49,7 +52,7 @@ export async function requestReviewProof(db, token, send = sendProductReviewAcce
   }
 }
 
-const invitationItems = `SELECT DISTINCT ON (i.variant_id) i.id, i.variant_id, i.name, i.variant_label, o.id AS order_id, o.number,
+const invitationItems = `SELECT DISTINCT ON (i.variant_id) i.id, i.variant_id, i.name, i.variant_label, o.id AS order_id, o.number, o.locale,
     t.direct_access
   FROM product_review_invitations t
   JOIN orders o ON o.id = t.order_id
@@ -61,7 +64,7 @@ const invitationItems = `SELECT DISTINCT ON (i.variant_id) i.id, i.variant_id, i
 
 export async function reviewInvitation(db, token, proof) {
   const digest = invitationDigest(token);
-  const { rows } = await db.query(`SELECT i.variant_id AS "variantId", i.name,
+  const { rows } = await db.query(`SELECT i.variant_id AS "variantId", i.name, i.locale,
     i.variant_label AS label, coalesce(${verified}, false) AS submitted,
     EXISTS (SELECT 1 FROM store_reviews s WHERE s.order_id=i.order_id) AS store_submitted,
     v.image_path AS variant_image, p.image_path AS product_image
@@ -76,11 +79,12 @@ export async function reviewInvitation(db, token, proof) {
     if (legacy.rowCount) fail('review_email_required', 403);
     fail('review_invalid_link', 404);
   }
-  const items = rows.map(({ variant_image, product_image, store_submitted, ...item }) => {
+  const items = rows.map(({ variant_image, product_image, store_submitted, locale, ...item }) => {
     const image = [variant_image, product_image].map(value => merchantImageUrl(value)
       ?.replace(/^https:\/\/catmandog\.es(?=\/)/u, ''))
       .find(value => /^(?:\/(?:assets|media)\/|https:\/\/img\.catmandog\.es\/)/u.test(value || ''));
-    return { ...item, image: image || '' };
+    const lang = ['ru','uk'].includes(locale) ? locale : 'es';
+    return { ...item, name:translateFor(item.name,lang,true), label:translateFor(item.label,lang,true), image: image || '' };
   });
   return { items, storeSubmitted: rows[0].store_submitted };
 }
@@ -90,22 +94,23 @@ const validName = name => typeof name === 'string' && name.trim().length >= 1 &&
   name.trim().length <= 60 && !/[\u0000-\u001f\u007f]/u.test(name);
 const validComment = comment => typeof comment === 'string' && comment.trim().length <= 1200 && !comment.includes('\0');
 
+const validProductComment = text => validComment(text) && /[\p{L}\p{N}]/u.test(text);
+
 export async function submitOrderReviews(db, body) {
   const token = invitationDigest(body?.token);
   const proof = body?.proof ? invitationDigest(body.proof) : null;
-  const { name, store, products } = body;
+  const { name = 'Anonymous', store = null, products } = body;
   if (!validName(name) || (store !== null && (!validRating(store?.rating) || !validComment(store?.comment))) ||
       !Array.isArray(products) || products.length > 50 || (!store && !products.length) ||
       products.some(item => typeof item?.variantId !== 'string' || !item.variantId || item.variantId.length > 200 ||
-        !validRating(item.rating) || !validComment(item.comment)) ||
+        !validRating(item.rating) || !validProductComment(item.comment)) ||
       new Set(products.map(item => item.variantId)).size !== products.length) fail('review_invalid_input', 400);
   const entries = products.map(item => ({ variantid: item.variantId, rating: item.rating, comment: item.comment.trim() }));
   const { rows: [result] } = await db.query(`WITH items AS (${invitationItems}),
     requested AS (SELECT * FROM jsonb_to_recordset($3::jsonb) AS p(variantid text, rating smallint, comment text)),
     allowed AS (SELECT DISTINCT order_id, number FROM items
       WHERE NOT EXISTS (SELECT 1 FROM requested p WHERE NOT EXISTS (
-        SELECT 1 FROM items i WHERE i.variant_id=p.variantid))
-      AND ($5::smallint IS NOT NULL OR EXISTS (SELECT 1 FROM store_reviews s WHERE s.order_id=items.order_id))),
+        SELECT 1 FROM items i WHERE i.variant_id=p.variantid))),
     store_insert AS (
       INSERT INTO store_reviews (order_id, rating, author_name, comment)
       SELECT order_id, $5, $4, $6 FROM allowed WHERE $5::smallint IS NOT NULL
@@ -135,7 +140,7 @@ export async function submitProductReview(db, body) {
   const proof = body?.proof ? invitationDigest(body.proof) : null;
   const { variantId, rating, name, comment } = body;
   if (typeof variantId !== 'string' || !variantId || variantId.length > 200 ||
-      !validRating(rating) || !validName(name) || !validComment(comment)) fail('review_invalid_input', 400);
+      !validRating(rating) || !validName(name) || !validProductComment(comment)) fail('review_invalid_input', 400);
 
   const { rows } = await db.query(`WITH items AS (${invitationItems}), inserted AS (
     INSERT INTO product_reviews (order_item_id, rating, author_name, comment, verified_by_email, verified_by_invitation)
@@ -172,6 +177,27 @@ export async function storeReviews(db) {
     ORDER BY r.created_at DESC, r.order_id LIMIT 20`);
   return { count: rows[0]?.count ?? 0, average: rows[0]?.average ?? null,
     reviews: rows.map(({ rating, name, comment }) => ({ rating, name, comment })) };
+}
+
+// Count across the whole history, separately from the paginated moderation list.
+// This is a local preparation check. Google evaluates the feed independently.
+export async function productRatingsProgress(db) {
+  const pages = seoProducts.filter(p => p.path && !heyboConfirmationFamilies.has(p.id)).map(p => p.id);
+  const { rows } = await db.query(`SELECT reason, count(*)::int AS total FROM (
+    SELECT CASE
+      WHEN r.status = 'pending' THEN 'pending'
+      WHEN r.status = 'hidden' THEN 'hidden'
+      WHEN r.comment !~ '[^[:space:]]' THEN 'blank'
+      WHEN NOT coalesce(v.active AND p.active AND p.id=ANY($1::text[]),false) THEN 'missingPage'
+      ELSE 'ready' END AS reason
+    FROM product_reviews r JOIN order_items i ON i.id=r.order_item_id
+    JOIN orders o ON o.id=i.order_id
+    LEFT JOIN catalog_variants v ON v.id=i.variant_id AND v.product_id=i.product_id
+    LEFT JOIN catalog_products p ON p.id=v.product_id
+    WHERE ${verified} AND ${eligible} AND i.unit_price_cents > 0
+  ) candidates GROUP BY reason`, [pages]);
+  return {ready:0, pending:0, hidden:0, blank:0, missingPage:0,
+    ...Object.fromEntries(rows.map(({reason,total})=>[reason,total]))};
 }
 
 export async function adminProductReviews(db) {

@@ -2,7 +2,15 @@ export const reviewCopy = {
   es: {
     storeTitle: 'Opiniones sobre CatManDog', storeQuestion: '¿Qué tal tu compra en CatManDog?',
     storeHint: 'Cuéntanos cómo fue el pedido, la entrega o la recogida.',
-    productQuestion: 'Valorar los productos (opcional)', productHint: 'Puntúa solo los productos que hayas probado.',
+    productQuestion: '¿Qué te ha parecido?',
+    productHint: 'Elige uno o varios productos que hayas probado.',
+    productComment: 'Tu opinión sobre el producto',
+    prompt: '¿Qué te ha gustado o qué mejorarías?',
+    missingText: 'Escribe unas palabras sobre el producto que has puntuado.',
+    optionalStore: 'Valorar también la tienda (opcional)',
+    missingStore: 'Elige una puntuación para la tienda.',
+    anonymous: 'Anónimo',
+    more: 'Otros productos de tu pedido',
     storeSubmitted: 'Ya has valorado tu compra en CatManDog', chooseRating: 'Elige al menos una puntuación',
     missingProductRating: 'Elige una puntuación para el producto que has comentado.',
     title: 'Opiniones sobre el producto', verified: 'Compra verificada', rate: 'Valora tu compra',
@@ -18,12 +26,20 @@ export const reviewCopy = {
     invalid: 'Este enlace de opinión no está disponible o ha caducado.',
     error: 'No hemos podido completar la solicitud. Vuelve a intentarlo.',
     loading: 'Cargando productos de tu pedido', home: 'Volver a CatManDog',
-    hint: 'Al publicar tu opinión, mostraremos el nombre o alias que elijas.'
+    hint: 'Tu opinión se publicará sin tu nombre.'
   },
   ru: {
     storeTitle: 'Отзывы о CatManDog', storeQuestion: 'Как прошла покупка в CatManDog?',
     storeHint: 'Расскажите, как прошли оформление, доставка или самовывоз.',
-    productQuestion: 'Оценить товары (необязательно)', productHint: 'Оцените товары, которые уже попробовали.',
+    productQuestion: 'Как вам товар?',
+    productHint: 'Выберите один или несколько товаров, которые уже попробовали.',
+    productComment: 'Отзыв о товаре',
+    prompt: 'Что понравилось или что можно улучшить?',
+    missingText: 'Напишите пару слов о товаре, который оценили.',
+    optionalStore: 'Оценить магазин (необязательно)',
+    missingStore: 'Поставьте оценку магазину.',
+    anonymous: 'Анонимно',
+    more: 'Другие товары из заказа',
     storeSubmitted: 'Вы уже оценили покупку в CatManDog', chooseRating: 'Выберите хотя бы одну оценку',
     missingProductRating: 'Поставьте оценку товару, к которому написали комментарий.',
     title: 'Отзывы о товаре', verified: 'Подтверждённая покупка', rate: 'Оцените свою покупку',
@@ -39,12 +55,20 @@ export const reviewCopy = {
     invalid: 'Ссылка для отзыва недоступна или устарела.',
     error: 'Не удалось выполнить запрос. Попробуйте ещё раз.',
     loading: 'Загружаем товары из заказа', home: 'Вернуться в CatManDog',
-    hint: 'При публикации отзыва мы покажем имя или псевдоним, который вы укажете.'
+    hint: 'Отзыв будет опубликован без имени.'
   },
   uk: {
     storeTitle: 'Відгуки про CatManDog', storeQuestion: 'Як пройшла покупка в CatManDog?',
     storeHint: 'Розкажіть, як пройшли оформлення, доставка чи самовивіз.',
-    productQuestion: 'Оцінити товари (необов’язково)', productHint: 'Оцініть товари, які вже спробували.',
+    productQuestion: 'Як вам товар?',
+    productHint: 'Виберіть один або кілька товарів, які вже спробували.',
+    productComment: 'Відгук про товар',
+    prompt: 'Що сподобалося або що можна покращити?',
+    missingText: 'Напишіть кілька слів про товар, який оцінили.',
+    optionalStore: 'Оцінити магазин (необов’язково)',
+    missingStore: 'Оцініть магазин.',
+    anonymous: 'Анонімно',
+    more: 'Інші товари із замовлення',
     storeSubmitted: 'Ви вже оцінили покупку в CatManDog', chooseRating: 'Виберіть хоча б одну оцінку',
     missingProductRating: 'Поставте оцінку товару, до якого написали коментар.',
     title: 'Відгуки про товар', verified: 'Підтверджена покупка', rate: 'Оцініть свою покупку',
@@ -60,7 +84,7 @@ export const reviewCopy = {
     invalid: 'Посилання для відгуку недоступне або застаріло.',
     error: 'Не вдалося виконати запит. Спробуйте ще раз.',
     loading: 'Завантажуємо товари із замовлення', home: 'Повернутися до CatManDog',
-    hint: 'Під час публікації відгуку ми покажемо ім’я або псевдонім, який ви вкажете.'
+    hint: 'Відгук буде опубліковано без імені.'
   }
 };
 
@@ -83,7 +107,7 @@ export function renderProductReviews(result, language, kind = 'product') {
     <h2 tabindex="-1">${title}</h2>
     <p class="product-review-score">${reviewScore(result, language)}</p>
     <ul>${result.reviews.map(review => `<li>
-      <p><strong>${escapeReviewText(review.name)}</strong> · ${review.rating}/5</p>
+      <p><strong>${escapeReviewText(review.name === 'Anonymous' ? copy.anonymous : review.name)}</strong> · ${review.rating}/5</p>
       <p class="product-review-verified">${copy.verified}</p>
       ${review.comment ? `<p class="product-review-comment">${escapeReviewText(review.comment)}</p>` : ''}
     </li>`).join('')}</ul>
