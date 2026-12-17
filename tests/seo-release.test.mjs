@@ -286,7 +286,7 @@ test('database-only ACANA Pacifica has a stable product URL without premature in
 test('the verified product release has unique Spanish source content and crawlable category links', async () => {
   const released = seoProducts.filter(product => product.indexable &&
     !product.searchListingWithoutPurchase && !heyboConfirmationFamilies.has(product.id));
-  assert.equal(released.length, 426);
+  assert.equal(released.length, 416);
   const descriptions = new Set();
   const titles = new Set();
   for (const product of released) {
@@ -320,7 +320,7 @@ test('released editorial products serve the same verified Spanish copy as the st
     ...catalogEditorialLeonardoCorrections };
   const releasedEditorial = Object.entries(editorial)
     .filter(([id]) => seoProducts.some(product => product.id === id && product.indexable));
-  assert.equal(releasedEditorial.length, 165);
+  assert.equal(releasedEditorial.length, 159);
   for (const [id, copy] of releasedEditorial) {
     const path = productHref(id);
     const html = await seoDocument(path);
@@ -492,8 +492,14 @@ test('previous localized journal links redirect permanently and preserve the que
   }
 });
 
-test('retired bandana URLs are gone in all storefront languages', async () => {
-  for (const slug of ['bandana-pumpkin-mood', 'bandana-birthday-star']) {
+test('archived snacks and bandanas are gone in all storefront languages', async () => {
+  const { archivedTreatIds } = await import('../catalog-policy.js');
+  const { seoProductSlugs } = await import('../seo-product-slugs.js');
+  const { products } = await import('../data.js');
+  assert.equal(archivedTreatIds.length,11);
+  assert.ok(products.every(p => !archivedTreatIds.includes(p.id)));
+  for (const id of ['tc-b121011ccc','tc-84ace3f3f7']) assert.ok(products.some(p => p.id === id));
+  for (const slug of ['bandana-pumpkin-mood', 'bandana-birthday-star', ...archivedTreatIds.map(id => seoProductSlugs[id])]) {
     const path = '/producto/' + slug;
     assert.equal(seoProducts.some(product => product.path === path), false);
     for (const prefix of ['', '/ru', '/uk']) {
