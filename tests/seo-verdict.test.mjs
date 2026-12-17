@@ -105,3 +105,18 @@ test('availability, proven conflicts and missing evidence remain distinct', () =
   assert.ok(result.needsReview.length);
   assert.ok(seoVerdict({...input, variants:[hidden], technical:['wrong canonical']}).failures.length);
 });
+
+test('expected exclusions still fail if a hidden model returns or noindex is missing', async () => {
+  const {expectedSeoState} = await import('../scripts/seo-verdict.mjs');
+  const paused = {...variant,saleStatus:'unavailable'};
+  assert.equal(expectedSeoState(product,[paused]),'paused');
+  assert.equal(expectedSeoState(product,[paused,variant]),'published');
+  assert.equal(expectedSeoState({...product,searchListingWithoutPurchase:true},[paused]),'published');
+  assert.equal(expectedSeoState(product,[]),'published');
+  const hidden = {...product,id:'heybopet-feeder',indexable:false,expectedState:'hidden'};
+  assert.equal(expectedSeoState(hidden,[]),'hidden');
+  const run = (variants, technical=[]) => seoVerdict({product:hidden,variants,technical,liveChecked:true});
+  assert.deepEqual(run([]).failures,[]);
+  assert.equal(seoExitCode([run([variant])]),1);
+  assert.equal(seoExitCode([run([],['noindex missing'])]),1);
+});
