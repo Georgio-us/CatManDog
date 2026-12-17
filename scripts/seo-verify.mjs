@@ -8,7 +8,7 @@ import { editorialEs, editorialUk } from '../locales/editorial-translations.js';
 import { seoProducts } from '../seo-products.js';
 import { stockSeoCopy } from '../stock-seo-copy.js';
 import { seoWave2Copy } from '../seo-wave2-copy.js';
-import { expectedSeoState, editorialFingerprint, seoVerdict, seoWorkScope, seoExitCode } from './seo-verdict.mjs';
+import { pageResponseIssue, expectedSeoState, editorialFingerprint, seoVerdict, seoWorkScope, seoExitCode } from './seo-verdict.mjs';
 import { sourceLinkProblems } from './verify-source-links.mjs';
 
 const args = process.argv.slice(2);
@@ -28,8 +28,14 @@ const atelierProducts = new Map(catsAtelierProducts.map(product => [product.id, 
 const fetchWithRetry = async (url, options = {}) => {
   let lastError;
   for (let attempt = 0; attempt < 3; attempt++) {
-    try { return await fetch(url, { ...options, signal: AbortSignal.timeout(20000) }); }
+    try {
+      const response = await fetch(url, { ...options, signal: AbortSignal.timeout(20000) });
+      if (response.status < 500 && response.status !== 429 && response.status !== 408) return response;
+      await response.body?.cancel();
+      lastError = new Error(`HTTP ${response.status} — ${url}`);
+    }
     catch (error) { lastError = error; }
+    if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 1000 * (attempt + 1)));
   }
   throw lastError;
 };
@@ -85,15 +91,19 @@ if (args.includes('--live')) {
       const problems = [];
       try {
         const response = await fetchWithRetry(url);
+        const responseIssue = pageResponseIssue(response, url, product.expectedState);
+        if (responseIssue) {
+          checks.set(product.id, { problems:[responseIssue] });
+          await response.body?.cancel();
+          continue;
+        }
         const html = await response.text();
         const noindex = /noindex/iu.test(`${response.headers.get('x-robots-tag')} ${match(html, /<meta name="robots" content="([^"]*)"/u)}`);
         if (!product.indexable && !noindex) problems.push('ожидался запрет индексации');
         if (product.expectedState === 'hidden') {
-          if (response.status !== 404 || response.url !== url) problems.push('скрытая модель должна возвращать 404');
           checks.set(product.id, { problems });
           continue;
         }
-        if (response.status !== 200 || response.url !== url) problems.push('ответ страницы или редирект');
         if (product.indexable && noindex) {
           problems.push('страница содержит noindex');
         }

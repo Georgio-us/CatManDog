@@ -173,3 +173,11 @@ export function seoExitCode(rows, targetId) {
   if (!relevant.length || relevant.some(row => targetId ? row.status !== 'прошло' : row.signal !== 'без отклонений')) return 2;
   return 0;
 }
+
+// An infrastructure response has no product metadata to evaluate.
+export function pageResponseIssue(response, url, expectedState) {
+  const expected = expectedState === 'hidden' ? 404 : 200;
+  if (response.status !== expected) return `HTTP ${response.status}, ожидался ${expected}`;
+  if (response.url !== url) return `редирект на ${response.url}`;
+  return null;
+}
