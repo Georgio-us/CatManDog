@@ -84,15 +84,19 @@ const yaguDecember = new Map([
 ]);
 const yaguFood = new Set(['40BW822', 'T68669', 'T68670', '4000202', '4000026', '4000004']);
 
+// Estimate gross per sale unit once, before rounding a case down to cents.
+function grossUnit(net, food, units = 1) {
+  return { netCents:net / units, iva:food ? 10 : 21, recargo:food ? 1.4 : 5.2,
+    cents:Math.round(net * (food ? 1114 : 1262) / (units * 1000)) };
+}
+
 function yaguBasePrice(variantId, supplier) {
   const net = yaguDecember.get(variantId);
   const article = supplier?.sku;
   if (!net || !['Yagu', 'Grupo Yagu'].includes(supplier?.name) ||
       !article || !variantId.split('-').includes(article) || !/^(?:[0-9]{7}|T[0-9]{5}|40BW822)$/.test(article)) return null;
-  const [ivaBps, recargoBps] = yaguFood.has(article) ? [1000, 140] : [2100, 520];
-  const cents = Math.round(net * (10000 + ivaBps + recargoBps) / 10000);
-  return { cents, article, date:'2026-12-16', label:'Yagu · базовая закупка с IVA и recargo',
-    netCents:net, iva:ivaBps / 100, recargo:recargoBps / 100,
+  return { ...grossUnit(net, yaguFood.has(article)), article, date:'2026-12-16',
+    label:'Yagu · базовая закупка с IVA и recargo',
     url:'https://odoo.grupoyagu.com/shop?search=' + article };
 }
 
@@ -112,8 +116,8 @@ function defaultGiftCost(id) {
   const churuOnly = id === 'cmd-gift-box-churu-12';
   const contents = churuOnly ? 12 * stick + mouse :
     4 * stick + 1401 / 12 + 1641 / 16 + 2 * mouse;
-  return { cents: Math.round(box + contents), date:'2026-11-28',
-    label:'Оценка стандартного состава с налогами · домик и наполнитель, ' +
+  return { example:true, cents: Math.round(box + contents), date:'2026-11-28',
+    label:'Пример с налогами, при продаже считать выбранный состав · домик и наполнитель, ' +
       (churuOnly ? '12 стиков Churu и 1 мышка' : '4 стика Churu, Royal Canin Sterilised, Leonardo Pure Chicken и 2 мышки') };
 }
 
@@ -141,24 +145,24 @@ export function purchaseReference(row, source, quote, baseCents) {
     const unit = catalogUnitPrice(item);
     if (!unit || (item.brand === 'Ownat' && (!source?.ean || source.ean !== item.ean))) continue;
     if (item.brand !== 'Ownat' && item.article !== source?.supplier?.sku) continue;
+    if (item.brand === 'Ownat' && item.shop_price_tax_basis === 'excludes_iva')
+      return { ...unit, ...grossUnit(unit.caseCents ?? unit.cents, true, unit.units),
+        label:[item.supplier_name, item.source_file, 'тариф магазину с расчётом IVA и recargo'].filter(Boolean).join(' · '),
+        date:item.price_date, article:item.article };
     return { ...unit, label:[item.supplier_name, item.source_file, tax(item.shop_price_tax_basis)].join(' · '),
       date:item.price_date, article:item.article };
   }
   const b2b = directSupplierSource(row.variant_id, source);
   if (b2b?.caseCents) {
     const { supplier, code, caseCents, units, iva, url, checkedAt } = b2b;
-    const recargo = iva === 21 ? 5.2 : 1.4;
-    const netCents = caseCents / units;
-    return { article:code, caseCents, units, netCents, iva, recargo, date:checkedAt, url,
-      cents:Math.round(caseCents * (iva === 21 ? 1262 : 1114) / (units * 1000)),
+    return { article:code, caseCents, units, ...grossUnit(caseCents, iva === 10, units), date:checkedAt, url,
       label:supplier + ' · базовая закупка с IVA и recargo' + (units > 1 ? ' · коробка ' + units + ' шт' : '') };
   }
   const pack = albetCases.get(row.variant_id);
   if (pack && pack[0] === source?.ean) {
     const [,article,caseCents,slug] = pack;
-    return { article, cents:caseCents / 12, caseCents, units:12, date:'2026-11-03',
-      label:'Albet · без IVA · коробка 12 шт', url:'https://www.albet.es/' + slug,
-      estimate:Math.round(caseCents * 1114 / 12000) };
+    return { article, ...grossUnit(caseCents,true,12), caseCents, units:12, date:'2026-11-03',
+      label:'Albet · с IVA и recargo · коробка 12 шт', url:'https://www.albet.es/' + slug };
   }
   if (['cmd-gift-box-mix','cmd-gift-box-churu-12'].includes(row.variant_id))
     return defaultGiftCost(row.variant_id);
@@ -167,13 +171,14 @@ export function purchaseReference(row, source, quote, baseCents) {
   if (regular) return regular;
   if (['Yagu','Grupo Yagu'].includes(supplier?.name) && yagu.has(supplier.sku) &&
       row.variant_id.split('-').includes(supplier.sku))
-    return { cents:yagu.get(supplier.sku), label:'Yagu B2B · тариф без IVA', date:'2026-10-29',
+    return { ...grossUnit(yagu.get(supplier.sku), supplier.sku === '40BW230'), article:supplier.sku,
+      label:'Yagu B2B · тариф с расчётом IVA и recargo', date:'2026-10-29',
       url:'https://odoo.grupoyagu.com/shop?search=' + supplier.sku };
   // Supplier list price of the standard configuration, independent of store promotions.
   if (row.variant_id?.startsWith('cats-atelier-') && supplier?.name === 'Cat’s Atelier' &&
       source?.pricingBasis?.kind === 'exact_retail' && Number.isFinite(source.retailPrice) && source.retailPrice > 0)
     return { cents:Math.round(Math.round(source.retailPrice * 100) * 65 / 100),
-      label:'Cat’s Atelier · стандартная цена минус 35% · доставка отдельно, налоги при заказе',
+      label:'Cat’s Atelier · стандартная цена минус 35% · до первого заказа считаем с налогами, доставка отдельно',
       url:'https://catsatelier.com/en/content/10-retail-partnership-programme', date:'2026-11-20' };
   const retail = hillsAdvanceRetailPilot[row.variant_id]?.procurement;
   if (retail) return { cents:Math.round(retail.amount * 100), label:retail.supplier + ' · розничная закупка',
