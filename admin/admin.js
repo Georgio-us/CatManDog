@@ -251,9 +251,9 @@ function orderCard(order) {
     ${!order.is_test && order.payment_status === 'paid' && order.status === 'delivered'
       ? `<div class="admin-controls"><button type="button" data-review-invite="${escape(order.id)}">Скопировать ссылку на отзыв</button>
       <span class="admin-muted" data-review-order-status>${order.store_review_status || order.review_count
-        ? [order.review_count ? 'Отзыв о товаре получен · ' + order.review_count : 'Нет отзыва о товаре',
-          order.review_pending_count ? 'На проверке · ' + order.review_pending_count : '',
-          order.store_review_status ? 'Магазин · ' + reviewStatusLabels[order.store_review_status] : ''].filter(Boolean).join(' · ')
+        ? [order.store_review_status ? 'Отзыв о магазине получен · ' + reviewStatusLabels[order.store_review_status] : '',
+          order.review_count ? 'Отзывы о товарах · ' + order.review_count : '',
+          order.review_pending_count ? 'На проверке · ' + order.review_pending_count : ''].filter(Boolean).join(' · ')
         : order.review_invited ? 'Ссылка создана · отзыв ещё не получен' : 'Ссылка на отзыв ещё не создана'}</span>
       <label hidden>Ссылка покупателю<input class="wide-input" data-review-link readonly aria-label="Ссылка покупателю"></label></div>` : ''}
     ${!order.is_test ? `<details data-order-visit-attribution="${escape(order.id)}"><summary>Визиты перед заказом</summary><p class="admin-muted" data-order-visit-result role="status">Загружаю данные</p></details>` : ''}
@@ -398,7 +398,7 @@ function renderOrders(orders, externalSales, reviews, storeReviews, journalFeedb
     ${externalSales.length ? externalSales.map(item => saleSummary(item,true)).join('') : '<p class="admin-card">Продаж вне сайта пока нет</p>'}
     <section class="admin-section-head"><div><h2>Заказы сайта · Stripe</h2><p class="admin-muted">Оплаченные и ожидающие обработки заказы магазина</p></div></section>
     ${real.length ? real.map(item => saleSummary(item,false)).join('') : '<p class="admin-card">Заказов покупателей пока нет</p>'}
-    <details class="admin-card" id="reviews" ${location.hash === '#reviews' ? 'open' : ''}><summary>Отзывы · На проверке ${[...reviews,...storeReviews].filter(r=>r.status==='pending').length}${progress ? ` · Google Product Ratings · ${progress.ready}/50` : ''}</summary>${productRatingsSummary(progress)}${reviewList(reviews, 'product')}${reviewList(storeReviews, 'store')}</details>
+    <details class="admin-card" id="reviews" ${location.hash === '#reviews' ? 'open' : ''}><summary>Отзывы · На проверке ${[...reviews,...storeReviews].filter(r=>r.status==='pending').length}${progress ? ` · Google Product Ratings · ${progress.ready}/50` : ''}</summary>${productRatingsSummary(progress)}${reviewList(storeReviews, 'store')}${reviewList(reviews, 'product')}</details>
     ${journalFeedback ? `<details class="admin-card"><summary>Обратная связь по журналу</summary>
       ${journalFeedback.articles.length ? `<ul>${journalFeedback.articles.map(item =>
         `<li><strong>${escape(item.article_id)}</strong> · Помогла разобраться: ${item.yes} из ${item.total}</li>`).join('')}</ul>`

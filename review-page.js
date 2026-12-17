@@ -1,4 +1,4 @@
-import { escapeReviewText as escape, reviewCopy, reviewStar } from './product-reviews.js?v=product-feedback-20261217';
+import { escapeReviewText as escape, reviewCopy, reviewStar } from './product-reviews.js?v=store-first-20261217';
 
 const params = new URL(location.href).searchParams;
 const requestedLanguage = params.get('lang');
@@ -38,7 +38,7 @@ function ratingFields(key) {
     <div class="review-stars">${[1, 2, 3, 4, 5].map(rating => `<label class="review-star">
       <input type="radio" name="${key}" value="${rating}" aria-label="${rating}/5">${reviewStar}</label>`).join('')}</div>
   </fieldset>
-  <label class="review-field">${key === 'store' ? copy.comment : copy.productComment}<textarea name="${key}-comment" maxlength="1200" rows="3" placeholder="${key === 'store' ? '' : escape(copy.prompt)}"></textarea></label>`;
+  <label class="review-field">${key === 'store' ? copy.comment : copy.productComment}<textarea name="${key}-comment" maxlength="1200" rows="3" placeholder="${escape(key === 'store' ? copy.storePrompt : copy.prompt)}"></textarea></label>`;
 }
 
 function itemMarkup(item, index) {
@@ -53,25 +53,20 @@ function itemMarkup(item, index) {
 }
 
 function showReviewForm({ items: purchased, storeSubmitted }) {
-  if (purchased.every(item => item.submitted)) {
+  const pending = purchased.filter(item => !item.submitted);
+  if (storeSubmitted && !pending.length) {
     items.innerHTML = `<p class="review-confirmation">${copy.sent}</p>`;
     return;
   }
-  const pending = purchased.filter(item => !item.submitted);
-  const title = document.querySelector('#review-title');
-  title.textContent = copy.productQuestion;
-  hint.hidden = pending.length < 2;
-  hint.textContent = copy.productHint;
-  const storeFields = `<div class="review-store"><p>${copy.storeHint}</p>${ratingFields('store')}</div>`;
+  document.querySelector('#review-title').textContent = storeSubmitted ? copy.productQuestion : copy.storeQuestion;
+  const products = pending.map(itemMarkup).join('');
   items.innerHTML = `<section class="product-review-form">
     <form data-order-review>
-      ${itemMarkup(pending[0],0)}
-      ${pending.length > 1 ? `<details class="review-product-options">
-        <summary>${copy.more} (${pending.length-1})</summary>
-        ${pending.slice(1).map((item,i)=>itemMarkup(item,i+1)).join('')}
-      </details>` : ''}
-      ${storeSubmitted ? '' : `<details class="review-product-options">
-        <summary>${copy.optionalStore}</summary>${storeFields}
+      ${storeSubmitted ? '' : `<div class="review-store">${ratingFields('store')}</div>`}
+      ${storeSubmitted ? products : !pending.length ? '' : `<details class="review-product-options">
+        <summary>${copy.optionalProducts}</summary>
+        ${pending.length > 1 ? `<p>${copy.productHint}</p>` : ''}
+        ${products}
       </details>`}
       <small>${copy.hint}</small>
       <button class="review-cta" type="submit">${copy.submit}</button>
@@ -156,7 +151,7 @@ items.addEventListener('submit', async event => {
   const products = productSections
     .filter(section => data.has(section.dataset.reviewKey))
     .map(section => ({ variantId: section.dataset.reviewVariant, ...evaluation(section.dataset.reviewKey) }));
-  if (!products.length) {
+  if (!store && !products.length) {
     return explain(form.querySelector('input[type=radio]'), copy.chooseRating);
   }
   button.disabled = true;
