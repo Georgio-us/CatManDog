@@ -71,7 +71,7 @@ test('supplier-linked SKU keeps its retail price in the basket but cannot check 
   const linkedProduct = { ...product, variants: [pendingSale] };
   const html = renderLiveBasket({ ...helpers, products: [linkedProduct],
     cart: [{ id: 'food', productId: 'food', variantId: 'food-small', qty: 1 }], grouping: 'together' });
-  assert.match(html, /Доступно к заказу/);
+  assert.match(html, /Доступно/);
   assert.match(html, /5\.09 €/);
   assert.match(html, /id="checkout"[^>]*disabled/);
   assert.doesNotMatch(html, /Демонстрационная цена/);

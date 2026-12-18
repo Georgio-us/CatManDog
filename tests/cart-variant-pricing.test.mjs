@@ -61,9 +61,9 @@ test('Sterilised 37 keeps its retail price when supplier availability changes', 
     favorites: [], goodTogether: () => '', money: euro, language: 'ru'
   };
   const stock = accessoryDetail(product, { ...helpers, variantId: product.variants[0].id });
-  assert.match(stock, /400 г<\/strong><small>В наличии<\/small>/);
-  assert.match(stock, /4 кг<\/strong><small>Под заказ<\/small>/);
-  assert.match(stock, /10 кг<\/strong><small>Пока недоступно<\/small>/);
+  assert.match(stock, /400 г<\/strong><small>Доступно<\/small>/);
+  assert.match(stock, /4 кг<\/strong><small>Доступно<\/small>/);
+  assert.match(stock, /10 кг<\/strong><small>Недоступно<\/small>/);
   assert.match(stock, /data-buy="rc-sterilised"[^>]*>Добавить в корзину/);
 
   const unconfirmed = accessoryDetail(product, { ...helpers, variantId: product.variants[2].id });
@@ -84,9 +84,11 @@ test('Spanish detail distinguishes free stock from orderable supplier inventory'
     favorites: [], goodTogether: () => '', money: euro, language: 'es',
     variantId: product.variants[0].id
   });
-  assert.match(html, /400 г<\/strong><small>En stock<\/small>/u);
-  assert.match(html, /2 кг<\/strong><small>Por encargo<\/small>/u);
-  assert.match(html, /role="status"><strong>En stock<\/strong>/u);
+  assert.match(html, /Recogida disponible/u);
+  assert.doesNotMatch(html, /Por encargo|proveedor/u);
+  assert.match(html, /400 г<\/strong><small>Disponible<\/small>/u);
+  assert.match(html, /2 кг<\/strong><small>Disponible<\/small>/u);
+  assert.match(html, /role="status"><strong>Disponible<\/strong>/u);
 });
 
 test('cart keeps distinct variants and an exact unit price', () => {

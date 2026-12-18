@@ -1,3 +1,4 @@
+import { listingAvailability, shopAvailability } from './storefront-availability.js';
 import { offerSeo, offersPage, hasOffer, offerBadge, oldPrice } from './sku-offers.js';
 import { detailVariantId } from './product-default.js?v=middle-size-20261214';
 import { catalogCollection } from './catalog-collections.js';
@@ -237,7 +238,7 @@ const checkout = createCheckoutUI({
       variant: churuGiftCartLabel(parent, item.configuration, locale()) ||
         (item.configuration && copy?.cartLabel) || item.variantLabel || item.size,
       image: copy?.name && image && typeof image === 'object' ? { ...image, alt: copy.name } : image,
-      qty: item.qty, price: cartUnitPrice(item), offerPercent: sku?.offerPercent, fulfillment: fulfillmentState(sku),
+      qty: item.qty, price: cartUnitPrice(item), offerPercent: sku?.offerPercent, fulfillment: fulfillmentState(sku), saleStatus: sku?.saleStatus,
       serverSourcingAvailability: sku?.serverSourcingAvailability, pickupAvailable: sku?.pickupAvailable,
       serverAvailabilityStatus: sku?.serverAvailabilityStatus, configuration:item.configuration || null };
   }),
@@ -409,13 +410,10 @@ function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect='',s
   const pricing=exactSku?{amount:exactPrice,min:exactPrice,max:exactPrice}:catalogPrice(p);
   const sku=exactSku||resolveVariant(p);
   const image=exactSku||p.brand==='Royal Canin' ? sku.image||p.image : p.image;
-  const sourcingStates=(exactSku?[exactSku]:snapshots(p)).map(variant=>p.id.startsWith('heybopet-')
-    ? (variant.orderConfirmationRequired && variant.saleStatus !== 'unavailable' ? 'preorder' :
-      canBuy(variant) ? (productDeliveryKind(p,variant)==='heybo' ? 'source_on_demand' : 'on_hand') : 'unavailable')
-    : variant.saleStatus || variant.serverSourcingAvailability).filter(Boolean);
-  const copy={ru:{stock:'В наличии',available:'Доступно к заказу',supplier:'Под заказ',mixed:'Доступно и под заказ',unavailable:'Недоступно'},es:{stock:'Disponible',available:'Disponible para pedir',supplier:'Por encargo',mixed:'Disponible y por encargo',unavailable:'No disponible'},uk:{stock:'У наявності',available:'Доступно для замовлення',supplier:'Під замовлення',mixed:'Доступно та під замовлення',unavailable:'Недоступно'}}[locale()]||{stock:'В наличии',available:'Доступно к заказу',supplier:'Под заказ',mixed:'Доступно и под заказ',unavailable:'Недоступно'};
-  const status=statusOverride??(sourcingStates.includes('available')&&(sourcingStates.includes('preorder')||sourcingStates.includes('source_on_demand'))?'mixed':sourcingStates.includes('available')?'available':sourcingStates.includes('preorder')?'supplier':sourcingStates.includes('on_hand')&&sourcingStates.includes('source_on_demand')?'mixed':sourcingStates.includes('on_hand')?'stock':sourcingStates.includes('source_on_demand')?'supplier':sourcingStates.length?'unavailable':null);
-  const availabilityTag=pickup?'':status?`<span class="product-availability-tag product-availability-${status}">${escape(copy[status])}</span>`:'';
+  const display = listingAvailability(p, exactSku ? [exactSku] : snapshots(p), locale());
+  const status = display.status === 'preorder' ? 'supplier' : display.status;
+  const availabilityTag = pickup ? '' : `<span class="product-availability-tag product-availability-${status}" data-no-translate>${escape(display.label)}</span>`;
+  const pickupHint = !pickup && display.pickup ? `<small class="shop-pickup-hint" data-no-translate>${escape(display.pickup)}</small>` : '';
   const configure=family||p.gift||Boolean(p.configurationType)||!canBuy(sku);
   const actionLabel=pickup ? (configure ? {es:'Elegir formato',ru:'Выбрать вариант',uk:'Вибрати варіант'}[locale()] : {es:'Añadir a la cesta',ru:'Добавить в корзину',uk:'Додати до кошика'}[locale()]) : family ? 'Выбрать вариант' : p.gift ? 'Выбрать набор' : !canBuy(sku) ? 'К товару' : 'В корзину';
   const buttonLabel=actionLabel==='В корзину'?'Добавить в корзину':actionLabel;
@@ -430,7 +428,7 @@ function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect='',s
   const action=exactSku&&configure
     ? `<a class="product-card-action" href="${escape(href)}" aria-label="${actionLabel}: ${escape(p.name)} ${escape(sku.label||'')}">${actionLabel}${icon('arrow')}</a>`
     : `<button class="product-card-action" ${pickup?`data-pickup-add="${escape(sku.id)}" data-product-id="${escape(p.id)}"`:featuredSku?`data-add-variant="${escape(sku.id)}" data-product-id="${escape(p.id)}"`: `${configure?'data-configure':'data-add'}="${escape(p.id)}"`} aria-label="${actionLabel}: ${escape(p.name)}${exactSku&&sku.label?` ${escape(sku.label)}`:''}">${buttonLabel}${icon(configure?'arrow':addIcon)}</button>`;
-  return `<article class="product-card ${p.isReal||pickup?'real-product-card':''}"><a class="product-card-open" href="${escape(href)}" data-product-id="${escape(p.id)}" aria-label="Открыть товар: ${escape(p.name)}${exactSku&&sku.label?` ${escape(sku.label)}`:''}"></a><div class="product-media">${imageBlock(image)}${hasOffer(sku)?offerBadge(sku):tag?`<span class="product-tag">${escape(tag)}</span>`:''}${availabilityTag}<button class="icon-button favorite ${favorites.includes(p.id)?'selected':''}" data-favorite="${escape(p.id)}" aria-label="${favorites.includes(p.id)?'Убрать из избранного':'В избранное'}: ${escape(p.name)}" aria-pressed="${favorites.includes(p.id)}">${icon('heart')}</button></div><div class="product-info"><small>${escape(p.brand||'CatManDog')}${exactSku&&sku.label?` · ${escape(sku.label)}`:p.weight?` · ${escape(p.weight)}`:''}${family?` · ${variantCount(p.variants.length)}`:''}</small><div class="product-title"><h3>${escape(p.name)} <span class="product-open-cue">${icon('arrow')}</span></h3></div><span class="retail-label" ${caption?'':'aria-hidden="true"'}>${caption}</span>${variantSelect}<div class="product-price"><div class="product-price-values"><span>${displayPrice}</span>${oldPrice(sku,money)}${!exactSku&&!pricing.demo&&!family&&p.old?`<span class="old-price">${money(p.old)}</span>`:''}</div>${action}</div></div></article>`;
+  return `<article class="product-card ${p.isReal||pickup?'real-product-card':''}"><a class="product-card-open" href="${escape(href)}" data-product-id="${escape(p.id)}" aria-label="Открыть товар: ${escape(p.name)}${exactSku&&sku.label?` ${escape(sku.label)}`:''}"></a><div class="product-media">${imageBlock(image)}${hasOffer(sku)?offerBadge(sku):tag?`<span class="product-tag">${escape(tag)}</span>`:''}${availabilityTag}<button class="icon-button favorite ${favorites.includes(p.id)?'selected':''}" data-favorite="${escape(p.id)}" aria-label="${favorites.includes(p.id)?'Убрать из избранного':'В избранное'}: ${escape(p.name)}" aria-pressed="${favorites.includes(p.id)}">${icon('heart')}</button></div><div class="product-info"><small>${escape(p.brand||'CatManDog')}${exactSku&&sku.label?` · ${escape(sku.label)}`:p.weight?` · ${escape(p.weight)}`:''}${family?` · ${variantCount(p.variants.length)}`:''}</small><div class="product-title"><h3>${escape(p.name)} <span class="product-open-cue">${icon('arrow')}</span></h3></div><span class="retail-label" ${caption?'':'aria-hidden="true"'}>${caption}</span>${variantSelect}<div class="product-price"><div class="product-price-values"><span>${displayPrice}</span>${oldPrice(sku,money)}${!exactSku&&!pricing.demo&&!family&&p.old?`<span class="old-price">${money(p.old)}</span>`:''}</div>${action}</div>${pickupHint}</div></article>`;
 }
 // Hand-curated pickup shelf. Keep exact SKU IDs here; filters retain this order.
 // New stock that has not been placed by the owner follows the curated cards.
@@ -1124,9 +1122,10 @@ const findStoreProducts = (list, query, alternatives) => findCatalogProducts(lis
 function searchResultLink({entry,variant}){
   const {product}=entry;
   const {sku}=variant;
+  const availability = shopAvailability(product, variant.available ? sku : { saleStatus:'unavailable' }, locale());
   const href=productHref(product.id)+(hasVariants(product)?`?variant=${encodeURIComponent(sku.id)}`:'');
   const price=storefrontPrice(sku);
-  return `<a class="search-suggestion search-product" href="${escape(href)}">${imageBlock(sku.image||product.image,'search-product-image',true)}<div class="search-product-copy"><strong>${escape(entry.title)}</strong><small>${escape(translate(sku.label||sku.weight||product.brand||''))}</small><small>${escape(translate(variant.available?'Доступно к заказу':'Недоступно'))}</small></div><strong>${price===null?escape(translate('Цена уточняется')):money(price)}${oldPrice(sku,money)}${offerBadge(sku)}</strong></a>`;
+  return `<a class="search-suggestion search-product" href="${escape(href)}">${imageBlock(sku.image||product.image,'search-product-image',true)}<div class="search-product-copy"><strong>${escape(entry.title)}</strong><small>${escape(translate(sku.label||sku.weight||product.brand||''))}</small><small data-no-translate>${escape([availability.label, availability.pickup].filter(Boolean).join(" · "))}</small></div><strong>${price===null?escape(translate('Цена уточняется')):money(price)}${oldPrice(sku,money)}${offerBadge(sku)}</strong></a>`;
 }
 function foodCategoryHref(foodType){
   const params=new URLSearchParams({category:'Корм'});

@@ -137,11 +137,11 @@ export function renderCatFoodPage(page, language, groups, renderCard) {
   </div>`;
 }
 
-export function renderCatFoodListingCard({ href, image, name, label, price, id, sku, offerPercent, regular, eager = false }) {
+export function renderCatFoodListingCard({ href, image, name, label, price, id, sku, offerPercent, regular, availability, eager = false }) {
   return `<article class="product-card real-product-card cat-food-ssr-card"${sku ? ` data-listing-sku="${escape(sku)}"` : ''}>
     <a class="cat-food-ssr-product" data-product-id="${escape(id)}" href="${escape(href)}">
-      ${image ? `<div class="product-media">${offerPercent ? `<span class="offer-badge">-${escape(offerPercent)}%</span>` : ''}<img src="${escape(image)}" loading="${eager ? 'eager' : 'lazy'}" alt="" width="360" height="360"></div>` : ''}
-      <div class="product-card-body"><h3 class="product-name">${escape(name)}</h3><p>${escape(label)}</p><strong class="product-price">${escape(price)}${regular ? ` <del class="offer-regular">${escape(regular)}</del>` : ''}</strong></div>
+      ${image ? `<div class="product-media">${availability ? `<span class="product-availability-tag product-availability-${availability.status === 'preorder' ? 'supplier' : availability.status}">${escape(availability.label)}</span>` : ''}${offerPercent ? `<span class="offer-badge">-${escape(offerPercent)}%</span>` : ''}<img src="${escape(image)}" loading="${eager ? 'eager' : 'lazy'}" alt="" width="360" height="360"></div>` : ''}
+      <div class="product-card-body"><h3 class="product-name">${escape(name)}</h3><p>${escape(label)}</p><strong class="product-price">${escape(price)}${regular ? ` <del class="offer-regular">${escape(regular)}</del>` : ''}</strong>${availability?.pickup ? `<small class="shop-pickup-hint">${escape(availability.pickup)}</small>` : ''}</div>
     </a>
   </article>`;
 }
