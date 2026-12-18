@@ -483,3 +483,7 @@ nav{flex-wrap:wrap}
 
 .ratings-progress{display:grid;gap:8px;margin:16px 0;padding:16px;border-radius:14px;background:#eef4e9;line-height:1.45}
 .ratings-progress progress{width:100%;height:10px;accent-color:#196647}
+#marketing-form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0}
+#marketing-form label{display:grid;gap:4px;min-width:0}
+#marketing-form :is(input,textarea,select){width:100%;min-width:0;box-sizing:border-box}
+.purpose-card li span,#marketing-form small{overflow-wrap:anywhere}

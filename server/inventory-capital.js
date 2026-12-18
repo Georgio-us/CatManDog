@@ -60,7 +60,7 @@ export const issuePurpose = `CASE WHEN m.reason IN ('personal_expense','marketin
 
 export const capitalQuery = `
 WITH issues AS (
-  SELECT m.variant_id, CASE WHEN i.sale_id IS NOT NULL THEN -coalesce(i.physical_quantity,i.quantity) ELSE m.delta_on_hand END AS delta, m.capital_cost_cents AS basis,m.writeoff_total_cents AS issue_cost,
+  SELECT m.variant_id, CASE WHEN i.sale_id IS NOT NULL THEN -coalesce(i.physical_quantity,i.quantity) ELSE m.delta_on_hand END AS delta, m.capital_cost_cents AS basis,m.writeoff_total_cents AS issue_cost,coalesce(mm.reserve_cents,0) AS held,
     ${issuePurpose} AS purpose,
     CASE WHEN m.reason IN ('personal_expense','marketing_expense') THEN 'written'
       WHEN m.reason IN ('manual_sale','manual_sale_correction','order_fulfilled') THEN
@@ -70,6 +70,7 @@ WITH issues AS (
     m.reason='order_fulfilled' AND (o.is_test OR o.status='cancelled') AS invalid,
     i.purchase_cost_cents AS recorded, sp.name AS supplier
   FROM inventory_movements m
+  LEFT JOIN marketing_movements mm ON mm.movement_id=m.id
   LEFT JOIN verified_purchase_costs c ON c.variant_id=m.variant_id
   LEFT JOIN external_sale_items i ON i.stock_movement_id=m.id
   LEFT JOIN external_sales s ON s.id=i.sale_id
@@ -85,8 +86,8 @@ WITH issues AS (
     coalesce(-sum(delta) FILTER(WHERE kind='pending' AND basis IS NULL),0)::int AS pending,
     coalesce(-sum(delta) FILTER(WHERE kind='written' AND basis IS NULL),0)::int AS written,
     CASE WHEN count(*) FILTER(WHERE kind='written' AND basis IS NULL AND issue_cost IS NULL)=0
-      THEN sum(issue_cost) FILTER(WHERE kind='written' AND basis IS NULL)::int END AS written_cost,
-    coalesce(json_agg(json_build_object('kind',kind,'cost',coalesce(issue_cost,basis)))
+      THEN sum(issue_cost+held) FILTER(WHERE kind='written' AND basis IS NULL)::int END AS written_cost,
+    coalesce(json_agg(json_build_object('kind',kind,'cost',basis))
       FILTER(WHERE basis IS NOT NULL AND kind<>'other'),'[]') AS prior,
     CASE WHEN count(*) FILTER(WHERE kind='sold' AND recorded IS NULL)=0
       THEN sum(recorded) FILTER(WHERE kind='sold')::int END AS recorded
@@ -116,6 +117,6 @@ export async function preserveCapitalIssues(client, ids) {
         AND fix.reason='manual_sale_correction' AND fix.created_at>=c.updated_at)
   )
   UPDATE inventory_movements m SET capital_cost_cents=
-    coalesce(m.writeoff_total_cents,round(p.cost*p.issued/p.quantity)-round(p.cost*(p.issued-p.units)/p.quantity))
+    coalesce(m.writeoff_total_cents+coalesce((SELECT reserve_cents FROM marketing_movements WHERE movement_id=m.id),0),round(p.cost*p.issued/p.quantity)-round(p.cost*(p.issued-p.units)/p.quantity))
     FROM preceding p WHERE m.id=p.id AND p.issued<=p.quantity`, [ids]);
 }

@@ -6,6 +6,7 @@ export const packagingMaterials = [
   { code: 'green_bag', name: 'Маленький зелёный пакет', cost1e4: 2776 },
   { code: 'sticker', name: 'Наклейка', cost1e4: 2738 },
   { code: 'welcome_card', name: 'Welcome открытка', cost1e4: 4068 },
+  { code: 'gift_house', name: 'Пустой подарочный домик', cost1e4: 9992 },
   { code: 'paper_coupon', name: 'Бумажный купон 10%', cost1e4: 4158 }
 ];
 
@@ -39,10 +40,11 @@ export async function readUnlinkedGiftWriteoff(client, giftWriteoffId) {
     coalesce(m.writeoff_total_cents,m.capital_cost_cents) AS issue_cost
     FROM inventory_movements m JOIN catalog_variants v ON v.id=m.variant_id
     JOIN catalog_products p ON p.id=v.product_id
-    WHERE m.id=$1 AND m.reason='marketing_expense' AND m.delta_on_hand<0 FOR UPDATE OF m`, [giftWriteoffId]);
+    WHERE m.id=$1 AND m.order_id IS NULL AND m.reason='marketing_expense' AND m.delta_on_hand<0 FOR UPDATE OF m`, [giftWriteoffId]);
   if (!rows.length) fail('Списание подарка не найдено', 404);
   const linked = await client.query(`SELECT id FROM external_sales WHERE gift_writeoff_id=$1
-    UNION ALL SELECT id FROM owner_expenses WHERE stock_movement_id=$1`, [giftWriteoffId]);
+    UNION ALL SELECT id FROM owner_expenses WHERE stock_movement_id=$1
+    UNION ALL SELECT event_id FROM marketing_movements WHERE movement_id=$1`, [giftWriteoffId]);
   if (linked.rows.length) fail('Подарок уже учтён в другой операции', 409);
   const writeoff = rows[0];
   const giftCost = writeoff.issue_cost;
@@ -63,7 +65,8 @@ export async function manualOperationChoices(db) {
   const { rows: giftWriteoffs } = await db.query(`SELECT m.id,p.name,v.label,-m.delta_on_hand AS quantity,
     m.note,m.created_at FROM inventory_movements m
     JOIN catalog_variants v ON v.id=m.variant_id JOIN catalog_products p ON p.id=v.product_id
-    WHERE m.reason='marketing_expense' AND m.delta_on_hand<0 AND NOT EXISTS
+    WHERE m.order_id IS NULL AND NOT EXISTS (SELECT 1 FROM marketing_movements mm WHERE mm.movement_id=m.id)
+    AND m.reason='marketing_expense' AND m.delta_on_hand<0 AND NOT EXISTS
       (SELECT 1 FROM external_sales s WHERE s.gift_writeoff_id=m.id)
     AND NOT EXISTS (SELECT 1 FROM owner_expenses e WHERE e.stock_movement_id=m.id)
     ORDER BY m.created_at DESC LIMIT 50`);

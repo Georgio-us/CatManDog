@@ -1,3 +1,4 @@
+import { recordMarketing } from './marketing.js';
 import { offerPrice } from '../sku-offers.js';
 import { catalogUnitPrice } from './purchase-reference.js';
 import { recordChecks } from './check-history.js';
@@ -1503,6 +1504,10 @@ async function adminRoute(db, req, res, path) {
       requests: requests.rows[0], topPaidSkus: top.rows, purchases: purchases.rows[0],
       coverage: coverage.rows, customers: customers.rows[0], coupon: coupon.rows[0] || null });
   }
+  if (path === '/api/admin/marketing' && req.method === 'POST') {
+    if (!fullAdmin) bad('Доступ закрыт', 403);
+    return json(res, 200, await recordMarketing(db, operator.id, await readJson(req), recordInventoryMovement));
+  }
   if (path === '/api/admin/sales-dashboard' && req.method === 'GET')
     return json(res, 200, await loadSalesDashboard(db));
   if (path === '/api/admin/sales-expenses' && req.method === 'POST') {
@@ -2169,7 +2174,7 @@ async function adminRoute(db, req, res, path) {
     return json(res, 200, await confirmExternalSaleItemCost(db, operator.id, externalItemCost[1], await readJson(req)));
   }
   if (path === '/api/admin/manual-operation/choices' && req.method === 'GET')
-    return json(res, 200, await manualOperationChoices(db));
+    return json(res, 200, { ...await manualOperationChoices(db), reserves:(await db.query('SELECT id,name,remaining FROM marketing_reserves WHERE remaining>0 ORDER BY name')).rows });
   if (path === '/api/admin/manual-operation' && req.method === 'POST') {
     rateLimit(req, 'admin-manual-operation', 30, 15);
     return json(res, 201, await recordManualOperation(db, operator.id, await readJson(req)));
