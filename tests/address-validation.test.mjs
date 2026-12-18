@@ -9,15 +9,17 @@ const candidate = (overrides = {}) => ({ type: 'portal', address: 'CALLE ANDAREL
 const response = candidates => async () => ({ ok: true, json: async () => candidates });
 const address = { city: 'Xirivella', postcode: '46950', street: 'Andarella', building: '2A' };
 
-test('a nearby Xirivella address gets local delivery and its actual municipality', async () => {
-  const result = await verifyDeliveryAddress(address, 'local', response([candidate({ muniCode: '46110' })]));
-  assert.deepEqual(result, { city: 'Xirivella', postcode: '46950', local: true });
-  const abbreviated = await verifyDeliveryAddress({ ...address, street: 'C/ Andarella' },
-    'local', response([candidate()]));
-  assert.equal(abbreviated.local, true);
-  const cityLabel = await verifyDeliveryAddress({ ...address, city: 'València' },
-    'local', response([candidate()]));
-  assert.equal(cityLabel.local, true);
+test('Xirivella uses national delivery even when the locality says València', async () => {
+  for (const [city, muni, muniCode] of [
+    ['Xirivella', 'Xirivella', '46110'], ['València', 'Xirivella', null],
+    ['Chirivella', 'Chirivella', null], ['València', 'Other', '46110']
+  ]) {
+    const destination = { ...address, city, street: 'C/ Andarella' };
+    const lookup = response([candidate({ muni, muniCode, lat: 39.45779268, lng: -0.40064487 })]);
+    await assert.rejects(verifyDeliveryAddress(destination, 'local', lookup), /вне зоны/);
+  }
+  const result = await verifyDeliveryAddress(address, 'national', response([candidate()]));
+  assert.deepEqual(result, { city: 'Xirivella', postcode: '46950', local: false });
 });
 
 test('a false postcode or city cannot pass address verification', async () => {

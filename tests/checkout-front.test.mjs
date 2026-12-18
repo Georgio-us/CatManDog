@@ -139,7 +139,7 @@ test('local checkout keeps a later delivery day selectable without showing every
     assert.match(html, new RegExp(`value="${later.date}" selected`));
     assert.match(html, new RegExp(`name="deliverySlot" value="${later.date}\\|10-14"`));
     assert.equal((html.match(/name="deliverySlot"/g) || []).length, 2);
-    assert.match(html, /Xirivella/);
+    assert.doesNotMatch(html, /Xirivella|Ширівель|Ширивель|и рядом/i);
     assert.match(html, /mailto:support@catmandog\.es\?subject=Local%20delivery%20address/);
     assert.equal(validateCheckout({ name: 'Ana', email: 'ana@example.es', phone: '+34600000000',
       city: 'València', postcode: '46001', street: 'Carrer de la Pau', building: '1',

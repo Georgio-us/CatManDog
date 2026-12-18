@@ -53,6 +53,6 @@ test('checkout summary shows the address-specific free delivery before payment',
     getPromo: () => null, applyPromo: () => {}, render: () => {},
     getCheckoutProfile: () => ({ accountId: 'test', deliveryRegion: 'local', ...base }) });
   const html = ui.page();
-  assert.match(html, /Доставка по Валенсии и рядом<\/span><strong>Бесплатно/);
+  assert.match(html, /Доставка по Валенсии<\/span><strong>Бесплатно/);
   assert.match(html, /10\.00 €/);
 });
