@@ -1,3 +1,4 @@
+import { validCatalogResponse } from './catalog-response.js';
 import { offerSeo, offersPage, hasOffer, offerBadge, oldPrice } from './sku-offers.js';
 import { detailVariantId } from './product-default.js?v=middle-size-20261214';
 import { catalogCollection } from './catalog-collections.js';
@@ -1289,6 +1290,7 @@ function render(){
   const consentAnchor = path === '/cart' || /^\/checkout(?:\/|$)/.test(path) ? app : toastElement;
   if (analyticsConsent && consentAnchor && analyticsConsent.nextElementSibling !== consentAnchor)
     consentAnchor.before(analyticsConsent);
+  if (catalogUnavailable && !location.hash && app.hasAttribute('data-server-content')) return;
   if(catalogLoading && !(path === '/journal' || path.startsWith('/journal/'))){
     if(path==='/'&&app.querySelector('[data-home-initial]')) return;
     if(!location.hash&&app.hasAttribute('data-server-content')) return;
@@ -1296,13 +1298,12 @@ function render(){
     app.innerHTML=`<div class="page" role="status">${{ru:'Загружаем каталог',uk:'Завантажуємо каталог',es:'Cargando catálogo'}[locale()] || 'Загружаем каталог'}</div>`;
     return;
   }
-  app.removeAttribute('data-server-content');
   let html;if(path==='/pet'||path==='/join'||path.startsWith('/account')||path==='/coupon')html=account.page(path,route().params);else if(path.startsWith('/useful'))html=useful.page(path,route().params);else if(path==='/')html=home();else if(path==='/ofertas'){
     const cards = catalogProducts.flatMap(p => snapshots(p).filter(hasOffer).map(sku => card(p,null,sku))).join('');
     html = catalogUnavailable
       ? '<div class="page"><p class="food-catalog-note">Каталог временно недоступен. Обновите страницу позже.</p></div>'
       : offersPage(cards, locale(), localizedHref('/catalogo'));
-  }else if(path==='/catalog')html=catalog();else if(path==='/commercial-storefront')html=commercialStorefront();else if(path==='/pickup')html=pickupPage();else if(path==='/pickup-cart')html=pickupBasketPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),cancelled:route().params.has('payment')});else if(path==='/pickup-checkout')html=pickupCheckoutPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),contact:pickupContact,error:pickupError,busy:pickupBusy});else if(path==='/pickup-confirmation')html=pickupConfirmationPage({language:locale(),state:pickupPayment,icon});else if(path==='/gifts'||path==='/gift-boxes')html=giftBoxLanding(products,{escape,money,language:locale(),productHref});else if(path==='/active-home')html=activeHomeLanding(giftHelpers);else if(path.startsWith('/picks/'))html=homeShortcutLanding(catalogProducts,path.split('/')[2],{...giftHelpers,language:locale()})||notFound();else if(path.startsWith('/product/'))html=detail(path.split('/')[2]);else if(path==='/availability-request')html=availabilityPage();else if(path==='/cart')html=cartPage();else if(path==='/checkout')html=checkout.page();else if(path==='/checkout/preview')html=checkout.previewPage();else if(path==='/checkout/confirmation')html=checkout.resultPage('accepted',route().params);else if(path==='/checkout/payment-error')html=checkout.resultPage('failed',route().params);else if(path==='/checkout/status')html=checkout.resultPage('status',route().params);else if(path==='/support')html=checkout.servicePage('support',route().params);else if(path==='/returns')html=checkout.servicePage('return',route().params);else if(path==='/favorites')html=favoritePage();else if(path==='/journal')html=journal();else if(path.startsWith('/journal/'))html=article(path.split('/')[2]);else if(path==='/about')html=about();else if(path.startsWith('/info/'))html=info(path.split('/')[2]);else html=notFound();app.innerHTML=html;
+  }else if(path==='/catalog')html=catalog();else if(path==='/commercial-storefront')html=commercialStorefront();else if(path==='/pickup')html=pickupPage();else if(path==='/pickup-cart')html=pickupBasketPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),cancelled:route().params.has('payment')});else if(path==='/pickup-checkout')html=pickupCheckoutPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),contact:pickupContact,error:pickupError,busy:pickupBusy});else if(path==='/pickup-confirmation')html=pickupConfirmationPage({language:locale(),state:pickupPayment,icon});else if(path==='/gifts'||path==='/gift-boxes')html=giftBoxLanding(products,{escape,money,language:locale(),productHref});else if(path==='/active-home')html=activeHomeLanding(giftHelpers);else if(path.startsWith('/picks/'))html=homeShortcutLanding(catalogProducts,path.split('/')[2],{...giftHelpers,language:locale()})||notFound();else if(path.startsWith('/product/'))html=detail(path.split('/')[2]);else if(path==='/availability-request')html=availabilityPage();else if(path==='/cart')html=cartPage();else if(path==='/checkout')html=checkout.page();else if(path==='/checkout/preview')html=checkout.previewPage();else if(path==='/checkout/confirmation')html=checkout.resultPage('accepted',route().params);else if(path==='/checkout/payment-error')html=checkout.resultPage('failed',route().params);else if(path==='/checkout/status')html=checkout.resultPage('status',route().params);else if(path==='/support')html=checkout.servicePage('support',route().params);else if(path==='/returns')html=checkout.servicePage('return',route().params);else if(path==='/favorites')html=favoritePage();else if(path==='/journal')html=journal();else if(path.startsWith('/journal/'))html=article(path.split('/')[2]);else if(path==='/about')html=about();else if(path.startsWith('/info/'))html=info(path.split('/')[2]);else html=notFound();app.innerHTML=html;app.removeAttribute('data-server-content');
   if (path === '/commercial-storefront' && location.hash.startsWith('#cat-food-'))
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
   mountJournalFeedback(app, locale());
@@ -1485,7 +1486,12 @@ checkout.initialize();
 if (['http:','https:'].includes(location.protocol)) {
   fetch('/api/catalog', { credentials: 'same-origin' }).then(response => response.ok ? response.json() : null)
     .then(data => {
-      if (!data) throw new Error('Каталог недоступен');
+      const guard = document.querySelector('meta[name="catalog-snapshot"]');
+      if (!validCatalogResponse(data?.variants, {
+        productId: !location.hash && seoProductForPath(pathname)?.id,
+        expectedSku: guard?.dataset.sku,
+        minimum: Number(guard?.content || 0)
+      })) throw new Error('Каталог недоступен');
       if (!applyServerCatalog(products, catalogProducts, data.variants)) throw new Error('Некорректный каталог');
       storefrontRows = data.variants.filter(row => (row.deliveryAvailable || (pathname === catFountainsPath && isCatFountainRequest(row))) && seoProductForId(row.product_id));
       for (const product of catalogProducts) {
@@ -1504,13 +1510,9 @@ if (['http:','https:'].includes(location.protocol)) {
       if (route().path === '/pickup-confirmation') void checkPickupPayment();
     }).catch(() => {
       catalogUnavailable = true;
-      if (!location.hash && pathname === '/catalogo' && app.querySelector('[data-catalog-initial]')) {
-        catalogLoading = false;
-        return;
-      }
       applyServerCatalog(products, catalogProducts, []);
       catalogLoading = false;
-      if (location.hash || !app.hasAttribute('data-server-content') || !seoProductForPath(pathname)) render();
+      render();
     });
 }
 

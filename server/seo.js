@@ -437,6 +437,12 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const imageAltMarkup = data.imageAlt ? `<meta property="og:image:alt" content="${escapeHtml(data.imageAlt)}">` : '';
   const imageSizeMarkup = data.imageWidth && data.imageHeight
     ? `<meta property="og:image:width" content="${data.imageWidth}"><meta property="og:image:height" content="${data.imageHeight}">` : '';
+  const defaultSku = published && defaultVariantId(publicProduct(published, rows), rows);
+  const preferred = published && (rows.find(row => row.variant_id === selectedVariantId) ||
+    rows.find(row => row.variant_id === defaultSku));
+  const guard = snapshot.length
+    ? `<meta name="catalog-snapshot" content="${published ? 1 : snapshot.length}"${preferred ? ` data-sku="${escapeHtml(preferred.variant_id)}"` : ''}>`
+    : '';
   const html = template
     .replace('<!-- footer-shopping-links -->', footerShoppingLinks(language) + accessoryFooterLinks(language))
     .replace(/<title>[^<]*<\/title>/u, `<title>${escapeHtml(data.title)}</title>`)
@@ -444,7 +450,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
       `<meta name="description" content="${escapeHtml(data.description)}">`)
     .replace(/<link rel="canonical" href="[^"]*">/u,
       `<link rel="canonical" href="${origin}${canonical}">`)
-    .replace('</head>', `${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${canonical}">${siteNameMarkup}${imageMarkup}${imageAltMarkup}${imageSizeMarkup}${alternate}${websiteMarkup}${articleMarkup}${listMarkup}${offerMarkup}</head>`);
+    .replace('</head>', `${guard}${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${canonical}">${siteNameMarkup}${imageMarkup}${imageAltMarkup}${imageSizeMarkup}${alternate}${websiteMarkup}${articleMarkup}${listMarkup}${offerMarkup}</head>`);
   return data.content ? html.replace(/<main id="app">[\s\S]*?<\/main>/u,
     `<main id="app" data-server-content>${data.content}</main>`) : html;
 }
