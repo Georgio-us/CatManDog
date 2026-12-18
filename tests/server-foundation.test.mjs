@@ -77,7 +77,7 @@ test('confirmed-demand formats use exact SKUs and their studio images', () => {
     assert.equal(row.variant.source.purchasePrice, undefined);
   }
 });
-test('full catalog import archives retired rows once and preserves edited products', async () => {
+function catalogFixture() {
   const queries = [];
   const stock = new Map([
     ['royalcanin-93e8aeca-85g', 12],
@@ -107,6 +107,27 @@ test('full catalog import archives retired rows once and preserves edited produc
     },
     release() {}
   }) };
+  return { queries, db, stock };
+}
+
+test('staging import never replays real sales or expense ledger on an empty stock', async () => {
+  const {queries,db,stock} = catalogFixture();
+  stock.clear();
+  const previous = process.env.APP_ENV;
+  process.env.APP_ENV = 'staging';
+  try {
+    await importCatalog(db);
+    assert.equal(queries.at(-1)[0], 'COMMIT');
+    assert.ok(!queries.some(([sql,params]) => sql.includes('INSERT INTO external_sales') ||
+      /owner_offsite|owner_personal_and_welcome/.test(params?.[0])));
+  } finally {
+    if (previous === undefined) delete process.env.APP_ENV;
+    else process.env.APP_ENV = previous;
+  }
+});
+
+test('full catalog import archives retired rows once and preserves edited products', async () => {
+  const {queries, db, stock} = catalogFixture();
   await importCatalog(db);
   const careApprovals = queries.filter(([sql, params]) =>
     sql.includes('SET price_confirmed=true') && sql.includes('price_override_cents IS NULL') &&

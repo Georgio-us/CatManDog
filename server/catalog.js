@@ -1,3 +1,4 @@
+import { isStaging } from './environment.js';
 import { offerRow } from '../sku-offers.js';
 import { duvoDogBowlRetailPrices } from '../duvo-dog-accessories.js';
 import { merchantDeliverySkuApproved } from './merchant-delivery-assortment.js';
@@ -1256,7 +1257,8 @@ export async function importCatalog(db, items = products) {
             details='["В коробочке 3 сменных фильтра","Подходят для фонтанов с фильтром такой же формы и размера","Перед покупкой сравните фильтр с тем, который используется в вашей поилке"]'::jsonb)`,
       ['heybopet-pwf-filters-3-box', filterCopy, filterDetails]);
     }
-    if (items === products) {
+    // Test inventories have no corresponding owner sales or expense movements.
+    if (items === products && !isStaging()) {
       const saleMigration = 'owner_offsite_pouch_sale_2026_11_21';
       const recorded = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [saleMigration]);
       if (!recorded.rows.length) {
@@ -1866,7 +1868,7 @@ export async function importCatalog(db, items = products) {
             WHERE id=ANY($1::text[]) AND active=true AND sale_status='available'`, [ids, reason]);
         }
       }
-      await seedInitialSalesLedger(client);
+      if (!isStaging()) await seedInitialSalesLedger(client);
     }
     await client.query('COMMIT');
     return rows.length;

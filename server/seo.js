@@ -405,7 +405,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
     const reviews = selected ? await productReviews(db, selected.variant_id) : null;
     if (reviews?.count) data.content += renderProductReviews(reviews, language);
     const image = absoluteImage(productImage(product, selected));
-    const preorder = selected?.sale_status === 'preorder' && selected.orderable && selected.offerPercent > 0 &&
+    const preorder = selected?.sale_status === 'preorder' && selected.orderable && selected.price_accepted && selected.sale_price_cents > 0 &&
       !heyboConfirmationFamilies.has(published.id);
     const hasStorefrontOffer = (selected?.delivery_available === true || preorder) && Boolean(image);
     if (hasStorefrontOffer || reviews?.count) {

@@ -45,7 +45,7 @@ async function visit(path, response, check, {beforeLoad, duringLoad, db} = {}) {
     release();
     await new Promise(resolve=>setImmediate(resolve));
     assert.equal(d.title,title);
-    check(d,heading,before);
+    await check(d,heading,before);
     await new Promise(resolve=>setImmediate(resolve));
     assert.deepEqual(errors,[]);
   } finally {w.close()}
@@ -60,6 +60,10 @@ test('product first paint survives failures, missing family and successful activ
   for(const lang of ['', '/ru','/uk']) await visit(lang+productPath,{variants},(d,h)=>{
     assert.equal(d.querySelector('.detail-copy h1'),h);
     assert.ok(d.querySelector('[data-product-reviews]'));
+    const summary = d.querySelector('[data-review-summary="store"]');
+    assert.ok(summary);
+    assert.ok(d.querySelector('.buy-row').compareDocumentPosition(summary) & 4);
+    assert.ok(d.querySelector('.detail-price').compareDocumentPosition(summary) & 4);
     assert.equal(d.querySelectorAll('main h1').length,1);
     const option = d.querySelector('main a[data-variant]:not(.active)');
     const name = h.textContent;
@@ -116,12 +120,28 @@ test('home keeps the search in progress and the existing cart when recurring con
 test('direct catalog and category entries retain headings and activate filters',async()=>{
   const db = {query:async sql=>({rows:sql.includes('SELECT v.id AS variant_id,v.product_id,p.name') ?
     variants.map(v=>({...v,source_price_cents:v.priceCents,availability:'source_on_demand'})) : []})};
-  for (const path of ['/catalogo','/ru/catalogo/gatos/premios','/uk/catalogo/gatos/premios']) {
-    await visit(path,{variants},(d,h)=>{
+  for (const path of ['/catalogo','/catalogo/gatos/premios','/ru/catalogo/gatos/premios','/uk/catalogo/gatos/premios']) {
+    await visit(path,{variants},async(d,h)=>{
       assert.equal(d.querySelector('main h1'),h);
       assert.equal(d.querySelectorAll('#catalog-search').length,1);
       assert.ok(d.querySelector('#catalog-grid .product-card-open'));
       assert.ok(d.querySelector('.filters button'));
+      if (path === '/catalogo') return;
+      const w = d.defaultView;
+      const read = () => [d.title, d.querySelector('main h1').textContent, d.querySelector('main .lead')?.textContent];
+      const initial = read();
+      for (const value of ['low','high','name','popular']) {
+        const select = d.querySelector('#sort');
+        const changed = new Promise(resolve => w.addEventListener('hashchange', resolve, {once:true}));
+        select.value = value;
+        select.dispatchEvent(new w.Event('change',{bubbles:true}));
+        await changed;
+        assert.deepEqual(read(), initial);
+        assert.equal(d.querySelector('#sort').value,value);
+      }
+      w.location.hash = '#/catalog?pet=dog&group=treats';
+      await new Promise(resolve => w.addEventListener('hashchange', resolve, {once:true}));
+      assert.notEqual(read()[1], initial[1]);
     },{db,duringLoad:d=>assert.ok(d.querySelector('#catalog-grid .product-card a'),path)});
   }
 });
