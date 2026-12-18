@@ -16,18 +16,20 @@ import { localizedProductCopy } from './storefront-language.js';
 const escape = value => String(value).replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 
+// Build the same shelf order as the browser without mutating the shared boot catalog.
+export function listingProducts(entries) {
+  if (!entries) return catalogProducts;
+  const items = [];
+  applyServerCatalog(structuredClone(products), items, entries);
+  return items;
+}
+
 export function renderCatalogFirstPage(entries, language, query, landing = null) {
   const params = normalizeCatalogParams(new URLSearchParams(query));
   const copy = text => translateFor(text, language);
   const money = new Intl.NumberFormat(intlLocale(language),
     { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol' });
-  let items = catalogProducts;
-  if (entries) {
-    // The browser and the initial document use the same live assortment and merchandising.
-    // Hydration mutates its inputs, so use fresh objects for every server request.
-    items = [];
-    applyServerCatalog(structuredClone(products), items, entries);
-  }
+  const items = listingProducts(entries);
   const { category, pick } = landing || {};
   if (category) {
     params.set('pet', category.pet);

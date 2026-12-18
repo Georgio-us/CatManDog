@@ -31,7 +31,7 @@ import { commercialFoodAssortment, commercialFoodPage, footerShoppingLinks, rend
 import { litterDeliveryNotice } from '../delivery-page.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot, storefrontCatalogRows } from './catalog.js';
-import { renderCatalogFirstPage } from './catalog-page.js';
+import { listingProducts, renderCatalogFirstPage } from './catalog-page.js';
 import { merchantGtin } from './merchant-gtin.js';
 import { merchantCopyOverrides, merchantUkrainianFoodDescriptions } from './merchant-copy.js';
 import { merchantVariantAttributes } from './merchant-variant-attributes.js';
@@ -174,8 +174,16 @@ function localizedLanding(pathname, language, category, pick, ui) {
 
 async function pageData(pathname, rows, selectedVariantId, language) {
   if (pathname === '/ofertas') {
-    const money = new Intl.NumberFormat(intlLocale(language), { style: 'currency', currency: 'EUR' });
+    const money = new Intl.NumberFormat(intlLocale(language), {
+      style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol'
+    });
     const offers = rows.filter(row => row.offerPercent && seoProductForId(row.product_id));
+    if (offers.length > 1) {
+      // Priority can come from a different size of the same product.
+      const shelf = listingProducts(storefrontCatalogRows(rows));
+      const order = new Map(shelf.map((item, index) => [item.id, index]));
+      offers.sort((a, b) => (order.get(a.product_id) ?? Infinity) - (order.get(b.product_id) ?? Infinity));
+    }
     const cards = offers
       .map(row => storefrontServerCard(row, language, money, false)).join('');
     const [title, description] = offerSeo[language];

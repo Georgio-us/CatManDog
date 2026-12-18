@@ -135,3 +135,18 @@ test('food shelves prefer the discounted format only if it belongs on that shelf
   }
   assert.equal(catFoodAssortment(rows.slice(0,2),false).dry[0].variant_id,'regular');
 });
+
+test('offers HTML uses browser shelf priority across sizes and shows the euro symbol', async () => {
+  const items = [
+    {...rows[0], product_id:'acana-wet-salmon', variant_id:'acana-wet-salmon-85g'},
+    {...rows[0], product_id:'acana-first-feast', variant_id:'acana-first-feast-1800g'},
+    {...rows[1], product_id:'acana-first-feast', variant_id:'acana-first-feast-340g', display_priority:999}
+  ];
+  const db = {query:async sql=>({rows:sql.includes('SELECT v.id AS variant_id,v.product_id,p.name') ? items : []})};
+  for (const prefix of ['', '/ru', '/uk']) {
+    const html = await seoDocument(prefix + '/ofertas', db);
+    const cards = [...html.matchAll(/data-listing-sku="([^"]+)"/g)].map(match=>match[1]);
+    assert.deepEqual(cards, [items[1].variant_id, items[0].variant_id]);
+    assert.match(html, /class="product-price">45,00\s*€/);
+  }
+});
