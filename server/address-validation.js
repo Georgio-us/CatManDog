@@ -38,9 +38,9 @@ function inUrbanDistrict(point) {
 
 function localDeliveryZone(candidate) {
   if (candidate.provinceCode !== '46') return false;
-  // Xirivella is included as a nearby service area even though it is another municipality.
+  // Border addresses can list València as the locality even when the municipality is Xirivella.
   if (String(candidate.muniCode) === '46110' ||
-      ['xirivella', 'chirivella'].includes(normalized(candidate.muni))) return true;
+      ['xirivella', 'chirivella'].includes(normalized(candidate.muni))) return false;
   return inUrbanDistrict([Number(candidate.lng), Number(candidate.lat)]);
 }
 

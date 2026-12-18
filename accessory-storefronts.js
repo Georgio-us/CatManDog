@@ -33,7 +33,7 @@ const assortment = {
 const copy = {
   es: {
     products: 'Productos',
-    standardTiming: 'Plazos habituales tras el pago: 24-48 horas en València y Xirivella y 2-4 días laborables en la península',
+    standardTiming: 'Plazos habituales tras el pago: 24-48 horas en València y 2-4 días laborables en la península',
     [catGroomingPath]: {
       heading: 'Cuidado del pelo y las uñas de gatos',
       title: 'Comprar productos para el pelo y las uñas de gatos en España',
@@ -59,7 +59,7 @@ const copy = {
   },
   ru: {
     products: 'Товары',
-    standardTiming: 'Обычные сроки после оплаты: 24-48 часов в Валенсии и Ширивелье, 2-4 рабочих дня по материковой Испании',
+    standardTiming: 'Обычные сроки после оплаты: 24-48 часов в Валенсии, 2-4 рабочих дня по материковой Испании',
     [catGroomingPath]: {
       heading: 'Уход за шерстью и когтями кошек',
       title: 'Купить средства для ухода за шерстью и когтями кошек в Испании',
@@ -85,7 +85,7 @@ const copy = {
   },
   uk: {
     products: 'Товари',
-    standardTiming: 'Звичайні строки після оплати: 24-48 годин у Валенсії та Ширивельї, 2-4 робочі дні в материковій Іспанії',
+    standardTiming: 'Звичайні строки після оплати: 24-48 годин у Валенсії, 2-4 робочі дні в материковій Іспанії',
     [catGroomingPath]: {
       heading: 'Догляд за шерстю та кігтями котів',
       title: 'Купити засоби для догляду за шерстю та кігтями котів в Іспанії',
