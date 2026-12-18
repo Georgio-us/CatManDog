@@ -13,7 +13,8 @@ export function mountJournalArticleTools(article, getProduct) {
   for (const card of article.querySelectorAll('[data-journal-sku]')) {
     const button = card.querySelector('[data-add-variant]');
     const item = getProduct(button.dataset.productId, button.dataset.addVariant);
-    if (!item) continue;
+    if (!item || card.hasAttribute('data-product-ready')) continue;
+    card.setAttribute('data-product-ready', '');
     const price = card.querySelector('[data-journal-price]');
     price.textContent = item.price;
     if (item.offerPercent) {
@@ -33,6 +34,9 @@ export function mountJournalArticleTools(article, getProduct) {
     }
     button.hidden = !item.orderable;
   }
+  // Catalog completion only fills product slots. Keep existing checklist state and handlers.
+  if (article.hasAttribute('data-checklists-ready')) return;
+  article.setAttribute('data-checklists-ready', '');
   for (const group of article.querySelectorAll('[data-journal-list]')) {
     const boxes = Array.from(group.querySelectorAll('input'));
     const key = 'catmandog-journal-' + articleId + '-checklist-' + group.dataset.journalList;

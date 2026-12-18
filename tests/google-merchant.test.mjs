@@ -70,7 +70,8 @@ test('product structured data matches the selected in-stock variant', async () =
   assert.ok(html.includes(`rel="canonical" href="https://catmandog.es${path}"`));
   assert.equal(json.offers.price, '3.29');
   assert.equal(json.offers.url, `https://catmandog.es${path}?variant=${stocked.variant_id}`);
-  assert.match(html, /3\.29 € · Disponible/u);
+  assert.match(html, /class="detail-price">3,29\s*€<\/div>/u);
+  assert.match(html, /class="product-seo-offer">[^<]*Disponible/u);
   const unavailable = await seoDocument(path, dbWith([{ ...stocked, stock_quantity: 0, sale_status: 'unavailable' }]), stocked.variant_id);
   assert.doesNotMatch(unavailable, /application\/ld\+json/u);
 });
@@ -206,7 +207,7 @@ test('approved delivery is shown in all feeds and on the exact landing page with
   const html = await seoDocument(seoProductForId(productId).path, db, accepted.variant_id);
   const json = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/u)[1]);
   assert.equal(json.offers.availability, 'https://schema.org/InStock');
-  assert.match(html, /€ · Disponible<\/p>/u);
+  assert.match(html, /class="detail-price">[\d,]+\s*€<\/div>\s*<p class="product-seo-offer">[^<]*Disponible<\/p>/u);
 });
 
 test('physical stock does not override sale status or become a Merchant field', async () => {

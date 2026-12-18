@@ -1,3 +1,4 @@
+import { productLayout } from '../product-layout.js';
 import { shopAvailability } from '../storefront-availability.js';
 import { offerRow, offersPage, offerSeo } from '../sku-offers.js';
 import { defaultVariantId, searchSaleVariant } from '../product-default.js';
@@ -31,7 +32,7 @@ import { commercialFoodAssortment, commercialFoodPage, footerShoppingLinks, rend
 import { litterDeliveryNotice } from '../delivery-page.js';
 import { seoPickForPath } from '../seo-picks.js';
 import { catalogSnapshot, storefrontCatalogRows } from './catalog.js';
-import { renderCatalogFirstPage } from './catalog-page.js';
+import { listingProducts, renderCatalogFirstPage } from './catalog-page.js';
 import { merchantGtin } from './merchant-gtin.js';
 import { merchantCopyOverrides, merchantUkrainianFoodDescriptions } from './merchant-copy.js';
 import { merchantVariantAttributes } from './merchant-variant-attributes.js';
@@ -145,6 +146,7 @@ function storefrontServerCard(row, language, money, single) {
   return renderCatFoodListingCard({
     id: row.product_id, sku: row.variant_id, href: single && !row.offerPercent ? href : `${href}?variant=${encodeURIComponent(row.variant_id)}`,
     name: localizedProductCopy({ id: row.product_id, name: row.name }, language).name,
+    availability: shopAvailability({ id:row.product_id, brand:row.brand }, { ...row, serverSourcingAvailability:row.sourcing_availability }, language),
     label, offerPercent: row.offerPercent, regular: row.offerPercent ? money.format(row.regularPriceCents / 100) : null,
     price: money.format(row.sale_price_cents / 100), image: productImage(null, row)
   });
@@ -173,8 +175,16 @@ function localizedLanding(pathname, language, category, pick, ui) {
 
 async function pageData(pathname, rows, selectedVariantId, language) {
   if (pathname === '/ofertas') {
-    const money = new Intl.NumberFormat(intlLocale(language), { style: 'currency', currency: 'EUR' });
+    const money = new Intl.NumberFormat(intlLocale(language), {
+      style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol'
+    });
     const offers = rows.filter(row => row.offerPercent && seoProductForId(row.product_id));
+    if (offers.length > 1) {
+      // Priority can come from a different size of the same product.
+      const shelf = listingProducts(storefrontCatalogRows(rows));
+      const order = new Map(shelf.map((item, index) => [item.id, index]));
+      offers.sort((a, b) => (order.get(a.product_id) ?? Infinity) - (order.get(b.product_id) ?? Infinity));
+    }
     const cards = offers
       .map(row => storefrontServerCard(row, language, money, false)).join('');
     const [title, description] = offerSeo[language];
@@ -261,7 +271,10 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     return {
       title: `${seoTitle || name} | CatManDog`, name, description,
       robots: publishedProduct.indexable ? null : 'noindex,follow',
-      content: `<div class="page"><div class="product-navigation">${navigation}</div><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(product.brand || localizedText(product.category || '', language))}</p><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p></header><div class="editorial-body">${confirmation ? `<p>${escapeHtml(confirmation)}</p>` : ''}${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>${sizeNote ? `<p>${escapeHtml(sizeNote)}</p>` : ''}` : ''}</div></article></div>`
+      content: productLayout(
+        `<nav class="product-navigation">${navigation}<a class="product-back-link" href="${storefrontHref('/catalogo', language)}">${{es:'Volver al catálogo',ru:'Назад в каталог',uk:'Назад до каталогу'}[language]}</a></nav>`,
+        `<div class="product-image real-product-image detail-image">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}</div>`,
+        `<span class="eyebrow">${escapeHtml(product.brand || localizedText(product.category || '', language))}</span><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p>${confirmation ? `<p>${escapeHtml(confirmation)}</p>` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>${sizeNote ? `<p>${escapeHtml(sizeNote)}</p>` : ''}` : ''}`)
     };
   }
   const pick = seoPickForPath(pathname);
@@ -344,7 +357,8 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const { pathname, language } = storefrontRoute(requestPath);
   const published = seoProductForPath(pathname);
   const catFood = catFoodPage(pathname, language);
-  const snapshot = db && (pathname === '/catalogo' || pathname === '/ofertas' || published || catFood || commercialFoodPage(pathname, language) || accessoryPage(pathname, language))
+  const directory = seoCategoryForPath(pathname) || seoPickForPath(pathname);
+  const snapshot = db && (directory || pathname === '/catalogo' || pathname === '/ofertas' || published || catFood || commercialFoodPage(pathname, language) || accessoryPage(pathname, language))
     ? (await catalogSnapshot(db)).filter(row => !row.storefront_hidden).map(offerRow) : [];
   const rows = published ? snapshot.filter(row => row.product_id === published.id) : snapshot;
   if (db && published?.id.startsWith('heybopet-') &&
@@ -357,7 +371,19 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
     content: renderCatalogFirstPage(db ? storefrontCatalogRows(snapshot) : null,
       language, query)
   };
-  const data = journal ?? (catalogPage || await pageData(pathname, rows, selectedVariantId, language));
+  let data = journal || catalogPage;
+  if (!data && db && directory) {
+    const category = seoCategoryForPath(pathname);
+    const pick = seoPickForPath(pathname);
+    const [title, description] = language === 'es'
+      ? [directory.title, directory.description] : storefrontPageCopy(pathname, language);
+    data = {
+      title: `${title} | CatManDog`, description,
+      robots: category && !category.indexable ? 'noindex,follow' : undefined,
+      content: renderCatalogFirstPage(storefrontCatalogRows(snapshot), language, query, {category, pick})
+    };
+  }
+  if (!data) data = await pageData(pathname, rows, selectedVariantId, language);
   if (!data) return null;
   if (db && published) {
     const eligible = selectedVariantId ? rows.some(row => row.variant_id === selectedVariantId && searchListingVariant(published, row))
@@ -411,7 +437,20 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
     if (hasStorefrontOffer) {
       const display = shopAvailability(product, selected, language);
       const label = language === 'es' ? spanishVariantLabel(selected.label) : localizedText(selected.label, language);
-      data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${selected.offerPercent ? `<del>${price(selected.regularPriceCents)} €</del> -${selected.offerPercent}% ` : ''}${price(selected.sale_price_cents)} € · ${[display.label, display.pickup].filter(Boolean).join(' · ')}</p>`);
+      const money = new Intl.NumberFormat(intlLocale(language), {
+        style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol'
+      });
+      const family = rows.length > 1;
+      const option = localizedText(product.optionLabel || 'Вариант', language);
+      const caption = localizedText(family ? 'Цена выбранного варианта' : 'Цена товара', language);
+      const discount = selected.offerPercent
+        ? ` <del class="offer-regular">${money.format(selected.regularPriceCents / 100)}</del> <span class="offer-badge">-${selected.offerPercent}%</span>` : '';
+      // Match the interactive price block so the price stays in place on mobile.
+      const offer = `${family ? `<p class="variant-current">${escapeHtml(option)}: ${escapeHtml(label)}</p>` : ''}
+        <span class="detail-price-label">${escapeHtml(caption)}</span>
+        <div class="detail-price">${money.format(selected.sale_price_cents / 100)}${discount}</div>
+        <p class="product-seo-offer">${escapeHtml([!family && label, display.label, display.pickup].filter(Boolean).join(' · '))}</p>`;
+      data.content = data.content.replace('</h1>', () => '</h1>' + offer);
     }
   }
   const siteNameMarkup = isHome ? '<meta property="og:site_name" content="CatManDog">' : '';
@@ -438,6 +477,12 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const imageAltMarkup = data.imageAlt ? `<meta property="og:image:alt" content="${escapeHtml(data.imageAlt)}">` : '';
   const imageSizeMarkup = data.imageWidth && data.imageHeight
     ? `<meta property="og:image:width" content="${data.imageWidth}"><meta property="og:image:height" content="${data.imageHeight}">` : '';
+  const defaultSku = published && defaultVariantId(publicProduct(published, rows), rows);
+  const preferred = published && (rows.find(row => row.variant_id === selectedVariantId) ||
+    rows.find(row => row.variant_id === defaultSku));
+  const guard = snapshot.length
+    ? `<meta name="catalog-snapshot" content="${published ? 1 : snapshot.length}"${preferred ? ` data-sku="${escapeHtml(preferred.variant_id)}"` : ''}>`
+    : '';
   const html = template
     .replace('<!-- footer-shopping-links -->', footerShoppingLinks(language) + accessoryFooterLinks(language))
     .replace(/<title>[^<]*<\/title>/u, `<title>${escapeHtml(data.title)}</title>`)
@@ -445,7 +490,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
       `<meta name="description" content="${escapeHtml(data.description)}">`)
     .replace(/<link rel="canonical" href="[^"]*">/u,
       `<link rel="canonical" href="${origin}${canonical}">`)
-    .replace('</head>', `${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${canonical}">${siteNameMarkup}${imageMarkup}${imageAltMarkup}${imageSizeMarkup}${alternate}${websiteMarkup}${articleMarkup}${listMarkup}${offerMarkup}</head>`);
+    .replace('</head>', `${guard}${data.robots ? `<meta name="robots" content="${data.robots}">` : ''}<meta property="og:type" content="${data.type || 'website'}"><meta property="og:title" content="${escapeHtml(data.title)}"><meta property="og:description" content="${escapeHtml(data.description)}"><meta property="og:url" content="${origin}${canonical}">${siteNameMarkup}${imageMarkup}${imageAltMarkup}${imageSizeMarkup}${alternate}${websiteMarkup}${articleMarkup}${listMarkup}${offerMarkup}</head>`);
   return data.content ? html.replace(/<main id="app">[\s\S]*?<\/main>/u,
     `<main id="app" data-server-content>${data.content}</main>`) : html;
 }

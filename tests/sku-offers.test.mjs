@@ -115,7 +115,7 @@ test('localized offers, sitemap, orderable preorder markup and removal stay in s
     assert.ok(html.includes(detail+'?variant='+row.variant_id));
     const product=await seoDocument(detail,db,row.variant_id);
     assert.ok(product.includes('https://schema.org/PreOrder'));
-    assert.ok(product.includes('<del>50.00 €</del> -10% 45.00 €'));
+    assert.match(product, /class="detail-price">45,00\s*€ <del class="offer-regular">50,00\s*€<\/del> <span class="offer-badge">-10%/);
     assert.ok(product.includes('rel="canonical" href="https://catmandog.es'+detail+'"'));
   }
   row.offer_percent=0;
@@ -134,4 +134,20 @@ test('food shelves prefer the discounted format only if it belongs on that shelf
     assert.deepEqual(list.dry.map(row=>row.variant_id),['sale']);
   }
   assert.equal(catFoodAssortment(rows.slice(0,2),false).dry[0].variant_id,'regular');
+});
+
+test('offers HTML uses browser shelf priority across sizes and shows the euro symbol', async () => {
+  const items = [
+    {...rows[0], product_id:'acana-wet-salmon', variant_id:'acana-wet-salmon-85g'},
+    {...rows[0], product_id:'acana-first-feast', variant_id:'acana-first-feast-1800g'},
+    {...rows[1], product_id:'acana-first-feast', variant_id:'acana-first-feast-340g', display_priority:999}
+  ];
+  const db = {query:async sql=>({rows:sql.includes('SELECT v.id AS variant_id,v.product_id,p.name') ? items : []})};
+  for (const prefix of ['', '/ru', '/uk']) {
+    const html = await seoDocument(prefix + '/ofertas', db);
+    const cards = [...html.matchAll(/data-listing-sku="([^"]+)"/g)].map(match=>match[1]);
+    assert.deepEqual(cards, [items[1].variant_id, items[0].variant_id]);
+    assert.equal((html.match(/class="product-availability-tag product-availability-available"/g) || []).length, 2);
+    assert.match(html, /class="product-price">45,00\s*€/);
+  }
 });
