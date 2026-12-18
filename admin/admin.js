@@ -1774,13 +1774,17 @@ function updateManualSummary() {
   const pending = document.querySelector('#manual-operation-form [name=paymentStatus]')?.value === 'pending';
   host.textContent = `Товары ${euros(merchandise)} · ${pending ? 'к оплате' : 'получено'} ${received === null ? 'уточняется' : euros(received)}${difference}`;
 }
-async function load() {
+function marketingOpen() {
+  return Boolean($('marketing-form') || document.querySelector('details[open] [data-marketing-open]'));
+}
+async function load(background = false) {
   message('Загружаю данные');
   try {
     if (tab === 'overview') {
       const [overview, recurring, salesDashboard] = await Promise.all([
         api('/api/admin/overview'), api('/api/admin/recurring-orders'),
         api('/api/admin/sales-dashboard')]);
+      if (background === true && (tab !== 'overview' || marketingOpen())) return;
       renderOverview(overview, recurring.orders, salesDashboard);
       showRequestCount(overview.requests?.new_requests || 0);
       message('Сводка магазина');
@@ -1905,7 +1909,7 @@ $('admin-lock').addEventListener('click', async () => {
 setupLogin();
 setInterval(() => {
   if (activeRole && !document.hidden) void refreshRequestCount();
-  if (tab === 'overview' && activeRole === 'admin' && !document.hidden) { void load(); return; }
+  if (tab === 'overview' && activeRole === 'admin' && !document.hidden && !marketingOpen()) { void load(true); return; }
   if (tab === 'carts' && activeRole === 'admin' && !document.hidden &&
       !document.querySelector('.observed-cart-history:not([hidden])')) void load();
 }, 30000);
