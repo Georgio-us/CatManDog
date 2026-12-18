@@ -254,7 +254,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
             ru: 'Наличие можно уточнить по запросу.',
             uk: 'Наявність можна уточнити за запитом.' }[language] : '';
     const sizeNote = product.approximateSize ? marketApproximateSizeNote[language] : null;
-    const { name } = copy;
+    const name = publishedProduct.localizedTitles?.[language] || copy.name;
     const trail = productTrail(publishedProduct, product, language, name);
     const navigation = productBreadcrumbs(trail, escapeHtml);
     const seoTitle = language === 'es' ? publishedProduct.title : publishedProduct.localizedTitles?.[language];
