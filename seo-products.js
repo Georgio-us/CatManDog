@@ -354,4 +354,11 @@ const byId = new Map(seoProducts.map(product => [product.id, product]));
 
 export const seoProductForPath = pathname => byPath.get(pathname) || null;
 export const seoProductForId = id => byId.get(id) || null;
+// These cards need the same distinguishing detail before and after hydration.
+export function productDetailHeading(id, language) {
+  const page = seoProductForId(id);
+  if (!page?.localizedTitles) return undefined;
+  return language === 'es' ? page.name : page.localizedTitles[language];
+}
+
 export const productHref = id => seoProductForId(id)?.path || `#/product/${encodeURIComponent(id)}`;

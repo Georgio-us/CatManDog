@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { products } from '../data.js';
 import { catalogEditorialNext } from '../catalog-editorial-next.js';
 import { editorialEs, editorialUk } from '../locales/editorial-translations.js';
-import { seoProductForId } from '../seo-products.js';
+import { seoProductForId, productDetailHeading } from '../seo-products.js';
 import { seoDocument, serveSeo } from '../server/seo.js';
 import { accessoryDetail } from '../accessory-ui.js';
 
@@ -77,14 +77,18 @@ test('Spanish product detail uses kg instead of a Cyrillic unit', () => {
   assert.doesNotMatch(html, /\s\/ кг</u);
 });
 
-test('Regional Red and Duvo+ retain species or colour in RU and UK headings after variant selection', async () => {
+test('Regional Red and Duvo+ retain species or colour in localized headings after variant selection', async () => {
   for (const id of ['orijen-regional-red', 'cmd-source-6d56f8fb416a81c4', 'yagu-7515988', 'yagu-7515987-studio']) {
     const product = products.find(item => item.id === id);
     const seo = seoProductForId(id);
-    for (const language of ['ru', 'uk']) {
-      const detailHeading = seo.localizedTitles[language];
+    for (const language of ['ru', 'uk', 'es']) {
+      const detailHeading = productDetailHeading(id, language);
+      if (language === 'es' && !seo.name) {
+        assert.equal(detailHeading, undefined);
+        continue;
+      }
       assert.ok(detailHeading);
-      const html = await seoDocument('/' + language + seo.path);
+      const html = await seoDocument((language === 'es' ? '' : '/' + language) + seo.path);
       assert.ok(html.includes(`<h1>${detailHeading}</h1>`), id);
       for (const variant of product.variants || []) {
         const rendered = accessoryDetail(product, {
