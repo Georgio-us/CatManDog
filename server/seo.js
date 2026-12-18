@@ -1,3 +1,4 @@
+import { productLayout } from '../product-layout.js';
 import { offerRow, offersPage, offerSeo } from '../sku-offers.js';
 import { defaultVariantId, searchSaleVariant } from '../product-default.js';
 import { productBreadcrumbs, productSection, productTrail } from '../product-navigation.js';
@@ -262,7 +263,10 @@ async function pageData(pathname, rows, selectedVariantId, language, liveIds) {
     return {
       title: `${seoTitle || name} | CatManDog`, name, description,
       robots: publishedProduct.indexable ? null : 'noindex,follow',
-      content: `<div class="page"><div class="product-navigation">${navigation}</div><article class="editorial-article"><header class="editorial-header"><p class="editorial-kicker">${escapeHtml(product.brand || localizedText(product.category || '', language))}</p><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p></header><div class="editorial-body">${confirmation ? `<p>${escapeHtml(confirmation)}</p>` : ''}${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>${sizeNote ? `<p>${escapeHtml(sizeNote)}</p>` : ''}` : ''}</div></article></div>`
+      content: productLayout(
+        `<nav class="product-navigation">${navigation}<a class="product-back-link" href="${storefrontHref('/catalogo', language)}">${{es:'Volver al catálogo',ru:'Назад в каталог',uk:'Назад до каталогу'}[language]}</a></nav>`,
+        `<div class="product-image real-product-image detail-image">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}</div>`,
+        `<span class="eyebrow">${escapeHtml(product.brand || localizedText(product.category || '', language))}</span><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p>${confirmation ? `<p>${escapeHtml(confirmation)}</p>` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>${sizeNote ? `<p>${escapeHtml(sizeNote)}</p>` : ''}` : ''}`)
     };
   }
   const pick = seoPickForPath(pathname);
@@ -413,7 +417,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
     }
     if (hasStorefrontOffer) {
       const label = language === 'es' ? spanishVariantLabel(selected.label) : localizedText(selected.label, language);
-      data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${selected.offerPercent ? `<del>${price(selected.regularPriceCents)} €</del> -${selected.offerPercent}% ` : ''}${price(selected.sale_price_cents)} € · ${preorder ? {es:'Por encargo',ru:'Под заказ',uk:'Під замовлення'}[language] : (!selected.pickup_available && !product.giftBoxType) ? deliveryAvailabilityCopy[language] : copyByLanguage[language].available}</p>`);
+      data.content = data.content.replace('</h1>', `</h1><p class="product-seo-offer">${escapeHtml(label)} - ${selected.offerPercent ? `<del>${price(selected.regularPriceCents)} €</del> -${selected.offerPercent}% ` : ''}${price(selected.sale_price_cents)} € · ${preorder ? {es:'Por encargo',ru:'Под заказ',uk:'Під замовлення'}[language] : (!selected.pickup_available && !product.giftBoxType) ? deliveryAvailabilityCopy[language] : copyByLanguage[language].available}</p>`);
     }
   }
   const siteNameMarkup = isHome ? '<meta property="og:site_name" content="CatManDog">' : '';

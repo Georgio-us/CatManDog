@@ -1,3 +1,4 @@
+import { enhanceProduct } from './product-layout.js';
 import { validCatalogResponse } from './catalog-response.js';
 import { offerSeo, offersPage, hasOffer, offerBadge, oldPrice } from './sku-offers.js';
 import { detailVariantId } from './product-default.js?v=middle-size-20261214';
@@ -164,7 +165,18 @@ let giftBoxState=null;
 const giftHelpers={money,imageBlock,icon,escape,crumbs,card};
 let toastTimer;
 let lastCartAddition = null;
-const account = createAccountUI({ escape, icon, money, products, imageBlock, render, notify, publicStore: true,
+// Account initialization can finish after the catalog. Only the header
+// depends on it here. A full render would reset the selected pack and quantity.
+function refreshAccountView() {
+  const path = route().path;
+  if (path.startsWith('/product/') || path === '/journal' || path.startsWith('/journal/')) {
+    updateHeader();
+    account.afterRender();
+    return;
+  }
+  render();
+}
+const account = createAccountUI({ escape, icon, money, products, imageBlock, render: refreshAccountView, notify, publicStore: true,
   getCart: () => cart.map(item => ({ ...item, productId: item.productId || item.id, price: cartUnitPrice(item), name: cartSku(item, products)?.name })),
   startRecurringBasket: (items, cadenceWeeks, nextDate) => {
     const selected=[];
@@ -1306,19 +1318,31 @@ function render(){
     html = catalogUnavailable
       ? '<div class="page"><p class="food-catalog-note">Каталог временно недоступен. Обновите страницу позже.</p></div>'
       : offersPage(cards, locale(), localizedHref('/catalogo'));
-  }else if(path==='/catalog')html=catalog();else if(path==='/commercial-storefront')html=commercialStorefront();else if(path==='/pickup')html=pickupPage();else if(path==='/pickup-cart')html=pickupBasketPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),cancelled:route().params.has('payment')});else if(path==='/pickup-checkout')html=pickupCheckoutPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),contact:pickupContact,error:pickupError,busy:pickupBusy});else if(path==='/pickup-confirmation')html=pickupConfirmationPage({language:locale(),state:pickupPayment,icon});else if(path==='/gifts'||path==='/gift-boxes')html=giftBoxLanding(products,{escape,money,language:locale(),productHref});else if(path==='/active-home')html=activeHomeLanding(giftHelpers);else if(path.startsWith('/picks/'))html=homeShortcutLanding(catalogProducts,path.split('/')[2],{...giftHelpers,language:locale()})||notFound();else if(path.startsWith('/product/'))html=detail(path.split('/')[2]);else if(path==='/availability-request')html=availabilityPage();else if(path==='/cart')html=cartPage();else if(path==='/checkout')html=checkout.page();else if(path==='/checkout/preview')html=checkout.previewPage();else if(path==='/checkout/confirmation')html=checkout.resultPage('accepted',route().params);else if(path==='/checkout/payment-error')html=checkout.resultPage('failed',route().params);else if(path==='/checkout/status')html=checkout.resultPage('status',route().params);else if(path==='/support')html=checkout.servicePage('support',route().params);else if(path==='/returns')html=checkout.servicePage('return',route().params);else if(path==='/favorites')html=favoritePage();else if(path==='/journal')html=journal();else if(path.startsWith('/journal/'))html=article(path.split('/')[2]);else if(path==='/about')html=about();else if(path.startsWith('/info/'))html=info(path.split('/')[2]);else html=notFound();app.innerHTML=html;app.removeAttribute('data-server-content');
+  }else if(path==='/catalog')html=catalog();else if(path==='/commercial-storefront')html=commercialStorefront();else if(path==='/pickup')html=pickupPage();else if(path==='/pickup-cart')html=pickupBasketPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),cancelled:route().params.has('payment')});else if(path==='/pickup-checkout')html=pickupCheckoutPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),contact:pickupContact,error:pickupError,busy:pickupBusy});else if(path==='/pickup-confirmation')html=pickupConfirmationPage({language:locale(),state:pickupPayment,icon});else if(path==='/gifts'||path==='/gift-boxes')html=giftBoxLanding(products,{escape,money,language:locale(),productHref});else if(path==='/active-home')html=activeHomeLanding(giftHelpers);else if(path.startsWith('/picks/'))html=homeShortcutLanding(catalogProducts,path.split('/')[2],{...giftHelpers,language:locale()})||notFound();else if(path.startsWith('/product/'))html=detail(path.split('/')[2]);else if(path==='/availability-request')html=availabilityPage();else if(path==='/cart')html=cartPage();else if(path==='/checkout')html=checkout.page();else if(path==='/checkout/preview')html=checkout.previewPage();else if(path==='/checkout/confirmation')html=checkout.resultPage('accepted',route().params);else if(path==='/checkout/payment-error')html=checkout.resultPage('failed',route().params);else if(path==='/checkout/status')html=checkout.resultPage('status',route().params);else if(path==='/support')html=checkout.servicePage('support',route().params);else if(path==='/returns')html=checkout.servicePage('return',route().params);else if(path==='/favorites')html=favoritePage();else if(path==='/journal')html=journal();else if(path.startsWith('/journal/'))html=article(path.split('/')[2]);else if(path==='/about')html=about();else if(path.startsWith('/info/'))html=info(path.split('/')[2]);else html=notFound();
+  const journalEntry = !location.hash && initialTitle &&
+    (path === '/journal' || path.startsWith('/journal/'));
+  const reuseJournal = journalEntry && (app.hasAttribute('data-server-content') ||
+    app.querySelector('[data-journal-article]') || app.dataset.journalFilter === journalCategory);
+  const upgrade = path.startsWith('/product/') && !location.hash && app.hasAttribute('data-server-content');
+  if (!reuseJournal && !(upgrade && enhanceProduct(app, html))) app.innerHTML = html;
+  if (journalEntry) app.dataset.journalFilter = journalCategory;
+  else delete app.dataset.journalFilter;
+  app.removeAttribute('data-server-content');
   if (path === '/commercial-storefront' && location.hash.startsWith('#cat-food-'))
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  mountJournalFeedback(app, locale());
   const journalArticle = app.querySelector('[data-journal-article]');
-  journalArticle?.parentElement.addEventListener('click', event => {
-    const action = event.target.closest('[data-journal-next]')?.dataset.journalNext;
-    if (action) trackJournalAction(journalArticle.dataset.journalArticle, 'journal_next_step', action);
-    if (journalArticle.dataset.journalArticle === 'cat-neutering' && event.target.closest('[data-journal-profile]')) {
-      trackJournalAction('cat-neutering', 'journal_profile_open', 'profile');
-    }
-  });
-  mountJournalCalendar(journalArticle);
+  if (journalArticle && !journalArticle.hasAttribute('data-tools-ready')) {
+    journalArticle.setAttribute('data-tools-ready', '');
+    mountJournalFeedback(app, locale());
+    journalArticle?.parentElement.addEventListener('click', event => {
+      const action = event.target.closest('[data-journal-next]')?.dataset.journalNext;
+      if (action) trackJournalAction(journalArticle.dataset.journalArticle, 'journal_next_step', action);
+      if (journalArticle.dataset.journalArticle === 'cat-neutering' && event.target.closest('[data-journal-profile]')) {
+        trackJournalAction('cat-neutering', 'journal_profile_open', 'profile');
+      }
+    });
+    mountJournalCalendar(journalArticle);
+  }
   mountJournalArticleTools(journalArticle, (id, variantId) => {
     if (catalogLoading || catalogUnavailable) return null;
     const product = products.find(item => item.id === id);
