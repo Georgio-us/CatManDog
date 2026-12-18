@@ -65,7 +65,9 @@ export function renderCatalogFirstPage(entries, language, query) {
     return `<a class="filter-category${active ? ' active' : ''}" href="${escape(hrefFor('/catalogo', categoryQuery))}"${active ? ' aria-current="page"' : ''}>${escape(copy(categoryLabel(category || 'Все товары')))}</a>`;
   }).join('');
   const names = new Map(products.map(product => [product.id, product]));
-  const directory = scoped ? '' : seoProducts.filter(product => product.indexable && product.categoryPath === '/catalogo')
+  const liveIds = entries && new Set(entries.map(row => row.product_id));
+  const directory = scoped ? '' : seoProducts.filter(product => product.indexable &&
+    (!liveIds || liveIds.has(product.id)) && product.categoryPath === '/catalogo')
     .map(item => {
       const product = names.get(item.id);
       const name = product && localizedProductCopy(product, language).name;
