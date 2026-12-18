@@ -26,27 +26,27 @@ const copy = {
     local: 'Доставка по Валенсии за 24-48 часов',
     national: 'Доставка по Испании: материк 2-4, острова, Сеута и Мелилья 2-10 рабочих дней',
     atelier: 'Под заказ: ориентир 4-6 рабочих дней после подтверждения',
-    heybo: 'HeyboPet под заказ: срок подтвердим после проверки склада поставщика',
-    supplier: 'Под заказ: срок подтвердим после проверки у поставщика',
-    mixed: 'В заказе есть товары разных поставщиков: общий срок подтвердим после проверки'
+    heybo: 'Под заказ · Срок уточним',
+    supplier: 'Под заказ · Срок уточним',
+    mixed: 'Срок доставки всего заказа уточним'
   },
   es: {
     standard: 'València: 24-48 horas · península: 2-4 días · islas, Ceuta y Melilla: 2-10 días laborables',
     local: 'Entrega en València en 24-48 horas',
     national: 'Entrega en España: península 2-4 días, islas, Ceuta y Melilla 2-10 días laborables',
     atelier: 'Por encargo: plazo estimado de 4 a 6 días laborables tras la confirmación',
-    heybo: 'HeyboPet por encargo: confirmaremos el plazo tras consultar al proveedor',
-    supplier: 'Por encargo: confirmaremos el plazo tras consultar al proveedor',
-    mixed: 'El pedido incluye productos de varios proveedores: confirmaremos el plazo tras comprobarlos'
+    heybo: 'Por encargo · Plazo por confirmar',
+    supplier: 'Por encargo · Plazo por confirmar',
+    mixed: 'Confirmaremos el plazo de entrega del pedido completo'
   },
   uk: {
     standard: 'Валенсія: 24-48 годин · материк: 2-4 дні · острови, Сеута й Мелілья: 2-10 робочих днів',
     local: 'Доставка у Валенсії за 24-48 годин',
     national: 'Доставка Іспанією: материк 2-4, острови, Сеута й Мелілья 2-10 робочих днів',
     atelier: 'Під замовлення: орієнтовно 4-6 робочих днів після підтвердження',
-    heybo: 'HeyboPet під замовлення: строк підтвердимо після перевірки складу постачальника',
-    supplier: 'Під замовлення: строк підтвердимо після перевірки в постачальника',
-    mixed: 'У замовленні є товари різних постачальників: загальний строк підтвердимо після перевірки'
+    heybo: 'Під замовлення · Строк уточнимо',
+    supplier: 'Під замовлення · Строк уточнимо',
+    mixed: 'Строк доставки всього замовлення уточнимо'
   }
 };
 

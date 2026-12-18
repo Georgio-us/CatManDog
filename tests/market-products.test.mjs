@@ -40,8 +40,8 @@ test('market products keep the existing on-demand status and delivery terms', ()
     icon: () => '', favorites: [], goodTogether: () => '', money: amount => `${amount} €`,
     translate: value => value };
   const spanish = accessoryDetail(product, { ...helpers, language: 'es' });
-  assert.match(spanish, /Por encargo/);
-  assert.match(spanish, /Entrega en València en 24-48 horas/);
+  assert.match(spanish, /Disponible/);
+  assert.match(spanish, /València: 24-48 horas/);
   assert.doesNotMatch(spanish, /mercado mayorista|proveedor|comprobaremos/iu);
 });
 

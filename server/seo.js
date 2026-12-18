@@ -1,3 +1,4 @@
+import { shopAvailability } from '../storefront-availability.js';
 import { offerRow, offersPage, offerSeo } from '../sku-offers.js';
 import { defaultVariantId, searchSaleVariant } from '../product-default.js';
 import { productBreadcrumbs, productSection, productTrail } from '../product-navigation.js';
@@ -114,7 +115,6 @@ const productLinks = categoryPath => seoProducts
     return name && description ? `<a class="article-card" href="${item.path}"><h2>${escapeHtml(name)}</h2><p>${escapeHtml(description)}</p></a>` : '';
   }).join('');
 
-const deliveryAvailabilityCopy = { es: 'Disponible para entrega', ru: 'Доступно с доставкой', uk: 'Доступно з доставкою' };
 const copyByLanguage = {
   ru: { details: 'О товаре', formats: 'Доступные форматы', catalog: 'Весь каталог',
     listed: 'Товары', available: 'В наличии' },
@@ -409,8 +409,9 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
       offerMarkup = `<script type="application/ld+json">${safeJson(jsonLd)}</script>`;
     }
     if (hasStorefrontOffer) {
+      const display = shopAvailability(product, selected, language);
       const label = language === 'es' ? spanishVariantLabel(selected.label) : localizedText(selected.label, language);
-      data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${selected.offerPercent ? `<del>${price(selected.regularPriceCents)} €</del> -${selected.offerPercent}% ` : ''}${price(selected.sale_price_cents)} € · ${preorder ? {es:'Por encargo',ru:'Под заказ',uk:'Під замовлення'}[language] : (!selected.pickup_available && !product.giftBoxType) ? deliveryAvailabilityCopy[language] : copyByLanguage[language].available}</p>`);
+      data.content = data.content.replace('</header>', `</header><p class="product-seo-offer">${escapeHtml(label)} - ${selected.offerPercent ? `<del>${price(selected.regularPriceCents)} €</del> -${selected.offerPercent}% ` : ''}${price(selected.sale_price_cents)} € · ${[display.label, display.pickup].filter(Boolean).join(' · ')}</p>`);
     }
   }
   const siteNameMarkup = isHome ? '<meta property="og:site_name" content="CatManDog">' : '';
