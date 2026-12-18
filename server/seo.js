@@ -437,7 +437,20 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
     if (hasStorefrontOffer) {
       const display = shopAvailability(product, selected, language);
       const label = language === 'es' ? spanishVariantLabel(selected.label) : localizedText(selected.label, language);
-      data.content = data.content.replace('</h1>', `</h1><p class="product-seo-offer">${escapeHtml(label)} - ${selected.offerPercent ? `<del>${price(selected.regularPriceCents)} €</del> -${selected.offerPercent}% ` : ''}${price(selected.sale_price_cents)} € · ${[display.label, display.pickup].filter(Boolean).join(' · ')}</p>`);
+      const money = new Intl.NumberFormat(intlLocale(language), {
+        style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol'
+      });
+      const family = rows.length > 1;
+      const option = localizedText(product.optionLabel || 'Вариант', language);
+      const caption = localizedText(family ? 'Цена выбранного варианта' : 'Цена товара', language);
+      const discount = selected.offerPercent
+        ? ` <del class="offer-regular">${money.format(selected.regularPriceCents / 100)}</del> <span class="offer-badge">-${selected.offerPercent}%</span>` : '';
+      // Match the interactive price block so the price stays in place on mobile.
+      const offer = `${family ? `<p class="variant-current">${escapeHtml(option)}: ${escapeHtml(label)}</p>` : ''}
+        <span class="detail-price-label">${escapeHtml(caption)}</span>
+        <div class="detail-price">${money.format(selected.sale_price_cents / 100)}${discount}</div>
+        <p class="product-seo-offer">${escapeHtml([!family && label, display.label, display.pickup].filter(Boolean).join(' · '))}</p>`;
+      data.content = data.content.replace('</h1>', () => '</h1>' + offer);
     }
   }
   const siteNameMarkup = isHome ? '<meta property="og:site_name" content="CatManDog">' : '';

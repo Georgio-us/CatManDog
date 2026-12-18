@@ -115,7 +115,7 @@ test('localized offers, sitemap, orderable preorder markup and removal stay in s
     assert.ok(html.includes(detail+'?variant='+row.variant_id));
     const product=await seoDocument(detail,db,row.variant_id);
     assert.ok(product.includes('https://schema.org/PreOrder'));
-    assert.ok(product.includes('<del>50.00 €</del> -10% 45.00 €'));
+    assert.match(product, /class="detail-price">45,00\s*€ <del class="offer-regular">50,00\s*€<\/del> <span class="offer-badge">-10%/);
     assert.ok(product.includes('rel="canonical" href="https://catmandog.es'+detail+'"'));
   }
   row.offer_percent=0;
