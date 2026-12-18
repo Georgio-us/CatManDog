@@ -118,6 +118,16 @@ export async function loadProductReviews(root, language) {
   const product = root.querySelector('[data-product-reviews]');
   if (!product) return;
   const store = root.querySelector('[data-store-reviews]');
+  // Both the gift builder and standard cards must keep late reviews below the buy controls.
+  const detail = root.querySelector('.detail-copy');
+  if (detail && !detail.querySelector('.review-summaries')) {
+    const summary = root.ownerDocument.createElement('div');
+    summary.className = 'review-summaries';
+    summary.innerHTML = '<div data-review-summary="store"></div><div data-review-summary="product"></div>';
+    const controls = detail.querySelector('.buy-row, .giftbox-purchase-actions');
+    if (controls) controls.after(summary);
+    else detail.append(summary);
+  }
   const copy = reviewCopy[language] || reviewCopy.es;
   const render = async (slot, url, kind, label) => {
     if (!slot) return;
