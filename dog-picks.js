@@ -101,19 +101,20 @@ function groupsFor(product) {
   return groups.join(' ');
 }
 
-export function dogPickLanding(list, { crumbs, card, icon, escape }, language = 'ru') {
+export function dogPickLanding(list, { crumbs, card, icon, escape, hrefFor }, language = 'ru') {
   const t = copy[language] || copy.ru;
-  const catHref = language === 'es' ? pickHref('cat') : '#/picks/cat';
-  const dogHref = language === 'es' ? pickHref('dog') : '#/picks/dog';
+  const catHref = hrefFor ? hrefFor(pickHref('cat')) : language === 'es' ? pickHref('cat') : '#/picks/cat';
+  const dogHref = hrefFor ? hrefFor(pickHref('dog')) : language === 'es' ? pickHref('dog') : '#/picks/dog';
+  const itemLink = id => hrefFor ? hrefFor(productHref(id)) : productHref(id);
   const byId = new Map(list.map(product => [product.id, product]));
   const get = id => byId.get(id);
   const img = (product, className = '') => product && imageSrc(product)
     ? `<img class="${className}" src="${escape(imageSrc(product))}" alt="${escape(product.name)}" loading="lazy" decoding="async">` : '';
-  const link = (product, label) => `<a href="${escape(productHref(product.id))}">${escape(label)} ${icon('arrow')}</a>`;
+  const link = (product, label) => `<a href="${escape(itemLink(product.id))}">${escape(label)} ${icon('arrow')}</a>`;
   const mainFood = get('cmd-source-0f4a3ef9889b8ff3');
   const mainVariant = mainFood?.variants?.find(variant => variant.id === 'acana-grass-fed-lamb-11-4kg');
   const mainFoodImage = mainVariant ? { ...mainFood, image: mainVariant.image } : mainFood;
-  const mainHref = mainFood && mainVariant ? `${productHref(mainFood.id)}?variant=${encodeURIComponent(mainVariant.id)}` : mainFood && productHref(mainFood.id);
+  const mainHref = mainFood && mainVariant ? `${itemLink(mainFood.id)}?variant=${encodeURIComponent(mainVariant.id)}` : mainFood && itemLink(mainFood.id);
   const bed = get('yagu-cosmo-pana-ancha-t2');
   const starts = [
     { key: 'adult', title: t.adult, detail: t.adultCopy, product: mainFood, image: mainFoodImage },
@@ -143,7 +144,7 @@ export function dogPickLanding(list, { crumbs, card, icon, escape }, language = 
     <section class="cat-picks-featured" aria-label="${escape(t.title)}">
       ${mainFood ? `<article class="cat-pick-lead cat-pick-lead-food">
         <div class="cat-pick-lead-copy"><h2>${escape(mainFood.name)}</h2><p>${escape(t.foodLead)}</p><a href="${escape(mainHref)}">${escape(t.foodLink)} ${icon('arrow')}</a></div>
-        ${mainVariant ? img({ name: `${mainFood.name} 11,4 кг`, image: mainVariant.image }, 'cat-pick-lead-image') : img(mainFood, 'cat-pick-lead-image')}
+        ${mainVariant ? img({ name: `${mainFood.name} 11,4 ${language === 'es' ? 'kg' : 'кг'}`, image: mainVariant.image }, 'cat-pick-lead-image') : img(mainFood, 'cat-pick-lead-image')}
       </article>` : ''}
       ${bed ? `<article class="cat-pick-lead cat-pick-lead-water">
         <div class="cat-pick-lead-copy"><h2>${escape(bed.name)}</h2><p>${escape(t.bedLead)}</p>${link(bed, t.bedLink)}</div>

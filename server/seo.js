@@ -106,8 +106,8 @@ const productName = product => product.localized?.es?.name || marketEs[product.n
 const productsById = new Map(products.map(product => [product.id, product]));
 const sectionById = new Map(seoProducts.map(entry =>
   [entry.id, productSection(entry, productsById.get(entry.id))]));
-const productLinks = (categoryPath, visible) => seoProducts
-  .filter(item => item.indexable && visible(item) && sectionById.get(item.id) === categoryPath)
+const productLinks = categoryPath => seoProducts
+  .filter(item => item.indexable && sectionById.get(item.id) === categoryPath)
   .map(item => {
     const product = products.find(entry => entry.id === item.id);
     const name = item.name || (product && productName(product));
@@ -151,7 +151,7 @@ function storefrontServerCard(row, language, money, single) {
   });
 }
 
-function localizedLanding(pathname, language, category, pick, ui, visible) {
+function localizedLanding(pathname, language, category, pick, ui) {
   const input = storefrontPageCopy(pathname, language);
   if (!input) return null;
   const [title, description] = input;
@@ -159,7 +159,7 @@ function localizedLanding(pathname, language, category, pick, ui, visible) {
   let robots;
   if (pick || category) {
     const picks = pick && new Set(homeShortcutProducts(catalogProducts, pick.pet).map(product => product.id));
-    links = localizedListings(seoProducts.filter(item => item.indexable && visible(item) &&
+    links = localizedListings(seoProducts.filter(item => item.indexable &&
       (picks ? picks.has(item.id) : sectionById.get(item.id) === pathname)), language);
     if (category && !category.indexable) robots = 'noindex,follow';
   } else if (pathname === '/recogida') {
@@ -172,8 +172,7 @@ function localizedLanding(pathname, language, category, pick, ui, visible) {
     content: `<div class="page"><h1 class="page-title">${escapeHtml(title)}</h1><p class="lead">${escapeHtml(description)}</p>${delivery}${catalogLink}<div class="journal-grid">${links}</div></div>` };
 }
 
-async function pageData(pathname, rows, selectedVariantId, language, liveIds) {
-  const visible = item => !liveIds || liveIds.has(item.id);
+async function pageData(pathname, rows, selectedVariantId, language) {
   if (pathname === '/ofertas') {
     const money = new Intl.NumberFormat(intlLocale(language), { style: 'currency', currency: 'EUR' });
     const offers = rows.filter(row => row.offerPercent && seoProductForId(row.product_id));
@@ -272,12 +271,12 @@ async function pageData(pathname, rows, selectedVariantId, language, liveIds) {
   const pick = seoPickForPath(pathname);
   const category = seoCategoryForPath(pathname);
   if (language !== 'es') {
-    const landing = localizedLanding(pathname, language, category, pick, ui, visible);
+    const landing = localizedLanding(pathname, language, category, pick, ui);
     if (landing) return landing;
   }
   if (pick) {
     const verified = homeShortcutProducts(catalogProducts, pick.pet)
-      .filter(product => seoProducts.some(entry => entry.id === product.id && entry.indexable && visible(entry)));
+      .filter(product => seoProducts.some(entry => entry.id === product.id && entry.indexable));
     const links = verified.map(product => {
       const published = seoProducts.find(entry => entry.id === product.id);
       const description = productDescription(product, published);
@@ -294,7 +293,7 @@ async function pageData(pathname, rows, selectedVariantId, language, liveIds) {
   if (category) return {
     title: `${category.title} | CatManDog`, description: category.description,
     robots: category.indexable ? null : 'noindex,follow',
-    content: `<div class="page"><h1 class="page-title">${escapeHtml(category.title)}</h1><p class="lead">${escapeHtml(category.intro)}</p>${category.group === 'litter' ? litterDeliveryNotice(language) : ''}<p><a class="text-link" href="/catalogo">Todo el catálogo</a></p>${productLinks(pathname, visible)}</div>`
+    content: `<div class="page"><h1 class="page-title">${escapeHtml(category.title)}</h1><p class="lead">${escapeHtml(category.intro)}</p>${category.group === 'litter' ? litterDeliveryNotice(language) : ''}<p><a class="text-link" href="/catalogo">Todo el catálogo</a></p>${productLinks(pathname)}</div>`
   };
   if (pathname === '/recogida') return {
     title: 'Disponible para recogida | CatManDog',
@@ -363,8 +362,19 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
     content: renderCatalogFirstPage(db ? storefrontCatalogRows(snapshot) : null,
       language, query)
   };
-  const data = journal ?? (catalogPage || await pageData(pathname, rows, selectedVariantId, language,
-    db && directory ? new Set(snapshot.map(row => row.product_id)) : null));
+  let data = journal || catalogPage;
+  if (!data && db && directory) {
+    const category = seoCategoryForPath(pathname);
+    const pick = seoPickForPath(pathname);
+    const [title, description] = language === 'es'
+      ? [directory.title, directory.description] : storefrontPageCopy(pathname, language);
+    data = {
+      title: `${title} | CatManDog`, description,
+      robots: category && !category.indexable ? 'noindex,follow' : undefined,
+      content: renderCatalogFirstPage(storefrontCatalogRows(snapshot), language, query, {category, pick})
+    };
+  }
+  if (!data) data = await pageData(pathname, rows, selectedVariantId, language);
   if (!data) return null;
   if (db && published) {
     const eligible = selectedVariantId ? rows.some(row => row.variant_id === selectedVariantId && searchListingVariant(published, row))

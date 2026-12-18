@@ -18,8 +18,8 @@ const variants = family.variants.map(v=>({
   source_orderable:true, availableForCart:true, sale_status:'available', deliveryAvailable:true
 }));
 
-async function visit(path, response, check) {
-  const page = await seoDocument(path);
+async function visit(path, response, check, {beforeLoad, duringLoad, db} = {}) {
+  const page = await seoDocument(path, db);
   const errors = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => errors.push(error.message));
@@ -38,8 +38,10 @@ async function visit(path, response, check) {
   const heading = d.querySelector('main h1'), title = d.title;
   const before = d.querySelector('main').innerHTML;
   try {
+    beforeLoad?.(w);
     w.eval(bundle);
     assert.equal(d.querySelector('main h1'),heading,'keep first paint during a slow response');
+    duringLoad?.(d);
     release();
     await new Promise(resolve=>setImmediate(resolve));
     assert.equal(d.title,title);
@@ -82,4 +84,44 @@ test('journal checklist and article nodes survive catalog completion',async()=>{
     assert.equal(d.querySelector('main h1'),h);
     assert.ok(d.querySelector('[data-journal-list]'));
   });
+});
+
+test('home keeps the search in progress and the existing cart when recurring controls activate', async()=>{
+  const item = {productId:family.id, variantId:variants[0].variant_id, qty:2};
+  let input;
+  await visit('/ru/',{variants},(d,h)=>{
+    assert.equal(d.querySelector('main h1'),h);
+    assert.equal(d.querySelector('#hero-search'),input);
+    assert.equal(d.activeElement,input);
+    assert.equal(input.value,'Churu');
+    assert.equal(d.querySelectorAll('#hero-search-suggestions').length,1);
+    assert.equal(d.querySelector('.hero-catalog-cta').hash,'#home-catalog');
+    assert.equal(d.querySelectorAll('#home-recurring').length,1);
+    const pet = '[data-quick-basket-pet="cat"]';
+    for (const active of [true,false]) {
+      d.querySelector(pet).click();
+      assert.equal(d.querySelector(pet).getAttribute('aria-pressed'),String(active));
+      assert.match(d.querySelector('[data-quick-basket-summary]').textContent,/3,00/);
+    }
+  },{
+    beforeLoad: w=>w.localStorage.setItem('catmandog-cart',JSON.stringify([item])),
+    duringLoad: d=>{
+      input=d.querySelector('#hero-search');
+      input.focus();
+      input.value='Churu';
+    }
+  });
+});
+
+test('direct catalog and category entries retain headings and activate filters',async()=>{
+  const db = {query:async sql=>({rows:sql.includes('SELECT v.id AS variant_id,v.product_id,p.name') ?
+    variants.map(v=>({...v,source_price_cents:v.priceCents,availability:'source_on_demand'})) : []})};
+  for (const path of ['/catalogo','/ru/catalogo/gatos/premios','/uk/catalogo/gatos/premios']) {
+    await visit(path,{variants},(d,h)=>{
+      assert.equal(d.querySelector('main h1'),h);
+      assert.equal(d.querySelectorAll('#catalog-search').length,1);
+      assert.ok(d.querySelector('#catalog-grid .product-card-open'));
+      assert.ok(d.querySelector('.filters button'));
+    },{db,duringLoad:d=>assert.ok(d.querySelector('#catalog-grid .product-card a'),path)});
+  }
 });
