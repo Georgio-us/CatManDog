@@ -1,3 +1,4 @@
+import { shopAvailability } from './storefront-availability.js';
 import { couponNote } from './sku-offers.js';
 import { churuGiftCartLabel } from './gift-box-ui.js';
 import { checkoutTotals } from './checkout-model.js';
@@ -38,9 +39,9 @@ export function renderLiveBasket({ cart, products, promo, grouping, language = '
   recurringHtml = '', continueHref = '#/catalog', escape, icon, money, imageBlock }) {
   const { entries, stock, supplier, pending } = basketGroups(cart, products);
   const deliveryKind = cartDeliveryKind(entries.map(entry => ({ productId: entry.product?.id,
-    fulfillment: entry.state, serverSourcingAvailability: entry.sku?.serverSourcingAvailability,
+    fulfillment: entry.state, pickupAvailable: entry.sku?.pickupAvailable, serverSourcingAvailability: entry.sku?.serverSourcingAvailability,
     serverAvailabilityStatus: entry.sku?.serverAvailabilityStatus })));
-  const exceptionalTiming = deliveryTiming(deliveryKind, language);
+  const exceptionalTiming = deliveryTiming(deliveryKind === 'standard' && supplier.some(entry => entry.sku?.saleStatus === 'preorder') ? 'supplier' : deliveryKind, language);
   const mixed = stock.length > 0 && supplier.length > 0;
   const split = allowSplit && mixed && grouping === 'separate';
   const priced = list => list.map(({ item, price, sku }) => ({ offerPercent: sku?.offerPercent, price: price || 0, qty: item.qty }));
@@ -50,7 +51,8 @@ export function renderLiveBasket({ cart, products, promo, grouping, language = '
   const complete = entries.length > 0 && pending.length === 0 && entries.every(entry =>
     entry.product && entry.price !== null && entry.sku?.serverPriceConfirmed !== false &&
     canBuy(entry.sku));
-  const label = state => state === 'pending' ? 'Недоступно' : 'Доступно к заказу';
+  const label = entry => shopAvailability(entry.product, entry.state === 'pending'
+    ? { saleStatus: 'unavailable' } : entry.sku, language).label;
   const progress = `<ol class="rc-flow-progress" aria-label="Этапы заказа"><li class="current"><span>1</span>Корзина</li><li><span>2</span>Доставка</li><li><span>3</span>Оплата</li><li><span>4</span>Готово</li></ol>`;
   const promoStatus = couponNote(priced(entries), promo, language) || (promo ? `<p class="rc-flow-promo-status" role="status"><strong data-no-translate>${escape(promo.code)}</strong><span>${promo.freeShipping ? 'Скидка 10% на товары и бесплатная доставка применены' : 'Промокод принят - скидка 10% будет учтена при оформлении подходящего заказа'}</span></p>` : '');
   if (!entries.length) return `<div class="page rc-flow-page live-order-page"><a class="rc-flow-back" href="${escape(continueHref)}">${icon('arrow')} В каталог</a>${progress}<div class="rc-flow-heading"><h1>Ваша корзина</h1><p>Пока здесь пусто</p>${promoStatus}</div><a class="button" href="${escape(continueHref)}">За покупками ${icon('arrow')}</a></div>`;
@@ -65,7 +67,7 @@ export function renderLiveBasket({ cart, products, promo, grouping, language = '
     const alt = entry.product?.localized?.[language]?.name;
     return imageBlock(alt && image && typeof image === 'object' ? { ...image, alt } : image);
   };
-  const row = entry => `<div class="rc-flow-basket-item">${itemImage(entry)}<div><a href="${escape(productHref(entry.product?.id || ''))}"><strong>${itemName(entry)}</strong></a><span>${itemLabel(entry)}${entry.sku?.offerPercent ? ` · -${entry.sku.offerPercent}% <del>${money(entry.sku.regularPriceCents/100)}</del>` : ''}</span><small>${label(entry.state)}</small><div class="rc-flow-quantity" aria-label="Количество"><button type="button" data-cart-qty="${entry.index}" data-delta="-1" aria-label="Уменьшить количество">${icon('minus')}</button><span>${entry.item.qty}</span><button type="button" data-cart-qty="${entry.index}" data-delta="1" aria-label="Увеличить количество">${icon('plus')}</button></div><button class="rc-flow-remove" type="button" data-remove="${entry.index}">Удалить</button></div><strong>${entry.price === null ? 'Цена уточняется' : money(entry.price * entry.item.qty)}</strong></div>`;
+  const row = entry => `<div class="rc-flow-basket-item">${itemImage(entry)}<div><a href="${escape(productHref(entry.product?.id || ''))}"><strong>${itemName(entry)}</strong></a><span>${itemLabel(entry)}${entry.sku?.offerPercent ? ` · -${entry.sku.offerPercent}% <del>${money(entry.sku.regularPriceCents/100)}</del>` : ''}</span><small data-no-translate>${escape(label(entry))}</small><div class="rc-flow-quantity" aria-label="Количество"><button type="button" data-cart-qty="${entry.index}" data-delta="-1" aria-label="Уменьшить количество">${icon('minus')}</button><span>${entry.item.qty}</span><button type="button" data-cart-qty="${entry.index}" data-delta="1" aria-label="Увеличить количество">${icon('plus')}</button></div><button class="rc-flow-remove" type="button" data-remove="${entry.index}">Удалить</button></div><strong>${entry.price === null ? 'Цена уточняется' : money(entry.price * entry.item.qty)}</strong></div>`;
   const summaryItem = entry => `<div class="rc-flow-summary-item">${itemImage(entry)}<div><strong>${itemName(entry)}</strong><small>${itemLabel(entry)} · ${entry.item.qty} × ${entry.price === null ? 'цена уточняется' : money(entry.price)}</small></div><strong>${entry.price === null ? '' : money(entry.price * entry.item.qty)}</strong></div>`;
   const discountLine = totals => totals.discount ? `<div class="rc-flow-total-line"><span>Скидка</span><strong>-${money(totals.discount)}</strong></div>` : '';
   const deliveryLabel = promo?.freeShipping && entries.some(e => !e.sku?.offerPercent) ? 'Бесплатно по промокоду' : 'На оформлении';

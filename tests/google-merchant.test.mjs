@@ -206,7 +206,7 @@ test('approved delivery is shown in all feeds and on the exact landing page with
   const html = await seoDocument(seoProductForId(productId).path, db, accepted.variant_id);
   const json = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/u)[1]);
   assert.equal(json.offers.availability, 'https://schema.org/InStock');
-  assert.match(html, /Disponible para entrega/u);
+  assert.match(html, /€ · Disponible<\/p>/u);
 });
 
 test('physical stock does not override sale status or become a Merchant field', async () => {

@@ -85,7 +85,11 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
 
   const cartSignature = items => JSON.stringify(items.map(item => [item.productId, item.variantId, item.qty, item.price, item.offerPercent || 0, item.configuration || null]));
   const orderKind = () => cartDeliveryKind(getItems());
-  const orderTiming = (region = 'all') => deliveryTiming(orderKind(), locale(), region);
+  const orderTiming = (region = 'all') => {
+    const kind = orderKind();
+    return deliveryTiming(kind === 'standard' && getItems().some(item => item.saleStatus === 'preorder')
+      ? 'supplier' : kind, locale(), region);
+  };
   const field = (name, fallback = '') => e(formValues[name] ?? fallback);
   const checked = name => formValues[name] ? 'checked' : '';
   const selectedPromo = () => promoSkipped ? null : getPromo();

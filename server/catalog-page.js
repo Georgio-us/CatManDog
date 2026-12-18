@@ -5,7 +5,8 @@ import { litterDeliveryNotice } from '../delivery-page.js';
 import { products, catalogProducts, categories } from '../data.js';
 import { applyServerCatalog } from '../server-prices.js';
 import { catalogBatchSize, catalogCategories, catalogShownCount, categoryLabel, filterCatalog, normalizeCatalogParams } from '../catalog-listing.js';
-import { catalogPrice, hasVariants, resolveVariant, storefrontPrice } from '../variants.js';
+import { listingAvailability } from '../storefront-availability.js';
+import { snapshots, catalogPrice, hasVariants, resolveVariant, storefrontPrice } from '../variants.js';
 import { seoProducts, seoProductForId } from '../seo-products.js';
 import { renderCatFoodListingCard } from '../cat-food-storefront.js';
 import { intlLocale, translateFor } from '../locale.js';
@@ -54,6 +55,7 @@ export function renderCatalogFirstPage(entries, language, query, landing = null)
       href: hrefFor(path, variantQuery), id: product.id, name: localizedProductCopy(product, language).name,
       image: (featured || product.brand === 'Royal Canin' ? sku?.image || product.image : product.image)?.src,
       offerPercent: sku?.offerPercent, regular: sku?.offerPercent ? money.format(sku.regularPriceCents / 100) : null,
+      availability: entries ? listingAvailability(product, featured ? [featured] : snapshots(product), language) : null,
       label: label || '', price, eager: index < 4
     });
   };

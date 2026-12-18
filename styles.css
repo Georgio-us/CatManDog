@@ -5845,3 +5845,15 @@ details .text-link {
   .product-card .product-card-action {white-space:normal;line-height:1.15;text-align:center;padding:2px 6px;gap:4px;font-size:11px}
   .product-price-values {font-size:13px;gap:0 4px}
 }
+
+.shop-pickup-hint,
+.product-info .shop-pickup-hint {
+  display: block;
+  color: #176345;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.detail-copy .shop-pickup-hint { margin-top: 6px; font-size: 14px; }

@@ -147,6 +147,7 @@ test('offers HTML uses browser shelf priority across sizes and shows the euro sy
     const html = await seoDocument(prefix + '/ofertas', db);
     const cards = [...html.matchAll(/data-listing-sku="([^"]+)"/g)].map(match=>match[1]);
     assert.deepEqual(cards, [items[1].variant_id, items[0].variant_id]);
+    assert.equal((html.match(/class="product-availability-tag product-availability-available"/g) || []).length, 2);
     assert.match(html, /class="product-price">45,00\s*€/);
   }
 });

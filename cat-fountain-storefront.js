@@ -25,7 +25,7 @@ export const catFountainCopy = {
     byOrder: 'Fuentes disponibles por encargo',
     requests: 'Fuentes bajo consulta antes del pago',
     filters: 'Filtros de recambio',
-    supplierTiming: 'Confirmaremos el plazo de los modelos por encargo tras consultar al proveedor',
+    supplierTiming: 'Plazo de entrega por confirmar',
     requestNote: 'Solicita una confirmación desde la ficha. Te diremos si podemos conseguir el modelo y en qué plazo antes del pago.',
     filterNote: 'El filtro EBI 7815320 es para las fuentes Mango y Cascade. Para el pack HeyboPet PWF, comprueba la compatibilidad con tu modelo antes de comprar.'
   },
@@ -37,7 +37,7 @@ export const catFountainCopy = {
     byOrder: 'Фонтаны, доступные под заказ',
     requests: 'Фонтаны с подтверждением до оплаты',
     filters: 'Сменные фильтры',
-    supplierTiming: 'Срок для моделей под заказ подтвердим после проверки у поставщика',
+    supplierTiming: 'Срок доставки уточним',
     requestNote: 'Оставьте запрос из карточки. Мы проверим, можно ли привезти модель, и сообщим срок до оплаты.',
     filterNote: 'Фильтр EBI 7815320 подходит для фонтанов Mango и Cascade. Для комплекта HeyboPet PWF уточните совместимость с вашей моделью перед покупкой.'
   },
@@ -49,7 +49,7 @@ export const catFountainCopy = {
     byOrder: 'Фонтани, доступні під замовлення',
     requests: 'Фонтани з підтвердженням до оплати',
     filters: 'Змінні фільтри',
-    supplierTiming: 'Строк для моделей під замовлення підтвердимо після перевірки в постачальника',
+    supplierTiming: 'Строк доставки уточнимо',
     requestNote: 'Залиште запит зі сторінки товару. Ми перевіримо, чи можемо привезти модель, і повідомимо строк до оплати.',
     filterNote: 'Фільтр EBI 7815320 підходить до фонтанів Mango і Cascade. Для комплекту HeyboPet PWF уточніть сумісність із вашою моделлю перед купівлею.'
   }
