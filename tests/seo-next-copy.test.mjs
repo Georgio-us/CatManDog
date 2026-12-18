@@ -76,3 +76,32 @@ test('Spanish product detail uses kg instead of a Cyrillic unit', () => {
   assert.match(html, /\s\/ kg</u);
   assert.doesNotMatch(html, /\s\/ кг</u);
 });
+
+test('Regional Red and Duvo+ retain species or colour in RU and UK headings after variant selection', async () => {
+  for (const id of ['orijen-regional-red', 'cmd-source-6d56f8fb416a81c4', 'yagu-7515988', 'yagu-7515987-studio']) {
+    const product = products.find(item => item.id === id);
+    const seo = seoProductForId(id);
+    for (const language of ['ru', 'uk']) {
+      const detailHeading = seo.localizedTitles[language];
+      assert.ok(detailHeading);
+      const html = await seoDocument('/' + language + seo.path);
+      assert.ok(html.includes(`<h1>${detailHeading}</h1>`), id);
+      for (const variant of product.variants || []) {
+        const rendered = accessoryDetail(product, {
+          crumbs: () => '', imageBlock: () => '', escape: value => value,
+          icon: () => '', favorites: [], goodTogether: () => '',
+          money: value => String(value), translate: value => value,
+          variantId: variant.id, language, detailHeading
+        });
+        assert.ok(rendered.includes(`<h1>${detailHeading}</h1>`), variant.id);
+      }
+    }
+  }
+});
+
+test('GimCat Malt-Soft Extra has Ukrainian copy and all three sizes', async () => {
+  const page = await seoDocument('/uk' + seoProductForId('tc-84ace3f3f7').path);
+  assert.match(page, /мальт-паста для котів/u);
+  assert.match(page, /Тюбики 20, 50 та 100 г/u);
+  assert.doesNotMatch(page, /для кошек|Фасовка|Выберите/u);
+});
