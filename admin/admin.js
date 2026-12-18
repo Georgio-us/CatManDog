@@ -1463,7 +1463,85 @@ const salePaymentLabel = channel => ({ Stripe: 'Stripe', cash: 'Наличные
 const purchaseDate = sale => sale.day ? sale.day.split('-').reverse().join('.') : shortDate(sale.date);
 const purposeLabels = { personal:'Для себя', gift:'Подарки к заказам', marketing:'Маркетинг' };
 
-function purposePanel({totals = {}, sales = [], personalExpenses = [], marketing = []}) {
+function marketingDetails(d) {
+  return d.items.map(x => `<small>${escape(x.name)}${x.qty ? ' × '+x.qty : ''}${x.parts>1?' из '+x.parts:''} · ${x.cents == null ? (x.cost1e4*x.qty/10000).toFixed(4)+' €' : euros(x.cents)} · ${escape(x.source)}${x.sku?' · '+escape(x.sku)+' · целых останется '+x.after:''}</small>`).join('') +
+    (d.packagingCents ? `<small>Всего упаковка · ${euros(d.packagingCents)}</small>` : '') +
+    d.retained.map(x=>`<small>Отложено · ${escape(x.name)} × ${x.qty} · ${euros(x.cents)}</small>`).join('');
+}
+
+function marketingRows(book, product, preliminary) {
+  const rows = book.events.map(e=>`<li><span>${escape(e.title)}<small>${escape(e.spent_on)} · ${escape(e.reference)}</small>${marketingDetails(e.details)}</span><b>${euros(e.details.total)}</b></li>`);
+  rows.push(...book.standalone.map(product));
+  if (book.reserves.length) {
+    rows.push(`<li>Остаток для подарков · вне расходов<b>${euros(book.reserves.reduce((s,x)=>s+x.cents,0))}</b></li>`);
+    rows.push(...book.reserves.map(x=>product({name:x.name,quantity:x.remaining,costCents:x.cents})));
+  }
+  rows.push(`<li>Результат после маркетинга${preliminary?' · предварительно':''}<b>${book.business==null?'Нет данных':euros(book.business)}</b></li>`,
+    '<li><button type="button" data-marketing-open>Добавить расход без продажи</button></li>');
+  return rows;
+}
+
+$('admin-content').addEventListener('click', async event => {
+  const button = event.target.closest('[data-marketing-open]');
+  if (!button) return;
+  button.disabled = true;
+  try {
+    const choices = await api('/api/admin/manual-operation/choices');
+    const field = (name,label,max=999)=>`<label>${escape(label)}<input type="number" min="0" max="${max}" name="${name}" placeholder="0"></label>`;
+    button.parentElement.innerHTML = `<form id="marketing-form">
+      <label>Название расхода<input name="title" required maxlength="200"></label>
+      <label>Дата расхода · ГГГГ-ММ-ДД<input name="date" required placeholder="2026-12-01"></label>
+      <label>Основание · уникальный номер чека или события<input name="reference" required maxlength="200"></label>
+      <label>Ранее списанный приз<select name="previous"><option value="">Не связывать</option>
+      ${choices.giftWriteoffs.map(x=>`<option value="${escape(x.id)}">${escape(x.name)} × ${x.quantity} · ${escape(new Date(x.created_at).toLocaleDateString('ru-RU'))} · ${escape(x.note)}</option>`).join('')}</select></label>
+      <details><summary>Посмотреть складские SKU</summary>${choices.variants.filter(x=>x.costCents).map(x=>`<small>${escape(x.name)} · ${escape(x.label)} · ${x.available} шт · ${escape(x.variantId)}</small>`).join('')}</details>
+      <label>Склад · SKU | количество<textarea name="stock" rows="2"></textarea></label>
+      <small>По строке на SKU. Чтобы открыть одну коробку, укажите SKU | выдано пачек | пачек в коробке</small>
+      <label>По чеку · название | сумма в евро за штуку<textarea name="direct" rows="3"></textarea></label>
+      <label>Из чека в остаток · название | сумма в евро за штуку<textarea name="keep" rows="2"></textarea></label>
+      <small>Каждая штука в отдельной строке, цена с налогами</small>
+      ${choices.reserves.length?'<strong>Использовать из остатка</strong>':''}
+      ${choices.reserves.map(x=>field('use-'+x.id,x.name+' · есть '+x.remaining,x.remaining)).join('')}
+      <strong>Упаковка и полиграфия</strong>
+      ${choices.packaging.map(x=>field('pack-'+x.code,x.name)).join('')}
+      <div data-preview></div><button type="submit">Проверить расход</button></form>`;
+  } catch (e) { button.disabled=false; message(e.message); }
+});
+
+function clearPreview(form) {
+  delete form.dataset.hash;
+  form.querySelector('[data-preview]').textContent='';
+  form.querySelector('button').textContent='Проверить расход';
+}
+$('admin-content').addEventListener('input', e=>{
+  if (e.target.form?.id==='marketing-form') clearPreview(e.target.form);
+});
+
+async function submitMarketing(form,v) {
+  const lines = k=>v.get(k).split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split('|').map(t=>t.trim()));
+  const counts = prefix=>Object.fromEntries([...v].filter(([key,value])=>key.startsWith(prefix)&&Number(value))
+    .map(([key,value])=>[key.slice(prefix.length),Number(value)]));
+  const stock = lines('stock').map(([sku,n,parts='1',extra])=>({sku,qty:extra==null?Number(n):0,parts:Number(parts)}));
+  const direct = ['direct','keep'].flatMap(k=>lines(k).map(([name,value,extra])=>{
+    if (extra!=null || !/^\d+([.,]\d{1,2})?$/.test(value)) throw new Error('Проверьте строки чека');
+    return {name,cents:Math.round(Number(value.replace(',','.'))*100),keep:k==='keep'};
+  }));
+  const result = await api('/api/admin/marketing','POST',{title:v.get('title'),date:v.get('date'),
+    reference:v.get('reference'),previous:v.get('previous'),stock,direct,packaging:counts('pack-'),
+    reserve:counts('use-'),confirm:form.dataset.hash});
+  if (result.event) {
+    await load();
+    const card = document.querySelector('[data-marketing-open]')?.closest('details');
+    if (card) card.open=true;
+    message('Расход сохранён · '+euros(result.total));
+  } else {
+    form.dataset.hash=result.hash;
+    form.querySelector('[data-preview]').innerHTML=marketingDetails(result.details);
+    form.querySelector('button').textContent='Провести расход · '+euros(result.details.total);
+  }
+}
+
+function purposePanel({book, totals = {}, sales = [], personalExpenses = [], marketing = []}) {
   const product = item => `<li><span>${escape(item.name)} · ${item.quantity} шт</span>
     <b>${item.costCents == null ? 'Нет цены' : euros(item.costCents)}</b></li>`;
   const gifts = sales.filter(sale => sale.giftCostCents > 0).map(sale =>
@@ -1476,7 +1554,7 @@ function purposePanel({totals = {}, sales = [], personalExpenses = [], marketing
   return `<section class="purpose-panel" aria-label="Товары по назначению">
     ${card('personal', totals.personalExpenseCents, 'Все личные покупки и товары для своих питомцев', personalExpenses.map(product))}
     ${card('gift', totals.giftCostCents, 'Уже учтены в оплаченных заказах', gifts)}
-    ${card('marketing', totals.marketingProductCents, 'Товары для акций и призы без упаковки', marketing.map(product))}
+    ${book ? card('marketing', book.total, 'Товары, покупки и упаковка вне продаж', marketingRows(book, product, totals.margin?.preliminary)) : card('marketing', totals.marketingProductCents, 'Товары для акций и призы', marketing.map(product))}
     </section>`;
 }
 
@@ -2591,6 +2669,12 @@ $('admin-content').addEventListener('submit', async event => {
   const submitButton = form.dataset.offer ? event.submitter : form.querySelector('button[type="submit"], button:not([type])');
   if (submitButton) submitButton.disabled = true;
   try {
+    if (form.id === 'marketing-form') {
+      try { await submitMarketing(form,values); }
+      catch (e) { clearPreview(form); form.querySelector('[data-preview]').textContent=e.message; }
+      finally { submitButton.disabled=false; }
+      return;
+    }
     let formResultMessage = '';
     if (form.id === 'manual-operation-form') {
       captureManualLines(true);

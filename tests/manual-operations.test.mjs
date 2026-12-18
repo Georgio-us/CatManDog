@@ -66,7 +66,8 @@ test('manual choices show only stock available after reservations with separate 
   const choices = await manualOperationChoices(db);
   assert.equal(choices.variants[0].priceCents, 999);
   assert.equal(choices.variants[0].costCents, 400);
-  assert.equal(choices.packaging.length, 5);
+  assert.equal(choices.packaging.length, 6);
+  assert.equal(choices.packaging.find(x=>x.code==='gift_house').cost1e4,9992);
 });
 
 test('a handoff with unknown cost records the stock movement without inventing a purchase price', async () => {

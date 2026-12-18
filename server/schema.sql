@@ -892,3 +892,25 @@ ALTER TABLE inventory_movements ADD COLUMN IF NOT EXISTS capital_cost_cents inte
 ALTER TABLE verified_purchase_costs ADD COLUMN IF NOT EXISTS supplier_label text;
 ALTER TABLE verified_purchase_costs ADD COLUMN IF NOT EXISTS invoice_total_cents integer
   CHECK (invoice_total_cents >= 0);
+
+CREATE TABLE IF NOT EXISTS marketing_events (
+  id uuid PRIMARY KEY,
+  reference text NOT NULL UNIQUE,
+  title text NOT NULL,
+  spent_on date NOT NULL,
+  details jsonb NOT NULL,
+  staff_id uuid REFERENCES staff_accounts(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS marketing_movements (
+  reserve_cents integer NOT NULL DEFAULT 0 CHECK(reserve_cents>=0),
+  movement_id uuid PRIMARY KEY REFERENCES inventory_movements(id),
+  event_id uuid NOT NULL REFERENCES marketing_events(id)
+);
+CREATE TABLE IF NOT EXISTS marketing_reserves (
+  id uuid PRIMARY KEY,
+  event_id uuid NOT NULL REFERENCES marketing_events(id),
+  name text NOT NULL,
+  remaining integer NOT NULL CHECK(remaining>=0),
+  cents integer NOT NULL CHECK(cents>=0)
+);
