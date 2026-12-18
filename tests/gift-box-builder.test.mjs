@@ -104,3 +104,23 @@ test('12 stick set starts as a complete mix and exposes four flavors and one-tap
   assert.match(changing, /Elegidos 13 de 12/);
   assert.match(changing, /exactamente 12 sticks/);
 });
+
+test('late store and product scores stay below both gift builders and still open reviews', async t => {
+  const {JSDOM} = await import('jsdom');
+  const {loadProductReviews} = await import('../product-reviews.js');
+  t.mock.method(globalThis, 'fetch', async () => ({ok:true,
+    json:async()=>({count:1,average:5,reviews:[{name:'Test',rating:5}]})}));
+  for (const product of giftBoxProducts) {
+    const html = giftBoxDetail(product, normalizeGiftBoxState(product.giftBoxType), helpers);
+    const dom = new JSDOM(`<main>${html}<div data-store-reviews></div><div data-product-reviews="${product.id}"></div></main>`);
+    const main = dom.window.document.querySelector('main');
+    dom.window.HTMLElement.prototype.scrollIntoView = () => {};
+    await loadProductReviews(main,'es');
+    const scores = main.querySelectorAll('.review-summaries button');
+    assert.equal(scores.length,2);
+    assert.ok(main.querySelector('.giftbox-purchase-actions').compareDocumentPosition(scores[0]) & 4);
+    scores[0].click();
+    assert.equal(dom.window.document.activeElement, main.querySelector('[data-store-reviews] h2'));
+    dom.window.close();
+  }
+});
