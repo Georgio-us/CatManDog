@@ -119,6 +119,10 @@ test('localized offers, sitemap, orderable preorder markup and removal stay in s
     assert.ok(product.includes('rel="canonical" href="https://catmandog.es'+detail+'"'));
   }
   row.offer_percent=0;
+  // Ending a discount must not hide a purchasable preorder from its product page.
+  const regular = await seoDocument('/producto/acana-premium-pate-salmon-chicken',db,row.variant_id);
+  assert.match(regular, /"availability":"https:\/\/schema.org\/PreOrder"/);
+  assert.match(regular, /class="detail-price">50,00\s*€<\/div>/);
   await serveSeo({method:'GET'},sitemap,'/sitemap.xml',db);
   assert.ok(!sitemap.body.includes('/ofertas</loc>'));
   assert.ok((await seoDocument('/ofertas',db)).includes('noindex,follow'));
