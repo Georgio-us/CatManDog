@@ -269,6 +269,10 @@ export const royalCaninPackImageBatches = [
     ...generatedFromOriginal('royalcanin-e34b38d7', ['85g']),
     ...generatedFromOriginal('royalcanin-0eae4742', ['85g']),
     ...generatedFromOriginal('royalcanin-5536b29b', ['195g'])
+  ])],
+  ['royal_canin_labrador_adult_12kg_design_2026_12_19', new Map([
+    ['rc-labrador-adult-12kg', ['rc-labrador-adult-12kg', generatedPackImageUrl('rc-labrador-adult-12kg'),
+      `${packImageBase}/rc-labrador-adult-12kg-studio-imagegen-v4.webp`]]
   ])]
 ];
 export const royalCaninPackImages = new Map(royalCaninPackImageBatches.flatMap(([, images]) => [...images]));
