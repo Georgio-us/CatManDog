@@ -487,3 +487,13 @@ nav{flex-wrap:wrap}
 #marketing-form label{display:grid;gap:4px;min-width:0}
 #marketing-form :is(input,textarea,select){width:100%;min-width:0;box-sizing:border-box}
 .purpose-card li span,#marketing-form small{overflow-wrap:anywhere}
+
+.session-tools {display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.session-tools :is(input,select,button) {border:1px solid #dfe3d8;border-radius:12px;padding:10px 14px;max-width:100%;font:inherit;background:white}
+.session-tools button {background:#dcf672;cursor:pointer}
+.session-card {margin:10px 0;padding:16px;background:white;border:1px solid #dfe3d8;border-radius:16px;overflow-wrap:anywhere}
+.session-card summary {cursor:pointer}
+.session-card span,.session-card small {display:block;margin-top:5px;color:#596052}
+.session-card ol {padding:0;margin:16px 0 0}
+.session-card li {display:grid;grid-template-columns:78px 1fr;border-top:1px solid #ecefe6;padding:10px 0}
+.session-card time {font-variant-numeric:tabular-nums;color:#596052}

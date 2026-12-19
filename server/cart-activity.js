@@ -125,9 +125,13 @@ export async function listObservedCarts(db) {
 
 export function startObservedCartCleanup(db) {
   if (!db) return () => {};
-  const clean = () => db.query(`DELETE FROM observed_carts
+  const clean = () => {
+    void db.query("DELETE FROM visit_timelines WHERE started_at < now() - interval '30 days'")
+      .catch(error => console.error('Session cleanup failed:', error.message));
+    return db.query(`DELETE FROM observed_carts
     WHERE updated_at < now() - interval '30 days'`)
     .catch(error => console.error('Cart cleanup failed:', error.message));
+  };
   void clean();
   const timer = setInterval(clean, 6 * 60 * 60 * 1000);
   timer.unref?.();

@@ -1,3 +1,4 @@
+import { registerTimeline, appendActions, listTimelines } from './timeline.js';
 import { recordMarketing } from './marketing.js';
 import { offerPrice } from '../sku-offers.js';
 import { catalogUnitPrice } from './purchase-reference.js';
@@ -365,6 +366,19 @@ async function createOrder(db, payload, customer, manual = null) {
     }
     if (linkedCartId) await client.query(`UPDATE observed_carts SET current_stage='payment',
       furthest_stage='payment',updated_at=now() WHERE id=$1`, [linkedCartId]);
+    if (cartSessionId && validCartId(payload.visitId) && stripeMode() !== 'test') {
+      await client.query('SAVEPOINT visit_link');
+      try {
+        await client.query(`INSERT INTO visit_orders(order_id,timeline_id)
+          SELECT $1,t.id FROM visit_timelines t JOIN site_visit_events v USING(visit_id)
+          WHERE t.visit_id=$2 AND v.cart_id=$3 AND t.started_at>now()-interval '30 days'
+          ON CONFLICT DO NOTHING`,[orderId,payload.visitId,cartSessionId]);
+      } catch {
+        await client.query('ROLLBACK TO SAVEPOINT visit_link');
+        console.error('Visit link unavailable');
+      }
+      await client.query('RELEASE SAVEPOINT visit_link');
+    }
     for (const item of quote.items) {
       await client.query(`INSERT INTO order_items(id,order_id,product_id,variant_id,name,variant_label,quantity,
         unit_price_cents,source_mode,tax_rate_bps,configuration,coupon_cents,offer_percent,regular_price_cents) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
@@ -829,6 +843,10 @@ async function adminRoute(db, req, res, path) {
         expenseCents: line });
     } catch (error) { await client.query('ROLLBACK'); throw error; }
     finally { client.release(); }
+  }
+  if (path === '/api/admin/sessions' && req.method === 'GET') {
+    res.setHeader('Cache-Control','no-store');
+    return json(res,200,{sessions:await listTimelines(db,new URL(req.url,'http://localhost').searchParams)});
   }
   if (path === '/api/admin/carts' && req.method === 'GET')
     return json(res, 200, { carts: await listObservedCarts(db) });
@@ -2150,7 +2168,10 @@ async function adminRoute(db, req, res, path) {
     if (!fullAdmin) bad('Доступ закрыт', 403);
     if (!validUuid(orderAttribution[1])) bad('Заказ не найден', 404);
     res.setHeader('Cache-Control', 'no-store');
-    return json(res, 200, await orderVisitAttribution(db, orderAttribution[1]));
+    const data = await orderVisitAttribution(db, orderAttribution[1]);
+    const link = await db.query(`SELECT t.id FROM visit_orders o JOIN visit_timelines t ON t.id=o.timeline_id
+      WHERE o.order_id=$1 AND t.started_at>now()-interval '30 days'`,[orderAttribution[1]]);
+    return json(res,200,{...data,timelineId:link.rows[0]?.id});
   }
   if (path === '/api/admin/orders' && req.method === 'GET') {
     return json(res, 200, { orders: await loadAdminOrders(db) });
@@ -2572,12 +2593,17 @@ export async function handleApi(db, req, res, pathname) {
       return await handleStripeWebhook(db, req, res);
     }
     if (!sameOrigin(req) && !['GET','HEAD'].includes(req.method)) bad('Источник запроса не разрешён', 403);
+    if (pathname === '/api/telemetry/actions' && req.method === 'POST') {
+      rateLimit(req,'visit-actions',1200,15);
+      const body=await readJson(req,16384);
+      return json(res,200,{accepted:!!db && await appendActions(db,body)});
+    }
     if (pathname === '/api/telemetry/visit' && req.method === 'DELETE') {
       const body = await readJson(req, 128);
       return json(res, 200, { removed: db ? await deleteSiteVisitor(db, body?.cartId) : false });
     }
     if (pathname === '/api/telemetry/visit' && req.method === 'POST') {
-      if (!db || !enabled('TELEGRAM_VISIT_ALERTS_ENABLED') || !telegramReady())
+      if (!db)
         return json(res, 200, { accepted: false });
       rateLimit(req, 'telegram-visit', 30, 60);
       const body = await readJson(req, 512);
@@ -2595,8 +2621,11 @@ export async function handleApi(db, req, res, pathname) {
       if (owner) return json(res, 200, { accepted: false, owner: true });
       try {
         const stats = await recordSiteVisit(db, body);
-        return json(res, 200, { accepted: stats
-          ? await sendTelegramVisitAlert({ page: body?.page, ...stats }) : false });
+        const timelineId = await registerTimeline(db,body);
+        const notify = stats && enabled('TELEGRAM_VISIT_ALERTS_ENABLED') && telegramReady();
+        if (notify) void sendTelegramVisitAlert({ page: body?.page, ...stats, timelineId })
+          .catch(error=>console.error('Visit notification failed:',error.message));
+        return json(res, 200, { accepted: !!(timelineId || notify) });
       }
       catch (error) {
         console.error('Telegram visit alert failed:', error.message);

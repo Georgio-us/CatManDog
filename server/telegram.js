@@ -31,6 +31,23 @@ function deliverySummary(delivery = {}) {
   return 'Доставка: уточняется';
 }
 
+const euros = cents => (cents/100).toFixed(2).replace('.',',')+' €';
+
+function orderedItems(order) {
+  if (!order.items?.length) return '';
+  const lines=order.items.map((item,index)=>{
+    const offer=item.offer>0?' · акция -'+item.offer+'%':'';
+    const coupon=item.coupon>0?' · из них скидка по купону '+euros(item.coupon):'';
+    const sku=[oneLine(item.name,240),oneLine(item.label,100)].filter(Boolean).join(' · ');
+    const mode=item.mode==='on_hand'?' · со склада':['source_on_demand','open_order'].includes(item.mode)?' · под заказ':'';
+    return (index+1)+'. '+sku+mode+'\n'+item.qty+' × '+euros(item.unit)+' = '+euros(item.qty*item.unit)+offer+coupon;
+  });
+  return ['','Товары ('+order.items.reduce((sum,i)=>sum+i.qty,0)+' шт)',...lines,
+    'За товары с учётом акций: '+euros(order.subtotal_cents),
+    ...(order.discount_cents?['Скидка по купону: -'+euros(order.discount_cents)]:[]),
+    'Доставка: '+euros(order.delivery_cents),''].join('\n');
+}
+
 export function orderAlertText(order) {
   const amount = (Number(order.total_cents) / 100).toFixed(2).replace('.', ',');
   const test = order.is_test === true || order.stripe_checkout_session_id?.startsWith('cs_test_');
@@ -46,15 +63,16 @@ export function orderAlertText(order) {
     `Email: ${oneLine(order.email, 160) || 'Не указан'}\n` +
     (order.delivery_preference?.mode === 'pickup' ? '' : `Адрес: ${destination || 'Не указан'}\n`) +
     `${deliverySummary(order.delivery_preference)}\n` +
+    orderedItems(order) +
     `Сумма: ${amount} €\n` +
     'Заказ в админке: https://catmandog.es/admin';
 }
 
-async function sendMessage(text, fetcher, env) {
+async function sendMessage(text, fetcher, env, markup) {
   if (!telegramReady(env)) return false;
   const response = await fetcher(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text,
+    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, ...(markup ? {reply_markup:markup} : {}),
       link_preview_options: { is_disabled: true } }),
     signal: AbortSignal.timeout(5000)
   });
@@ -64,8 +82,17 @@ async function sendMessage(text, fetcher, env) {
   return true;
 }
 
-export const sendTelegramOrderAlert = (order, fetcher = fetch, env = process.env) =>
-  sendMessage(orderAlertText(order), fetcher, env);
+export async function sendTelegramOrderAlert(order, fetcher = fetch, env = process.env) {
+  let message='';
+  for(const line of orderAlertText(order).split('\n')){
+    if(message.length+line.length>3950){
+      if(!await sendMessage(message,fetcher,env)) return false;
+      message='Заказ '+oneLine(order.number,40)+' · продолжение';
+    }
+    message+=(message?'\n':'')+line;
+  }
+  return sendMessage(message,fetcher,env);
+}
 
 export function urgentAlertText(request) {
   const deadline = oneLine(request.payload?.deadline, 100) || 'не указано';
@@ -166,7 +193,8 @@ export function visitAlertText({ page, source, campaignId, visitorNumber, visitC
 }
 
 export const sendTelegramVisitAlert = (visit, fetcher = fetch, env = process.env) =>
-  sendMessage(visitAlertText(visit), fetcher, env);
+  sendMessage(visitAlertText(visit), fetcher, env, /^[a-f0-9-]{36}$/i.test(visit.timelineId||'') ?
+    {inline_keyboard:[[{text:'Посмотреть сессию',url:'https://catmandog.es/admin/#session='+visit.timelineId}]]} : undefined);
 
 export async function pollTelegramCommands(db, fetcher = fetch, env = process.env) {
   if (!db || !telegramReady(env)) return;
@@ -241,6 +269,10 @@ export function startTelegramOrderAlerts(db, { intervalMs = 30000, fetcher = fet
           try {
             const { rows } = await client.query(`SELECT id,number,customer_name,email,phone,buyer_phone,
               whatsapp_opt_in,delivery_address,delivery_preference,total_cents,
+              subtotal_cents,discount_cents,delivery_cents,
+              (SELECT json_agg(json_build_object('name',i.name,'label',i.variant_label,'qty',i.quantity,
+                'unit',i.unit_price_cents,'coupon',i.coupon_cents,'offer',i.offer_percent,'mode',i.source_mode)
+                ORDER BY i.name,i.variant_label,i.id) FROM order_items i WHERE i.order_id=orders.id) items,
               stripe_checkout_session_id,is_test,created_at,
               (SELECT max(e.created_at) FROM order_events e
                 WHERE e.order_id=orders.id AND e.type='payment_paid') AS paid_at

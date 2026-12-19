@@ -914,3 +914,35 @@ CREATE TABLE IF NOT EXISTS marketing_reserves (
   remaining integer NOT NULL CHECK(remaining>=0),
   cents integer NOT NULL CHECK(cents>=0)
 );
+
+-- Public admin links use a display id, never a browser's tracking credentials.
+CREATE TABLE IF NOT EXISTS visit_timelines (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  visit_id uuid UNIQUE NOT NULL REFERENCES site_visit_events(visit_id) ON DELETE CASCADE,
+  entry text NOT NULL,
+  language text NOT NULL,
+  device text NOT NULL,
+  browser text NOT NULL,
+  started_at timestamptz NOT NULL DEFAULT now(),
+  active_seconds integer NOT NULL DEFAULT 0,
+  event_count integer NOT NULL DEFAULT 0,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS timeline_activity ON visit_timelines(updated_at DESC);
+CREATE TABLE IF NOT EXISTS visit_actions (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  timeline_id uuid NOT NULL REFERENCES visit_timelines(id) ON DELETE CASCADE,
+  event_id uuid NOT NULL UNIQUE,
+  action text NOT NULL,
+  page text NOT NULL,
+  sku text,
+  detail text,
+  quantity integer,
+  happened_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS timeline_actions ON visit_actions(timeline_id,happened_at,id);
+CREATE TABLE IF NOT EXISTS visit_orders (
+  order_id uuid PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE,
+  timeline_id uuid NOT NULL REFERENCES visit_timelines(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS timeline_orders ON visit_orders(timeline_id);
