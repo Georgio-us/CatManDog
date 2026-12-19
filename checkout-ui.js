@@ -28,7 +28,7 @@ const copy = key => checkoutCopy[locale()][key];
 export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems, isReady, getPromo, applyPromo,
   refreshPromo = async () => {}, findOrder, productLabel, getCheckoutContext = () => ({}),
   getCheckoutProfile = () => null, saveCheckoutProfile = async () => {}, render, onPaid,
-  onPaymentStart = () => {}, getCartActivityId = () => null,
+  onPaymentStart = () => {}, getCartActivityId = () => null, getVisitId = () => null,
   getRecurringChoice = () => null, recurringAccountEmail = () => '', isSignedIn = () => false }) {
   let formValues = { deliveryRegion: 'local' };
   let profileAccountId;
@@ -336,7 +336,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
       writeCheckoutSession('catmandog-payment-attempt', { key, signature, cartSignature: preview.signature });
       saveDraft();
       const payload = { items: lines, expectedTotalCents: quote.totalCents, promoCode: promo?.code || '', skipSavedPromo: promoSkipped,
-        idempotencyKey: key, locale: locale(), cartId: getCartActivityId(), recurring,
+        idempotencyKey: key, locale: locale(), cartId: getCartActivityId(), visitId:getVisitId(), recurring,
         name: values.name, email: values.email, phone: values.phone, whatsapp: values.whatsapp,
         address: { city: values.city, postcode: values.postcode, street: values.street,
           building: values.building, apartment: values.apartment, note: values.note },

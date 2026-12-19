@@ -188,7 +188,16 @@ test('Google tag and commerce events start only after acceptance; rejected visit
     assert.equal(purchase[2].shipping, 3.99);
     assert.equal(JSON.stringify(commands).includes('private@example.com'), false);
 
+    assert.equal(analytics.visitId(),visit.visitId);
+    await new Promise(resolve => setImmediate(resolve));
+    const actions=visitRequests.splice(1,1)[0];
+    assert.equal(actions.url,'/api/telemetry/actions');
+    const events=JSON.parse(actions.options.body).events;
+    assert.deepEqual(events.map(x=>x.kind),['page','add_to_cart']);
+    assert.equal(events.at(-1).sku,'sku');
+    assert.doesNotMatch(actions.options.body,/private@example|CMD-10001/);
     reject.listeners.click();
+    assert.equal(analytics.visitId(),null);
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(reloads, 1);
     assert.equal(visitRequests[1].url, '/api/telemetry/visit');

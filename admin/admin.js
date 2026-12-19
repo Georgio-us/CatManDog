@@ -1,6 +1,6 @@
 import { markInternalBrowser } from '../analytics-audience.js';
 
-let tab = location.hash === '#reviews' ? 'orders' : 'overview';
+let tab = location.hash.startsWith('#session=') ? 'sessions' : location.hash === '#reviews' ? 'orders' : 'overview';
 let auditRows = [];
 let auditHistoryUnavailable = false;
 let suppliers = [];
@@ -173,7 +173,80 @@ function salesMarginNote(margin) {
   return margin.pendingCosts.length ? `Нет данных: ${escape(margin.pendingCosts.join(', '))}` : '';
 }
 
-const visitSourceLabel = { direct:'Прямой заход', search:'Поиск', social:'Соцсети', other:'Другой сайт',
+const sessionLabels = {
+  depth:'Прокрутка', contact:'Клик по контакту', page:'Открыта страница', select_item:'Клик по товару', view_item:'Просмотр товара',
+  variant:'Выбор фасовки', favorite:'В избранное', unfavorite:'Из избранного',
+  search:'Поиск', filter:'Фильтр', more:'Показать ещё', image:'Фото',
+  add_to_cart:'В корзину', remove_from_cart:'Удалено из корзины', quantity:'Изменено количество',
+  view_cart:'Просмотр корзины', begin_checkout:'Начало оформления', add_shipping_info:'Выбор доставки',
+  add_payment_info:'Переход к оплате', coupon:'Применён купон', coupon_error:'Купон отклонён', paid:'Оплачено'
+};
+const sessionFilter = {q:'',source:'',action:'',offset:0};
+let sessionRequest=0;
+function sessionCard(row,open){
+  const events=row.events||[], orders=row.orders||[];
+  const stage=orders.some(o=>o.status==='paid')?'Оплачено':orders.length?'Создан заказ':
+    sessionLabels[events.findLast(e=>e.kind!=='depth')?.kind]||'Вход';
+  const filterLabels={pet:'Питомец',group:'Группа',brand:'Бренд',offers:'Акции',feature:'Свойства',
+    price:'Цена',foodType:'Тип корма',maxPrice:'Предел цены',reset:'Сброс',category:'Категория',sort:'Сортировка'};
+  const lines=events.map(e=>{
+    const item=[e.name,e.label,e.sku].filter(Boolean).join(' · ');
+    const count=e.qty==null?'':e.kind==='search'?'Найдено товаров - '+e.qty:
+      e.kind==='depth'?e.qty+'%':e.kind==='image'?'№'+e.qty:['add_to_cart','remove_from_cart','quantity'].includes(e.kind)?e.qty+' шт':'';
+    return {at:e.at,title:sessionLabels[e.kind],note:[item,filterLabels[e.detail]||e.detail,count,e.page].filter(Boolean).join(' · ')};
+  });
+  for (const o of orders){
+    const note=o.number+' · '+euros(o.amount);
+    lines.push({at:o.created,title:'Создан заказ',note});
+    if(o.status==='paid') lines.push({at:o.paid,title:'Оплата подтверждена',note});
+  }
+  lines.sort((a,b)=>(Date.parse(a.at)||Infinity)-(Date.parse(b.at)||Infinity));
+  const device={mobile:'Узкий экран',tablet:'Средний экран',desktop:'Широкий экран'}[row.device];
+  const info=[device,row.browser,row.language,row.campaign_id].filter(Boolean).join(' · ');
+  return `<details class="session-card" ${open?'open':''}>
+    <summary><strong>Браузер №${escape(row.visitor_number)} · ${escape(visitSourceLabel[row.source]||'Неизвестно')} · ${escape(stage)}</strong>
+      <span>${cartTime(row.started_at)} · ${row.actions} действий · активно около ${Math.floor(row.active_seconds/60)} мин ${row.active_seconds%60} с</span>
+      <small>${escape(row.entry)} · ${escape(info)} · ${escape(row.code)}</small></summary>
+    <ol>${lines.map(e=>`<li><time>${e.at?new Date(e.at).toLocaleTimeString('ru-RU',{timeZone:'Europe/Madrid'}):''}</time>
+      <div><b>${escape(e.title||'Действие')}</b><small>${escape(e.note)}</small></div></li>`).join('')}</ol>
+    </details>`;
+}
+async function loadSessions(){
+  const request=++sessionRequest;
+  const id=location.hash.slice('#session='.length);
+  const single=location.hash.startsWith('#session=') && id;
+  const query=new URLSearchParams(single?{id}:sessionFilter);
+  const {sessions}=await api('/api/admin/sessions?'+query);
+  if(tab!=='sessions'||sessionRequest!==request)return;
+  const options=(list,key)=>Object.entries(list).map(([v,label])=>
+    `<option value="${v}" ${sessionFilter[key]===v?'selected':''}>${escape(label)}</option>`).join('');
+  const host=$('admin-content');
+  host.innerHTML=`<section class="session-log"><h2>Сессии посетителей</h2>
+    <p>Последние 30 дней · Только с согласия · Время Валенсии · Один браузер может иметь несколько сессий</p>
+    <div class="session-tools">${single?'<button type="button" data-step="all">Все сессии</button>':`
+    <input id="session-q" aria-label="Браузер, сессия или заказ" placeholder="№ браузера, код или заказ" value="${escape(sessionFilter.q)}">
+    <select id="session-source" aria-label="Источник"><option value="">Все источники</option>${options({...visitSourceLabel,internal:'Внутренний переход'},'source')}</select>
+    <select id="session-action" aria-label="Действие"><option value="">Все действия</option>${options(sessionLabels,'action')}</select>`}
+    <button type="button" data-step="0">Обновить</button></div>
+    ${sessions.slice(0,30).map(s=>sessionCard(s,single)).join('')||'<p>Сессий пока нет или срок хранения истёк</p>'}
+    <div class="session-tools">${!single&&sessionFilter.offset?'<button type="button" data-step="-30">Назад</button>':''}
+    ${sessions.length>30?'<button type="button" data-step="30">Далее</button>':''}</div></section>`;
+  host.querySelectorAll('[data-step]').forEach(button=>button.onclick=()=>{
+    if(button.dataset.step==='all') history.replaceState(null,'',location.pathname);
+    if(!single) for(const key of ['q','source','action']) sessionFilter[key]=$('session-'+key).value;
+    sessionFilter.offset=Number(button.dataset.step)?Math.max(0,sessionFilter.offset+Number(button.dataset.step)):0;
+    load();
+  });
+  const refresh=()=>host.querySelector('[data-step="0"]').click();
+  if(!single){
+    $('session-q').onkeydown=e=>{if(e.key==='Enter')refresh();};
+    $('session-source').onchange=$('session-action').onchange=refresh;
+  }
+  message('История действий на сайте');
+}
+
+
+const visitSourceLabel = { internal:'Внутренний переход', direct:'Прямой заход', search:'Поиск', social:'Соцсети', other:'Другой сайт',
   instagram:'Instagram', facebook:'Facebook', tiktok:'TikTok', youtube:'YouTube', pinterest:'Pinterest', telegram:'Telegram' };
 async function loadOrderVisitAttribution(details) {
   const result = details.querySelector('[data-order-visit-result]');
@@ -188,7 +261,15 @@ async function loadOrderVisitAttribution(details) {
       `Первый известный источник: ${visitSourceLabel[data.firstSource] || 'нет данных'}`,
       `Последний известный источник: ${visitSourceLabel[data.lastSource] || 'нет данных'}`,
       ...(data.campaignId ? [`Кампания: ${data.campaignId}`] : [])
-    ].join(' · ') : 'Нет данных о визитах, связанных с заказом';
+    ].join(' · ') : data.timelineId ? '' : 'Нет данных о визитах, связанных с заказом';
+    if(data.timelineId){
+      const link=document.createElement('a');
+      link.href='/admin/#session='+encodeURIComponent(data.timelineId);
+      link.target='_blank';
+      link.rel='noopener';
+      link.textContent='Открыть сессию оформления';
+      result.append(' ',link);
+    }
   } catch (error) {
     if (details.dataset.request === request && details.open) result.textContent = error.message;
   }
@@ -1790,6 +1871,7 @@ async function load(background = false) {
       message('Сводка магазина');
       return;
     }
+    if (tab === 'sessions') return await loadSessions();
     if (tab === 'carts') {
       const carts = (await api('/api/admin/carts')).carts;
       renderObservedCarts(carts);
@@ -1914,6 +1996,7 @@ setInterval(() => {
       !document.querySelector('.observed-cart-history:not([hidden])')) void load();
 }, 30000);
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
+  if(location.hash.startsWith('#session=')) history.replaceState(null,'',location.pathname);
   tab = button.dataset.tab;
   if (tab === 'brands') brandName = '';
   if (tab === 'products') openedProductId = '';

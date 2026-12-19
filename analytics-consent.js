@@ -1,6 +1,6 @@
 import { journalIds } from './journal-routes.js';
 import { INTERNAL_BROWSER_KEY, isInternalBrowser } from './analytics-audience.js';
-import { publicVisitPath } from './visit-routes.js';
+import { publicVisitPath } from './visit-routes.js?v=sessions-1';
 
 const CONSENT_KEY = 'catmandog-analytics-consent-v1';
 const MEASUREMENT_ID = 'G-CTTBQ7PJP9';
@@ -68,17 +68,17 @@ export function visitPlatform(search, referrer) {
 export function consentCopy(language) {
   return language === 'uk' ? {
     title: 'Аналітика сайту',
-    description: 'З вашого дозволу ми використовуємо Google Analytics і зберігаємо склад та етап кошика, щоб розуміти, де покупці зупиняються. Власник також може отримати анонімне сповіщення про відвідування. До вашої згоди аналітика не завантажується.',
+    description: 'З вашого дозволу ми використовуємо Google Analytics і зберігаємо склад та етап кошика, щоб розуміти, де покупці зупиняються. Власник бачить джерело, пристрій, сторінки, кліки, пошук без тексту запиту, обране й кошик. Історія пов’язана із замовленням і зберігається 30 днів. Сповіщення про візити надходять власнику в Telegram. До вашої згоди аналітика не завантажується.',
     accept: 'Прийняти', reject: 'Відхилити', settings: 'Налаштування аналітики',
     privacy: 'Конфіденційність'
   } : language === 'ru' ? {
     title: 'Аналитика сайта',
-    description: 'С вашего разрешения мы используем Google Analytics и сохраняем состав и этап корзины, чтобы понимать, где покупатели останавливаются. Владелец также может получить анонимное уведомление о посещении. До согласия аналитика не загружается.',
+    description: 'С вашего разрешения мы используем Google Analytics и сохраняем состав и этап корзины, чтобы понимать, где покупатели останавливаются. Владелец видит источник, устройство, страницы, клики, поиск без текста запроса, избранное и корзину. История связана с заказом и хранится 30 дней. Уведомления о визитах приходят владельцу в Telegram. До согласия аналитика не загружается.',
     accept: 'Принять', reject: 'Отклонить', settings: 'Настройки аналитики',
     privacy: 'Конфиденциальность'
   } : {
     title: 'Analítica del sitio',
-    description: 'Con tu permiso, usamos Google Analytics y guardamos el contenido y la etapa de la cesta para saber dónde se detienen los compradores. El propietario también puede recibir un aviso anónimo de la visita. No activamos la analítica antes de tu consentimiento.',
+    description: 'Con tu permiso, usamos Google Analytics y guardamos el contenido y la etapa de la cesta para saber dónde se detienen los compradores. El titular ve el origen, dispositivo, páginas, clics, búsquedas sin el texto, favoritos y cesta. El historial se vincula al pedido y se guarda 30 días. El titular recibe avisos de visitas por Telegram. No activamos la analítica antes de tu consentimiento.',
     accept: 'Aceptar', reject: 'Rechazar', settings: 'Preferencias de analítica',
     privacy: 'Privacidad'
   };
@@ -107,6 +107,8 @@ export function installAnalytics(language) {
   settings.textContent = copy.settings;
   let choice;
   try { choice = localStorage.getItem(CONSENT_KEY); } catch { choice = null; }
+  const expandedKey = 'catmandog-timeline-consent-v1';
+  try { if(choice==='accepted' && localStorage.getItem(expandedKey)!=='yes') choice=null; } catch { choice=null; }
   let enabled = false;
   let lastPage = null;
   let entryContextUsed = false;
@@ -157,34 +159,108 @@ export function installAnalytics(language) {
     return { id: crypto.randomUUID(), isNew: true };
   }
 
+  let depth=0, current, timer, lastInput=Date.now(), tick=Date.now();
+  function flush() {
+    const batch=current;
+    if (!enabled || !batch?.events.length) return;
+    const items=batch.events.splice(0,30);
+    void batch.ready.then(async allowed=>{
+      if (!enabled || !allowed || isInternalBrowser()) return;
+      const events=items.map(({when,...item})=>({...item,age:Math.min(60000,Date.now()-when)}));
+      await window.fetch('/api/telemetry/actions',{method:'POST',credentials:'same-origin',keepalive:true,
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({cartId:batch.cartId,visitId:batch.id,events})});
+    }).catch(()=>{});
+  }
+  function track(kind,{sku,qty,detail}={}) {
+    try {
+      if (!enabled || isInternalBrowser()) return;
+      const page=publicPageLocation(window.location);
+      if (!page) return;
+      if (kind!=='active') reportVisit(page);
+      if (!current) return;
+      const url=new URL(page);
+      current.events.push({id:crypto.randomUUID(),kind,sku,qty,detail,page:url.pathname+url.hash,when:Date.now()});
+      if (current.events.length>=30 || kind==='add_payment_info') flush();
+      else if (!timer && window.setTimeout) timer=window.setTimeout(()=>{timer=null;flush();},1800);
+    } catch { /* Analytics must never interrupt shopping */ }
+  }
   function reportVisit(page) {
     const isEntry = !entryContextUsed;
     entryContextUsed = true;
     const session = visitSession(isEntry ? entryCampaignId : null);
-    if (!session.isNew || typeof window.fetch !== 'function') return;
+    if (session.id===current?.id || typeof window.fetch !== 'function') return;
+    flush();
+    lastPage=null;
     const publicUrl = new URL(isEntry ? (entryPage || page) : page);
-    const visit = { page: `${publicUrl.pathname}${publicUrl.hash}`,
+    const ua=window.navigator?.userAgent || '';
+    const browser=/Telegram/i.test(ua)?'Telegram':/Instagram/i.test(ua)?'Instagram':
+      /Edg/i.test(ua)?'Edge':/Firefox|FxiOS/i.test(ua)?'Firefox':/Chrome|CriOS/i.test(ua)?'Chrome':
+      /Safari/i.test(ua)?'Safari':'other';
+    const visit = { page: publicUrl.pathname+publicUrl.hash,
       source: isEntry ? entrySource : 'direct',
       platform: isEntry ? entryPlatform : null,
       campaignId: isEntry ? entryCampaignId : null,
-      cartId: anonymousCartId(), visitId: session.id };
-    void window.fetch('/api/telemetry/visit', { method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(visit) }).catch(() => {});
+      cartId: anonymousCartId(), visitId: session.id, timeline:true, language,browser,
+      device:window.innerWidth<700?'mobile':window.innerWidth<1050?'tablet':'desktop' };
+    const ready=window.fetch('/api/telemetry/visit', { method: 'POST', credentials: 'same-origin',keepalive:true,
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(visit) })
+      .then(async r=>r.ok && !(await r.json?.())?.owner).catch(()=>false);
+    current={id:session.id,cartId:visit.cartId,events:[],ready};
+    tick=lastInput=Date.now();
   }
-
+  function activity() {
+    const now=Date.now();
+    const seconds=Math.floor((Math.min(now,lastInput+30000)-tick)/1000);
+    if (enabled && current && seconds>0 && seconds<=30) track('active',{qty:seconds});
+    tick=now;
+  }
+  for(const name of ['pointerdown','scroll','keydown']) window.addEventListener(name,()=>{
+    if (!enabled) return;
+    if (Date.now()-lastInput>30000) tick=Date.now();
+    lastInput=Date.now();
+  },{passive:true});
+  window.setInterval?.(()=>{if(document.visibilityState==='visible') activity();},15000);
+  window.addEventListener('scroll',()=>{
+    if(!enabled || !current) return;
+    const distance=document.documentElement.scrollHeight-window.innerHeight;
+    if(distance<=0) return;
+    const next=Math.min(100,Math.floor(window.scrollY/distance*4)*25);
+    if(next>depth){depth=next;track('depth',{qty:depth});}
+  },{passive:true});
+  document.addEventListener?.('click',e=>{
+    if(!enabled) return;
+    const href=e.target.closest?.('a')?.getAttribute('href')||'';
+    const channel=/^https:\/\/wa\.me\//i.test(href)?'WhatsApp':/^https:\/\/t\.me\//i.test(href)?'Telegram':
+      /^tel:/i.test(href)?'Телефон':/^mailto:/i.test(href)?'Email':'';
+    if(channel) track('contact',{detail:channel});
+  },true);
+  window.addEventListener('pagehide',()=>{activity();flush();});
+  window.addEventListener('storage',e=>{
+    if (e.key===CONSENT_KEY && e.newValue!=='accepted') { enabled=false; current=null; }
+  });
+  function visitId(){
+    if(!enabled) return null;
+    const page=publicPageLocation(window.location);
+    if(page) reportVisit(page);
+    flush();
+    return current?.id;
+  }
   function pageView() {
     if (!enabled) return;
     const page = publicPageLocation(window.location);
     if (!page) return;
     reportVisit(page);
     if (page === lastPage) return;
+    depth=0;
     lastPage = page;
+    track('page');
     window.gtag('event', 'page_view', { page_location: page, page_title: 'CatManDog' });
   }
 
   window.addEventListener('pageshow', pageView);
   document.addEventListener?.('visibilitychange', () => {
-    if (document.visibilityState === 'visible') pageView();
+    if (document.visibilityState === 'visible') { tick=lastInput=Date.now(); pageView(); }
+    else {activity();flush();}
   });
 
   panel.hidden = choice === 'accepted' || choice === 'rejected';
@@ -192,6 +268,7 @@ export function installAnalytics(language) {
   settings.addEventListener('click', () => { panel.hidden = false; panel.querySelector('[data-analytics-accept]').focus(); });
   panel.querySelector('[data-analytics-accept]').addEventListener('click', () => {
     choice = 'accepted';
+    try { localStorage.setItem(expandedKey,'yes'); } catch {}
     try { localStorage.setItem(CONSENT_KEY, choice); } catch { /* No persistent storage */ }
     panel.hidden = true;
     enable();
@@ -203,6 +280,8 @@ export function installAnalytics(language) {
     let previousId = null;
     try { previousId = localStorage.getItem(CART_ID_KEY); } catch {}
     choice = 'rejected';
+    current=null;
+    try { localStorage.removeItem(expandedKey); } catch {}
     const wasEnabled = enabled;
     enabled = false;
     try { localStorage.setItem(CONSENT_KEY, choice); } catch { /* No persistent storage */ }
@@ -235,6 +314,10 @@ export function installAnalytics(language) {
           !Number.isFinite(detail.ecommerce?.value))) return;
     const items = detail.ecommerce?.items;
     if (!Array.isArray(items) || !items.length) return;
+    if (!['view_item_list','purchase'].includes(detail.event)) {
+      const line=['select_item','view_item','add_to_cart','remove_from_cart'].includes(detail.event);
+      track(detail.event,line?{sku:items[0]?.item_id,qty:items[0]?.quantity}:{});
+    }
     const cleanItems = items.map(item => ({
       item_id: item.item_id, item_name: item.item_name, item_brand: item.item_brand,
       item_category: item.item_category, item_category2: item.item_category2,
@@ -265,5 +348,5 @@ export function installAnalytics(language) {
     if (!['email', 'google'].includes(detail?.method)) return;
     window.gtag('event', detail.event, { method: detail.method });
   });
-  return { pageView };
+  return { pageView, track, visitId };
 }
