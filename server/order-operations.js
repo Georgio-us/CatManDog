@@ -148,7 +148,7 @@ export async function loadAdminOrders(db) {
         AND (r.verified_by_email OR r.verified_by_invitation)) AS review_pending_count,
     coalesce((SELECT sum(p.quantity*p.unit_cost_1e4) FROM sale_packaging_items p
       WHERE p.order_id=o.id),0)::integer AS packaging_cost_1e4,
-    coalesce((SELECT json_agg(json_build_object('name',p.material_name,
+    coalesce((SELECT json_agg(json_build_object('code',p.material_code,'name',p.material_name,
       'quantity',p.quantity) ORDER BY p.material_code) FROM sale_packaging_items p
       WHERE p.order_id=o.id),'[]'::json) AS packaging_items,
     coalesce((SELECT sum(g.cost_cents) FROM order_gift_items g

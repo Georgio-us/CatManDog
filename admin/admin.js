@@ -275,6 +275,19 @@ async function loadOrderVisitAttribution(details) {
   }
 }
 
+function orderPackagingForm(order) {
+  if (order.payment_status !== 'paid' || order.is_test || order.status === 'cancelled') return '';
+  const used = order.packagingItems || [];
+  const available = manualPackaging.filter(m => !used.some(i => i.code === m.code));
+  return `${used.length ? `<p>Упаковка · ${euros(order.packagingCostCents)} · ${used.map(i =>
+    escape(i.name) + ' × ' + i.quantity).join(' · ')}</p>` : ''}
+    ${available.length ? `<details><summary>Списать упаковку заказа</summary>
+      <form data-order-packaging="${escape(order.id)}"><div class="manual-materials">
+      ${available.map(m => `<label>${escape(m.name)}<small>${(m.cost1e4/10000).toFixed(4).replace('.',',')} € за шт</small>
+        <input type="number" min="0" max="999" step="1" name="${escape(m.code)}" placeholder="0"></label>`).join('')}
+      </div><button type="submit">Учесть упаковку</button></form></details>` : ''}`;
+}
+
 function costReviewForm(order) {
   if (order.payment_status !== 'paid' || order.is_test || order.status === 'cancelled') return '';
   const review = order.cost_review;
@@ -358,6 +371,7 @@ function orderCard(order) {
     ${!order.is_test ? `<details data-order-visit-attribution="${escape(order.id)}"><summary>Визиты перед заказом</summary><p class="admin-muted" data-order-visit-result role="status">Загружаю данные</p></details>` : ''}
     ${order.delivery_note?`<p>Заметка о передаче - ${escape(order.delivery_note)}</p>`:''}
     ${order.items.filter(i=>i.originalItem).map(i=>`<p>Замена при сборке - ${escape(i.originalItem)} на ${escape(i.name)} · ${escape(i.variantLabel)} × ${i.qty} · сумма оплаты сохранена</p>`).join('')}
+    ${orderPackagingForm(order)}
     ${costReviewForm(order)}
     <form data-order-id="${escape(order.id)}"><label>Статус<select name="status">${(pickup ? ['received','packing','delivered','cancelled'] : ['received','packing','delivering','delivered','cancelled']).map(status =>
       `<option value="${status}" ${status === order.status ? 'selected' : ''}>${(pickup ? {received:'Получен',packing:'Готов к выдаче',delivered:'Выдан',cancelled:'Отменён'} : {received:'Получен',packing:'Собираем',delivering:'Везём',delivered:'Доставлен',cancelled:'Отменён'})[status]}</option>`).join('')}</select></label>
@@ -2004,6 +2018,7 @@ async function load(background = false) {
     const [result, external, reviewData, journalFeedback] = await Promise.all([
       api('/api/admin/orders'), api('/api/admin/external-sales'), api('/api/admin/product-reviews'),
       api('/api/admin/journal-feedback').catch(() => null)]);
+    manualPackaging = result.packaging || [];
     renderOrders(result.orders, external.sales, reviewData.reviews, reviewData.storeReviews || [], journalFeedback, reviewData.progress);
     if (location.hash === '#reviews') $('reviews')?.scrollIntoView();
     message(`Заказов сайта: ${result.orders.filter(order => !order.is_test).length} · Продаж вне сайта: ${external.sales.length}`);
@@ -2871,6 +2886,14 @@ $('admin-content').addEventListener('submit', async event => {
       });
       await load();
       message('Оплата подтверждена');
+      return;
+    }
+    if (form.dataset.orderPackaging) {
+      const materials = Object.fromEntries([...values].filter(([,v])=>Number(v)>0).map(([k,v])=>[k,Number(v)]));
+      if (!Object.keys(materials).length) throw new Error('Укажите количество упаковки');
+      await api('/api/admin/order-packaging','POST',{id:form.dataset.orderPackaging,materials});
+      await load();
+      message('Упаковка заказа учтена');
       return;
     }
     if (form.dataset.costReview) {
