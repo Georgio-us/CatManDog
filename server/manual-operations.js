@@ -4,7 +4,8 @@ import { salePriceDecision } from './sale-price-policy.js';
 export const packagingMaterials = [
   { code: 'black_bag', name: 'Большой чёрный пакет', cost1e4: 3284 },
   { code: 'green_bag', name: 'Маленький зелёный пакет', cost1e4: 2776 },
-  { code: 'sticker', name: 'Наклейка', cost1e4: 2738 },
+  { code: 'sticker', name: 'Наклейка', cost1e4: 2738, document: 'Imprenta Soriano 00004808' },
+  { code: 'box_500_350_300', name: 'Коробка 50 × 35 × 30 см', cost1e4: 11225, document: 'Wangda 2611000349 от 13.11.2026' },
   { code: 'welcome_card', name: 'Welcome открытка', cost1e4: 4068 },
   { code: 'gift_house', name: 'Пустой подарочный домик', cost1e4: 9992 },
   { code: 'paper_coupon', name: 'Бумажный купон 10%', cost1e4: 4158 }
@@ -325,4 +326,33 @@ export async function confirmExternalSaleItemCost(db, staffId, saleId, body) {
     return { alreadyRecorded: false };
   } catch (error) { await client.query('ROLLBACK'); throw error; }
   finally { client.release(); }
+}
+
+export async function recordOrderPackaging(db, staffId, orderId, materials) {
+  if (!materials || typeof materials !== 'object' || Array.isArray(materials) ||
+      !Object.keys(materials).length) fail('Укажите упаковку');
+  const rows = Object.entries(materials).map(([code, qty]) => {
+    const m = packagingMaterials.find(item => item.code === code);
+    if (!m || !integer(qty,1,999)) fail('Проверьте материал и количество');
+    return {...m,qty};
+  });
+  const c = await db.connect();
+  try {
+    await c.query('BEGIN');
+    const order = await c.query(`SELECT id FROM orders WHERE id=$1 AND NOT is_test
+      AND payment_status='paid' AND status!='cancelled' FOR UPDATE`,[orderId]);
+    if (!order.rows.length) fail('Оплаченный заказ не найден',404);
+    for (const m of rows) {
+      const result = await c.query(`INSERT INTO sale_packaging_items
+        (id,order_id,material_code,material_name,quantity,unit_cost_1e4,source_document)
+        VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (order_id,material_code) DO NOTHING`,
+        [randomUUID(),orderId,m.code,m.name,m.qty,m.cost1e4,m.document || 'Справочник упаковки']);
+      if (!result.rowCount) fail('Материал уже учтён. Обновите заказ',409);
+    }
+    await c.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
+      VALUES ($1,$2,'order_packaging_recorded',$3,$4)`,[randomUUID(),staffId,orderId,{materials:rows}]);
+    await c.query('COMMIT');
+    return {ok:true};
+  } catch(e) { await c.query('ROLLBACK'); throw e; }
+  finally { c.release(); }
 }

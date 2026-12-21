@@ -31,7 +31,7 @@ import { currentStaff, currentVisitStaff, createStaffSession, staffCookie, clear
 import { financePreview } from './finance.js';
 import { listExternalSales } from './external-sales.js';
 import { correctExternalSale } from './external-sale-corrections.js';
-import { confirmExternalSaleItemCost, confirmExternalSalePayment, manualOperationChoices, recordManualOperation, writeoffCost } from './manual-operations.js';
+import { packagingMaterials, recordOrderPackaging, confirmExternalSaleItemCost, confirmExternalSalePayment, manualOperationChoices, recordManualOperation, writeoffCost } from './manual-operations.js';
 import { recordUrgentExternalSale } from './urgent-external-sale.js';
 import { loadSalesDashboard } from './sales-dashboard.js';
 import { loadAdminOrders, loadStockCommitments, loadOpenOrderDemand,
@@ -1529,6 +1529,12 @@ async function adminRoute(db, req, res, path) {
   }
   if (path === '/api/admin/sales-dashboard' && req.method === 'GET')
     return json(res, 200, await loadSalesDashboard(db));
+  if (path === '/api/admin/order-packaging' && req.method === 'POST') {
+    if (!fullAdmin) bad('Доступ закрыт',403);
+    const body = await readJson(req);
+    if (!validUuid(body.id)) bad('Проверьте заказ');
+    return json(res,200,await recordOrderPackaging(db,operator.id,body.id,body.materials));
+  }
   if (path === '/api/admin/order-review' && req.method === 'POST') {
     if (!fullAdmin) bad('Доступ закрыт',403);
     const body = await readJson(req);
@@ -2188,7 +2194,7 @@ async function adminRoute(db, req, res, path) {
     return json(res,200,{...data,timelineId:link.rows[0]?.id});
   }
   if (path === '/api/admin/orders' && req.method === 'GET') {
-    return json(res, 200, { orders: await loadAdminOrders(db) });
+    return json(res, 200, { orders: await loadAdminOrders(db), packaging: packagingMaterials });
   }
   if (path === '/api/admin/external-sales' && req.method === 'GET')
     return json(res, 200, { sales: await listExternalSales(db) });

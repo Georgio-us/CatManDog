@@ -66,7 +66,7 @@ test('manual choices show only stock available after reservations with separate 
   const choices = await manualOperationChoices(db);
   assert.equal(choices.variants[0].priceCents, 999);
   assert.equal(choices.variants[0].costCents, 400);
-  assert.equal(choices.packaging.length, 6);
+  assert.equal(choices.packaging.length, 7); assert.equal(choices.packaging.find(x=>x.code==='box_500_350_300').cost1e4,11225);
   assert.equal(choices.packaging.find(x=>x.code==='gift_house').cost1e4,9992);
 });
 
