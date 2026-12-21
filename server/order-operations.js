@@ -65,8 +65,13 @@ export function summarizeOrder(order, items, demandByVariant = new Map()) {
   try { tax = financePreview(order, items, {}); }
   catch { tax = null; }
   const taxByVariant = new Map((tax?.lines || []).map(line => [line.variantId, line]));
+  const review = order.cost_review;
   const lines = items.map(item => {
-    const cost = purchaseCost(item);
+    const cost = review?.purchase != null && items.length === 1 && item.quantity === 1 &&
+      item.variant_id === review.variant
+      ? { cents:review.purchase, grossCents:review.purchase, source:review.source,
+          basis:review.estimated ? 'order_estimate' : 'verified_landed' }
+      : purchaseCost(item);
     const physical = item.stock_quantity ?? 0;
     const entry = demandByVariant.get(item.variant_id);
     const commitments = typeof entry === 'number' ? entry : entry?.demand || 0;
@@ -94,14 +99,15 @@ export function summarizeOrder(order, items, demandByVariant = new Map()) {
     packagingItems: order.packaging_items || [],
     giftCostCents: Number(order.gift_cost_cents || 0),
     giftItems: order.gift_items || [],
-    deliveryCostCents: Number(order.delivery_cost_cents || 0),
+    deliveryCostCents: Number(order.delivery_cost_cents || 0) + (review?.delivery ?? 0),
     otherCostCents: Number(order.other_cost_cents || 0),
-    cashExpenses: order.cash_expenses || [],
+    cashExpenses: [...(order.cash_expenses || []), ...(review?.delivery != null
+      ? [{kind:'delivery',name:(review.estimated ? 'Оценка - ' : '') + review.source, amountCents:review.delivery}] : [])],
     taxTotalCents: tax?.taxTotalCents ?? null, taxComplete: tax?.taxComplete ?? false,
     deliveryTaxRateBps: order.delivery_tax_rate_bps,
     deliveryTaxCents: tax?.delivery.taxCents ?? null,
     missingCostCount: lines.filter(line => line.purchaseCostGrossCents === null).length,
-    costIsEstimate: lines.some(line => line.purchaseCostBasis === 'excludes_iva') };
+    costIsEstimate: lines.some(line => ['excludes_iva','order_estimate'].includes(line.purchaseCostBasis)) };
   return { ...summary, salesMargin: estimateOrderMargin(summary) };
 }
 
@@ -129,7 +135,7 @@ export async function loadAdminOrders(db) {
     o.delivery_address,o.delivery_preference,o.status,o.payment_status,o.stock_state,
     o.subtotal_cents,o.discount_cents,o.delivery_cents,o.delivery_tax_rate_bps,
     o.total_cents,o.created_at,o.is_test,o.confirmation_sent_at,o.confirmation_error,
-    o.stripe_fee_cents,o.stripe_fee_transaction_id,
+    o.stripe_fee_cents,o.stripe_fee_transaction_id,o.cost_review,
     (SELECT note FROM order_events e WHERE e.order_id=o.id AND e.type='delivered'
       ORDER BY e.created_at DESC LIMIT 1) AS delivery_note,
     EXISTS (SELECT 1 FROM product_review_invitations t
