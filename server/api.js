@@ -1,3 +1,4 @@
+import { reviewCosts } from './order-review.js';
 import { registerTimeline, appendActions, listTimelines } from './timeline.js';
 import { recordMarketing } from './marketing.js';
 import { offerPrice } from '../sku-offers.js';
@@ -1528,6 +1529,12 @@ async function adminRoute(db, req, res, path) {
   }
   if (path === '/api/admin/sales-dashboard' && req.method === 'GET')
     return json(res, 200, await loadSalesDashboard(db));
+  if (path === '/api/admin/order-review' && req.method === 'POST') {
+    if (!fullAdmin) bad('Доступ закрыт',403);
+    const body = await readJson(req);
+    if (!validUuid(body.id)) bad('Проверьте заказ');
+    return json(res,200,await reviewCosts(db,operator.id,body.id,body));
+  }
   if (path === '/api/admin/sales-expenses' && req.method === 'POST') {
     if (!fullAdmin) bad('Доступ закрыт', 403);
     const body = await readJson(req);
@@ -1544,9 +1551,11 @@ async function adminRoute(db, req, res, path) {
     try {
       await client.query('BEGIN');
       const ownerTable = saleKind === 'site' ? 'orders' : 'external_sales';
-      const found = await client.query(`SELECT id FROM ${ownerTable} WHERE id=$1 AND
+      const found = await client.query(`SELECT id${saleKind === 'site' ? ',cost_review' : ''} FROM ${ownerTable} WHERE id=$1 AND
         payment_status='paid'${saleKind === 'site' ? ' AND is_test=false' : ''} FOR UPDATE`, [saleId]);
       if (!found.rows.length) bad('Оплаченная покупка не найдена', 404);
+      if (kind === 'delivery' && found.rows[0].cost_review?.delivery != null)
+        bad('Доставка уже учтена. Исправьте сумму в разделе Продажи',409);
       const result = await client.query(`INSERT INTO sale_cash_expenses
         (id,order_id,external_sale_id,kind,description,amount_cents,idempotency_key)
         VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (idempotency_key) DO NOTHING

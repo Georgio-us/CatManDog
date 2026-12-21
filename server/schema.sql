@@ -951,3 +951,5 @@ CREATE INDEX IF NOT EXISTS timeline_orders ON visit_orders(timeline_id);
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS fulfilled_variant_id text REFERENCES catalog_variants(id);
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS fulfilled_cost_cents integer CHECK (fulfilled_cost_cents>=0);
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS fulfilled_cost_ref text;
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS cost_review jsonb;

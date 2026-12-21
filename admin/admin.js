@@ -275,6 +275,24 @@ async function loadOrderVisitAttribution(details) {
   }
 }
 
+function costReviewForm(order) {
+  if (order.payment_status !== 'paid' || order.is_test || order.status === 'cancelled') return '';
+  const review = order.cost_review;
+  const item = order.items?.length === 1 && order.items[0].qty === 1 ? order.items[0] : null;
+  const amount = cents => cents == null ? '' : (cents / 100).toFixed(2);
+  return `<p>Stripe - ${order.stripe_fee_cents == null ? 'нет данных' : euros(order.stripe_fee_cents)}
+    · Доставка покупателю за наш счёт - ${euros(order.deliveryCostCents || 0)}
+    ${review ? '<br>' + (review.estimated ? 'Оценка расходов · ' : '') + escape(review.source) : ''}</p>
+    <details><summary>Сверить расходы заказа</summary>
+    <form class="admin-grid" data-cost-review="${escape(order.id)}" data-version="${review?.version || 0}" data-variant="${escape(item?.variantId || '')}">
+    <label>Комиссия Stripe, €<input name="fee" type="number" step="0.01" min="0" required value="${amount(order.stripe_fee_cents)}" ${order.stripe_fee_cents != null ? 'readonly' : ''}></label>
+    ${!order.deliveryCostCents || review?.delivery != null ? `<label>Пересылка клиенту с IVA, €<input name="delivery" type="number" min="0" step="0.01" value="${amount(review?.delivery)}"></label>` : ''}
+    ${item ? `<label>Закупка с налогами и сбором поставщика, €<input name="purchase" type="number" min="0.01" step="0.01" placeholder="Оставить текущую" value="${amount(review?.purchase)}"></label>` : ''}
+    <label>Основание<input name="source" required minlength="3" maxlength="200" value="${escape(review?.source || '')}"></label>
+    <label><input name="estimated" type="checkbox" ${review?.estimated ? 'checked' : ''}> Закупка или пересылка предварительная</label>
+    <button type="submit">Учесть расходы</button></form></details>`;
+}
+
 function orderCard(order) {
   const address = order.delivery_address || {};
   const delivery = order.delivery_preference || {};
@@ -288,7 +306,7 @@ function orderCard(order) {
   const marginNote = salesMarginNote(margin);
   const spread = order.merchandiseSpreadCents === null ? 'Не рассчитана полностью' : euros(order.merchandiseSpreadCents);
   const verifiedCostCount = (order.items || []).filter(item => item.purchaseCostBasis === 'verified_landed').length;
-  const costBasisNote = verifiedCostCount === (order.items || []).length && verifiedCostCount
+  const costBasisNote = order.items?.some(i => i.purchaseCostBasis === 'order_estimate') ? 'Закупка по заказу поставщика с налогами, ожидает окончательной сверки.' : verifiedCostCount === (order.items || []).length && verifiedCostCount
     ? 'Закупка товаров - полная известная стоимость партии по документам и подтверждённым расходам.'
     : verifiedCostCount
       ? `Фактическая стоимость подтверждена для ${verifiedCostCount} из ${(order.items || []).length} позиций; остальные рассчитаны по текущим прайсам или ожидают сверки.`
@@ -323,7 +341,7 @@ function orderCard(order) {
         ? `<form data-email-confirmation="${escape(order.id)}"><button type="submit">Повторить отправку</button></form>` : ''}</div></div>
     <ul class="admin-items">${(order.items || []).map(item => `<li><strong>${escape(item.name)} · ${escape(item.variantLabel)}</strong> - ${item.qty} шт × ${euros(item.unitPriceCents)}
       <br><span class="admin-muted">IVA: ${item.taxRateBps === null ? 'ставка не указана' : `${item.taxRateBps / 100}% · ${euros(item.taxCents)}`}
-      · Закупка: ${item.purchaseCostCents === null ? 'не подтверждена' : `${euros(item.purchaseCostCents)} за шт ${item.purchaseCostBasis === 'verified_landed' ? 'полная стоимость партии' : item.purchaseCostBasis === 'includes_iva' ? 'с IVA' : item.purchaseCostBasis === 'excludes_iva' ? 'без IVA' : 'налоговый статус не указан'}`}
+      · Закупка: ${item.purchaseCostCents === null ? 'не подтверждена' : `${euros(item.purchaseCostCents)} за шт ${item.purchaseCostBasis === 'verified_landed' ? 'полная стоимость партии' : item.purchaseCostBasis === 'order_estimate' ? 'по заказу поставщика с налогами' : item.purchaseCostBasis === 'includes_iva' ? 'с IVA' : item.purchaseCostBasis === 'excludes_iva' ? 'без IVA' : 'налоговый статус не указан'}`}
       ${item.purchaseCostSource ? `· ${escape(item.purchaseCostSource)}` : ''}
       ${item.purchaseCostCents === null && item.purchaseQuote ? `· ${purchaseQuoteHtml(item.purchaseQuote)}` : ''}
       · ${item.sourceMode === 'on_hand' ? 'из нашего склада' : 'оформлен под заказ'}
@@ -340,6 +358,7 @@ function orderCard(order) {
     ${!order.is_test ? `<details data-order-visit-attribution="${escape(order.id)}"><summary>Визиты перед заказом</summary><p class="admin-muted" data-order-visit-result role="status">Загружаю данные</p></details>` : ''}
     ${order.delivery_note?`<p>Заметка о передаче - ${escape(order.delivery_note)}</p>`:''}
     ${order.items.filter(i=>i.originalItem).map(i=>`<p>Замена при сборке - ${escape(i.originalItem)} на ${escape(i.name)} · ${escape(i.variantLabel)} × ${i.qty} · сумма оплаты сохранена</p>`).join('')}
+    ${costReviewForm(order)}
     <form data-order-id="${escape(order.id)}"><label>Статус<select name="status">${(pickup ? ['received','packing','delivered','cancelled'] : ['received','packing','delivering','delivered','cancelled']).map(status =>
       `<option value="${status}" ${status === order.status ? 'selected' : ''}>${(pickup ? {received:'Получен',packing:'Готов к выдаче',delivered:'Выдан',cancelled:'Отменён'} : {received:'Получен',packing:'Собираем',delivering:'Везём',delivered:'Доставлен',cancelled:'Отменён'})[status]}</option>`).join('')}</select></label>
     ${order.payment_status==='paid' && !['delivered','cancelled'].includes(order.status) ? `
@@ -1751,7 +1770,7 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
       <div><span>Закупка проданных товаров</span><strong>${totals.productCostCents === null ? 'Нет данных по части продаж' : euros(totals.productCostCents)}</strong></div>
       <div><span>Фактически выданная упаковка</span><strong>${euros(totals.packagingCostCents || 0)}</strong></div>
       <div><span>Подарки к заказам</span><strong>${totals.giftCostCents == null ? 'Нет данных' : euros(totals.giftCostCents)}</strong></div>
-      <div><span>Фактически оплаченная доставка</span><strong>${euros(totals.deliveryCostCents || 0)}</strong></div>
+      <div><span>Доставка клиентам с учётом оценок</span><strong>${euros(totals.deliveryCostCents || 0)}</strong></div>
       <div><span>Другие записанные расходы</span><strong>${euros(totals.otherCostCents || 0)}</strong></div>
       <div><span>Комиссия Stripe</span><strong>${totals.stripeFeeCents === null ? `Нет данных по ${missingFees.length} ${countNoun(missingFees.length,'заказу','заказам','заказам')}` : euros(totals.stripeFeeCents)}</strong></div>
       <div><span>Применённые скидки</span><strong>${euros(totals.discountCents || 0)}</strong></div>
@@ -1775,7 +1794,7 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
       ${sale.discountCents ? `<div><span>Скидка уже учтена в оплате</span><strong>${euros(sale.discountCents)}</strong></div>` : ''}
       ${sale.deliveryRevenueCents ? `<div><span>Получено за доставку</span><strong>${euros(sale.deliveryRevenueCents)}</strong></div>` : ''}
       <div><span>Закупка товаров</span><strong>${purchaseCost == null ? 'Нет себестоимости' : euros(purchaseCost)}${purchaseCost != null && sale.productCostCents === null ? ' · предварительно' : ''}</strong></div><div><span>Упаковка</span><strong>${sale.pendingCosts?.includes('packaging') ? 'Не внесена' : euros(sale.packagingCostCents)}</strong></div><div><span>Подарки</span><strong>${euros(sale.giftCostCents)}</strong></div>
-      ${sale.deliveryCostCents ? `<div><span>Оплаченная доставка</span><strong>${euros(sale.deliveryCostCents)}</strong></div>` : ''}${sale.otherCostCents ? `<div><span>Другие расходы</span><strong>${euros(sale.otherCostCents)}</strong></div>` : ''}
+      ${sale.deliveryCostCents ? `<div><span>Расход на доставку</span><strong>${euros(sale.deliveryCostCents)}</strong></div>` : ''}${sale.otherCostCents ? `<div><span>Другие расходы</span><strong>${euros(sale.otherCostCents)}</strong></div>` : ''}
       ${sale.kind === 'site' ? `<div><span>Комиссия Stripe</span><strong>${sale.stripeFeeCents === null ? 'Нет данных' : euros(sale.stripeFeeCents)}</strong></div>` : ''}
       <div class="sales-home-sale-result"><span>Осталось</span><strong>${saleResult == null ? 'Нет закупочной цены' : euros(saleResult)}</strong></div></div>
       ${marginNote ? `<p class="admin-muted">${marginNote}</p>` : ''}
@@ -2852,6 +2871,16 @@ $('admin-content').addEventListener('submit', async event => {
       });
       await load();
       message('Оплата подтверждена');
+      return;
+    }
+    if (form.dataset.costReview) {
+      await api('/api/admin/order-review', 'POST', {
+        id:form.dataset.costReview, version:Number(form.dataset.version), variant:form.dataset.variant,
+        fee:eurosInputCents(values.get('fee'),true), delivery:eurosInputCents(values.get('delivery'),true),
+        purchase:eurosInputCents(values.get('purchase')), source:values.get('source'), estimated:values.has('estimated')
+      });
+      await load();
+      message('Расходы заказа сохранены');
       return;
     }
     if (form.dataset.saleExpense) {
