@@ -946,3 +946,8 @@ CREATE TABLE IF NOT EXISTS visit_orders (
   timeline_id uuid NOT NULL REFERENCES visit_timelines(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS timeline_orders ON visit_orders(timeline_id);
+
+-- Sold lines keep their original price, tax, label and SKU. Warehouse substitutions are separate.
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS fulfilled_variant_id text REFERENCES catalog_variants(id);
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS fulfilled_cost_cents integer CHECK (fulfilled_cost_cents>=0);
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS fulfilled_cost_ref text;

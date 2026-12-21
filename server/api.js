@@ -2008,6 +2008,11 @@ async function adminRoute(db, req, res, path) {
         if (Number(current.stock_quantity || 0) !== item.quantity)
           bad(`Остаток ${item.variantId} изменился. Повторите сверку`, 409);
       }
+      // Preserve the valuation displayed for previously delivered lines before changing batches.
+      await client.query(`UPDATE order_items i SET fulfilled_cost_cents=round(c.total_cost_cents::numeric/c.quantity),
+        fulfilled_cost_ref=c.document_ref FROM verified_purchase_costs c,orders o
+        WHERE i.order_id=o.id AND o.status='delivered' AND i.fulfilled_cost_cents IS NULL
+          AND c.variant_id=coalesce(i.fulfilled_variant_id,i.variant_id) AND c.variant_id=ANY($1::text[])`,[[...ids]]);
       await preserveCapitalIssues(client, [...ids]);
       for (const item of items) {
         const saved = await client.query(`INSERT INTO verified_purchase_costs
@@ -2435,7 +2440,7 @@ async function adminRoute(db, req, res, path) {
     const client = await db.connect();
     try {
       await client.query('BEGIN');
-      const found = await client.query(`SELECT id,status,stock_state,payment_status,delivery_preference
+      const found = await client.query(`SELECT id,status,stock_state,payment_status,delivery_preference,total_cents,stripe_fee_cents
         FROM orders WHERE id=$1 FOR UPDATE`, [status[1]]);
       const order = found.rows[0];
       if (!order) bad('Заказ не найден', 404);
@@ -2449,10 +2454,37 @@ async function adminRoute(db, req, res, path) {
         bad('Сначала завершите или отмените платёжную сессию Stripe', 409);
       if (['packing','delivering','delivered'].includes(body.status) && order.payment_status !== 'paid')
         bad('Обработка заказа возможна после подтверждения оплаты', 409);
+      const swap=body.substitution;
+      const fee=body.stripeFeeCents;
+      if ((swap || fee!=null) && (body.status!=='delivered' || !fullAdmin))
+        bad('Замена и комиссия доступны владельцу при передаче заказа');
+      if(fee!=null){
+        if(!Number.isSafeInteger(fee) || fee<0 || fee>order.total_cents ||
+          (order.stripe_fee_cents!=null && order.stripe_fee_cents!==fee))
+          bad('Проверьте комиссию Stripe или обновите заказ',409);
+        if(order.stripe_fee_cents==null) await client.query(
+          'UPDATE orders SET stripe_fee_cents=$2,stripe_fee_checked_at=now() WHERE id=$1',[order.id,fee]);
+      }
       let nextStockState = order.stock_state;
       if (['cancelled','delivered'].includes(body.status)) {
         const items = await client.query(`SELECT variant_id,quantity,source_mode FROM order_items
           WHERE order_id=$1 ORDER BY variant_id`, [order.id]);
+        if(swap){
+          const line=items.rows.filter(i=>i.variant_id===swap.from);
+          if(order.stock_state!=='reserved' || line.length!==1 || line[0].source_mode==='on_hand'
+            || typeof swap.to!=='string' || !swap.to || items.rows.some(i=>i.variant_id===swap.to)
+            || !cap(body.note,300)) bad('Укажите замену одной незарезервированной позиции и основание');
+          const stock=await client.query(`SELECT v.id FROM catalog_variants v WHERE v.id=$1 AND
+            v.stock_quantity-coalesce(v.reserved_quantity,0)>= $2 + (
+              SELECT coalesce(sum(i.quantity),0) FROM order_items i JOIN orders o ON o.id=i.order_id
+              WHERE i.variant_id=v.id AND i.source_mode!='on_hand' AND o.payment_status='paid'
+                AND NOT o.is_test AND o.status IN ('received','packing','delivering')) FOR UPDATE OF v`,
+            [swap.to,line[0].quantity]);
+          if(!stock.rows.length) bad('Нет свободного остатка для замены',409);
+          await client.query('UPDATE order_items SET fulfilled_variant_id=$3 WHERE order_id=$1 AND variant_id=$2',
+            [order.id,swap.from,swap.to]);
+          line[0].variant_id=swap.to;
+        }
         for (const item of items.rows) {
           let changed;
           let reason;
@@ -2494,6 +2526,16 @@ async function adminRoute(db, req, res, path) {
           }
         }
         nextStockState = body.status === 'cancelled' ? 'released' : 'consumed';
+      }
+      if(body.status==='delivered'){
+        await client.query(`UPDATE order_items i SET fulfilled_cost_cents=round(c.total_cost_cents::numeric/c.quantity),
+          fulfilled_cost_ref=c.document_ref FROM verified_purchase_costs c
+          WHERE i.order_id=$1 AND c.variant_id=coalesce(i.fulfilled_variant_id,i.variant_id) AND c.quantity>0
+          AND NOT EXISTS (SELECT 1 FROM inventory_movements m WHERE m.variant_id=c.variant_id
+            AND m.reason='receipt' AND m.created_at>c.updated_at)`,[order.id]);
+        if(swap || fee!=null) await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
+          VALUES($1,$2,'fulfillment_details',$3,$4)`,[randomUUID(),operator.id,order.id,
+            {from:swap?.from,to:swap?.to,stripeFeeCents:fee,note:cap(body.note,300)}]);
       }
       await client.query('UPDATE orders SET status=$1,stock_state=$2,updated_at=now() WHERE id=$3',
         [body.status, nextStockState, order.id]);

@@ -338,8 +338,18 @@ function orderCard(order) {
         : order.review_invited ? 'Ссылка создана · отзыв ещё не получен' : 'Ссылка на отзыв ещё не создана'}</span>
       <label hidden>Ссылка покупателю<input class="wide-input" data-review-link readonly aria-label="Ссылка покупателю"></label></div>` : ''}
     ${!order.is_test ? `<details data-order-visit-attribution="${escape(order.id)}"><summary>Визиты перед заказом</summary><p class="admin-muted" data-order-visit-result role="status">Загружаю данные</p></details>` : ''}
+    ${order.delivery_note?`<p>Заметка о передаче - ${escape(order.delivery_note)}</p>`:''}
+    ${order.items.filter(i=>i.originalItem).map(i=>`<p>Замена при сборке - ${escape(i.originalItem)} на ${escape(i.name)} · ${escape(i.variantLabel)} × ${i.qty} · сумма оплаты сохранена</p>`).join('')}
     <form data-order-id="${escape(order.id)}"><label>Статус<select name="status">${(pickup ? ['received','packing','delivered','cancelled'] : ['received','packing','delivering','delivered','cancelled']).map(status =>
       `<option value="${status}" ${status === order.status ? 'selected' : ''}>${(pickup ? {received:'Получен',packing:'Готов к выдаче',delivered:'Выдан',cancelled:'Отменён'} : {received:'Получен',packing:'Собираем',delivering:'Везём',delivered:'Доставлен',cancelled:'Отменён'})[status]}</option>`).join('')}</select></label>
+    ${order.payment_status==='paid' && !['delivered','cancelled'].includes(order.status) ? `
+    <details><summary>Замена и комиссия при передаче</summary>
+      <p>Замена всей строки 1 к 1 из свободного остатка без изменения оплаты. Укажите договорённость в заметке.</p>
+      <label>Позиция под заказ<select name="swapFrom"><option value="">Без замены</option>
+      ${order.items.filter(i=>i.sourceMode!=='on_hand').map(i=>`<option value="${escape(i.variantId)}">${escape(i.name)} · ${escape(i.variantLabel)} × ${i.qty}</option>`).join('')}</select></label>
+      <label>SKU на замену<input name="swapTo" placeholder="Артикул со склада"></label>
+      ${order.stripe_fee_cents==null?'<label>Комиссия по платежу Stripe, €<input name="actualFee" type="number" min="0" step="0.01"></label>':''}
+    </details>`:''}
     <label>Заметка<input name="note" maxlength="300" class="wide-input" placeholder="Необязательно"></label><button>Сохранить статус</button></form></article>`;
 }
 const externalPendingCostLabel = { packaging:'упаковка', delivery:'транспорт', other:'другие расходы', purchase_taxes:'налоги по закупке' };
@@ -2987,8 +2997,13 @@ $('admin-content').addEventListener('submit', async event => {
       const result = await api(`/api/admin/orders/${encodeURIComponent(form.dataset.emailConfirmation)}/confirmation`, 'POST');
       message(result.sent ? 'Подтверждение отправлено' : result.error || 'Письмо не отправлено');
     }
-    else if (form.dataset.orderId) await api(`/api/admin/orders/${encodeURIComponent(form.dataset.orderId)}/status`, 'PATCH',
-      { status: values.get('status'), note: values.get('note') });
+    else if (form.dataset.orderId) {
+      const from=values.get('swapFrom'), to=values.get('swapTo')?.trim();
+      const fee=values.get('actualFee');
+      await api(`/api/admin/orders/${encodeURIComponent(form.dataset.orderId)}/status`, 'PATCH',
+        {status:values.get('status'),note:values.get('note'),
+          substitution:from||to?{from,to}:undefined,stripeFeeCents:fee?eurosInputCents(fee,true):undefined});
+    }
     else if (form.dataset.urgentHandoff) {
       await api(`/api/admin/service-requests/${encodeURIComponent(form.dataset.urgentHandoff)}/handoff`, 'PATCH');
       openedRequestId = form.dataset.urgentHandoff;
