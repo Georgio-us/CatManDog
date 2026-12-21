@@ -72,7 +72,7 @@ export function summarizeOrder(order, items, demandByVariant = new Map()) {
     const commitments = typeof entry === 'number' ? entry : entry?.demand || 0;
     const stockPosition = physical + (typeof entry === 'number' ? -entry : entry?.adjustment || 0);
     const taxLine = taxByVariant.get(item.variant_id);
-    return { name: item.name, variantId: item.variant_id, variantLabel: item.variant_label,
+    return { name: item.name, originalItem:item.original_item, variantId: item.variant_id, variantLabel: item.variant_label,
       imagePath: item.variant_image || item.product_image || '',
       qty: item.quantity, unitPriceCents: item.unit_price_cents, sourceMode: item.source_mode,
       taxRateBps: item.tax_rate_bps, taxCents: taxLine?.taxCents ?? null,
@@ -130,6 +130,8 @@ export async function loadAdminOrders(db) {
     o.subtotal_cents,o.discount_cents,o.delivery_cents,o.delivery_tax_rate_bps,
     o.total_cents,o.created_at,o.is_test,o.confirmation_sent_at,o.confirmation_error,
     o.stripe_fee_cents,o.stripe_fee_transaction_id,
+    (SELECT note FROM order_events e WHERE e.order_id=o.id AND e.type='delivered'
+      ORDER BY e.created_at DESC LIMIT 1) AS delivery_note,
     EXISTS (SELECT 1 FROM product_review_invitations t
       WHERE t.order_id=o.id AND t.expires_at > now()) AS review_invited,
     (SELECT r.status FROM store_reviews r WHERE r.order_id=o.id) AS store_review_status,
@@ -161,13 +163,17 @@ export async function loadAdminOrders(db) {
   if (!orders.length) return [];
   const ids = orders.map(order => order.id);
   const [items, demand, adjustments] = await Promise.all([
-    db.query(`SELECT i.order_id,i.variant_id,i.name,i.variant_label,i.quantity,
+    db.query(`SELECT i.order_id,coalesce(i.fulfilled_variant_id,i.variant_id) AS variant_id,
+      CASE WHEN i.fulfilled_variant_id IS NULL THEN i.name ELSE p.name END AS name,
+      CASE WHEN i.fulfilled_variant_id IS NULL THEN i.variant_label ELSE v.label END AS variant_label,
+      CASE WHEN i.fulfilled_variant_id IS NOT NULL THEN i.name || ' · ' || i.variant_label END AS original_item,
+      i.quantity,
       i.unit_price_cents,i.coupon_cents,i.source_mode,i.tax_rate_bps,
       v.stock_quantity,v.reserved_quantity,v.purchase_price_cents,
       v.image_path AS variant_image,p.image_path AS product_image,
-      verified.quantity AS verified_quantity,
-      verified.total_cost_cents AS verified_total_cost_cents,
-      verified.document_ref AS verified_document_ref,
+      CASE WHEN i.fulfilled_cost_cents IS NULL THEN verified.quantity ELSE 1 END AS verified_quantity,
+      coalesce(i.fulfilled_cost_cents,verified.total_cost_cents) AS verified_total_cost_cents,
+      coalesce(i.fulfilled_cost_ref,verified.document_ref) AS verified_document_ref,
       v.tax_rate_bps AS current_tax_rate_bps,
       v.source->'purchaseQuote' AS purchase_quote,
       so.cost_cents AS offer_cost_cents,so.vat_included AS offer_vat_included,
@@ -175,9 +181,9 @@ export async function loadAdminOrders(db) {
       catalog.shop_price_tax_basis AS catalog_tax_basis,
       catalog.supplier_name AS catalog_supplier
       FROM order_items i
-      LEFT JOIN catalog_variants v ON v.id=i.variant_id
+      LEFT JOIN catalog_variants v ON v.id=coalesce(i.fulfilled_variant_id,i.variant_id)
       LEFT JOIN catalog_products p ON p.id=v.product_id
-      LEFT JOIN verified_purchase_costs verified ON verified.variant_id=i.variant_id
+      LEFT JOIN verified_purchase_costs verified ON verified.variant_id=v.id
       LEFT JOIN supplier_offers so ON so.variant_id=i.variant_id AND so.preferred=true
       LEFT JOIN suppliers s ON s.id=so.supplier_id
       LEFT JOIN LATERAL (SELECT ci.shop_price_cents,cs.shop_price_tax_basis,
@@ -217,7 +223,7 @@ export async function loadStockCommitments(db) {
 // orders. Pending checkout reservations never change the commercial position.
 export async function loadCommercialPositionAdjustments(db) {
   const { rows } = await db.query(`SELECT variant_id,sum(delta)::integer AS adjustment FROM (
-    SELECT i.variant_id,-i.quantity AS delta
+    SELECT coalesce(i.fulfilled_variant_id,i.variant_id) AS variant_id,-i.quantity AS delta
     FROM order_items i JOIN orders o ON o.id=i.order_id
     WHERE o.payment_status='paid' AND o.is_test=false AND o.status!='cancelled'
     UNION ALL
