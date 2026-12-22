@@ -152,10 +152,13 @@ export async function loadAdminOrders(db) {
       'quantity',p.quantity) ORDER BY p.material_code) FROM sale_packaging_items p
       WHERE p.order_id=o.id),'[]'::json) AS packaging_items,
     coalesce((SELECT sum(g.cost_cents) FROM order_gift_items g
-      WHERE g.order_id=o.id),0)::integer AS gift_cost_cents,
-    coalesce((SELECT json_agg(json_build_object('name',g.description,'code',g.gift_code,'quantity',coalesce(e.quantity,1))
+      WHERE g.order_id=o.id AND g.returned_at IS NULL),0)::integer AS gift_cost_cents,
+    (SELECT e.quantity FROM order_gift_items g JOIN owner_expenses e ON e.reference=g.expense_reference
+      WHERE g.order_id=o.id AND g.gift_code='churu_stick' AND g.returned_at IS NOT NULL) AS returned_sticks,
+    coalesce((SELECT json_agg(json_build_object('name',g.description,'code',g.gift_code,
+      'returnable',g.gift_code='churu_stick' AND g.expense_reference=('order-stick-'||o.id::text),'quantity',coalesce(e.quantity,1))
       ORDER BY g.gift_code) FROM order_gift_items g LEFT JOIN owner_expenses e
-      ON e.reference=nullif(g.expense_reference,'') WHERE g.order_id=o.id),
+      ON e.reference=nullif(g.expense_reference,'') WHERE g.order_id=o.id AND g.returned_at IS NULL),
       '[]'::json) AS gift_items,
     coalesce((SELECT sum(e.amount_cents) FROM sale_cash_expenses e
       WHERE e.order_id=o.id AND e.kind='delivery'),0)::integer AS delivery_cost_cents,

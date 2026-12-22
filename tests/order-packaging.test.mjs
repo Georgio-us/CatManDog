@@ -51,3 +51,29 @@ test('open box sticks link one welcome gift, never a retail pack or packaging ch
     assert.ok(!calls.some(x=>/sale_packaging_items|catalog_variants|inventory_movements/.test(x.sql)));
   }
 });
+
+test('stick return reverses only one linked open-box issue and rejects duplicates',async()=>{
+  const {returnStickGift}=await import('../server/manual-operations.js');
+  const log=[];
+  let returned=false;
+  const c={release(){},async query(sql,args){
+    log.push(sql);
+    if(sql.includes('UPDATE order_gift_items')){
+      assert.match(sql,/returned_at IS NULL/);
+      assert.match(sql,/stock_movement_id IS NULL/);
+      assert.deepEqual(args,['order','order-stick-order',2]);
+      if(returned) return {rows:[]};
+      returned=true;
+      return {rows:[{quantity:2,cost_cents:92}]};
+    }
+    return {rows:[]};
+  }};
+  const run=qty=>returnStickGift({connect:async()=>c},'owner','order',qty);
+  await assert.rejects(run(0),{status:400});
+  await run(2);
+  assert.equal(log.at(-1),'COMMIT');
+  await assert.rejects(run(2),{status:409});
+  assert.equal(log.at(-1),'ROLLBACK');
+  assert.equal(log.filter(q=>q.includes('INSERT INTO admin_audit_events')).length,1);
+  assert.ok(!log.some(q=>/DELETE|UPDATE orders|catalog_variants|inventory_movements|sale_packaging_items/.test(q)));
+});
