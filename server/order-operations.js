@@ -153,8 +153,9 @@ export async function loadAdminOrders(db) {
       WHERE p.order_id=o.id),'[]'::json) AS packaging_items,
     coalesce((SELECT sum(g.cost_cents) FROM order_gift_items g
       WHERE g.order_id=o.id),0)::integer AS gift_cost_cents,
-    coalesce((SELECT json_agg(json_build_object('name',g.description,'quantity',1)
-      ORDER BY g.gift_code) FROM order_gift_items g WHERE g.order_id=o.id),
+    coalesce((SELECT json_agg(json_build_object('name',g.description,'code',g.gift_code,'quantity',coalesce(e.quantity,1))
+      ORDER BY g.gift_code) FROM order_gift_items g LEFT JOIN owner_expenses e
+      ON e.reference=nullif(g.expense_reference,'') WHERE g.order_id=o.id),
       '[]'::json) AS gift_items,
     coalesce((SELECT sum(e.amount_cents) FROM sale_cash_expenses e
       WHERE e.order_id=o.id AND e.kind='delivery'),0)::integer AS delivery_cost_cents,

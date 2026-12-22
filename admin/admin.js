@@ -279,13 +279,19 @@ function orderPackagingForm(order) {
   if (order.payment_status !== 'paid' || order.is_test || order.status === 'cancelled') return '';
   const used = order.packagingItems || [];
   const available = manualPackaging.filter(m => !used.some(i => i.code === m.code));
-  return `${used.length ? `<p>Упаковка · ${euros(order.packagingCostCents)} · ${used.map(i =>
+  const gifts = order.giftItems || [];
+  const canGift = !gifts.some(g => g.code === 'churu_stick');
+  return `${gifts.length ? `<p>Подарки · ${euros(order.giftCostCents)} · ${gifts.map(g =>
+    escape(g.name) + ' × ' + g.quantity).join(' · ')}</p>` : ''}
+    ${used.length ? `<p>Упаковка · ${euros(order.packagingCostCents)} · ${used.map(i =>
     escape(i.name) + ' × ' + i.quantity).join(' · ')}</p>` : ''}
-    ${available.length ? `<details><summary>Списать упаковку заказа</summary>
+    ${available.length || canGift ? `<details><summary>Упаковка и подарки заказа</summary>
       <form data-order-packaging="${escape(order.id)}"><div class="manual-materials">
       ${available.map(m => `<label>${escape(m.name)}<small>${(m.cost1e4/10000).toFixed(4).replace('.',',')} € за шт</small>
         <input type="number" min="0" max="999" step="1" name="${escape(m.code)}" placeholder="0"></label>`).join('')}
-      </div><button type="submit">Учесть упаковку</button></form></details>` : ''}`;
+      ${canGift ? `<label>Стики Churu<small>Открытый короб Albet 949577 · 0,4605 € за шт</small>
+        <input type="number" min="0" max="20" step="1" name="churu_stick" placeholder="0"></label>` : ''}
+      </div><button type="submit">Учесть вложения</button></form></details>` : ''}`;
 }
 
 function costReviewForm(order) {
@@ -2890,10 +2896,10 @@ $('admin-content').addEventListener('submit', async event => {
     }
     if (form.dataset.orderPackaging) {
       const materials = Object.fromEntries([...values].filter(([,v])=>Number(v)>0).map(([k,v])=>[k,Number(v)]));
-      if (!Object.keys(materials).length) throw new Error('Укажите количество упаковки');
+      if (!Object.keys(materials).length) throw new Error('Укажите количество вложений');
       await api('/api/admin/order-packaging','POST',{id:form.dataset.orderPackaging,materials});
       await load();
-      message('Упаковка заказа учтена');
+      message('Вложения заказа учтены');
       return;
     }
     if (form.dataset.costReview) {

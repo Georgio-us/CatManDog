@@ -328,12 +328,35 @@ export async function confirmExternalSaleItemCost(db, staffId, saleId, body) {
   finally { client.release(); }
 }
 
+// Open Albet 949577 box is outside sellable stock. Eight sticks already
+// issued through 9 December, including three personal uses outside the ledger.
+const stickGift = {code:'churu_stick',name:'Стик Churu',cost1e4:4605,document:'Albet 949577 · 9,21 € / 20'};
+async function recordStickGift(c,orderId,qty) {
+  await c.query("SELECT pg_advisory_xact_lock(949577,20)");
+  const {rows:[balance]} = await c.query(`SELECT coalesce(sum(quantity),0)::int AS used
+    FROM owner_expenses WHERE supplier_sku='949577' AND variant_id IS NULL
+    AND expense_date > DATE '2026-12-09'`);
+  if (qty > 12 - balance.used) fail('В открытом коробе Churu недостаточно стиков',409);
+  const cost = Math.round(qty * stickGift.cost1e4 / 100);
+  const ref = 'order-stick-' + orderId;
+  const gift = await c.query(`INSERT INTO order_gift_items
+    (id,order_id,gift_code,description,cost_cents,expense_reference)
+    VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (order_id,gift_code) DO NOTHING`,
+    [randomUUID(),orderId,stickGift.code,stickGift.name,cost,ref]);
+  if (!gift.rowCount) fail('Стики для этого заказа уже учтены',409);
+  await c.query(`INSERT INTO owner_expenses
+    (id,reference,expense_date,item_name,supplier_sku,quantity,total_cost_cents,category,recipient,note)
+    SELECT $1,$2,(now() AT TIME ZONE 'Europe/Madrid')::date,$3,'949577',$4,$5,
+      'welcome_gift',number,$6 FROM orders WHERE id=$7`,
+    [randomUUID(),ref,stickGift.name,qty,cost,stickGift.document,orderId]);
+}
+
 export async function recordOrderPackaging(db, staffId, orderId, materials) {
   if (!materials || typeof materials !== 'object' || Array.isArray(materials) ||
       !Object.keys(materials).length) fail('Укажите упаковку');
   const rows = Object.entries(materials).map(([code, qty]) => {
-    const m = packagingMaterials.find(item => item.code === code);
-    if (!m || !integer(qty,1,999)) fail('Проверьте материал и количество');
+    const m = code === stickGift.code ? stickGift : packagingMaterials.find(item => item.code === code);
+    if (!m || !integer(qty,1,code === stickGift.code ? 20 : 999)) fail('Проверьте материал и количество');
     return {...m,qty};
   });
   const c = await db.connect();
@@ -343,6 +366,7 @@ export async function recordOrderPackaging(db, staffId, orderId, materials) {
       AND payment_status='paid' AND status!='cancelled' FOR UPDATE`,[orderId]);
     if (!order.rows.length) fail('Оплаченный заказ не найден',404);
     for (const m of rows) {
+      if (m.code === stickGift.code) { await recordStickGift(c,orderId,m.qty); continue; }
       const result = await c.query(`INSERT INTO sale_packaging_items
         (id,order_id,material_code,material_name,quantity,unit_cost_1e4,source_document)
         VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (order_id,material_code) DO NOTHING`,
