@@ -27,3 +27,27 @@ test('reject invalid materials and roll back the entire set on duplicate',async(
   await assert.rejects(recordOrderPackaging({connect:async()=>c},'owner','id',{sticker:2}),{status:409});
   assert.equal(queries.at(-1),'ROLLBACK');
 });
+
+test('open box sticks link one welcome gift, never a retail pack or packaging charge',async()=>{
+  for (const [used,duplicate] of [[0,false],[11,false],[0,true]]) {
+    const calls=[];
+    const c={release(){},async query(sql,args){
+      calls.push({sql,args});
+      return {rows:[{used}],rowCount:duplicate && sql.includes('INSERT INTO order_gift_items')?0:1};
+    }};
+    const result=recordOrderPackaging({connect:async()=>c},'owner','id',{churu_stick:2});
+    if (used || duplicate) {
+      await assert.rejects(result,{status:409});
+      assert.equal(calls.at(-1).sql,'ROLLBACK');
+    } else {
+      await result;
+      const gift=calls.find(x=>x.sql.includes('INSERT INTO order_gift_items')).args;
+      const expense=calls.find(x=>x.sql.includes('INSERT INTO owner_expenses')).args;
+      assert.equal(gift[4],92);
+      assert.equal(gift[5],expense[1]);
+      assert.deepEqual(expense.slice(3,5),[2,92]);
+      assert.equal(calls.at(-1).sql,'COMMIT');
+    }
+    assert.ok(!calls.some(x=>/sale_packaging_items|catalog_variants|inventory_movements/.test(x.sql)));
+  }
+});
