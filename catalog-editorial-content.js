@@ -1,3 +1,4 @@
+import { rewardEditorial } from './dog-reward-treats.js';
 import { albetDogCareEditorial } from './albet-dog-care.js';
 import { catalogEditorialRemaining } from './catalog-editorial-remaining.js';
 // Product-specific facts checked against the European manufacturer pages.
@@ -47,7 +48,7 @@ export const catalogEditorialContent = {
   ...catalogEditorialLeonardoCorrections,
   ...catalogEditorialOwnat,
   ...royalCaninLabradorEditorial,
-  ...albetDogCareEditorial,
+  ...rewardEditorial, ...albetDogCareEditorial,
   ...royalCaninEnergy4300Editorial,
   'leonardo-poultry': {
     source: 'https://www.leonardo-catfood.com/leonardo-adult-gf-poultry-1.8-kg',

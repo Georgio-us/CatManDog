@@ -1,3 +1,4 @@
+import { rewardProducts } from '../dog-reward-treats.js';
 import { albetCareCheckedAt, albetDogCareProducts } from '../albet-dog-care.js';
 import { duvoDogAccessories, duvoDogBowlRetailPrices, duvoDogBowlSupplierCheckedAt } from '../duvo-dog-accessories.js';
 
@@ -59,6 +60,10 @@ const treatsSources = Object.fromEntries(decemberTreats.map(([id, ean, code, cas
     checkedAt:'2026-12-16', channel:'B2B' }]));
 
 export const directSupplierSources = Object.freeze({
+  ...Object.fromEntries(rewardProducts.map(({id,supplier}) => [id, {
+    code:supplier.sku, url:supplier.url, checkedAt:'2026-12-22', supplier:supplier.name,
+    channel:supplier.name === 'Kiwoko' ? 'Розничная закупка' : 'B2B'
+  }])),
   ...Object.fromEntries(albetDogCareProducts.map(({ id, supplier }) => [id, {
     code: supplier.sku, url: supplier.url, checkedAt: albetCareCheckedAt,
     supplier: supplier.name, channel: 'B2B'

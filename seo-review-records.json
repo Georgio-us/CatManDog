@@ -1,4 +1,36 @@
 {
+  "dog-true-origins-wild-lamb-salmon-100g": {
+    "productId": "dog-true-origins-wild-lamb-salmon-100g",
+    "reviewedAt": "2026-12-22",
+    "sourceUrl": "https://www.kiwoko.com/perros/comida-para-perros/snacks-y-huesos-para-perros/true-origins-tiras-wild-adult-cordero-con-salmon-para-perros/TRW41616_M.html",
+    "saleUnit": "100 г",
+    "variantIds": [
+      "dog-true-origins-wild-lamb-salmon-100g"
+    ],
+    "editorialSha256": "d7f364af8e09953adcaa47e91c715d5340b9fe496c1ee3d4fd26e47a6dc34829",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://www.kiwoko.com/perros/comida-para-perros/snacks-y-huesos-para-perros/true-origins-tiras-wild-adult-cordero-con-salmon-para-perros/TRW41616_M.html",
+    "imagePaths": {
+      "dog-true-origins-wild-lamb-salmon-100g": "/media/dog/true-origins-wild-lamb-salmon-100g-studio-v1.webp"
+    },
+    "note": "Фото владельца, студийная генерация по упаковке 100 г"
+  },
+  "rc-training-treats-110g": {
+    "productId": "rc-training-treats-110g",
+    "reviewedAt": "2026-12-22",
+    "sourceUrl": "https://www.royalcanin.com/es/dogs/products/retail-products/training-treats-8061",
+    "saleUnit": "110 г",
+    "variantIds": [
+      "rc-training-treats-110g"
+    ],
+    "editorialSha256": "a73fcbd174d39a98c0c7bc7eeb1c0afe9cdebb1cca7910f6611746f40c55faf1",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://www.royalcanin.com/es/dogs/products/retail-products/training-treats-8061",
+    "imagePaths": {
+      "rc-training-treats-110g": "/media/dog/royal-canin-training-treats-110g-studio-v1.webp"
+    },
+    "note": "Фото владельца, студийная генерация по упаковке 110 г"
+  },
   "albet-116094-250ml": {
     "productId": "albet-116094-250ml",
     "reviewedAt": "2026-12-14",

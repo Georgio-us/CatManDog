@@ -1,3 +1,4 @@
+import { rewardProducts } from './dog-reward-treats.js';
 import { albetDogCareProducts } from './albet-dog-care.js';
 import { heyboConfirmationFamilies } from './heybopet-merchandising.js';
 import { acanaStudioImage, acanaStudioImages } from './acana-variant-images.js';
@@ -360,7 +361,7 @@ const merchandisingTags = {
   'heybopet-hb-pwfs-s30s': 'Беспроводная поилка',
   'heybopet-pwf-filters-3': 'Сменные фильтры'
 };
-export const products = applyChuruRetailFormats(applyProvisionalPrices(applyRetailUpdates(applyCatalogPolicy(withSelectedAcanaOrijenFormats([...foodProducts, ...dogProducts, ...confirmedDemandProducts, ...churuDogProducts, ...expandYaguCare(treatsCareProducts), ...expandYaguColourVariants(yaguProducts), ...yaguStorefrontProducts, ...yaguExpansionProducts, ...yaguDogActivityProducts, ...duvoDogAccessories, ...yaguToyExpansionProducts, ...yaguBasketProducts, ...yaguChewTestProducts, ...catalogHeybopetProducts, ...launchHeyboPetProducts, ...catsAtelierProducts, ...newLitterProducts, ...marketProducts, ...decemberProducts, ...giftBoxProducts, ...albetDogCareProducts, ...demoProducts.map(p => ["Игрушки", "Миски и поилки"].includes(p.category) ? { ...p, catalogHidden: true } : p)])).map(mergeCategory)))).map(product => {
+export const products = applyChuruRetailFormats(applyProvisionalPrices(applyRetailUpdates(applyCatalogPolicy(withSelectedAcanaOrijenFormats([...foodProducts, ...dogProducts, ...confirmedDemandProducts, ...churuDogProducts, ...expandYaguCare(treatsCareProducts), ...expandYaguColourVariants(yaguProducts), ...yaguStorefrontProducts, ...yaguExpansionProducts, ...yaguDogActivityProducts, ...duvoDogAccessories, ...yaguToyExpansionProducts, ...yaguBasketProducts, ...yaguChewTestProducts, ...catalogHeybopetProducts, ...launchHeyboPetProducts, ...catsAtelierProducts, ...newLitterProducts, ...marketProducts, ...decemberProducts, ...giftBoxProducts, ...rewardProducts, ...albetDogCareProducts, ...demoProducts.map(p => ["Игрушки", "Миски и поилки"].includes(p.category) ? { ...p, catalogHidden: true } : p)])).map(mergeCategory)))).map(product => {
   const copy = catalogEditorialContent[product.id];
   const tag = !product.tag && merchandisingTags[product.id];
   const brand = product.brand?.toLowerCase();

@@ -212,6 +212,13 @@ export async function importCatalog(db, items = products) {
         }
         await client.query('INSERT INTO catalog_migrations(name) VALUES($1)', [duvoBowlSpecsMigration]);
       }
+      const rewardRelease = 'dog_reward_prices_2026_12_22';
+      const rewardApproval = await client.query('INSERT INTO catalog_migrations(name) VALUES($1) ON CONFLICT DO NOTHING RETURNING name', [rewardRelease]);
+      if (rewardApproval.rows.length) {
+        await client.query(`UPDATE catalog_variants SET price_confirmed=true, updated_at=now()
+          WHERE id IN ('dog-true-origins-wild-lamb-salmon-100g','rc-training-treats-110g')
+          AND product_id=id AND source_price_cents=399 AND price_override_cents IS NULL`);
+      }
       const albetRelease = 'albet_dog_care_prices_2026_12_14';
       const previousRelease = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [albetRelease]);
       if (!previousRelease.rows.length) {
