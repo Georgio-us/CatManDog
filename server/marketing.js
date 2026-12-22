@@ -116,5 +116,57 @@ export async function marketingLedger(db, totals) {
   const total = standalone.some(x=>x.costCents==null) ? null :
     standalone.reduce((s,x)=>s+x.costCents,0)+events.reduce((s,x)=>s+x.details.total,0);
   const result = totals.margin?.resultCents;
+  for (const r of reserves) r.retailTarget=retailSplit(r,events.find(e=>e.id===r.event_id))?.target;
   return {events,reserves,standalone,total,business:result == null || total == null ? null : result-total};
+}
+
+// A box already left inventory when one pouch was gifted. Reclassify the
+// untouched balance once, without another purchase or marketing expense.
+export function retailSplit(reserve,event) {
+  const part = event?.details?.retained?.find(x => x.name === reserve.name && x.sku);
+  const line = part && event.details.items.find(x => x.sku === part.sku && x.parts > 1);
+  if (!line || part.qty !== reserve.remaining || part.cents !== reserve.cents ||
+      !count(part.qty) || part.qty + line.qty !== line.parts || !part.cents ||
+      !part.sku.includes('-'+line.parts+'x')) return null;
+  return {box:part.sku,target:part.sku.replace('-'+line.parts+'x','-'),source:part.source};
+}
+
+export async function releaseRetailSplit(db,staff,data,move) {
+  const c=await db.connect();
+  try {
+    await c.query('BEGIN');
+    const {rows:[r]}=await c.query(`SELECT r.*,e.details FROM marketing_reserves r
+      JOIN marketing_events e ON e.id=r.event_id WHERE r.id=$1 FOR UPDATE OF r`,[data.id]);
+    const split=r && retailSplit(r,r);
+    check(split && split.target===data.target && r.remaining===data.qty && r.cents===data.cents,
+      'Проверьте остаток открытого короба',409);
+    const {rows:batch}=await c.query(`SELECT m.id,m.supplier_id,b.document_ref,b.supplier_label
+      FROM marketing_movements mm JOIN inventory_movements m ON m.id=mm.movement_id
+      JOIN verified_purchase_costs b ON b.variant_id=m.variant_id
+      WHERE mm.event_id=$1 AND m.variant_id=$2 AND mm.reserve_cents=$3
+      AND m.reason='marketing_expense' AND m.delta_on_hand=-1 AND b.document_ref=$4
+      AND b.quantity=1 AND b.total_cost_cents=m.writeoff_total_cents+mm.reserve_cents
+      FOR UPDATE OF m,mm,b`,[r.event_id,split.box,r.cents,split.source]);
+    check(batch.length===1,'Не совпадает стоимость короба по документу',409);
+    const [box]=batch;
+    const {rows:[v]}=await c.query(`SELECT id FROM catalog_variants WHERE id=$1 AND active
+      AND coalesce(stock_quantity,0)=0 AND reserved_quantity=0
+      AND NOT EXISTS(SELECT 1 FROM verified_purchase_costs WHERE variant_id=$1)
+      AND NOT EXISTS(SELECT 1 FROM inventory_movements WHERE variant_id=$1)
+      FOR UPDATE`,[split.target]);
+    check(v,'Для переноса нужна новая поштучная карточка без движений',409);
+    const note='Из открытого короба '+split.box+' · '+box.document_ref;
+    await c.query(`INSERT INTO verified_purchase_costs
+      (variant_id,document_ref,quantity,total_cost_cents,note,created_by,supplier_label)
+      VALUES($1,$2,$3,$4,$5,$6,$7)`,[v.id,box.document_ref,r.remaining,r.cents,note,staff,box.supplier_label]);
+    await c.query("UPDATE catalog_variants SET stock_quantity=$2,availability='on_hand',updated_at=now() WHERE id=$1",[v.id,r.remaining]);
+    const id=await move(c,{variantId:v.id,staffId:staff,supplierId:box.supplier_id,reason:'repack_in',
+      unitCostCents:Math.round(r.cents/r.remaining),unitCostIncludesIva:true,
+      idempotencyKey:'retail-split:'+box.id,deltaOnHand:r.remaining,onHandAfter:r.remaining,reservedAfter:0,note});
+    await c.query('UPDATE marketing_reserves SET remaining=0,cents=0 WHERE id=$1',[r.id]);
+    await c.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
+      VALUES($1,$2,'retail_split',$3,$4)`,[randomUUID(),staff,v.id,{...data,movement:id,box:box.id}]);
+    await c.query('COMMIT');
+    return {ok:true};
+  } catch(e) { await c.query('ROLLBACK');throw e; } finally { c.release(); }
 }
