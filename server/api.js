@@ -31,7 +31,7 @@ import { currentStaff, currentVisitStaff, createStaffSession, staffCookie, clear
 import { financePreview } from './finance.js';
 import { listExternalSales } from './external-sales.js';
 import { correctExternalSale } from './external-sale-corrections.js';
-import { packagingMaterials, recordOrderPackaging, confirmExternalSaleItemCost, confirmExternalSalePayment, manualOperationChoices, recordManualOperation, writeoffCost } from './manual-operations.js';
+import { packagingMaterials, returnStickGift, recordOrderPackaging, confirmExternalSaleItemCost, confirmExternalSalePayment, manualOperationChoices, recordManualOperation, writeoffCost } from './manual-operations.js';
 import { recordUrgentExternalSale } from './urgent-external-sale.js';
 import { loadSalesDashboard } from './sales-dashboard.js';
 import { loadAdminOrders, loadStockCommitments, loadOpenOrderDemand,
@@ -777,7 +777,9 @@ async function adminRoute(db, req, res, path) {
     const { rows: expenses } = await db.query(`SELECT reference,expense_date,item_name,
       supplier_sku,variant_id,quantity,total_cost_cents,category,recipient,
       stock_movement_id,related_sale_reference,note
-      FROM owner_expenses ORDER BY expense_date DESC,created_at DESC LIMIT 100`);
+      FROM owner_expenses WHERE NOT EXISTS (SELECT 1 FROM order_gift_items g
+        WHERE g.expense_reference=owner_expenses.reference AND g.returned_at IS NOT NULL)
+      ORDER BY expense_date DESC,created_at DESC LIMIT 100`);
     return json(res, 200, { writeoffs: rows, expenses });
   }
   if (path === '/api/admin/inventory-writeoffs' && req.method === 'POST') {
@@ -1535,6 +1537,12 @@ async function adminRoute(db, req, res, path) {
   }
   if (path === '/api/admin/sales-dashboard' && req.method === 'GET')
     return json(res, 200, await loadSalesDashboard(db));
+  if (path === '/api/admin/order-stick-return' && req.method === 'POST') {
+    if (!fullAdmin) bad('Доступ закрыт',403);
+    const body=await readJson(req);
+    if (!validUuid(body.id)) bad('Проверьте заказ');
+    return json(res,200,await returnStickGift(db,operator.id,body.id,body.quantity));
+  }
   if (path === '/api/admin/order-packaging' && req.method === 'POST') {
     if (!fullAdmin) bad('Доступ закрыт',403);
     const body = await readJson(req);

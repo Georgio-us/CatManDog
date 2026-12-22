@@ -605,6 +605,8 @@ CREATE TABLE IF NOT EXISTS order_gift_items (
   UNIQUE (order_id, gift_code)
 );
 
+ALTER TABLE order_gift_items ADD COLUMN IF NOT EXISTS returned_at timestamptz;
+
 CREATE TABLE IF NOT EXISTS sale_cash_expenses (
   id uuid PRIMARY KEY,
   order_id uuid REFERENCES orders(id) ON DELETE CASCADE,

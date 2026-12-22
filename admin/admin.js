@@ -280,9 +280,14 @@ function orderPackagingForm(order) {
   const used = order.packagingItems || [];
   const available = manualPackaging.filter(m => !used.some(i => i.code === m.code));
   const gifts = order.giftItems || [];
-  const canGift = !gifts.some(g => g.code === 'churu_stick');
+  const sticks = gifts.find(g => g.returnable);
+  const canGift = !order.returned_sticks && !gifts.some(g => g.code === 'churu_stick');
   return `${gifts.length ? `<p>Подарки · ${euros(order.giftCostCents)} · ${gifts.map(g =>
     escape(g.name) + ' × ' + g.quantity).join(' · ')}</p>` : ''}
+    ${order.returned_sticks ? `<p>Возврат в открытый короб · Churu × ${order.returned_sticks} · расход снят</p>` : ''}
+    ${sticks ? `<details><summary>Возврат стиков Churu</summary>
+      <form data-return-sticks="${escape(order.id)}" data-qty="${sticks.quantity}">
+        <button type="submit">Вернуть в открытый короб · ${sticks.quantity} шт</button></form></details>` : ''}
     ${used.length ? `<p>Упаковка · ${euros(order.packagingCostCents)} · ${used.map(i =>
     escape(i.name) + ' × ' + i.quantity).join(' · ')}</p>` : ''}
     ${available.length || canGift ? `<details><summary>Упаковка и подарки заказа</summary>
@@ -2905,6 +2910,12 @@ $('admin-content').addEventListener('submit', async event => {
       });
       await load();
       message('Оплата подтверждена');
+      return;
+    }
+    if (form.dataset.returnSticks) {
+      await api('/api/admin/order-stick-return','POST',{id:form.dataset.returnSticks,quantity:Number(form.dataset.qty)});
+      await load();
+      message('Стики возвращены в открытый короб');
       return;
     }
     if (form.dataset.orderPackaging) {

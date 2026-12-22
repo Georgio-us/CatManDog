@@ -33,7 +33,7 @@ UNION ALL
 SELECT DISTINCT o.id,o.number,'gift' FROM orders o JOIN order_gift_items g ON g.order_id=o.id
 LEFT JOIN owner_expenses e ON e.reference=nullif(g.expense_reference,'')
 WHERE NOT o.is_test AND o.status!='cancelled' AND o.payment_status='paid'
-  AND (g.cost_cents=0 OR (g.expense_reference<>'' AND e.total_cost_cents IS DISTINCT FROM g.cost_cents))`;
+  AND g.returned_at IS NULL AND (g.cost_cents=0 OR (g.expense_reference<>'' AND e.total_cost_cents IS DISTINCT FROM g.cost_cents))`;
 
 export function receiptAudit(sales, rows) {
   const batches = new Map(), missing = new Map(), byFile = new Map();

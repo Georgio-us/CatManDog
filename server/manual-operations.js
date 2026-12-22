@@ -335,7 +335,8 @@ async function recordStickGift(c,orderId,qty) {
   await c.query("SELECT pg_advisory_xact_lock(949577,20)");
   const {rows:[balance]} = await c.query(`SELECT coalesce(sum(quantity),0)::int AS used
     FROM owner_expenses WHERE supplier_sku='949577' AND variant_id IS NULL
-    AND expense_date > DATE '2026-12-09'`);
+    AND expense_date > DATE '2026-12-09'
+    AND NOT EXISTS (SELECT 1 FROM order_gift_items g WHERE g.expense_reference=owner_expenses.reference AND g.returned_at IS NOT NULL)`);
   if (qty > 12 - balance.used) fail('В открытом коробе Churu недостаточно стиков',409);
   const cost = Math.round(qty * stickGift.cost1e4 / 100);
   const ref = 'order-stick-' + orderId;
@@ -349,6 +350,30 @@ async function recordStickGift(c,orderId,qty) {
     SELECT $1,$2,(now() AT TIME ZONE 'Europe/Madrid')::date,$3,'949577',$4,$5,
       'welcome_gift',number,$6 FROM orders WHERE id=$7`,
     [randomUUID(),ref,stickGift.name,qty,cost,stickGift.document,orderId]);
+}
+
+export async function returnStickGift(db,staffId,orderId,quantity) {
+  if (!integer(quantity,1,20)) fail('Проверьте количество стиков');
+  const c=await db.connect();
+  try {
+    await c.query('BEGIN');
+    await c.query('SELECT id FROM orders WHERE id=$1 FOR UPDATE',[orderId]);
+    await c.query('SELECT pg_advisory_xact_lock(949577,20)');
+    const {rows:[gift]}=await c.query(`UPDATE order_gift_items g SET returned_at=now()
+      FROM owner_expenses e,orders o
+      WHERE g.order_id=$1 AND o.id=g.order_id AND o.payment_status='paid'
+        AND NOT o.is_test AND o.status!='cancelled' AND g.gift_code='churu_stick'
+        AND g.returned_at IS NULL AND g.expense_reference=$2 AND e.reference=g.expense_reference
+        AND e.quantity=$3 AND e.supplier_sku='949577' AND e.category='welcome_gift'
+        AND e.variant_id IS NULL AND e.stock_movement_id IS NULL AND e.total_cost_cents=g.cost_cents
+      RETURNING g.id,g.cost_cents,e.quantity,g.expense_reference`,
+      [orderId,'order-stick-'+orderId,quantity]);
+    if (!gift) fail('Сверьте подарок и количество. Возможно, стики уже возвращены',409);
+    await c.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
+      VALUES($1,$2,'order_sticks_returned',$3,$4)`,[randomUUID(),staffId,orderId,gift]);
+    await c.query('COMMIT');
+    return {ok:true};
+  } catch(e) { await c.query('ROLLBACK');throw e; } finally { c.release(); }
 }
 
 export async function recordOrderPackaging(db, staffId, orderId, materials) {
