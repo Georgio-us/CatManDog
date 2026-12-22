@@ -1606,6 +1606,12 @@ function marketingRows(book, product, preliminary) {
     rows.push(`<li>Остаток для подарков · вне расходов<b>${euros(book.reserves.reduce((s,x)=>s+x.cents,0))}</b></li>`);
     rows.push(...book.reserves.map(x=>product({name:x.name,quantity:x.remaining,costCents:x.cents})));
   }
+  for (const r of book.reserves.filter(x=>x.retailTarget)) {
+    rows.push(`<li><form data-retail-split="${escape(r.id)}" data-target="${escape(r.retailTarget)}"
+      data-qty="${r.remaining}" data-cents="${r.cents}">
+      <small>${escape(r.retailTarget)} · ${r.remaining} шт · ${euros(r.cents)}</small>
+      <button type="submit">Перенести на склад для продажи</button></form></li>`);
+  }
   rows.push(`<li>Результат после маркетинга${preliminary?' · предварительно':''}<b>${book.business==null?'Нет данных':euros(book.business)}</b></li>`,
     '<li><button type="button" data-marketing-open>Добавить расход без продажи</button></li>');
   return rows;
@@ -2806,6 +2812,13 @@ $('admin-content').addEventListener('submit', async event => {
   const submitButton = form.dataset.offer ? event.submitter : form.querySelector('button[type="submit"], button:not([type])');
   if (submitButton) submitButton.disabled = true;
   try {
+    if (form.dataset.retailSplit) {
+      const {retailSplit:id,target,qty,cents}=form.dataset;
+      await api('/api/admin/marketing/retail-split','POST',{id,target,qty:Number(qty),cents:Number(cents)});
+      await load();
+      message('Пачки перенесены на склад');
+      return;
+    }
     if (form.id === 'marketing-form') {
       try { await submitMarketing(form,values); }
       catch (e) { clearPreview(form); form.querySelector('[data-preview]').textContent=e.message; }

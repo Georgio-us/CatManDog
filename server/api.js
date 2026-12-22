@@ -1,6 +1,6 @@
 import { reviewCosts } from './order-review.js';
 import { registerTimeline, appendActions, listTimelines } from './timeline.js';
-import { recordMarketing } from './marketing.js';
+import { recordMarketing, releaseRetailSplit } from './marketing.js';
 import { offerPrice } from '../sku-offers.js';
 import { catalogUnitPrice } from './purchase-reference.js';
 import { recordChecks } from './check-history.js';
@@ -1522,6 +1522,12 @@ async function adminRoute(db, req, res, path) {
     return json(res, 200, { catalog: catalog.rows[0], orders: orders.rows[0],
       requests: requests.rows[0], topPaidSkus: top.rows, purchases: purchases.rows[0],
       coverage: coverage.rows, customers: customers.rows[0], coupon: coupon.rows[0] || null });
+  }
+  if (path === '/api/admin/marketing/retail-split' && req.method === 'POST') {
+    if (!fullAdmin) bad('Доступ закрыт',403);
+    const body=await readJson(req);
+    if (!validUuid(body.id)) bad('Проверьте запись');
+    return json(res,200,await releaseRetailSplit(db,operator.id,body,recordInventoryMovement));
   }
   if (path === '/api/admin/marketing' && req.method === 'POST') {
     if (!fullAdmin) bad('Доступ закрыт', 403);

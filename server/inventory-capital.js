@@ -38,6 +38,11 @@ export function inventoryCapital(rows) {
       item.bought += issue.cost;
       item[issue.kind] += issue.cost;
     }
+    // Transferred value now belongs to the individual retail SKU.
+    if (row.transferred) {
+      item.bought -= row.transferred;
+      item.written -= row.transferred;
+    }
     if (row.recorded != null && Math.abs(row.recorded - item.sold) > 1)
       differences.push({ ...label, recorded:row.recorded, cost:item.sold });
     const key = supplier || 'Без поставщика';
@@ -61,6 +66,9 @@ export const issuePurpose = `CASE WHEN m.reason IN ('personal_expense','marketin
 export const capitalQuery = `
 WITH issues AS (
   SELECT m.variant_id, CASE WHEN i.sale_id IS NOT NULL THEN -coalesce(i.physical_quantity,i.quantity) ELSE m.delta_on_hand END AS delta, m.capital_cost_cents AS basis,m.writeoff_total_cents AS issue_cost,coalesce(mm.reserve_cents,0) AS held,
+    CASE WHEN mm.reserve_cents>0 AND EXISTS (SELECT 1 FROM inventory_movements incoming
+      WHERE incoming.idempotency_key='retail-split:'||m.id::text AND incoming.reason='repack_in')
+      THEN mm.reserve_cents ELSE 0 END AS transferred,
     ${issuePurpose} AS purpose,
     CASE WHEN m.reason IN ('personal_expense','marketing_expense') THEN 'written'
       WHEN m.reason IN ('manual_sale','manual_sale_correction','order_fulfilled') THEN
@@ -78,7 +86,7 @@ WITH issues AS (
   LEFT JOIN suppliers sp ON sp.id=m.supplier_id
   WHERE m.delta_on_hand <> 0 AND (m.reason<>'manual_sale_correction' OR i.sale_id IS NOT NULL)
 ), totals AS (
-  SELECT variant_id, max(supplier) AS supplier,
+  SELECT variant_id, max(supplier) AS supplier,sum(transferred)::int AS transferred,
     json_agg(json_build_object('purpose',purpose,'quantity',-delta,'cost',coalesce(issue_cost,basis)))
       FILTER(WHERE kind='written') AS uses,
     bool_or(newer OR invalid) AS unverified,
@@ -97,7 +105,7 @@ SELECT v.id,concat_ws(' · ',p.name,nullif(v.label,'')) AS name,
   coalesce(c.supplier_label,t.supplier,p.brand) AS supplier,
   v.stock_quantity AS stock,c.quantity,c.total_cost_cents AS cost,
   coalesce(t.sold,0) AS sold,coalesce(t.written,0) AS written,coalesce(t.pending,0) AS pending,
-  coalesce(t.prior,'[]') AS prior,t.unverified,t.recorded,t.written_cost,t.uses
+  coalesce(t.prior,'[]') AS prior,t.unverified,t.recorded,t.written_cost,t.uses,t.transferred
 FROM catalog_variants v JOIN catalog_products p ON p.id=v.product_id
 LEFT JOIN verified_purchase_costs c ON c.variant_id=v.id
 LEFT JOIN totals t ON t.variant_id=v.id
