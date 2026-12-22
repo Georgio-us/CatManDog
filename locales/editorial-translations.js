@@ -1,3 +1,4 @@
+import { rewardNames } from '../dog-reward-treats.js';
 import { albetDogCareNames } from '../albet-dog-care.js';
 import { gscWaveProductNames } from '../catalog-editorial-gsc-wave.js';
 import { catalogEditorialContent } from '../catalog-editorial-content.js?v=rc-energy-4300-20261210';
@@ -166,7 +167,7 @@ const pairs = [
   ...Object.entries(catalogEditorialNextNames),
   ...Object.entries(gscWaveProductNames),
   ...royalCaninLabradorTranslations,
-  ...albetDogCareNames,
+  ...rewardNames, ...albetDogCareNames,
   ...royalCaninEnergy4300Names,
   ...Object.values(catalogEditorialContent).filter(copy => copy.esDescription && copy.ukDescription).flatMap(copy => [
     [copy.description, [copy.esDescription, copy.ukDescription]],

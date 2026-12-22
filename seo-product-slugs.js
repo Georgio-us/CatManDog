@@ -4,6 +4,8 @@ import { marketProducts } from './market-products.js';
 
 // Stable URL slugs for the current public catalog. Keep existing values when product names change.
 export const seoProductSlugs = Object.freeze({
+  'dog-true-origins-wild-lamb-salmon-100g': 'true-origins-wild-lamb-salmon-100g',
+  'rc-training-treats-110g': 'royal-canin-training-treats-110g',
   'albet-116094-250ml': 'beaphar-puppy-extra-soft',
   'albet-buddycare-2in1-shampoo-500ml': 'buddycare-dog-shampoo-conditioner-500ml',
   'albet-103010-200ml': 'buddycare-spray-desenredante-perros',

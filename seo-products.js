@@ -184,6 +184,7 @@ const releasedByCategory = {
     'dog-rc-mini-puppy', 'dog-rc-maxi-adult', 'dog-ownat-classic-complet'
   ],
   '/catalogo/perros/premios': [
+    'dog-true-origins-wild-lamb-salmon-100g', 'rc-training-treats-110g',
     'yagu-40BW822-studio', 'yagu-40BW230-studio',
     'churu-dog-chicken', 'churu-dog-tuna-pack4', 'churu-dog-tuna-pack8',
     'churu-dog-tuna-bites', 'churu-dog-salmon-pack4', 'churu-dog-salmon-pack8',

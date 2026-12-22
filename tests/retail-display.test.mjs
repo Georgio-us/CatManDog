@@ -68,6 +68,7 @@ test('first dog assortment retains its 22 original families and 43 priced varian
     && !item.id.startsWith('albet-')
     && !item.id.startsWith('cmd-market-') && !item.id.startsWith('cmd-local-')
     && !item.id.startsWith('rc-labrador-')
+    && item.id !== 'dog-true-origins-wild-lamb-salmon-100g' && item.id !== 'rc-training-treats-110g'
     && item.id !== 'rc-energy-4300-15kg'
     && !item.id.startsWith('churu-dog-')
     && !['dog-duvo-inox-flat', 'dog-duvo-inox-double'].includes(item.id)
@@ -127,4 +128,19 @@ test('analogue and scaled pack prices remain labelled estimates', () => {
   assert.equal(grass.price, 8.61);
   assert.equal(grass.pricingBasis.kind, 'scaled_pack');
   assert.equal(retailResearch(grass), null);
+});
+
+test('dog rewards are sold by the individual pouch at 399 cents', () => {
+  for (const [id,label] of [['rc-training-treats-110g','110 г'],['dog-true-origins-wild-lamb-salmon-100g','100 г']]) {
+    const item = catalogProducts.find(p => p.id === id);
+    assert.equal(item.pet,'dog');
+    assert.equal(item.category,'Лакомства');
+    assert.equal(item.variants.length,1);
+    const [sku] = item.variants;
+    assert.equal(sku.label,label);
+    assert.equal(sku.price,3.99);
+    assert.equal(sku.saleStatus,'available');
+    assert.equal(sku.priceStatus,'confirmed');
+    assert.ok(sku.image.src.endsWith('-studio-v1.webp'));
+  }
 });
