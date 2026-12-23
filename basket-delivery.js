@@ -5,7 +5,6 @@ import { shopAvailability } from './storefront-availability.js';
 import { variantHref } from './variant-url.js';
 import { storefrontHref } from './storefront-language-routes.js';
 import { productHref } from './seo-products.js?v=yagu-toys-20261116';
-import { canBuy } from './variants.js?v=sale-price-policy-20261109';
 import { translateFor } from './locale.js';
 
 export function basketLink(product, sku, language) {
@@ -48,7 +47,7 @@ export function deliveryFacts(entries, promo, language, escape, readyIds, now = 
 
 export function basketDelivery(entries, combined, promo, language, escape, money, readyIds, now) {
   const t = (ru, uk, es) => ({ru, uk, es})[language];
-  const {local,national,note,query,late,rate,states,counts,stocked} =
+  const {local,national,note,query,late,rate,states,stocked} =
     deliveryFacts(entries,promo,language,escape,readyIds,now);
   const zone = (title, timing, fee) => `<div class="basket-zone"><strong>${title}</strong><b>${fee == null ? '' : fee ? money(fee) : t('Бесплатно','Безплатно','Gratis')}</b><small>${timing}</small></div>`;
   const html = `<section class="basket-delivery" data-no-translate data-cutoff="${late}" data-check="${query}" aria-live="polite">
@@ -60,10 +59,7 @@ export function basketDelivery(entries, combined, promo, language, escape, money
     if (kind === 'stock') return '<small data-no-translate>'+stocked+'</small>';
     if (kind === 'unknown') return '';
     const label = kind === 'regular' ? '' : '<small data-no-translate>'+shopAvailability(entry.product,entry.sku,language).label+'</small>';
-    if (entry.item.qty !== 1 || entry.item.configuration) return label;
-    const options = (entry.product.variants || []).filter(v => v.id !== entry.sku.id && canBuy(v) &&
-      shopAvailability(entry.product,v,language).pickup && !counts.has(v.id));
-    return label + options.slice(0,3).map(v => `<a class="basket-alt" data-no-translate href="${escape(basketLink(entry.product,v,language))}">${stocked} · ${escape(translateFor(v.label,language,true))}</a>`).join('');
+    return label;
   }
   return {html,row};
 }

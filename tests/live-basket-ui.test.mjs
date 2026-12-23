@@ -126,8 +126,9 @@ test('weight bands, mixed shipment, discount threshold and free shipping', () =>
 
 test('links to an in-stock alternative without changing selected variant', () => {
   const items = structuredClone(product);
+  items.category='Корм';
   items.variants[0].pickupAvailable = true;
   const html = renderLiveBasket({...helpers,products:[items],cart:[cart[1]]});
-  assert.match(html,/class="basket-alt" data-no-translate href="[^"]*variant=food-small/);
+  assert.match(html,/class="pack-choice"[^]*?href="[^"]*variant=food-small/);
   assert.match(html,/variant=food-large/);
 });

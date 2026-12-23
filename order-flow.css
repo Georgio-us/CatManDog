@@ -164,11 +164,27 @@
 .basket-delivery { margin:18px 0; border-top:1px solid #dedfd8; padding-top:14px; display:grid; gap:14px; font-size:14px; line-height:1.45 }
 .basket-zone { display:grid; grid-template-columns:1fr auto; column-gap:10px }
 .basket-zone small { grid-column:1/-1; font-size:13px }
-.basket-delivery a, .rc-flow-basket-item .basket-alt { text-decoration:underline; text-underline-offset:3px; font-size:13px }
+.basket-delivery a { text-decoration:underline; text-underline-offset:3px; font-size:13px }
 .basket-note { background:#f7f5ea; border-radius:10px; padding:10px; overflow-wrap:anywhere }
-.rc-flow-basket-item .basket-alt { display:block; color:#11643f; margin:4px 0 }
 @media (max-width:900px) {
   .basket-layout { display:flex; flex-direction:column; gap:20px; align-items:stretch }
   .basket-layout .rc-flow-main { display:contents }
   .basket-layout .rc-flow-actions { order:2 }
 }
+
+.pack-panel, .pack-done {
+  background:#f3f8ee; border-radius:16px; padding:clamp(14px,2vw,22px);
+  margin-top:22px; color:#394b37; font-size:14px; line-height:1.45; overflow-wrap:anywhere;
+}
+.pack-panel h3 { margin:0 0 5px; font-size:18px; color:#153822; line-height:1.25 }
+.pack-choice, .pack-done { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.pack-choice { border-top:1px solid #d5e0cc; margin-top:14px; padding-top:14px }
+.pack-choice a, .pack-panel [data-pack-dismiss], .pack-done button { text-decoration:underline; text-underline-offset:3px; background:transparent; padding:0 }
+.pack-price { font-size:16px; font-weight:650; margin:4px 0; color:var(--ink) }
+.pack-choice > div { min-width:0 }
+.pack-choice button { border:1px solid #305339; border-radius:24px; padding:10px 20px; font-weight:650; color:#173821; background:white }
+.pack-choice button:hover { background:#e2f5ac }
+.pack-panel button, .pack-done button { min-height:44px }
+.pack-panel [data-pack-dismiss] { margin-top:8px; color:inherit }
+.pack-panel [role=status]:not(:empty) { padding-top:8px; font-weight:600 }
+@media(max-width:600px){.pack-choice button{width:100%}}
