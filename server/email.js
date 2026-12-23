@@ -1,3 +1,4 @@
+import { deliveryConfirmation } from '../delivery-confirmation.js';
 import { renderOrderEmail } from './order-email.js';
 import { isStaging } from './environment.js';
 
@@ -77,13 +78,15 @@ export async function sendOrderConfirmation(order, items, fetcher = fetch) {
       : 'Валенсия - место получения согласуем с вами') : [address.street, address.building, address.apartment,
     address.postcode, address.city, 'España'].filter(Boolean).join(', ');
   const delivery = order.delivery_preference || {};
+  const estimate = !pickup && ['local','national'].includes(delivery.mode)
+    ? deliveryConfirmation(delivery, language) : null;
+  if (estimate) labels.preference = estimate.label;
   const preference = pickup ? (language === 'es' ? 'Acordaremos la hora después del pago'
     : language === 'uk' ? 'Узгодимо час після оплати' : 'Согласуем время после оплаты')
     : delivery.mode === 'slot' || delivery.mode === 'scheduled'
     ? [delivery.date, delivery.window || delivery.time].filter(Boolean).join(' · ')
-    : delivery.specialOrder ? ({ es:'Plazo por confirmar', ru:'Срок согласуем', uk:'Строк узгодимо' })[language]
-    : delivery.estimateBusinessDays && ['local','national'].includes(delivery.mode)
-      ? delivery.estimateBusinessDays.join('-') + ' ' + ({ es:'días laborables', ru:'раб. дн.', uk:'роб. дн.' })[language]
+    : estimate ? [estimate.value, estimate.note].filter(Boolean).join(' · ')
+    : delivery.specialOrder ? deliveryConfirmation(delivery, language).value
     : delivery.mode === 'preorder' ? (delivery.estimateBusinessDays ? '4-6 business days (estimated)' : 'Delivery date to be confirmed after checking the supplier') : delivery.mode === 'national' ? 'España' : '';
   const text = `${labels.intro} ${order.number}\n\n${lines.join('\n')}\n${labels.subtotal}: ${euros(order.subtotal_cents)}\n${labels.discount}: -${euros(order.discount_cents)}\n${labels.delivery}: ${euros(order.delivery_cents)}\n${labels.total}: ${euros(order.total_cents)}\n\n${labels.address}: ${destination}\n${labels.preference}: ${preference}\n${labels.contact}.\n\n${labels.seller}: PUZANOV HEORHII (CatManDog)\nsupport@catmandog.es · +34 665 240 277\n${labels.terms}: https://catmandog.es/${termsPage}\n`;
   const html = renderOrderEmail(order, items, labels, euros, destination, preference, termsPage);

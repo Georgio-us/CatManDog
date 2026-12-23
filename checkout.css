@@ -227,3 +227,13 @@
 .weight-gate input:focus-visible { outline:2px solid #416435; outline-offset:-2px }
 .weight-gate .checkout-error:empty { display:none }
 .weight-gate button:disabled { background:#eee; color:#676960; cursor:not-allowed }
+.checkout-result .checkout-preview-notice { max-width:760px; overflow-wrap:anywhere; }
+.checkout-result .checkout-preview-notice .payment-delivery { margin-top:14px; color:var(--ink); font-size:16px; }
+.checkout-result .checkout-result-actions { gap:20px; }
+@media (max-width:600px) {
+  .checkout-result .checkout-result-actions { flex-direction:column; align-items:stretch; text-align:center; }
+  .checkout-result .checkout-result-actions .button { justify-content:center; }
+}
+#app + .analytics-consent:not([hidden]) {
+  position:static; transform:none; margin:20px auto; box-shadow:none; max-height:none;
+}
