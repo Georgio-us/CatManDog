@@ -661,7 +661,7 @@ test('litter and tray landings list their own products in each language', async 
       const delivery = html.match(/<p class="lead" data-litter-delivery[^>]*>(.*?)<\/p>/u);
       assert.equal(Boolean(delivery), path.endsWith('/arena'), current);
       if (delivery) {
-        assert.match(delivery[1], /1-2/u);
+        assert.match(delivery[1], /17:00/u);
         assert.ok(delivery[1].includes(`href="${storefrontHref('/#/info/delivery', lang)}"`), current);
       }
     }

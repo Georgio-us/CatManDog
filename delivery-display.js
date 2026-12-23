@@ -2,19 +2,19 @@
 const clock = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Madrid',hour:'2-digit',hourCycle:'h23'});
 const copy = {
   ru: {
-    badge:['Доставка сегодня','Доставка завтра'],
+    badge:'Доставка сегодня',
     stock:['Товар на складе. В пределах Валенсии доставим сегодня, если закажете до 17:00.','Товар на складе. Заказы с 17:00 доставим по Валенсии завтра.'],
     city:'Валенсия', normal:'Валенсия · 2–3 рабочих дня', national:'Материковая Испания · 2–5 рабочих дней',
     more:'Доставка со склада действует в пределах свободного остатка. Срок для всего количества уточним.'
   },
   es: {
-    badge:['Entrega hoy','Entrega mañana'],
+    badge:'Entrega hoy',
     stock:['En stock. Entrega hoy en la ciudad de València si haces tu pedido antes de las 17:00.','En stock. A partir de las 17:00, entrega mañana en la ciudad de València.'],
     city:'València', normal:'València · 2–3 días laborables', national:'España peninsular · 2–5 días laborables',
     more:'La entrega rápida depende de las unidades en stock. Confirmaremos el plazo para la cantidad solicitada.'
   },
   uk: {
-    badge:['Доставка сьогодні','Доставка завтра'],
+    badge:'Доставка сьогодні',
     stock:['Товар на складі. Доставимо сьогодні в межах Валенсії, якщо замовите до 17:00.','Товар на складі. Для замовлень від 17:00 доставка в межах Валенсії — завтра.'],
     city:'Валенсія', normal:'Валенсія · 2–3 робочі дні', national:'Материкова Іспанія · 2–5 робочих днів',
     more:'Швидка доставка залежить від залишку на складі. Уточнимо термін для всієї кількості.'
@@ -23,8 +23,8 @@ const copy = {
 
 export function deliveryText(language, kind, now = new Date(), quantity = 1) {
   const t = copy[language] || copy.ru;
+  if (kind === 'badge') return t.badge + ' · ' + t.city;
   const day = Number(clock.format(now)) >= 17 ? 1 : 0;
-  if (kind === 'badge') return t.badge[day] + ' · ' + t.city;
   if (kind === 'stock' && quantity > 1) return t.more;
   return (kind === 'stock' ? t.stock[day] + ' ' : t.normal + ' · ') + t.national;
 }
@@ -32,8 +32,9 @@ export function deliveryText(language, kind, now = new Date(), quantity = 1) {
 export function deliveryBadge(display, language, escape) {
   if (!display || (display.status === 'available' && !display.pickup)) return '';
   const stock = display.status === 'available';
+  const text = stock ? deliveryText(language,'badge') : display.label;
   const style = display.status === 'preorder' ? 'supplier' : display.status;
-  return `<span class="product-availability-tag product-availability-${style}" data-no-translate${stock ? ' data-delivery-clock="badge"' : ''}>${escape(stock ? deliveryText(language,'badge') : display.label)}</span>`;
+  return `<span class="product-availability-tag product-availability-${style}" data-no-translate${stock ? ' data-local-delivery' : ''}>${escape(text)}</span>`;
 }
 
 export function deliveryDetail(display, language, quantity = 1) {
