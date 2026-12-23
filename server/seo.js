@@ -1,3 +1,4 @@
+import { mainlandRate } from './mainland-rate.js';
 import { catalogHeading } from '../catalog-heading.js';
 import { deliveryText } from '../delivery-display.js';
 import { productLayout } from '../product-layout.js';
@@ -56,6 +57,7 @@ function generatedMerchantText(attribute, text) {
 }
 const safeJson = value => JSON.stringify(value).replace(/</gu, '\\u003c');
 const searchListingVariant = (product, row) => !row.storefront_hidden && (product?.searchListingWithoutPurchase || searchSaleVariant(row));
+const merchantShipping = row => mainlandRate([{ productId: row.product_id, variantId: row.variant_id, qty: 1 }], [row], false);
 const merchantVariant = row => row?.merchant_availability === 'in_stock' &&
   !heyboConfirmationFamilies.has(row.product_id);
 const retailGtin = (product, variantId) => {
@@ -754,8 +756,12 @@ export async function serveMerchantFeed(req, res, pathname, db) {
   const variantCountByProduct = new Map();
   for (const row of snapshot) variantCountByProduct.set(row.product_id,
     (variantCountByProduct.get(row.product_id) || 0) + 1);
-  const rows = snapshot.filter(merchantVariant);
+  const rows = snapshot.filter(merchantVariant).map(offerRow);
   const items = rows.map(row => {
+    // ES has no postcode targeting for shipping. Quote one unit at the mainland
+    // checkout rate, with the nationwide 2-10 business day window including islands.
+    const shipping = merchantShipping(row);
+    if (!shipping.available) return '';
     const published = seoProducts.find(item => item.id === row.product_id && item.indexable);
     if (!published) return '';
     const product = products.find(item => item.id === row.product_id) || {
@@ -797,7 +803,14 @@ export async function serveMerchantFeed(req, res, pathname, db) {
       `<item><g:id>${escapeXml(row.variant_id)}</g:id>`,
       generatedMerchantText('title', title), generatedMerchantText('description', description),
       `<link>${escapeXml(link)}</link><g:image_link>${escapeXml(image)}</g:image_link>`,
-      `<g:availability>${row.merchant_availability}</g:availability><g:price>${price(row.sale_price_cents)} EUR</g:price><g:condition>new</g:condition>`,
+      `<g:availability>${row.merchant_availability}</g:availability>`,
+      `<g:price>${price(row.regularPriceCents ?? row.sale_price_cents)} EUR</g:price>`,
+      row.offerPercent && `<g:sale_price>${price(row.sale_price_cents)} EUR</g:sale_price>`,
+      `<g:shipping><g:country>ES</g:country><g:price>${price(shipping.deliveryCents)} EUR</g:price>`,
+      '<g:min_handling_time>1</g:min_handling_time><g:max_handling_time>2</g:max_handling_time>',
+      '<g:min_transit_time>1</g:min_transit_time><g:max_transit_time>8</g:max_transit_time>',
+      '<g:handling_cutoff_time>1700</g:handling_cutoff_time><g:handling_cutoff_timezone>Europe/Madrid</g:handling_cutoff_timezone></g:shipping>',
+      '<g:condition>new</g:condition>',
       product.brand && `<g:brand>${escapeXml(product.brand)}</g:brand>`,
       productType && `<g:product_type>${escapeXml(productType)}</g:product_type>`,
       grouped && `<g:item_group_id>${escapeXml(product.id)}</g:item_group_id>`,
@@ -838,7 +851,7 @@ export function skuPublication(row) {
     path: page?.path || null, languages, image: Boolean(image),
     gtin: retailGtin(product, row.variant_id) || null,
     index: Boolean(page?.indexable && searchListingVariant(page, row)),
-    feed: Boolean(page?.indexable && merchantVariant(row) && absoluteImage(image)),
+    feed: Boolean(page?.indexable && merchantVariant(row) && merchantShipping(row).available && absoluteImage(image)),
     approved: row.merchant_approved, pickup: row.pickup_available, delivery: row.delivery_available
   };
 }

@@ -389,3 +389,32 @@ test('Angelpet bags are three separate retail packs in each feed', async () => {
     }
   }
 });
+
+test('Merchant price and sale_price match the live offer for the exact SKU in all feeds', async () => {
+  for (const suffix of ['', '-ru', '-uk']) {
+    for (const percent of [10, 0, null]) {
+      const response = feedResponse();
+      await serveMerchantFeed({method:'GET'}, response, '/google-products'+suffix+'.xml',
+        dbWith([{...stocked, offer_percent:percent}]));
+      const item = itemsById(response.body).get(stocked.variant_id);
+      assert.ok(item.includes('<g:price>3.29 EUR</g:price>'));
+      if (percent) assert.ok(item.includes('<g:sale_price>2.96 EUR</g:sale_price>'));
+      else assert.doesNotMatch(item, /g:sale_price/);
+      assert.doesNotMatch(item, /g:promotion_id|sale_price_effective_date/);
+    }
+  }
+});
+
+test('Merchant quotes one unit at checkout rates and does not advertise an overweight unit', async () => {
+  for (const [kg, cost] of [[null,'9.99'],[20,'9.99'],[20.001,'14.99'],[32,'14.99'],[32.001,null]]) {
+    const response = feedResponse();
+    await serveMerchantFeed({method:'GET'}, response, '/google-products.xml',
+      dbWith([{...stocked,package_weight_kg:kg}]));
+    const item = itemsById(response.body).get(stocked.variant_id);
+    if (!cost) { assert.equal(item,undefined); continue; }
+    assert.ok(item.includes('<g:shipping><g:country>ES</g:country><g:price>'+cost+' EUR</g:price>'));
+    assert.ok(item.includes('<g:handling_cutoff_time>1700</g:handling_cutoff_time>'));
+    assert.ok(item.includes('<g:max_transit_time>8</g:max_transit_time>'));
+    assert.doesNotMatch(item,/g:postal_code/);
+  }
+});
