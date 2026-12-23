@@ -5857,3 +5857,14 @@ details .text-link {
   overflow-wrap: anywhere;
 }
 .detail-copy .shop-pickup-hint { margin-top: 6px; font-size: 14px; }
+
+/* Reserve the top corner for one message. Discounts keep their own space. */
+.product-media:not(:has(> .offer-badge)) > .product-availability-tag {
+  top: 12px;
+  bottom: auto;
+  left: 12px;
+  max-width: calc(100% - 64px);
+  border-radius: 14px;
+}
+.product-media > .product-availability-tag { overflow-wrap: anywhere; }
+.availability-selected [data-delivery-clock] { font-weight: 500; line-height: 1.5; }

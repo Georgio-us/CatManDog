@@ -71,7 +71,7 @@ test('product structured data matches the selected in-stock variant', async () =
   assert.equal(json.offers.price, '3.29');
   assert.equal(json.offers.url, `https://catmandog.es${path}?variant=${stocked.variant_id}`);
   assert.match(html, /class="detail-price">3,29\s*€<\/div>/u);
-  assert.match(html, /class="product-seo-offer">[^<]*Disponible/u);
+  assert.match(html, /class="product-seo-offer">[^<]*En stock.*17:00/u);
   const unavailable = await seoDocument(path, dbWith([{ ...stocked, stock_quantity: 0, sale_status: 'unavailable' }]), stocked.variant_id);
   assert.doesNotMatch(unavailable, /application\/ld\+json/u);
 });
@@ -207,7 +207,7 @@ test('approved delivery is shown in all feeds and on the exact landing page with
   const html = await seoDocument(seoProductForId(productId).path, db, accepted.variant_id);
   const json = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/u)[1]);
   assert.equal(json.offers.availability, 'https://schema.org/InStock');
-  assert.match(html, /class="detail-price">[\d,]+\s*€<\/div>\s*<p class="product-seo-offer">[^<]*Disponible<\/p>/u);
+  assert.match(html, /class="detail-price">[\d,]+\s*€<\/div>\s*<p class="product-seo-offer">València · 2–3 días laborables · España peninsular · 2–5 días laborables<\/p>/u);
 });
 
 test('physical stock does not override sale status or become a Merchant field', async () => {
