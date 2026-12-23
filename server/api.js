@@ -1509,9 +1509,12 @@ async function adminRoute(db, req, res, path) {
       db.query(`SELECT p.code,p.max_uses,p.used_count,p.expires_at,p.active,
         (SELECT count(*)::integer FROM orders o WHERE o.promo_code=p.code
           AND o.payment_status IN ('awaiting_payment','pending')
-          AND o.stock_state='reserved') AS pending_uses
+          AND o.stock_state='reserved' AND NOT o.is_test AND o.status!='cancelled') AS pending_uses,
+        (SELECT count(DISTINCT coalesce(nullif(lower(trim(o.email)),''),o.customer_id::text,o.id::text))::integer
+          FROM orders o WHERE o.promo_code=p.code AND o.payment_status='paid'
+          AND NOT o.is_test AND o.status!='cancelled') AS paid_buyers
         FROM promo_codes p WHERE p.kind='paper_shared'
-        ORDER BY p.expires_at DESC NULLS LAST LIMIT 1`),
+        ORDER BY p.expires_at DESC NULLS LAST,p.code`),
       catalogSnapshot(db)
     ]);
     catalog.rows[0].unconfirmed_prices = salePrices.filter(row => !row.price_accepted).length;
@@ -1520,7 +1523,8 @@ async function adminRoute(db, req, res, path) {
         row.category === group.category && !row.price_accepted).length;
     return json(res, 200, { catalog: catalog.rows[0], orders: orders.rows[0],
       requests: requests.rows[0], topPaidSkus: top.rows, purchases: purchases.rows[0],
-      coverage: coverage.rows, customers: customers.rows[0], coupon: coupon.rows[0] || null });
+      coverage: coverage.rows, customers: customers.rows[0], coupon: coupon.rows[0] || null,
+      neighborCoupon: coupon.rows.find(row => row.code === 'SUISSAVECINOS10') || null });
   }
   if (path === '/api/admin/marketing/retail-split' && req.method === 'POST') {
     if (!fullAdmin) bad('Доступ закрыт',403);

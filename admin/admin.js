@@ -1769,6 +1769,13 @@ function capitalPanel(data) {
   </section>`;
 }
 
+function neighborUsage(promo) {
+  if (!promo) return '';
+  const remaining = Math.max(0, promo.max_uses - promo.used_count);
+  const pending = promo.pending_uses ? ` · Ждут оплаты — ${promo.pending_uses}` : '';
+  return `<p class="sales-home-caveat"><strong>${escape(promo.code)}</strong> · Покупателей с оплатой — <b>${promo.paid_buyers}</b>${pending} · Осталось <b>${remaining} из ${promo.max_uses}</b>${promo.active ? '' : ' · Отключён'}</p>`;
+}
+
 function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, sales: [] }) {
   const realRecurringDue = recurringDue.filter(plan => !plan.isTest).length;
   const { totals = {}, sales = [] } = salesDashboard;
@@ -1811,6 +1818,7 @@ function renderOverview(data, recurringDue = [], salesDashboard = { totals: {}, 
     ${totals.fulfillmentToConfirm ? `<div class="sales-home-alert"><strong>${totals.fulfillmentToConfirm} ${countNoun(totals.fulfillmentToConfirm,'заказ','заказа','заказов')} в системе не отмечено завершённым</strong><span>Если заказ уже передан покупателю, откройте «Продажи» и сохраните статус «Доставлен» или «Выдан»</span></div>` : ''}
     ${totals.missingPaymentChannel ? `<div class="sales-home-alert"><strong>У ${totals.missingPaymentChannel} продажи не записан способ оплаты</strong><span>Сумма получена; канал платежа ещё нужно уточнить</span></div>` : ''}
     ${totals.externalDocumentsPending ? `<p class="admin-muted">По ${totals.externalDocumentsPending} ${countNoun(totals.externalDocumentsPending,'продаже','продажам','продажам')} вне сайта вид, номер и оформление документа не записаны. Оплата и списание склада учитываются отдельно</p>` : ''}
+    ${neighborUsage(data.neighborCoupon)}
     ${purposePanel(salesDashboard)}
     ${capitalPanel(salesDashboard.capital)}
     ${auditWarnings(salesDashboard)}
