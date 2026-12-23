@@ -74,7 +74,7 @@ const absoluteImage = image => {
 };
 const price = cents => (cents / 100).toFixed(2);
 const variantUrl = (path, id) => `${origin}${path}?variant=${encodeURIComponent(id)}`;
-export const spanishVariantLabel = label => marketEs[label] || churuFormatsEs[label] || editorialEs[label] || es[label] || String(label || '')
+export const spanishVariantLabel = label => marketEs[label] || yaguExpansionEs[label] || churuFormatsEs[label] || editorialEs[label] || es[label] || String(label || '')
   .replace(/Зелёный чай/giu, 'Té verde')
   .replace(/Для небольших животных/giu, 'Para animales pequeños')
   .replace(/Размер\s+([A-Z0-9]+)/giu, 'Talla $1')

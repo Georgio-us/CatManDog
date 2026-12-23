@@ -83,10 +83,7 @@ test('Regional Red and Duvo+ retain species or colour in localized headings afte
     const seo = seoProductForId(id);
     for (const language of ['ru', 'uk', 'es']) {
       const detailHeading = productDetailHeading(id, language);
-      if (language === 'es' && !seo.name) {
-        assert.equal(detailHeading, undefined);
-        continue;
-      }
+      if (language === 'es') assert.match(detailHeading, /gatos|perros|gris|lila/u, id);
       assert.ok(detailHeading);
       const html = await seoDocument((language === 'es' ? '' : '/' + language) + seo.path);
       assert.ok(html.includes(`<h1>${detailHeading}</h1>`), id);

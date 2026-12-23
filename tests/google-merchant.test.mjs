@@ -87,7 +87,7 @@ test('database-only ACANA product has a crawlable Spanish page and exact variant
       variant_image_path: 'https://img.catmandog.es/assets/acana-puppy-small-breed-6kg.webp' }
   ];
   const html = await seoDocument(path, dbWith(rows), 'acana-puppy-small-breed-6kg');
-  assert.match(html, /<h1>ACANA Adult Small Breed<\/h1>/u);
+  assert.match(html, /<h1>ACANA Adult Small Breed - pienso para perros adultos de razas pequeñas<\/h1>/u);
   assert.match(html, /<img src="https:\/\/img\.catmandog\.es\/assets\/acana-puppy-small-breed-6kg\.webp"/u);
   assert.doesNotMatch(html, /<meta name="robots" content="noindex/u);
   const json = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/u)[1]);
@@ -301,7 +301,7 @@ test('Merchant describes one exact pack and does not change commercial fields or
     }
   }
   const html = await seoDocument(seoProductForId(catFood.product_id).path, db, catFood.variant_id);
-  assert.match(html, /<h1>Acana Homestead Harvest<\/h1>/iu);
+  assert.match(html, /<h1>ACANA Homestead Harvest - pienso para gatos<\/h1>/iu);
   assert.doesNotMatch(html, /Pienso para gatos adultos ACANA Homestead Harvest, 1,8 kg/u);
 });
 

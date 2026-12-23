@@ -246,7 +246,7 @@ test('the first published product remains indexable', async () => {
   assert.equal(productHref('rc-sterilised'), path);
   assert.equal(productHref('leonardo-poultry'), '/producto/leonardo-adult-gf-poultry');
   assert.equal(seoProductForPath(path)?.id, 'rc-sterilised');
-  assert.match(html, /<h1>Royal Canin Sterilised 37<\/h1>/u);
+  assert.match(html, /<h1>Royal Canin Sterilised 37 - pienso para gatos esterilizados<\/h1>/u);
   assert.match(html, /<link rel="canonical" href="https:\/\/catmandog\.es\/producto\/royal-canin-sterilised-37">/u);
   assert.match(html, /<meta name="description" content="Pienso seco Royal Canin Sterilised 37 para gatos esterilizados/u);
   assert.match(html, /<img src="https:\/\/img\.catmandog\.es\/assets\/food\/editorial\/rc-sterilised-v1\.webp"/u);
@@ -264,7 +264,7 @@ test('every public product has a distinct permanent URL while unreleased pages s
   }
   const path = productHref('dog-nutriplus-adult-chicken');
   const html = await seoDocument(path);
-  assert.match(html, /<h1>NutriPlus Perro Adulto Pollo<\/h1>/u);
+  assert.match(html, /<h1>NutriPlus - pienso con pollo para perros adultos<\/h1>/u);
   assert.match(html, /<link rel="canonical" href="https:\/\/catmandog\.es\/producto\/nutriplus-perro-adulto-pollo">/u);
   assert.match(html, /<meta name="robots" content="noindex,follow">/u);
   let headers;
@@ -347,7 +347,7 @@ test('the three corrected Leonardo recipes match source names and redirect old U
     assert.equal(editorialUk[product.description], copy.ukDescription, id);
     assert.equal(seo.indexable, true, id);
     const html = await seoDocument(seo.path);
-    assert.ok(html.includes(`<h1>${copy.esName}</h1>`), id);
+    assert.ok(html.includes(`<h1>${copy.esName} - comida húmeda para gatos`), id);
     assert.doesNotMatch(html, /<meta name="robots" content="noindex/u, id);
     let status;
     let headers;
