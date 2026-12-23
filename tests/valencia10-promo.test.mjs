@@ -28,8 +28,8 @@ test('VALENCIA10 discounts the basket without waiving delivery', async () => {
   const quote = priceQuote([{ productId:'sample', variantId:'sample-1', qty:1 }],
     [variant], applied);
   assert.equal(quote.discountCents, 200);
-  assert.equal(quote.deliveryCents, 399);
-  assert.equal(quote.totalCents, 2199);
+  assert.equal(quote.deliveryCents, 499);
+  assert.equal(quote.totalCents, 2299);
   assert.equal(quote.promoCode, code);
   assert.equal((await couponStatus(db, applied)).freeShipping, false);
 });

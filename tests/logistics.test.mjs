@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { nationalShippingQuote } from '../server/national-shipping.js';
+import { businessWindow, orderLeadTime } from '../server/delivery-window.js';
+import { merchandiseGrams } from '../server/mainland-rate.js';
+
+const quote = (pairs, freeDelivery=false, postalCode='28001') => nationalShippingQuote({
+  postalCode, freeDelivery, productsCents:25000,
+  lines:pairs.map(([,qty],i)=>({variantId:String(i),productId:'p',qty})),
+  variants:pairs.map(([label],i)=>({variant_id:String(i),product_id:'p',label})),
+  quoteOptions:async()=>[]
+});
+test('mainland weight excludes unknown masses, litres, dimensions and prices',async()=>{
+  for (const [pairs, cents] of [
+    [[['15 кг',1],['переноска',3],['40 × 50 см',2]],999],
+    [[['18 л',5]],999],[[['10 kg',2],['bed',5]],999],
+    [[['10 kg',2],['1 г',1]],1499],[[['16 кг',2]],1499],
+    [[['16 кг',2],['1 г',1]],undefined],[[['10 кг',3],['20 × 14 г',8]],undefined]
+  ]) assert.equal((await quote(pairs)).deliveryCents,cents);
+  assert.equal((await quote([['10 кг',3]],true)).deliveryCents,0);
+  assert.equal((await quote([['11 кг',3]],true)).reason,'mainland_over_32kg');
+  assert.equal((await quote([['11 кг',3]],false,'07001')).deliveryCents,0);
+  assert.equal(merchandiseGrams({label:'M - 6-11 кг, 30-50 см'}),0);
+  assert.equal(merchandiseGrams({label:'до 12 кг'}),0);
+  assert.equal(merchandiseGrams({label:'10 л / 6,25 кг'}),6250);
+  assert.equal(merchandiseGrams({label:'Короб 15 × 60 г'}),900);
+  assert.equal(merchandiseGrams({package_weight_kg:'0.672',label:'4 × 14 г'}),672);
+});
+test('Uniko 18 L: 2, 3, 4 and 5 packs',async()=>{
+  const variantId='cat-litter-uniko-tofu-18l-pack';
+  for(const [qty,cents] of [[2,999],[3,1499],[4,1499],[5,undefined]]) {
+    const rate=await nationalShippingQuote({postalCode:'41001',productsCents:15000,
+      lines:[{variantId,productId:'p',qty}],variants:[{variant_id:variantId,product_id:'p',label:'18 л'}]});
+    assert.equal(rate.deliveryCents,cents);
+    assert.equal(rate.available,qty<=4);
+  }
+});
+test('stock, replenishment and special orders',()=>{
+  const stock={productId:'a',sourceMode:'on_hand'}, other={productId:'b',sourceMode:'open_order'};
+  assert.deepEqual(orderLeadTime([stock],'local'),[1,2]);
+  assert.deepEqual(orderLeadTime([stock,other],'local'),[2,3]);
+  assert.deepEqual(orderLeadTime([stock,other],'national','29001'),[2,5]);
+  assert.deepEqual(orderLeadTime([stock],'national','29001'),[2,5]);
+  assert.equal(orderLeadTime([stock,{productId:'cats-atelier-01'}],'national','29001'),null);
+});
+test('Madrid clock, Friday cutoff, Christmas and New Year',()=>{
+  assert.deepEqual(businessWindow('2026-12-18T16:00:00Z',[2,3]),{
+    processing:'2026-12-21',from:'2026-12-23',to:'2026-12-24'});
+  assert.equal(businessWindow('2026-12-18T15:59:00Z',[2,3]).from,'2026-12-22');
+  assert.equal(businessWindow('2026-12-24T11:00:00Z',[1,2]).from,'2026-12-28');
+  assert.equal(businessWindow('2026-12-31T16:00:00Z',[1,2]).to,'2027-01-07');
+});

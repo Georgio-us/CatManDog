@@ -1,7 +1,7 @@
 import { offerPrice, couponBase, allocateCoupon } from '../sku-offers.js';
 import { heyboConfirmationFamilies, heyboPublished } from '../heybopet-merchandising.js';
-import { deliveryTiming, availableDeliverySlots } from '../checkout-model.js';
-import { LOCAL_DELIVERY_FEE_CENTS, LOCAL_FREE_DELIVERY_FROM_CENTS, isFreeLocalDeliveryAddress,
+import { deliveryTiming } from '../checkout-model.js';
+import { LOCAL_DELIVERY_FEE_CENTS, LOCAL_FREE_DELIVERY_FROM_CENTS,
   isSupportedSpanishPostcode } from '../shipping-policy.js';
 import { salePriceDecision } from './sale-price-policy.js';
 import { atelierSelection } from '../atelier-configuration.js';
@@ -29,14 +29,10 @@ export function validateAddress(address, deliveryMode = 'slot') {
 
 export function validateDelivery(delivery, now = new Date(), allowSameDay = false) {
   if (!delivery || typeof delivery !== 'object') return 'Укажите время доставки';
-  if (delivery.mode === 'national') return null;
+  if (delivery.mode === 'national' || delivery.mode === 'local') return null;
   if (delivery.mode === 'preorder') return null;
-  if (delivery.mode === 'slot') return availableDeliverySlots(now).some(option =>
-    option.date === delivery.date && option.window === delivery.window)
-    ? null : 'Выберите доступный интервал доставки';
+  if (!allowSameDay || delivery.mode !== 'scheduled') return 'Выберите способ доставки';
   const earliest = deliveryTiming(now);
-  if (delivery.mode === 'soon') return 'Для доставки сегодня отправьте срочный запрос';
-  if (delivery.mode !== 'scheduled') return 'Выберите способ доставки';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(delivery.date || '')) ||
       !/^\d{2}:\d{2}$/.test(String(delivery.time || ''))) return 'Укажите дату и время';
   const [year, month, day] = delivery.date.split('-').map(Number);
@@ -44,8 +40,6 @@ export function validateDelivery(delivery, now = new Date(), allowSameDay = fals
   const check = new Date(Date.UTC(year, month - 1, day));
   if (check.getUTCFullYear() !== year || check.getUTCMonth() + 1 !== month ||
       check.getUTCDate() !== day || hour > 23 || minute > 59) return 'Некорректные дата или время';
-  if (!allowSameDay && delivery.date <= earliest.today)
-    return 'Для обычной доставки выберите день не раньше завтрашнего';
   if (`${delivery.date}T${delivery.time}` < `${earliest.date}T${earliest.time}`) return 'Выберите время позже доступного ориентира';
   return null;
 }
@@ -99,13 +93,12 @@ export function priceQuote(lines, variants, promo = null, shippingCents = null, 
   if (items.some(item => item.offerPercent)) allocateCoupon(items, discountCents, eligible);
   const productsCents = subtotalCents - discountCents;
   const deliveryCents = shippingCents === null
-    ? productsCents >= FREE_DELIVERY_FROM_CENTS || (eligible > 0 && promo?.free_delivery) ||
-      isFreeLocalDeliveryAddress(address) ? 0 : DELIVERY_FEE_CENTS
+    ? productsCents >= FREE_DELIVERY_FROM_CENTS || (eligible > 0 && promo?.free_delivery) ? 0 : DELIVERY_FEE_CENTS
     : shippingCents;
   return { items, subtotalCents, discountCents, deliveryCents,
     totalCents: productsCents + deliveryCents,
     orderable: items.every(item => item.orderable),
     addressVerification: 'manual_required',
-    deliverySlot: 'requested_not_reserved',
+    deliverySlot: 'confirm_personally',
     promoCode: eligible > 0 ? promo?.code || null : null };
 }

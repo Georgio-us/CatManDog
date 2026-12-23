@@ -21,6 +21,14 @@ const madridTime = value => {
 
 function deliverySummary(delivery = {}) {
   if (delivery.mode === 'pickup') return 'Самовывоз: согласовать время выдачи с покупателем';
+  if (delivery.businessWindow) {
+    const {processing,from,to} = delivery.businessWindow;
+    return (delivery.mode === 'local' ? 'Валенсия' : 'Испания') +
+      ` · обработка ${processing} · доставка ${from} - ${to}`;
+  }
+  if (delivery.specialOrder) return 'Срок доставки согласуем отдельно';
+  if (delivery.estimateBusinessDays && ['national','local'].includes(delivery.mode))
+    return (delivery.mode === 'national' ? 'Испания' : 'Валенсия') + ' · ' + delivery.estimateBusinessDays.join('-') + ' раб. дн.';
   if (delivery.mode === 'slot')
     return `Желаемая доставка: ${[oneLine(delivery.date, 10), oneLine(delivery.window, 30)].filter(Boolean).join(', ')}`;
   if (delivery.mode === 'scheduled')

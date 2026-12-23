@@ -1,4 +1,4 @@
-import { isSupportedSpanishPostcode, isFreeLocalDeliveryAddress } from '../shipping-policy.js';
+import { isSupportedSpanishPostcode, isVerifiedSuissaAddress } from '../shipping-policy.js';
 import { readFileSync } from 'node:fs';
 
 // CartoCiudad is the Spanish public address register (CC BY 4.0).
@@ -54,7 +54,7 @@ export async function verifyDeliveryAddress(address, mode, fetchImpl = fetch) {
     throw error('Проверьте город, улицу, номер дома и почтовый индекс');
   if (!isSupportedSpanishPostcode(postcode)) throw error('Укажите корректный почтовый индекс Испании');
   // The owner has confirmed this exact building; CartoCiudad currently returns no portal for it.
-  if (isFreeLocalDeliveryAddress(address))
+  if (isVerifiedSuissaAddress(address))
     return { city: 'València', postcode: '46024', local: true };
   const key = [postcode, normalized(city), streetName(street), normalized(building), mode].join('|');
   const cached = cache.get(key);

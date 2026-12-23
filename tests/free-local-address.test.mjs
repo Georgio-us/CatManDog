@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isFreeLocalDeliveryAddress } from '../shipping-policy.js';
+import { isVerifiedSuissaAddress } from '../shipping-policy.js';
 import { checkoutTotals } from '../checkout-model.js';
 import { createCheckoutUI } from '../checkout-ui.js';
 import { priceQuote } from '../server/pricing.js';
@@ -12,13 +12,13 @@ const variant = { product_id: 'test', variant_id: 'test-1', name: 'Test', label:
   sale_price_cents: 1000, price_accepted: true, sale_status: 'available',
   availability: 'on_hand', stock_quantity: 1, reserved_quantity: 0 };
 
-test('Suïssa 14 and common spellings have free local delivery on both quotes', () => {
+test('Suïssa 14 and common spellings have standard local delivery on both quotes', () => {
   for (const street of ['Suïssa', 'Suissa', 'Suisa', 'Suiza', 'Calle Suiza',
     'C. Suiza', 'Carrer de Suïssa', 'Suiisa', 'Suisas']) {
     const address = { ...base, street };
-    assert.equal(isFreeLocalDeliveryAddress(address), true, street);
-    assert.equal(checkoutTotals([{ price: 10, qty: 1 }], null, null, address).delivery, 0);
-    assert.equal(priceQuote(lines, [variant], null, null, address).deliveryCents, 0);
+    assert.equal(isVerifiedSuissaAddress(address), true, street);
+    assert.equal(checkoutTotals([{ price: 10, qty: 1 }], null, null, address).delivery, 4.99);
+    assert.equal(priceQuote(lines, [variant], null, null, address).deliveryCents, 499);
   }
 });
 
@@ -28,9 +28,9 @@ test('other homes, postcodes, cities and streets keep their normal delivery pric
     { city: 'Madrid' }, { street: 'Calle Suiza Norte' }, { street: 'Calle Suecia' }
   ]) {
     const address = { ...base, ...change };
-    assert.equal(isFreeLocalDeliveryAddress(address), false, JSON.stringify(change));
-    assert.equal(checkoutTotals([{ price: 10, qty: 1 }], null, null, address).delivery, 3.99);
-    assert.equal(priceQuote(lines, [variant], null, null, address).deliveryCents, 399);
+    assert.equal(isVerifiedSuissaAddress(address), false, JSON.stringify(change));
+    assert.equal(checkoutTotals([{ price: 10, qty: 1 }], null, null, address).delivery, 4.99);
+    assert.equal(priceQuote(lines, [variant], null, null, address).deliveryCents, 499);
   }
   assert.equal(priceQuote(lines, [variant], null, 999, base).deliveryCents, 999);
 });
@@ -46,13 +46,13 @@ test('owner-confirmed building remains available when CartoCiudad has no portal'
     'local', async () => ({ ok: true, json: async () => [portal] })), /не совпали/);
 });
 
-test('checkout summary shows the address-specific free delivery before payment', () => {
+test('checkout summary shows the standard paid delivery before payment', () => {
   const ui = createCheckoutUI({ escape: String, icon: () => '', imageBlock: () => '',
     money: amount => `${amount.toFixed(2)} €`, isReady: () => true,
     getItems: () => [{ productId: 'test', variantId: 'test-1', name: 'Test', qty: 1, price: 10 }],
     getPromo: () => null, applyPromo: () => {}, render: () => {},
     getCheckoutProfile: () => ({ accountId: 'test', deliveryRegion: 'local', ...base }) });
   const html = ui.page();
-  assert.match(html, /Доставка по Валенсии<\/span><strong>Бесплатно/);
-  assert.match(html, /10\.00 €/);
+  assert.match(html, /Доставка по Валенсии<\/span><strong>4\.99/);
+  assert.match(html, /14\.99 €/);
 });

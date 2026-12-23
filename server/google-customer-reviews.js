@@ -1,3 +1,4 @@
+import { businessWindow } from './delivery-window.js';
 import { isStaging } from './environment.js';
 import { merchantGtin } from './merchant-gtin.js';
 import { products } from '../data.js';
@@ -27,6 +28,9 @@ export function estimatedReviewDelivery(order, items) {
   const postcode = order.delivery_address?.postcode || '';
   if (delivery.mode === 'pickup') return advance(date, 2, false);
   if (/^\d{4}-\d{2}-\d{2}$/.test(delivery.date || '') && delivery.date >= date) return delivery.date;
+  if (delivery.specialOrder) return null;
+  if (['national','local'].includes(delivery.mode) && delivery.estimateBusinessDays)
+    return delivery.businessWindow?.to ?? businessWindow(order.paid_at, delivery.estimateBusinessDays).to;
   const supplierDays = delivery.estimateBusinessDays?.[1];
   if (Number.isInteger(supplierDays) && supplierDays > 0) return advance(date, supplierDays, true);
   if (delivery.mode === 'preorder' || items.some(item =>

@@ -1,5 +1,5 @@
 import { couponBase } from './sku-offers.js';
-import { LOCAL_FREE_DELIVERY_FROM_CENTS, LOCAL_DELIVERY_FEE_CENTS, isFreeLocalDeliveryAddress,
+import { LOCAL_FREE_DELIVERY_FROM_CENTS, LOCAL_DELIVERY_FEE_CENTS,
   isSupportedSpanishPostcode } from './shipping-policy.js?v=all-spain-20261128';
 
 import { isCheckoutPhone } from './checkout-phone.js';
@@ -16,8 +16,7 @@ export function checkoutTotals(items, promo = null, shippingCents = null, addres
   const discountCents = Math.round(eligible * percent / 100);
   const productsCents = subtotalCents - discountCents;
   const deliveryCents = shippingCents === null
-    ? !items.length || productsCents >= cents(FREE_DELIVERY_FROM) || (eligible > 0 && promo?.freeShipping) ||
-      isFreeLocalDeliveryAddress(address) ? 0 : cents(DELIVERY_FEE)
+    ? !items.length || productsCents >= cents(FREE_DELIVERY_FROM) || (eligible > 0 && promo?.freeShipping) ? 0 : cents(DELIVERY_FEE)
     : shippingCents;
   return {
     subtotal: subtotalCents / 100,
@@ -37,22 +36,6 @@ const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
 function valenciaTime(date) {
   const parts = Object.fromEntries(dateTimeFormatter.formatToParts(date).map(part => [part.type, part.value]));
   return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
-}
-
-export const DELIVERY_WINDOWS = [
-  { id:'10-14', label:'10:00-14:00', start:10 },
-  { id:'14-20', label:'14:00-20:00', start:14 }
-];
-
-export function availableDeliverySlots(now = new Date(), days = 7) {
-  const local = valenciaTime(now);
-  const base = new Date(`${local.date}T12:00:00Z`);
-  return Array.from({ length: days }, (_, index) => {
-    const offset = index + 1;
-    const date = new Date(base.getTime() + offset * 86400000).toISOString().slice(0,10);
-    return DELIVERY_WINDOWS.map(window => ({ date, window: window.id, label: window.label,
-      day: offset }));
-  }).flat();
 }
 
 export function deliveryTiming(now = new Date()) {
@@ -77,17 +60,6 @@ export function validateCheckout(values, now = new Date()) {
     return 'Укажите корректный почтовый индекс Испании';
   if (!field('street') || !field('building')) return 'Укажите улицу и номер дома';
   if (field('deliveryRegion') === 'national') return null;
-  if (field('deliveryMode') === 'preorder') return null;
-  if (field('deliveryMode') === 'slot') {
-    const [date, window] = field('deliverySlot').split('|');
-    return availableDeliverySlots(now).some(option => option.date === date && option.window === window)
-      ? null : 'Выберите доступный интервал доставки';
-  }
-  const timing = deliveryTiming(now);
-  if (field('deliveryMode') === 'soon') return 'Для доставки сегодня выберите «Нужно срочно»';
-  if (field('deliveryMode') === 'scheduled') {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(field('deliveryDate')) || !/^\d{2}:\d{2}$/.test(field('deliveryTime'))) return 'Укажите желаемые дату и время';
-    if (field('deliveryDate') <= timing.today) return 'Для обычной доставки выберите день не раньше завтрашнего';
-  } else return 'Выберите время доставки';
-  return null;
+  if (['local','preorder'].includes(field('deliveryMode'))) return null;
+  return 'Выберите способ доставки';
 }

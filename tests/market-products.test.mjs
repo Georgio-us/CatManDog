@@ -41,7 +41,7 @@ test('market products keep the existing on-demand status and delivery terms', ()
     translate: value => value };
   const spanish = accessoryDetail(product, { ...helpers, language: 'es' });
   assert.match(spanish, /Disponible/);
-  assert.match(spanish, /València: 24-48 horas/);
+  assert.match(spanish, /València · 1-2 días/);
   assert.doesNotMatch(spanish, /mercado mayorista|proveedor|comprobaremos/iu);
 });
 

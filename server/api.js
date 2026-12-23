@@ -15,6 +15,7 @@ import { giftBoxQuantity, giftBoxRemaining } from './gift-box-stock.js';
 import { priceQuote, validateAddress, validateDelivery } from './pricing.js';
 import { verifyDeliveryAddress } from './address-validation.js';
 import { isCheckoutPhone } from '../checkout-phone.js';
+import { businessWindow, orderLeadTime } from './delivery-window.js';
 import { nationalShippingQuote } from './national-shipping.js';
 import { isOutsideSpanishIvaTerritory } from '../shipping-policy.js';
 import { json, readJson, sameOrigin } from './http.js';
@@ -309,13 +310,6 @@ async function createOrder(db, payload, customer, manual = null) {
     if (manual?.expectedProductsCents != null &&
         quote.subtotalCents - quote.discountCents !== manual.expectedProductsCents)
       bad('Скидка изменилась. Проверьте заявку и согласуйте сумму заново', 409);
-    const heyboOnDemand = quote.items.some(item =>
-      item.productId.startsWith('heybopet-') && item.sourceMode !== 'on_hand');
-    if (!pickup && !manual && delivery.mode !== 'national' && variants.rows.every(row => row.sale_status)) {
-      if (delivery.mode !== 'slot' && !(delivery.mode === 'preorder' &&
-        (heyboOnDemand || variants.rows.some(row => row.product_id.startsWith('cats-atelier-')))))
-        bad('Проверьте выбранный способ доставки');
-    }
     const orderId = randomUUID();
     const cartSessionId = validCartId(payload.cartId) ? payload.cartId.toLowerCase() : null;
     const cartSession = cartSessionId ? await client.query(
@@ -333,14 +327,13 @@ async function createOrder(db, payload, customer, manual = null) {
         optionCode: shipping.optionCode || null,
         weightKg: shipping.weightKg ?? null, quoteWeightKg: shipping.quoteWeightKg ?? null,
         reserved:false }
-      : delivery.mode === 'soon' ? { mode: 'soon', reserved: false }
-      : delivery.mode === 'slot' ? { mode:'slot', date:delivery.date,
-        window:delivery.window, reserved:false }
-      : delivery.mode === 'preorder' ? { mode:'preorder',
-        ...(variants.rows.some(row => row.product_id.startsWith('cats-atelier-')) &&
-          !heyboOnDemand
-          ? { estimateBusinessDays:[4,6] } : {}), reserved:false }
-      : { mode: 'scheduled', date: delivery.date, time: delivery.time, reserved: Boolean(manual) };
+      : manual ? { mode: 'scheduled', date: delivery.date, time: delivery.time, reserved: true }
+      : { mode:'local', reserved:false };
+    if (!pickup && !manual) {
+      const days = orderLeadTime(quote.items, cleanDelivery.mode, address.postcode);
+      if (days) cleanDelivery.estimateBusinessDays = days;
+      else cleanDelivery.specialOrder = true;
+    }
     const billingProfile = await client.query('SELECT delivery_tax_rate_bps FROM billing_profile WHERE id=true');
     // Canarias, Ceuta and Melilla are outside the Spanish IVA territory.
     // Keep the customer gross price, but do not snapshot Spanish IVA on these shipments.
@@ -488,7 +481,7 @@ async function handleStripeWebhook(db, req, res) {
   try {
     await client.query('BEGIN');
     const found = await client.query(`SELECT id,total_cents,payment_status,stock_state,promo_code,recurring_intent,
-      stripe_checkout_session_id FROM orders WHERE id=$1 FOR UPDATE`, [session.client_reference_id]);
+      stripe_checkout_session_id,delivery_preference FROM orders WHERE id=$1 FOR UPDATE`, [session.client_reference_id]);
     const order = found.rows[0];
     if (!order || order.total_cents !== session.amount_total ||
         order.stripe_checkout_session_id !== session.id)
@@ -508,11 +501,15 @@ async function handleStripeWebhook(db, req, res) {
     if (paid && order.payment_status !== 'paid') {
       if (order.payment_status === 'failed' || order.stock_state === 'released')
         throw new Error('Оплата поступила после освобождения резерва');
+      const preference = order.delivery_preference;
+      const window = ['national','local'].includes(preference?.mode) && preference.estimateBusinessDays
+        ? businessWindow(new Date(), preference.estimateBusinessDays) : null;
       await client.query(`UPDATE orders SET payment_status='paid',telegram_alert_pending=$4,
         stripe_checkout_session_id=coalesce(stripe_checkout_session_id,$2),
-        stripe_payment_intent_id=$3,updated_at=now() WHERE id=$1`,
+        stripe_payment_intent_id=$3,updated_at=now(),
+        delivery_preference=delivery_preference || $5::jsonb WHERE id=$1`,
       [order.id, session.id, typeof session.payment_intent === 'string' ? session.payment_intent : null,
-        !isStaging()]);
+        !isStaging(), JSON.stringify(window ? { businessWindow:window } : {})]);
       await client.query(`INSERT INTO order_events(id,order_id,type,actor)
         VALUES($1,$2,'payment_paid','stripe')`, [randomUUID(), order.id]);
       if (order.recurring_intent) await activateRecurringIntent(client, order.id);
@@ -2919,44 +2916,7 @@ export async function handleApi(db, req, res, pathname) {
       return json(res, 201, await createOrder(db, body, customer));
     }
     if (pathname === '/api/urgent-requests' && req.method === 'POST') {
-      if (!await checkoutAllowed(db, req)) bad('Приём заявок ещё не включён', 503);
-      rateLimit(req, 'urgent-request', 5, 60);
-      const body = await readJson(req);
-      const name = cap(body.name, 100);
-      const email = normalizedEmail(body.email);
-      const phone = cap(body.phone, 24);
-      const deadline = cap(body.deadline, 160);
-      if (!name || !validEmail(email) || phone.length < 6 || deadline.length < 3)
-        bad('Укажите контакты и желаемое время');
-      const addressError = validateAddress(body.address, 'slot');
-      if (addressError) bad(addressError);
-      const verified = await verifyDeliveryAddress(body.address, 'local');
-      const variants = await liveCatalogSnapshot(db);
-      const customer = await currentCustomer(db, req);
-      const promo = await promoFor(db, body.promoCode, customer, { email, phone }, false,
-        body.skipSavedPromo === true);
-      const quote = priceQuote(body.items, variants, promo);
-      if (!quote.orderable) bad('Один из товаров пока нельзя заказать');
-      const address = { city: cap(verified.city, 100), postcode: cap(body.address.postcode, 5),
-        street: cap(body.address.street, 120), building: cap(body.address.building, 16),
-        apartment: cap(body.address.apartment, 80), note: cap(body.address.note, 300) };
-      const items = quote.items.map(item => ({ productId: item.productId,
-        variantId: item.variantId, qty: item.qty }));
-      const details = quote.items.map(item => `${item.name} · ${item.variantLabel} × ${item.qty}`).join('\n');
-      const id = randomUUID();
-      const language = ['ru','es','uk'].includes(body.locale) ? body.locale : 'ru';
-      const payload = { items, address, deadline, whatsapp: body.whatsapp === true,
-        promoCode: promo?.code || '', skipSavedPromo: body.skipSavedPromo === true,
-        subtotalCents: quote.subtotalCents,
-        productsCents: quote.subtotalCents - quote.discountCents, itemDetails: details };
-      const message = `Желаемое время: ${deadline}\nАдрес: ${address.street}, ${address.building}, ${address.postcode} ${address.city}\n${details}`;
-      await db.query(`INSERT INTO service_requests(id,kind,email,contact_name,contact_phone,
-        message,locale,payload,telegram_alert_pending) VALUES($1,'urgent',$2,$3,$4,$5,$6,$7,true)`,
-      [id, email, name, phone, message, language, payload]);
-      try { await notifyServiceRequest({ id, kind: 'urgent', email, locale: language,
-        message, name, phone }); }
-      catch (error) { console.error('Urgent request notification failed:', error.message); }
-      return json(res, 202, { accepted: true, id });
+      return json(res, 410, { error: 'Срочная доставка недоступна' });
     }
     if (pathname === '/api/checkout/google-customer-reviews' && req.method === 'POST') {
       const body = await readJson(req, 512);
@@ -2980,7 +2940,8 @@ export async function handleApi(db, req, res, pathname) {
       const preference = rows[0].delivery_preference;
       const delivery = preference?.mode === 'slot'
         ? { mode: 'slot', date: preference.date, window: preference.window }
-        : preference?.mode === 'national' ? { mode: 'national' } : undefined;
+        : ['local','national'].includes(preference?.mode)
+          ? { mode:preference.mode, ...(preference.specialOrder ? { specialOrder:true } : {}) } : undefined;
       return json(res, 200, { number: rows[0].number, orderId: rows[0].id, delivery,
         paymentStatus: rows[0].payment_status, totalCents: rows[0].total_cents,
         subtotalCents: rows[0].subtotal_cents, discountCents: rows[0].discount_cents,

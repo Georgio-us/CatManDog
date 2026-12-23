@@ -21,7 +21,7 @@ test('Cat’s Atelier shelf shows its preorder estimate in each language', () =>
   const shelf = { ...product, id: 'cats-atelier-sh-w-f75-g', name: 'Window shelf' };
   const shelfCart = [{ id: shelf.id, productId: shelf.id, variantId: 'food-large', qty: 1 }];
   for (const [language, phrase] of [
-    ['ru', '4-6 рабочих дней'], ['es', '4 a 6 días laborables'], ['uk', '4-6 робочих днів']
+    ['ru', 'Срок согласуем'], ['es', 'Plazo por confirmar'], ['uk', 'Строк узгодимо']
   ]) {
     const html = renderLiveBasket({ ...helpers, products: [shelf], cart: shelfCart, language });
     assert.match(html, new RegExp(phrase));
@@ -33,10 +33,10 @@ test('real basket uses server availability and defers delivery cost until the ad
   assert.equal(basketGroups(cart, [product]).stock.length, 1);
   const one = renderLiveBasket({ ...helpers, cart, grouping: 'together' });
   assert.doesNotMatch(one, /Один заказ - одна доставка|Два заказа/);
-  assert.match(one, /Валенсия: 24-48 часов/);
-  assert.match(one, /материк: 2-4 дня · острова, Сеута и Мелилья: 2-10 рабочих дней/);
+  assert.match(one, /Валенсия · 1-2 рабочих дня/);
+  assert.match(one, /Материк · 2-5 рабочих дней/);
   assert.match(one, /После выбора адреса/);
-  assert.match(one, /Испании - от 99 €/);
+  assert.match(one, /Материк · от 9,99 € по весу/);
   assert.doesNotMatch(one, /45\.39 €/);
   const separate = renderLiveBasket({ ...helpers, cart, grouping: 'separate', allowSplit: true });
   assert.match(separate, /data-live-checkout-group="stock"/);
