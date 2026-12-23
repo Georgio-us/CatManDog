@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalogHeading } from '../catalog-heading.js';
+import { spanishHeadings } from '../locales/catalog-headings-es.js';
 import { russianHeadings } from '../locales/catalog-headings-ru.js';
 import { productDetailHeading, seoProductForId } from '../seo-products.js';
 import { findStoreProducts } from '../catalog-listing.js';
@@ -17,7 +18,8 @@ test('reviewed Russian headings are unique, localized and mapped to published fa
     assert.equal(productDetailHeading(id,'ru'),heading);
     assert.match(heading,/[а-яё]/iu);
     assert.doesNotMatch(heading,/\s{2}|^\s|[.\s]$|[—–]|undefined|\bnull\b/u);
-    for(const lang of ['es','uk']) assert.equal(catalogHeading(id,lang,'original'),'original');
+    assert.equal(catalogHeading(id,'uk','original'),'original');
+    assert.equal(catalogHeading(id,'es','original'),spanishHeadings[id]);
   }
   assert.equal(catalogHeading('new-product','ru','Новый товар'),'Новый товар');
 });
@@ -36,4 +38,31 @@ test('family heading does not claim a single size or colour and survives variant
     assert.ok(html.includes('<h1>'+title.replaceAll('&','&amp;')+'</h1>'));
   }
   assert.match(russianHeadings['yagu-2170001'],/10 л/);
+});
+
+test('Spanish titles cover the same families without Russian labels or accidental duplicates',()=>{
+  assert.deepEqual(Object.keys(spanishHeadings).sort(),Object.keys(russianHeadings).sort());
+  assert.equal(new Set(Object.values(spanishHeadings)).size,Object.keys(spanishHeadings).length);
+  for(const [id,title] of Object.entries(spanishHeadings)){
+    assert.equal(productDetailHeading(id,'es'),title);
+    assert.doesNotMatch(title,/\p{Script=Cyrillic}|\s{2}|^\s|[.\s]$|[—–]|undefined|\bnull\b/u,id);
+  }
+  assert.equal(catalogHeading('new-product','es','Producto'),'Producto');
+});
+test('Spanish search and family headings keep species and distinct pack choices',async()=>{
+  for (const [id,words] of [['rc-kitten-regular','pienso para gatitos'],['leonardo-light','gatos esterilizados'],['yagu-donut-pana','cama redonda']]){
+    const p=products.find(item=>item.id===id);
+    assert.ok(findStoreProducts([p],words,String,false,'es').length,id);
+    const title=spanishHeadings[id];
+    assert.doesNotMatch(title,/\bkg\b|\d+ g\b|beige|gris/iu);
+    assert.ok((await seoDocument(seoProductForId(id).path)).includes('<h1>'+title.replaceAll('&','&amp;')+'</h1>'));
+  }
+  assert.match(spanishHeadings['yagu-2170001'],/10 l$/);
+});
+
+test('Spanish variant labels translate assorted colours before and after hydration',async()=>{
+  const {spanishVariantLabel}=await import('../server/seo.js');
+  const {translateFor}=await import('../locale.js');
+  assert.equal(spanishVariantLabel('7 см, цвет ассорти'),'7 cm, color surtido');
+  assert.equal(translateFor('7 см, цвет ассорти','es',true),'7 cm, color surtido');
 });
