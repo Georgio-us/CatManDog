@@ -1332,8 +1332,12 @@ function render(){
   stopHomeBannerPreview?.();
   stopHomeBannerPreview=undefined;
   const {path}=route();
+  const paymentResult = ['/checkout/confirmation','/checkout/status','/checkout/payment-error'].includes(path);
+  if (!paymentResult || path === '/checkout/payment-error') checkout.stopPaymentReturn();
   const consentAnchor = path === '/cart' || /^\/checkout(?:\/|$)/.test(path) ? app : toastElement;
-  if (analyticsConsent && consentAnchor && analyticsConsent.nextElementSibling !== consentAnchor)
+  if (paymentResult && analyticsConsent) {
+    if (app.nextElementSibling !== analyticsConsent) app.after(analyticsConsent);
+  } else if (analyticsConsent && consentAnchor && analyticsConsent.nextElementSibling !== consentAnchor)
     consentAnchor.before(analyticsConsent);
   if (catalogUnavailable && !location.hash && app.hasAttribute('data-server-content')) return;
   if(catalogLoading && !(path === '/journal' || path.startsWith('/journal/'))){

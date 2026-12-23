@@ -1,3 +1,5 @@
+import { createPaymentReturn } from './payment-return.js';
+import { paymentResult, paymentHelp } from './payment-return-ui.js';
 import { estimatedNote, weightDestination, weightGate } from './mainland-limit.js';
 import { shippingCouponApplies, couponNote } from './sku-offers.js';
 import { checkoutPhoneError, checkoutRequiredLabel, checkoutRequiredMark } from './checkout-field-validation.js?v=classic-checkout-20261201';
@@ -8,7 +10,7 @@ import { checkoutTotals, FREE_DELIVERY_FROM, DELIVERY_FEE, validateCheckout } fr
 import { locale, intlLocale, translate } from './locale.js?v=all-spain-final-20261128';
 import { checkoutEstimate } from './checkout-estimate.js';
 import { isMainlandPostcode } from './shipping-policy.js';
-import { deliveryTiming, importChargesNotice } from './delivery-timing.js?v=all-spain-20261128';
+import { importChargesNotice } from './delivery-timing.js?v=all-spain-20261128';
 const checkoutCopy = {
   ru: { addressSource: 'Как проверяется адрес', guest: 'Можно оформить без регистрации',
     deliverySlot: 'Выбранный интервал доставки', deliveryTime: 'Точное время доставки подтвердим отдельно',
@@ -40,7 +42,6 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
   let accountsEnabled = false;
   let paymentsEnabled = false;
   let paymentError = '';
-  let paymentReturn = null;
   let serviceError = '';
   let remainingAfterPayment = false;
   let shippingQuote = null;
@@ -292,6 +293,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     return `<div class="page checkout-page rc-flow-page live-order-page">${progress(2)}<div class="rc-flow-heading"><h1>Всё верно?</h1><p>${'Проверьте данные и итоговую сумму перед оплатой'}</p></div><div class="checkout-layout rc-flow-layout"><div class="checkout-preview"><section class="checkout-section"><h2>Доставка</h2><dl><div><dt>Получатель</dt><dd>${e(values.name)}</dd></div><div><dt>Адрес</dt><dd>${e(address)}</dd></div><div><dt data-no-translate>${t('Срок доставки','Строк доставки','Plazo de entrega')}</dt><dd>${when}</dd></div><div><dt>Телефон</dt><dd>${e(values.phone)}${values.whatsapp ? ' · WhatsApp' : ''}</dd></div><div><dt>Email</dt><dd>${e(values.email)}</dd></div>${values.note ? `<div><dt>Комментарий</dt><dd>${e(values.note)}</dd></div>` : ''}</dl></section>${recurringPreview}<a class="text-link" href="#/checkout">Изменить данные</a></div>${`<div class="checkout-review-payment">${summary(items, promo, values.deliveryMode === 'national' ? shippingQuote : null, values, true)}${states}</div>`}</div></div>`;
   }
   function resultPage(kind, params = new URLSearchParams()) {
+    if (kind === 'failed' || !/^cs_(test|live)_[A-Za-z0-9]+$/.test(params.get('session_id') || '')) paymentReturn.stop();
     if (kind === 'failed' || params.has('session_id'))
       return liveResultPage(kind, params);
     return `<div class="page checkout-page"><h1>Заказ не найден</h1><p>Вернитесь к оформлению, чтобы проверить товары и данные доставки</p><a class="button" href="#/cart">В корзину ${icon('arrow')}</a></div>`;
@@ -422,35 +424,27 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
       render();
     }
   }
-  async function loadPaymentReturn(sessionId) {
+  const paymentReturn = createPaymentReturn({ render, onPaid(sessionId, result) {
+    remainingAfterPayment = false;
     try {
-      const response = await fetch(`/api/checkout/status?session_id=${encodeURIComponent(sessionId)}`,
-        { credentials: 'same-origin' });
-      const result = await response.json().catch(() => ({}));
-      paymentReturn = { sessionId, ...(response.ok ? result : { error: result.error || 'Заказ пока не найден' }) };
-      if (result.paymentStatus === 'paid') {
-        try {
-          const clearedKey = `catmandog-paid-session:${sessionId}`;
-          if (!localStorage.getItem(clearedKey) && Array.isArray(result.items)) {
-            remainingAfterPayment = onPaid?.(result.items, result.promoApplied === true,
-              { ...result, sessionId }) === true;
-            localStorage.setItem(clearedKey, '1');
-            syncProfile();
-            writeCheckoutSession(draftKey(), null);
-            formValues = { deliveryRegion: 'local' };
-            draftTouched = false;
-            preview = null;
-            promoSkipped = false;
-            shippingQuote = null;
-            profileAccountId = undefined;
-          }
-          writeCheckoutSession('catmandog-payment-attempt', null);
-        } catch { /* Local storage can be unavailable */ }
+      const clearedKey = `catmandog-paid-session:${sessionId}`;
+      if (!localStorage.getItem(clearedKey) && Array.isArray(result.items)) {
+        remainingAfterPayment = onPaid?.(result.items, result.promoApplied === true,
+          { ...result, sessionId }) === true;
+        localStorage.setItem(clearedKey, '1');
+        syncProfile();
+        writeCheckoutSession(draftKey(), null);
+        formValues = { deliveryRegion: 'local' };
+        draftTouched = false;
+        preview = null;
+        promoSkipped = false;
+        shippingQuote = null;
+        profileAccountId = undefined;
       }
-    } catch { paymentReturn = { sessionId, error: 'Не удалось проверить оплату' }; }
-    render();
-    if (paymentReturn?.paymentStatus === 'paid') void showCheckoutReview(sessionId, locale());
-  }
+      writeCheckoutSession('catmandog-payment-attempt', null);
+    } catch { /* Local storage can be unavailable */ }
+    void showCheckoutReview(sessionId, locale());
+  } });
   function liveResultPage(kind, params) {
     if (kind === 'failed') {
       syncProfile();
@@ -459,38 +453,24 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
       const message = hasItems
         ? 'Платёж не подтверждён. Товары остались в корзине. Вы можете вернуться к оформлению'
         : 'Не удалось определить платёж';
-      return `<div class="page checkout-page checkout-result"><h1>Вы вернулись с оплаты</h1><p class="checkout-lead">${message}</p>${hasItems ? `<a class="button" href="#/checkout${reviewAvailable ? '/preview' : ''}">Вернуться к оформлению ${icon('arrow')}</a>` : `<a class="button" href="#/support">Связаться с нами ${icon('arrow')}</a>`}</div>`;
+      return `<div class="page checkout-page checkout-result"><h1>Вы вернулись с оплаты</h1><p class="checkout-lead">${message}</p><div class="checkout-result-actions">${hasItems ? `<a class="button" href="#/checkout${reviewAvailable ? '/preview' : ''}">Вернуться к оформлению ${icon('arrow')}</a>` : ''}${paymentHelp(supportEnabled,null,locale())}</div></div>`;
     }
     const sessionId = params.get('session_id') || '';
     if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId))
-      return `<div class="page checkout-page"><h1>Статус оплаты</h1><p>Не удалось определить платёж</p><a class="button" href="#/support">Связаться с нами ${icon('arrow')}</a></div>`;
-    if (paymentReturn?.sessionId !== sessionId) {
-      void loadPaymentReturn(sessionId);
-      return `<div class="page checkout-page"><h1>Проверяем оплату</h1><p>Подождите, пока банк подтвердит платёж</p></div>`;
-    }
-    const state = paymentReturn;
-    const paid = state.paymentStatus === 'paid';
+      return `<div class="page checkout-page"><h1>Статус оплаты</h1><p>Не удалось определить платёж</p>${paymentHelp(supportEnabled,null,locale())}</div>`;
+    const session = paymentReturn.watch(sessionId);
+    const state = session.order || {};
     const delivery = state.delivery || {};
     const slot = delivery.mode === 'slot' ? slotText(delivery.date, delivery.window) : '';
-    const {from,to} = delivery.businessWindow || {};
-    const dateLabel = day => new Intl.DateTimeFormat(intlLocale(), {day:'numeric', month:'long',timeZone:'UTC'})
-      .format(new Date(day+'T00:00:00Z'));
-    const timing = delivery.specialOrder ? deliveryTiming('supplier', locale())
-      : from && to ? [from,...(from === to ? [] : [to])].map(dateLabel).join(' - ') +
-        (delivery.mode === 'local' ? ' · '+copy('deliveryTime') : '')
-      : delivery.mode === 'national' ? deliveryTiming('standard', locale(), 'national')
-      : delivery.mode === 'local' ? copy('deliveryTime') : '';
-    const supportHref = `#/support${state.number ? `?order=${encodeURIComponent(state.number)}` : ''}`;
     const orderHref = isSignedIn() && state.orderId ? `#/account/orders/${encodeURIComponent(state.orderId)}` : '';
     const continueLink = remainingAfterPayment
       ? '<a class="button" href="#/cart">Оформить оставшиеся товары</a>'
       : '<a class="button" href="#/catalog">Продолжить покупки</a>';
-    return `<div class="page checkout-page checkout-result"><h1>${paid ? 'Оплата подтверждена' : 'Проверяем оплату'}</h1>
-      ${paid ? '' : `<p class="checkout-lead">${e(state.error || 'Подтверждение от платёжной системы ещё не поступило')}</p>`}
-      ${state.number ? `<div class="checkout-preview-notice">${icon('shield')}<div><strong>Заказ ${e(state.number)}</strong><p>Сумма ${money(state.totalCents / 100)}</p>${paid && (slot || timing) ? `<p>${slot ? `${copy('deliverySlot')} · ${e(slot)}` : e(timing)}</p>` : ''}${paid && slot ? `<p>${copy('deliveryTime')}</p>` : ''}</div></div>` : ''}
-      <div class="checkout-result-actions">${paid ? orderHref ? `<a class="button" href="${orderHref}">${copy('order')} ${icon('arrow')}</a>` : continueLink : '<button type="button" class="button" data-payment-refresh>Проверить ещё раз</button>'}
-      ${paid && orderHref && remainingAfterPayment ? continueLink : ''}${paid ? `<a class="text-link" href="${supportHref}">Нужна помощь с заказом</a>` : ''}</div>
-      ${paid && state.recurringSaved ? `<section class="checkout-section recurring-after-payment"><h2>Регулярный заказ сохранён</h2><p>Следующие покупки сначала проверим с вами. Автоматических списаний нет</p>${orderHref ? `<a class="text-link" href="${orderHref}">Управлять регулярным заказом</a>` : ''}</section>` : ''}</div>`;
+    const paidActions = orderHref
+      ? `<a class="button" href="${orderHref}">${copy('order')} ${icon('arrow')}</a>${remainingAfterPayment ? continueLink : ''}`
+      : continueLink;
+    return paymentResult(session, {language:locale(), escape:e, money, icon, supportEnabled, slot, paidActions}) + `
+      ${state.paymentStatus === 'paid' && state.recurringSaved ? `<section class="checkout-section recurring-after-payment"><h2>Регулярный заказ сохранён</h2><p>Следующие покупки сначала проверим с вами. Автоматических списаний нет</p>${orderHref ? `<a class="text-link" href="${orderHref}">Управлять регулярным заказом</a>` : ''}</section>` : ''}`;
   }
   async function sendService(button) {
     if (!supportEnabled || !servicePreview || servicePreview.sent || /^DEMO-/.test(servicePreview.values.orderNumber || '')) return;
@@ -519,8 +499,8 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     }
     if (button.hasAttribute('data-checkout-pay')) { void startPayment(button); return; }
     if (button.hasAttribute('data-payment-refresh')) {
-      const sessionId = new URLSearchParams((location.hash || '').split('?')[1] || '').get('session_id');
-      if (sessionId) void loadPaymentReturn(sessionId);
+      button.disabled = true;
+      void paymentReturn.refresh();
       return;
     }
     if (button.hasAttribute('data-service-send')) { void sendService(button); return; }
@@ -651,6 +631,6 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     servicePreview = null;
     document.getElementById('service-preview')?.remove();
   }
-  return { page, previewPage, resultPage, servicePage, click, change, submit, capture, refreshEstimate,
+  return { stopPaymentReturn:paymentReturn.stop, page, previewPage, resultPage, servicePage, click, change, submit, capture, refreshEstimate,
     initialize, updateDestination, invalidateService, isSupportEnabled: () => supportEnabled };
 }
