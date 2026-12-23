@@ -210,3 +210,20 @@
 .checkout-section [data-checkout-timing] { margin: 14px 0 22px; color: var(--ink); line-height: 1.55; font-size: 14px }
 [data-checkout-timing] .basket-note { margin-top: 8px; font-size: 14px }
 .checkout-preview [data-checkout-timing] { margin: 0 }
+
+.checkout-page .weight-gate {
+  max-width: 580px; margin: clamp(24px, 5vw, 64px) auto; display: grid;
+  gap: 20px; font-size: 16px; line-height: 1.45; color: var(--ink);
+}
+.checkout-page .weight-gate h1 { font-size: clamp(28px, 4vw, 38px); line-height:1.1; margin:0 }
+.weight-gate .basket-note { display:grid; gap:8px; padding:18px; border-radius:16px }
+.weight-gate .basket-note small { color:#55594e }
+.weight-gate .text-link { justify-self:start; margin-top:4px }
+.weight-gate form, .weight-gate fieldset:not([hidden]) { display:grid; gap:15px; min-width:0 }
+.weight-gate fieldset { margin:0; border:0; padding:0 }
+.weight-gate legend { margin-bottom:12px; padding:0 }
+.weight-gate label { display:grid; gap:6px; font-size:14px; font-weight:600 }
+.weight-gate input { min-width:0; width:100%; padding:12px; background:white; border:1px solid #93988c; border-radius:12px; font:inherit; font-size:16px }
+.weight-gate input:focus-visible { outline:2px solid #416435; outline-offset:-2px }
+.weight-gate .checkout-error:empty { display:none }
+.weight-gate button:disabled { background:#eee; color:#676960; cursor:not-allowed }

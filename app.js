@@ -239,7 +239,7 @@ const checkout = createCheckoutUI({
     void account.refreshRecurring();
     for (const item of paidItems) {
       const line = cart.find(entry => (entry.productId || entry.id) === item.productId &&
-        (entry.variantId || '') === (item.variantId || '') &&
+        (entry.variantId || entry.productId || entry.id) === (item.variantId || item.productId) &&
         (item.configuration
           ? sameCartConfiguration(item.productId, entry.configuration, item.configuration)
           : !entry.configuration || String(item.variantLabel || item.label || '').endsWith(entry.size)));
@@ -258,7 +258,7 @@ const checkout = createCheckoutUI({
     const sku = cartSku(item, products);
     const copy = parent?.localized?.[locale()];
     const image = sku?.image || parent?.image;
-    return { productId: parent?.id, variantId: item.variantId, name: copy?.name || sku?.name || parent?.name || '',
+    return { productId: parent?.id, variantId: item.variantId || sku?.id, name: copy?.name || sku?.name || parent?.name || '',
       variant: churuGiftCartLabel(parent, item.configuration, locale()) ||
         (item.configuration && copy?.cartLabel) || item.variantLabel || item.size,
       image: copy?.name && image && typeof image === 'object' ? { ...image, alt: copy.name } : image,
@@ -1453,6 +1453,7 @@ function render(){
       mounted = activateListing(app, html);
   }
   if (!mounted) app.innerHTML = html;
+  if (path === '/checkout') checkout.updateDestination(app.querySelector('[data-weight-form]'));
   if (path === '/cart') checkBasketQuantities(app.querySelector('.basket-delivery'));
   if (path === '/checkout' || path === '/checkout/preview')
     checkBasketQuantities(app.querySelector('[data-checkout-timing]'));
@@ -1816,7 +1817,7 @@ app.addEventListener('submit', async event => {
   }
 });
 app.addEventListener('submit', event => {
-  if (!event.target.matches('[data-checkout-form], [data-service-form]')) return;
+  if (!event.target.matches('[data-checkout-form], [data-service-form], [data-weight-form]')) return;
   event.preventDefault();
   if (event.target.matches('[data-checkout-form]') && !validateCheckoutFields(event.target, locale())) return;
   checkout.submit(event.target);
@@ -1885,6 +1886,7 @@ app.addEventListener('change', event => {
 });
 function captureCheckoutEdit(target) {
   const form = target.form;
+  if (form?.matches('[data-weight-form]')) checkout.updateDestination(form);
   if (form?.matches('[data-checkout-form]')) checkout.capture(form);
   if (form?.id === 'pickup-checkout-form') rememberPickup(form);
 }

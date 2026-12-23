@@ -10,10 +10,10 @@ const quote = (pairs, freeDelivery=false, postalCode='28001') => nationalShippin
   variants:pairs.map(([label],i)=>({variant_id:String(i),product_id:'p',label})),
   quoteOptions:async()=>[]
 });
-test('mainland weight excludes unknown masses, litres, dimensions and prices',async()=>{
+test('mainland tariff counts 100 g per unknown unit without inferring mass from dimensions or volume',async()=>{
   for (const [pairs, cents] of [
     [[['15 кг',1],['переноска',3],['40 × 50 см',2]],999],
-    [[['18 л',5]],999],[[['10 kg',2],['bed',5]],999],
+    [[['18 л',5]],999],[[['10 kg',2],['bed',5]],1499],
     [[['10 kg',2],['1 г',1]],1499],[[['16 кг',2]],1499],
     [[['16 кг',2],['1 г',1]],undefined],[[['10 кг',3],['20 × 14 г',8]],undefined]
   ]) assert.equal((await quote(pairs)).deliveryCents,cents);
@@ -55,4 +55,22 @@ test('Valencia stock follows local calendar days through weekends, holidays and 
   for (const [at,date] of [['2026-12-24T16:00:00Z','2026-12-25'],['2026-12-25T10:00:00Z','2026-12-25'],
     ['2026-12-25T16:01:00Z','2026-12-26'],['2027-07-14T14:59:59Z','2027-07-14'],['2027-07-14T15:00:00Z','2027-07-15']])
     assert.deepEqual(businessWindow(at,[0,0]),{processing:date,from:date,to:date});
+});
+
+test('mainland uses 100 g per unknown unit, even across several lines, and never for carrier weight',async()=>{
+  const {mainlandRate}=await import('../mainland-rate.js');
+  const {cartParcel}=await import('../server/national-shipping.js');
+  const variants=['cat-litter-uniko-tofu-18l-pack','toy','bed'].map(variant_id=>({product_id:'p',variant_id}));
+  const lines=qty=>variants.map(({variant_id},i)=>({productId:'p',variantId:variant_id,qty:[4,7,qty][i]}));
+  const exact=mainlandRate(lines(5),variants,false);
+  assert.equal(exact.grams,32000);
+  assert.equal(exact.estimatedUnits,12);
+  assert.equal(exact.deliveryCents,1499);
+  const over=mainlandRate(lines(6),variants,true);
+  assert.equal(over.available,false);
+  assert.equal(over.excessGrams,100);
+  assert.equal(cartParcel(lines(5),variants).available,false);
+  assert.equal((await quote([['19,9 кг',1],['миска',1]])).deliveryCents,999);
+  assert.equal((await quote([['19,9 кг',1],['миска',2]])).deliveryCents,1499);
+  assert.equal((await quote([['32 кг',1],['1 л',1]],false,'35001')).available,true);
 });
