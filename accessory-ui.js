@@ -22,17 +22,17 @@ const availabilityCopy = {
   ru: {
     pending: ['Наличие уточняется', 'Наличие этой фасовки уточняем. Пока её нельзя оформить.'],
     unavailable: ['Недоступно', 'Оставьте запрос, и мы сообщим, когда сможем предложить этот вариант.'],
-    add: 'Добавить в корзину', order: 'Заказать с доставкой', request:'Сообщить о поступлении', pricePending:'Цена уточняется', delivery: 'Валенсия · 1-2 рабочих дня со склада, 2-3 при обычной закупке · Материк · 2-5 рабочих дней'
+    add: 'Добавить в корзину', order: 'Заказать с доставкой', request:'Сообщить о поступлении', pricePending:'Цена уточняется', delivery: 'Валенсия · со склада до 17:00 доставим сегодня, с 17:00 завтра. При обычной закупке 2-3 рабочих дня · Материк · 2-5 рабочих дней'
   },
   es: {
     pending: ['Disponibilidad pendiente', 'Estamos comprobando la disponibilidad de este formato. Todavía no se puede pedir.'],
     unavailable: ['No disponible', 'Déjanos una solicitud y te avisaremos cuando podamos ofrecer este formato.'],
-    add: 'Añadir a la cesta', order: 'Pedir con entrega', request:'Avisadme cuando esté disponible', pricePending:'Precio pendiente de confirmar', delivery: 'València · 1-2 días laborables en stock, 2-3 con reposición · Península · 2-5 días laborables'
+    add: 'Añadir a la cesta', order: 'Pedir con entrega', request:'Avisadme cuando esté disponible', pricePending:'Precio pendiente de confirmar', delivery: 'València · en stock, entrega hoy si pides antes de las 17:00 o mañana a partir de las 17:00. Con reposición, 2-3 días laborables · Península · 2-5 días laborables'
   },
   uk: {
     pending: ['Наявність уточнюється', 'Наявність цього формату уточнюємо. Поки його не можна замовити.'],
     unavailable: ['Недоступно', 'Залиште запит, і ми повідомимо, коли зможемо запропонувати цей варіант.'],
-    add: 'Додати до кошика', order: 'Замовити з доставкою', request:'Повідомити про надходження', pricePending:'Ціна уточнюється', delivery: 'Валенсія · 1-2 робочі дні зі складу, 2-3 за звичайної закупівлі · Материк · 2-5 робочих днів'
+    add: 'Додати до кошика', order: 'Замовити з доставкою', request:'Повідомити про надходження', pricePending:'Ціна уточнюється', delivery: 'Валенсія · зі складу до 17:00 доставимо сьогодні, з 17:00 завтра. За звичайної закупівлі 2-3 робочі дні · Материк · 2-5 робочих днів'
   }
 };
 

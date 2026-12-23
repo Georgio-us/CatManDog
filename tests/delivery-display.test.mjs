@@ -19,8 +19,8 @@ for (const [locale,today,tomorrow,city] of [['es','Entrega hoy','Entrega mañana
     const doc = new JSDOM(deliveryBadge(listing(stock),locale,String)+deliveryDetail(listing(stock),locale)+'<span id="detail-qty">1</span>').window.document;
     for(const [time,label] of [['2026-12-23T15:59:59Z',today],['2026-12-23T16:00:00Z',tomorrow],['2026-12-23T23:00:00Z',today],['2027-07-14T15:00:00Z',tomorrow]]) {
       refreshDelivery(doc,locale,new Date(time));
-      assert.equal(doc.querySelector('span').textContent,today+' · '+city);
-      assert.equal(deliveryText(locale,'badge',new Date(time)),today+' · '+city);
+      assert.equal(doc.querySelector('span').textContent,label+' · '+city);
+      assert.equal(deliveryText(locale,'badge',new Date(time)),label+' · '+city);
       assert.ok(doc.querySelector('strong').textContent.toLowerCase().includes(label.split(' ')[1]));
       assert.match(doc.querySelector('strong').textContent,/17:00.*2–5/);
     }

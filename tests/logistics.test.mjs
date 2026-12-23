@@ -37,7 +37,7 @@ test('Uniko 18 L: 2, 3, 4 and 5 packs',async()=>{
 });
 test('stock, replenishment and special orders',()=>{
   const stock={productId:'a',sourceMode:'on_hand'}, other={productId:'b',sourceMode:'open_order'};
-  assert.deepEqual(orderLeadTime([stock],'local'),[1,2]);
+  assert.deepEqual(orderLeadTime([stock],'local'),[0,0]);
   assert.deepEqual(orderLeadTime([stock,other],'local'),[2,3]);
   assert.deepEqual(orderLeadTime([stock,other],'national','29001'),[2,5]);
   assert.deepEqual(orderLeadTime([stock],'national','29001'),[2,5]);
@@ -49,4 +49,10 @@ test('Madrid clock, Friday cutoff, Christmas and New Year',()=>{
   assert.equal(businessWindow('2026-12-18T15:59:00Z',[2,3]).from,'2026-12-22');
   assert.equal(businessWindow('2026-12-24T11:00:00Z',[1,2]).from,'2026-12-28');
   assert.equal(businessWindow('2026-12-31T16:00:00Z',[1,2]).to,'2027-01-07');
+});
+
+test('Valencia stock follows local calendar days through weekends, holidays and DST',()=>{
+  for (const [at,date] of [['2026-12-24T16:00:00Z','2026-12-25'],['2026-12-25T10:00:00Z','2026-12-25'],
+    ['2026-12-25T16:01:00Z','2026-12-26'],['2027-07-14T14:59:59Z','2027-07-14'],['2027-07-14T15:00:00Z','2027-07-15']])
+    assert.deepEqual(businessWindow(at,[0,0]),{processing:date,from:date,to:date});
 });

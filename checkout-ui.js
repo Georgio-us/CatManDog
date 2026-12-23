@@ -5,7 +5,9 @@ import { readCheckoutSession, writeCheckoutSession } from './checkout-draft.js';
 import { showCheckoutReview } from './google-customer-reviews.js';
 import { checkoutTotals, FREE_DELIVERY_FROM, DELIVERY_FEE, validateCheckout } from './checkout-model.js?v=classic-checkout-20261201';
 import { locale, intlLocale, translate } from './locale.js?v=all-spain-final-20261128';
-import { cartDeliveryKind, deliveryTiming, importChargesNotice } from './delivery-timing.js?v=all-spain-20261128';
+import { deliveryFacts } from './basket-delivery.js';
+import { isMainlandPostcode, isSupportedSpanishPostcode, isOutsideSpanishIvaTerritory, nonMainlandDeliveryFeeCents } from './shipping-policy.js';
+import { deliveryTiming, importChargesNotice } from './delivery-timing.js?v=all-spain-20261128';
 const checkoutCopy = {
   ru: { addressSource: 'Как проверяется адрес', guest: 'Можно оформить без регистрации',
     deliverySlot: 'Выбранный интервал доставки', deliveryTime: 'Точное время доставки подтвердим отдельно',
@@ -76,12 +78,62 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     } catch { /* The local file preview has no API */ }
   }
   const cartSignature = items => JSON.stringify(items.map(item => [item.productId, item.variantId, item.qty, item.price, item.offerPercent || 0, item.configuration || null]));
-  const orderKind = () => cartDeliveryKind(getItems());
-  const orderTiming = (region = 'all') => {
-    const kind = orderKind();
-    return deliveryTiming(kind === 'standard' && getItems().some(item => item.saleStatus === 'preorder')
-      ? 'supplier' : kind, locale(), region);
-  };
+  const t = (ru, uk, es) => ({ru, uk, es})[locale()];
+  function estimate(items, promo, values, ready) {
+    const entries = items.map((item,index) => ({
+      item, product:{id:item.productId,name:item.name},
+      sku:{...item,id:item.variantId || item.productId || String(index),label:item.variant,...item.deliverySku}
+    }));
+    const facts = deliveryFacts(entries,promo,locale(),e,ready);
+    const national = values.deliveryRegion === 'national';
+    const code = String(values.postcode || '').trim();
+    const outside = national && isSupportedSpanishPostcode(code) && !isMainlandPostcode(code);
+    const customs = outside && isOutsideSpanishIvaTerritory(code);
+    const base = checkoutTotals(items,promo);
+    const free = promo?.freeShipping && items.some(item => !item.offerPercent);
+    const cents = !national ? Math.round(base.delivery*100) : outside
+      ? nonMainlandDeliveryFeeCents(Math.round(base.products*100),free) : facts.rate.deliveryCents;
+    const label = !national ? copy('localArea') : outside
+      ? t('Острова, Сеута и Мелилья','Острови, Сеута й Мелілья','Islas, Ceuta y Melilla')
+      : t('Материковая Испания','Материкова Іспанія','España peninsular');
+    const timing = !national ? facts.local : customs && !facts.special
+      ? t('4–10 рабочих дней','4–10 робочих днів','4–10 días laborables') : facts.national;
+    const limit = t('До 32 кг. Уменьшите вес заказа','До 32 кг. Зменште вагу замовлення','Máximo 32 kg. Reduce el peso del pedido');
+    return {...facts,label,cents,timing,limit,customs,national,outside};
+  }
+  function timingContent(info,reviewed) {
+    const {label,cents,timing,limit,note,national,outside} = info;
+    const fee = reviewed || cents == null ? '' : ' · '+(cents ? money(cents/100) : t('Бесплатно','Безплатно','Gratis'));
+    const help = reviewed ? '' : !national ? copy('deliveryTime') : outside ? '' :
+      t('Для островов, Сеуты и Мелильи пересчитаем по индексу','Для островів, Сеути й Мелільї перерахуємо за індексом','Para las islas, Ceuta y Melilla recalculamos con el código postal');
+    return `<strong>${label}${fee}</strong><br>${cents == null ? limit : timing}${help ? '<br>'+help : ''}${note}`;
+  }
+  function timingBlock(items,promo,values,reviewed) {
+    const info = estimate(items,promo,values);
+    return `<div class="checkout-help" data-checkout-timing data-no-translate data-review="${reviewed}" data-check="${info.query}" data-cutoff="${info.late}" aria-live="polite">${timingContent(info,reviewed)}</div>`;
+  }
+  const confirmedQuantities = new WeakMap();
+  function refreshEstimate(node,ready) {
+    if (!node) return;
+    if (ready) confirmedQuantities.set(node,ready);
+    const reviewed = node.dataset.review === 'true';
+    const values = reviewed ? preview.values : formValues;
+    const promo = reviewed ? preview.promo : selectedPromo();
+    const items = getItems();
+    const info = estimate(items,promo,values,confirmedQuantities.get(node));
+    node.dataset.cutoff = info.late;
+    node.innerHTML = timingContent(info,reviewed);
+    if (!reviewed && info.national) {
+      const current = node.closest('.checkout-layout')?.querySelector('[data-shipping-preview]');
+      if (current) current.innerHTML = nationalPreview(info,items,promo);
+    }
+  }
+  function nationalPreview(info, items, promo) {
+    const {label,cents,limit,customs} = info;
+    const fee = cents == null ? limit : cents ? money(cents/100) : t('Бесплатно','Безплатно','Gratis');
+    const total = cents == null ? '' : `<div class="summary-line total rc-flow-total-line rc-flow-total"><span>${t('Итого к оплате','До сплати','Total a pagar')}</span><strong>${money(checkoutTotals(items,promo,cents).total)}</strong></div>`;
+    return `<div class="summary-line rc-flow-total-line"><span>${label}</span><strong>${fee}</strong></div>${total}${customs ? '<p class="checkout-caption">'+e(importChargesNotice(locale()))+'</p>' : ''}`;
+  }
   const field = (name, fallback = '') => e(formValues[name] ?? fallback);
   const checked = name => formValues[name] ? 'checked' : '';
   const selectedPromo = () => promoSkipped ? null : getPromo();
@@ -113,11 +165,6 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
   const nationalChoice = () => ({ ru: 'Остальная Испания, включая острова, Сеуту и Мелилью',
     es: 'Resto de España, incluidas las islas, Ceuta y Melilla',
     uk: 'Решта Іспанії, включно з островами, Сеутою й Мелільєю' })[locale()] || 'Остальная Испания';
-  const nationalCaption = () => ({
-    ru: 'Материк до 20 кг - 9,99 €, свыше 20 до 32 кг - 14,99 €. Острова, Сеута и Мелилья - по сумме заказа.',
-    es: 'Península hasta 20 kg - 9,99 €, más de 20 y hasta 32 kg - 14,99 €. Islas, Ceuta y Melilla según el importe.',
-    uk: 'Материк до 20 кг - 9,99 €, понад 20 до 32 кг - 14,99 €. Острови, Сеута й Мелілья - за сумою замовлення.',
-  })[locale()];
   const purchaseTermsNote = () => locale() === 'es'
     ? '<p class="checkout-terms">Antes de pagar, consulta las <a class="text-link" href="/purchase-terms-es.html">condiciones de compra y devoluciones</a></p>'
     : locale() === 'uk'
@@ -138,8 +185,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
   const progress = (step) => `<ol class="rc-flow-progress" aria-label="Этапы заказа">${['Корзина','Доставка','Оплата','Готово'].map((label, index) => `<li class="${index === step ? 'current' : index < step ? 'done' : ''}"><span>${index + 1}</span>${label}</li>`).join('')}</ol>`;
   function deliveryStep() {
     const national = formValues.deliveryRegion === 'national';
-    const timing = orderTiming(national ? 'national' : 'local');
-    return `<input type="hidden" name="deliveryMode" value="${national ? 'national' : 'local'}"><p class="checkout-help">${timing}${national ? '' : '. ' + copy('deliveryTime')}</p>`;
+    return `<input type="hidden" name="deliveryMode" value="${national ? 'national' : 'local'}">${timingBlock(getItems(),selectedPromo(),formValues,false)}`;
   }
   const itemsList = items => `<div class="checkout-items rc-flow-summary-list">${items.map(item => `<div class="checkout-item rc-flow-summary-item">${imageBlock(item.image)}<div><strong>${e(item.name)}</strong><small>${e(item.variant || '1 шт')} · ${item.qty} шт × ${money(item.price)}${item.offerPercent ? ` (-${item.offerPercent}%)` : ''}</small></div><strong>${money(item.price * item.qty)}</strong></div>`).join('')}</div>`;
   const summary = (items, promo, national = null, address = formValues, reviewed = false) => {
@@ -149,7 +195,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     const freeCoupon = promo?.freeShipping && items.some(item => !item.offerPercent);
     const localCaption = freeCoupon ? 'Бесплатная доставка по промокоду'
       : `Бесплатная доставка от ${money(FREE_DELIVERY_FROM)} после скидки или по купону на доставку. Ниже порога - ${money(DELIVERY_FEE)}.`;
-    return `<aside class="checkout-summary rc-flow-summary"><h2>Ваш заказ</h2>${itemsList(items)}${couponNote(items, promo, locale())}<div class="summary-line rc-flow-total-line"><span>Товары</span><strong>${money(totals.subtotal)}</strong></div>${totals.discount ? `<div class="summary-line rc-flow-total-line"><span>Промокод ${e(promo.code || '')}</span><strong>−${money(totals.discount)}</strong></div>` : ''}<div class="summary-line rc-flow-total-line"><span>${pendingNational || national ? nationalLabel() : 'Доставка по Валенсии'}</span><strong>${pendingNational && !freeCoupon ? 'После проверки' : totals.freeDelivery ? 'Бесплатно' : money(totals.delivery)}</strong></div><div class="summary-line total rc-flow-total-line rc-flow-total"><span>${pendingNational || national ? 'Итого к оплате' : 'Итого с IVA'}</span><strong>${pendingNational ? 'После проверки' : money(totals.total)}</strong></div>${reviewed ? '' : `<p class="checkout-caption">${freeCoupon ? 'Бесплатная доставка по промокоду' : pendingNational ? nationalCaption() : localCaption}</p>`}${(pendingNational || national) && /^(35|38|51|52)/.test(String(address.postcode || formValues.postcode || "")) ? `<p class="checkout-caption">${e(importChargesNotice(locale()))}</p>` : ""}</aside>`;
+    return `<aside class="checkout-summary rc-flow-summary"><h2>Ваш заказ</h2>${itemsList(items)}${couponNote(items, promo, locale())}<div class="summary-line rc-flow-total-line"><span>Товары</span><strong>${money(totals.subtotal)}</strong></div>${totals.discount ? `<div class="summary-line rc-flow-total-line"><span>Промокод ${e(promo.code || '')}</span><strong>−${money(totals.discount)}</strong></div>` : ''}${pendingNational ? `<div data-shipping-preview data-no-translate aria-live="polite">${nationalPreview(estimate(items,promo,address),items,promo)}</div>` : `<div class="summary-line rc-flow-total-line"><span>${national ? estimate(items,promo,address).label : 'Доставка по Валенсии'}</span><strong>${totals.freeDelivery ? 'Бесплатно' : money(totals.delivery)}</strong></div><div class="summary-line total rc-flow-total-line rc-flow-total"><span>${national ? 'Итого к оплате' : 'Итого с IVA'}</span><strong>${money(totals.total)}</strong></div>${reviewed ? '' : `<p class="checkout-caption">${freeCoupon ? 'Бесплатная доставка по промокоду' : localCaption}</p>`}${(national) && /^(35|38|51|52)/.test(String(address.postcode || formValues.postcode || "")) ? `<p class="checkout-caption">${e(importChargesNotice(locale()))}</p>` : ""}`}</aside>`;
   };
   function page() {
     const signedIn = syncProfile();
@@ -161,7 +207,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     const saveControls = signedIn
       ? `<label class="checkout-check checkout-save-details"><input type="checkbox" name="saveDetails" ${checked('saveDetails')}><span>Сохранить контакты и адрес в аккаунте для следующего заказа</span></label>`
       : accountsEnabled ? `<p class="checkout-account-note">${copy('guest')}. <a class="text-link" href="#/account/login?return=checkout">Войти</a> или <a class="text-link" href="#/account/register?return=checkout">Создать аккаунт</a></p>` : '';
-    return `<div class="page checkout-page rc-flow-page live-order-page"><div class="checkout-head"><a class="text-link" href="#/cart">${icon('arrow')} Вернуться в корзину</a><span>${formValues.deliveryRegion === 'national' ? nationalLabel() : 'Местная доставка по Валенсии'}</span></div>${progress(1)}<div class="rc-flow-heading"><h1>${context.group === 'stock' ? 'Доставка доступных товаров' : 'Оформление заказа'}</h1>${context.group === 'stock' ? '<p>Товары под заказ останутся в корзине для отдельного оформления</p>' : ''}</div><div class="checkout-layout rc-flow-layout"><form id="checkout-form" class="checkout-form" data-checkout-form novalidate><section class="checkout-section"><div class="checkout-section-head"><span>01</span><div><h2>Как с вами связаться</h2></div></div><div class="checkout-fields"><label>${checkoutRequiredLabel('Имя и фамилия')}<input name="name" required autocomplete="name" maxlength="100" value="${field('name')}" placeholder="Как к вам обращаться"></label><label>${checkoutRequiredLabel('Email')}<input type="email" name="email" required autocomplete="email" maxlength="160" value="${field('email')}" placeholder="name@example.com"></label><label>${checkoutRequiredLabel('Телефон')}<input type="tel" name="phone" required autocomplete="tel" minlength="6" maxlength="24" value="${field('phone')}" placeholder="+34 600 000 000"></label><label class="checkout-check"><input type="checkbox" name="whatsapp" ${checked('whatsapp')}><span>Можно связаться со мной в WhatsApp по этому номеру</span></label></div></section><section class="checkout-section"><div class="checkout-section-head"><span>02</span><div><h2>Куда доставить</h2></div></div><div class="checkout-delivery-options"><label class="checkout-choice"><input type="radio" name="deliveryRegion" value="local" ${formValues.deliveryRegion === 'local' ? 'checked' : ''}><span><strong>${copy('localArea')}</strong><small>${promo?.freeShipping && items.some(item => !item.offerPercent) ? 'Бесплатная доставка по промокоду' : '4,99 € · ' + ({ru:'бесплатно от 99 €',es:'gratis desde 99 €',uk:'безкоштовно від 99 €'})[locale()]}</small></span></label><label class="checkout-choice"><input type="radio" name="deliveryRegion" value="national" ${formValues.deliveryRegion === 'national' ? 'checked' : ''}><span><strong>${nationalChoice()}</strong><small>${orderTiming('national')}</small></span></label></div><div class="checkout-fields"><label>${checkoutRequiredLabel('Город')}${formValues.deliveryRegion === 'national' ? `<input name="city" value="${field('city')}" required autocomplete="address-level2" placeholder="Например, Madrid">` : `<input name="city" value="${field('city', 'València')}" required autocomplete="address-level2" placeholder="València">`}</label><label>${checkoutRequiredLabel('Почтовый индекс')}<input name="postcode" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" value="${field('postcode')}" placeholder="${formValues.deliveryRegion === 'national' ? '28001' : '46001'}"></label><label class="checkout-wide">${checkoutRequiredLabel('Улица')}<input name="street" required autocomplete="address-line1" maxlength="120" value="${field('street')}" placeholder="Название улицы"></label><p class="checkout-error checkout-wide" role="alert" tabindex="-1" data-checkout-address-error></p><label>${checkoutRequiredLabel('Номер дома')}<input name="building" required maxlength="16" value="${field('building')}" placeholder="12"></label><label>Квартира, этаж, дверь <small>Если есть</small><input name="apartment" autocomplete="address-line2" maxlength="80" value="${field('apartment')}" placeholder="2 этаж, дверь 4"></label><label class="checkout-wide">Комментарий для доставки <small>Необязательно</small><textarea name="note" rows="2" maxlength="300" placeholder="Код домофона или удобный вход">${field('note')}</textarea></label></div>${paymentsEnabled || formValues.deliveryRegion === 'local' ? `<details class="checkout-address-details"><summary>${copy('addressSource')}</summary>${paymentsEnabled ? addressSourceNote() : ''}${formValues.deliveryRegion === 'local' ? localZoneHelp() : ''}</details>` : ''}${saveControls}</section>${deliveryStep(context)}<section class="checkout-section"><div class="checkout-section-head"><span>04</span><div><h2>${translate('Промокод')}</h2></div></div><div class="checkout-promo"><label><span class="visually-hidden">Промокод</span><input name="promoCode" value="${field('promoCode', promo?.code || '')}" maxlength="40" placeholder="Введите код"></label><button type="button" class="button outline" data-checkout-promo>Применить</button>${promo ? '<button type="button" class="button outline" data-checkout-promo-remove>Без промокода</button>' : ''}</div>${promoError ? `<p class="checkout-error" role="alert">${e(promoError)}</p>` : ''}<a class="checkout-coupon-help" href="#/coupon">Промокод не сработал? Сообщить нам</a></section><p class="checkout-error" data-checkout-error role="alert"></p><button class="button checkout-next" type="submit">Проверить данные ${icon('arrow')}</button></form>${summary(items, promo)}</div><div class="checkout-after"><a href="#/support">Нужна помощь с заказом ${icon('arrow')}</a></div></div>`;
+    return `<div class="page checkout-page rc-flow-page live-order-page"><div class="checkout-head"><a class="text-link" href="#/cart">${icon('arrow')} Вернуться в корзину</a><span>${formValues.deliveryRegion === 'national' ? nationalLabel() : 'Местная доставка по Валенсии'}</span></div>${progress(1)}<div class="rc-flow-heading"><h1>${context.group === 'stock' ? 'Доставка доступных товаров' : 'Оформление заказа'}</h1>${context.group === 'stock' ? '<p>Товары под заказ останутся в корзине для отдельного оформления</p>' : ''}</div><div class="checkout-layout rc-flow-layout"><form id="checkout-form" class="checkout-form" data-checkout-form novalidate><section class="checkout-section"><div class="checkout-section-head"><span>01</span><div><h2>Как с вами связаться</h2></div></div><div class="checkout-fields"><label>${checkoutRequiredLabel('Имя и фамилия')}<input name="name" required autocomplete="name" maxlength="100" value="${field('name')}" placeholder="Как к вам обращаться"></label><label>${checkoutRequiredLabel('Email')}<input type="email" name="email" required autocomplete="email" maxlength="160" value="${field('email')}" placeholder="name@example.com"></label><label>${checkoutRequiredLabel('Телефон')}<input type="tel" name="phone" required autocomplete="tel" minlength="6" maxlength="24" value="${field('phone')}" placeholder="+34 600 000 000"></label><label class="checkout-check"><input type="checkbox" name="whatsapp" ${checked('whatsapp')}><span>Можно связаться со мной в WhatsApp по этому номеру</span></label></div></section><section class="checkout-section"><div class="checkout-section-head"><span>02</span><div><h2>Куда доставить</h2></div></div><div class="checkout-delivery-options"><label class="checkout-choice"><input type="radio" name="deliveryRegion" value="local" ${formValues.deliveryRegion === 'local' ? 'checked' : ''}><span><strong>${copy('localArea')}</strong><small>${promo?.freeShipping && items.some(item => !item.offerPercent) ? 'Бесплатная доставка по промокоду' : '4,99 € · ' + ({ru:'бесплатно от 99 €',es:'gratis desde 99 €',uk:'безкоштовно від 99 €'})[locale()]}</small></span></label><label class="checkout-choice"><input type="radio" name="deliveryRegion" value="national" ${formValues.deliveryRegion === 'national' ? 'checked' : ''}><span><strong>${nationalChoice()}</strong><small data-no-translate>${t('Материк · 2–5 рабочих дней','Материк · 2–5 робочих днів','Península · 2–5 días laborables')}</small></span></label></div>${deliveryStep()}<div class="checkout-fields"><label>${checkoutRequiredLabel('Город')}${formValues.deliveryRegion === 'national' ? `<input name="city" value="${field('city')}" required autocomplete="address-level2" placeholder="Например, Madrid">` : `<input name="city" value="${field('city', 'València')}" required autocomplete="address-level2" placeholder="València">`}</label><label>${checkoutRequiredLabel('Почтовый индекс')}<input name="postcode" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" value="${field('postcode')}" placeholder="${formValues.deliveryRegion === 'national' ? '28001' : '46001'}"></label><label class="checkout-wide">${checkoutRequiredLabel('Улица')}<input name="street" required autocomplete="address-line1" maxlength="120" value="${field('street')}" placeholder="Название улицы"></label><p class="checkout-error checkout-wide" role="alert" tabindex="-1" data-checkout-address-error></p><label>${checkoutRequiredLabel('Номер дома')}<input name="building" required maxlength="16" value="${field('building')}" placeholder="12"></label><label>Квартира, этаж, дверь <small>Если есть</small><input name="apartment" autocomplete="address-line2" maxlength="80" value="${field('apartment')}" placeholder="2 этаж, дверь 4"></label><label class="checkout-wide">Комментарий для доставки <small>Необязательно</small><textarea name="note" rows="2" maxlength="300" placeholder="Код домофона или удобный вход">${field('note')}</textarea></label></div>${paymentsEnabled || formValues.deliveryRegion === 'local' ? `<details class="checkout-address-details"><summary>${copy('addressSource')}</summary>${paymentsEnabled ? addressSourceNote() : ''}${formValues.deliveryRegion === 'local' ? localZoneHelp() : ''}</details>` : ''}${saveControls}</section><section class="checkout-section"><div class="checkout-section-head"><span>04</span><div><h2>${translate('Промокод')}</h2></div></div><div class="checkout-promo"><label><span class="visually-hidden">Промокод</span><input name="promoCode" value="${field('promoCode', promo?.code || '')}" maxlength="40" placeholder="Введите код"></label><button type="button" class="button outline" data-checkout-promo>Применить</button>${promo ? '<button type="button" class="button outline" data-checkout-promo-remove>Без промокода</button>' : ''}</div>${promoError ? `<p class="checkout-error" role="alert">${e(promoError)}</p>` : ''}<a class="checkout-coupon-help" href="#/coupon">Промокод не сработал? Сообщить нам</a></section><p class="checkout-error" data-checkout-error role="alert"></p><button class="button checkout-next" type="submit">Проверить данные ${icon('arrow')}</button></form>${summary(items, promo)}</div><div class="checkout-after"><a href="#/support">Нужна помощь с заказом ${icon('arrow')}</a></div></div>`;
   }
   function slotText(day, window) {
     const date = new Date(`${day}T12:00:00Z`);
@@ -183,9 +229,9 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     const recurringPreview = recurring
       ? `<section class="checkout-section recurring-review"><h2>Регулярный заказ</h2><p>${recurring.items.length ? `После оплаты сохраним ${recurring.items.length} ${recurring.items.length === 1 ? 'товар' : 'товара'} для проверки каждые ${recurring.cadenceWeeks} недели. Будущие покупки оплачиваются только после вашего подтверждения` : 'Выберите товары для повторения в корзине'}</p><a class="text-link" href="#/cart">Изменить выбор ${icon('arrow')}</a></section>` : '';
     const address = `${values.street}, ${values.building}${values.apartment ? ', ' + values.apartment : ''}, ${values.postcode} ${values.city}`;
-    const when = orderTiming(values.deliveryMode === 'national' ? 'national' : 'local');
+    const when = timingBlock(items,promo,values,true);
     const states = paymentAvailable ? `<section class="checkout-state-examples checkout-payment-actions">${paymentError ? `<p class="checkout-error" role="alert">${e(paymentError)}</p>${/адрес|зоны местной доставки/i.test(paymentError) ? localZoneHelp() : ''}` : ''}${purchaseTermsNote()}<button type="button" class="button" data-checkout-pay>Перейти к оплате ${icon('arrow')}</button></section>` : `<section class="checkout-state-examples"><h2>Оплата картой</h2><p>${copy(context.pricesConfirmed === false ? 'unpriced' : 'closed')}</p><button type="button" class="button" disabled>Перейти к оплате ${icon('arrow')}</button></section>`;
-    return `<div class="page checkout-page rc-flow-page live-order-page">${progress(2)}<div class="rc-flow-heading"><h1>Всё верно?</h1><p>${'Проверьте данные и итоговую сумму перед оплатой'}</p></div><div class="checkout-layout rc-flow-layout"><div class="checkout-preview"><section class="checkout-section"><h2>Доставка</h2><dl><div><dt>Получатель</dt><dd>${e(values.name)}</dd></div><div><dt>Адрес</dt><dd>${e(address)}</dd></div><div><dt>Когда удобно</dt><dd>${e(when)}</dd></div><div><dt>Телефон</dt><dd>${e(values.phone)}${values.whatsapp ? ' · WhatsApp' : ''}</dd></div><div><dt>Email</dt><dd>${e(values.email)}</dd></div>${values.note ? `<div><dt>Комментарий</dt><dd>${e(values.note)}</dd></div>` : ''}</dl></section>${recurringPreview}<a class="text-link" href="#/checkout">Изменить данные</a></div>${`<div class="checkout-review-payment">${summary(items, promo, values.deliveryMode === 'national' ? shippingQuote : null, values, true)}${states}</div>`}</div></div>`;
+    return `<div class="page checkout-page rc-flow-page live-order-page">${progress(2)}<div class="rc-flow-heading"><h1>Всё верно?</h1><p>${'Проверьте данные и итоговую сумму перед оплатой'}</p></div><div class="checkout-layout rc-flow-layout"><div class="checkout-preview"><section class="checkout-section"><h2>Доставка</h2><dl><div><dt>Получатель</dt><dd>${e(values.name)}</dd></div><div><dt>Адрес</dt><dd>${e(address)}</dd></div><div><dt data-no-translate>${t('Срок доставки','Строк доставки','Plazo de entrega')}</dt><dd>${when}</dd></div><div><dt>Телефон</dt><dd>${e(values.phone)}${values.whatsapp ? ' · WhatsApp' : ''}</dd></div><div><dt>Email</dt><dd>${e(values.email)}</dd></div>${values.note ? `<div><dt>Комментарий</dt><dd>${e(values.note)}</dd></div>` : ''}</dl></section>${recurringPreview}<a class="text-link" href="#/checkout">Изменить данные</a></div>${`<div class="checkout-review-payment">${summary(items, promo, values.deliveryMode === 'national' ? shippingQuote : null, values, true)}${states}</div>`}</div></div>`;
   }
   function resultPage(kind, params = new URLSearchParams()) {
     if (kind === 'failed' || params.has('session_id'))
@@ -251,7 +297,13 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     saveDraft();
     return values;
   }
-  function capture(form) { if (form) remember(form); }
+  function capture(form) {
+    if (!form) return;
+    const previous = formValues.postcode;
+    remember(form);
+    if (previous !== formValues.postcode && formValues.deliveryRegion === 'national')
+      refreshEstimate(form.querySelector?.('[data-checkout-timing]'));
+  }
   async function startPayment(button) {
     if (!paymentsEnabled || getCheckoutContext().pricesConfirmed === false ||
         !currentPreview()) return;
@@ -362,7 +414,12 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     const paid = state.paymentStatus === 'paid';
     const delivery = state.delivery || {};
     const slot = delivery.mode === 'slot' ? slotText(delivery.date, delivery.window) : '';
+    const {from,to} = delivery.businessWindow || {};
+    const dateLabel = day => new Intl.DateTimeFormat(intlLocale(), {day:'numeric', month:'long',timeZone:'UTC'})
+      .format(new Date(day+'T00:00:00Z'));
     const timing = delivery.specialOrder ? deliveryTiming('supplier', locale())
+      : from && to ? [from,...(from === to ? [] : [to])].map(dateLabel).join(' - ') +
+        (delivery.mode === 'local' ? ' · '+copy('deliveryTime') : '')
       : delivery.mode === 'national' ? deliveryTiming('standard', locale(), 'national')
       : delivery.mode === 'local' ? copy('deliveryTime') : '';
     const supportHref = `#/support${state.number ? `?order=${encodeURIComponent(state.number)}` : ''}`;
@@ -434,7 +491,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
       render();
       return;
     }
-    if (target.form?.matches?.('[data-checkout-form]')) remember(target.form);
+    if (target.form?.matches?.('[data-checkout-form]')) capture(target.form);
   }
   function submit(form) {
     if (form.matches('[data-checkout-form]')) {
@@ -526,6 +583,6 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     servicePreview = null;
     document.getElementById('service-preview')?.remove();
   }
-  return { page, previewPage, resultPage, servicePage, click, change, submit, capture,
+  return { page, previewPage, resultPage, servicePage, click, change, submit, capture, refreshEstimate,
     initialize, invalidateService, isSupportEnabled: () => supportEnabled };
 }

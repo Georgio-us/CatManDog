@@ -22,8 +22,8 @@ export function cartDeliveryKind(items = []) {
 
 const copy = {
   ru: {
-    standard: 'Валенсия · 1-2 рабочих дня со склада, 2-3 при обычной закупке · Материк · 2-5 рабочих дней',
-    local: 'Валенсия · 1-2 рабочих дня со склада, 2-3 при обычной закупке',
+    standard: 'Валенсия · со склада до 17:00 доставим сегодня, с 17:00 завтра. При обычной закупке 2-3 рабочих дня · Материк · 2-5 рабочих дней',
+    local: 'Валенсия · со склада до 17:00 доставим сегодня, с 17:00 завтра. При обычной закупке 2-3 рабочих дня',
     national: 'Материк · 2-5 рабочих дней · острова, Сеута и Мелилья 2-10 рабочих дней',
     atelier: 'Под заказ · Срок согласуем',
     heybo: 'Под заказ · Срок уточним',
@@ -31,8 +31,8 @@ const copy = {
     mixed: 'Срок доставки всего заказа уточним'
   },
   es: {
-    standard: 'València · 1-2 días laborables en stock, 2-3 con reposición · Península · 2-5 días laborables',
-    local: 'València · 1-2 días laborables en stock, 2-3 con reposición',
+    standard: 'València · en stock, entrega hoy si pides antes de las 17:00 o mañana a partir de las 17:00. Con reposición, 2-3 días laborables · Península · 2-5 días laborables',
+    local: 'València · en stock, entrega hoy si pides antes de las 17:00 o mañana a partir de las 17:00. Con reposición, 2-3 días laborables',
     national: 'Península · 2-5 días laborables · islas, Ceuta y Melilla 2-10 días laborables',
     atelier: 'Por encargo · Plazo por confirmar',
     heybo: 'Por encargo · Plazo por confirmar',
@@ -40,8 +40,8 @@ const copy = {
     mixed: 'Confirmaremos el plazo de entrega del pedido completo'
   },
   uk: {
-    standard: 'Валенсія · 1-2 робочі дні зі складу, 2-3 за звичайної закупівлі · Материк · 2-5 робочих днів',
-    local: 'Валенсія · 1-2 робочі дні зі складу, 2-3 за звичайної закупівлі',
+    standard: 'Валенсія · зі складу до 17:00 доставимо сьогодні, з 17:00 завтра. За звичайної закупівлі 2-3 робочі дні · Материк · 2-5 робочих днів',
+    local: 'Валенсія · зі складу до 17:00 доставимо сьогодні, з 17:00 завтра. За звичайної закупівлі 2-3 робочі дні',
     national: 'Материк · 2-5 робочих днів · острови, Сеута й Мелілья 2-10 робочих днів',
     atelier: 'Під замовлення · Строк узгодимо',
     heybo: 'Під замовлення · Строк уточнимо',

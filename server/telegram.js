@@ -23,6 +23,7 @@ function deliverySummary(delivery = {}) {
   if (delivery.mode === 'pickup') return 'Самовывоз: согласовать время выдачи с покупателем';
   if (delivery.businessWindow) {
     const {processing,from,to} = delivery.businessWindow;
+    if (delivery.mode === 'local' && from === to) return 'Валенсия · доставка ' + from;
     return (delivery.mode === 'local' ? 'Валенсия' : 'Испания') +
       ` · обработка ${processing} · доставка ${from} - ${to}`;
   }
