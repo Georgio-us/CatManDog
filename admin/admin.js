@@ -683,7 +683,7 @@ function renderProductDetail() {
             <strong>${percent ? `Акция -${percent}%` : 'Акция'}</strong>
             <label>Свой процент<input type="number" min="1" max="99" required name="customPercent" ${confirmed ? '' : 'disabled'}></label>
             <button type="submit" ${confirmed ? '' : 'disabled'}>Применить</button>
-            <div class="catalog-price-discounts">${[5,10,15].map(value =>
+            <div class="catalog-price-discounts">${[7,10,15].map(value =>
               `<button type="submit" formnovalidate value="${value}" ${confirmed ? '' : 'disabled'} aria-pressed="${value===percent}">-${value}%</button>`).join('')}</div>
             ${percent ? '<button type="submit" formnovalidate value="0">Убрать скидку</button>' : ''}
             <small class="catalog-price-note">Кнопки применяют скидку сразу от сохранённой обычной цены. Акция действует до снятия.</small>
