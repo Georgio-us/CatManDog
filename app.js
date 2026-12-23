@@ -1,3 +1,4 @@
+import { packPlans } from './pack-swap.js';
 import { catalogHeading } from './catalog-heading.js';
 import { deliveryBadge, deliveryDetail, refreshDelivery, afterLocalCutoff } from './delivery-display.js';
 import { catalogControls, priceFilter, discountFilter, selectedLabel } from './catalog-controls.js';
@@ -1243,8 +1244,70 @@ function detail(id, preserveSelection = false) {
 }
 
 function productDetail(id,preserveSelection=false){const p=products.find(p=>p.id===id)||products.find(p=>hasVariants(p)&&p.variants.some(v=>v.id===id));if(!p)return notFound();if(p.storefrontRetired)return `<div class="page">${crumbs('Каталог')}${empty('Товар больше не представлен','Мы обновили ассортимент - посмотрите актуальные товары для вашего питомца','В каталог','#/catalog')}</div>`;if(!preserveSelection){detailOptions=atelierDefaults(p.id);selectedVariantId=hasVariants(p)?(detailVariantId(p,id,route().params.get('variant'))):null;detailQuantity=1;}const selected=resolveVariant(p,selectedVariantId);if(!selected)return notFound();const detailHeading=(!location.hash && seoProductForPath(pathname)?.id === p.id && initialHeading) || productDetailHeading(p.id,locale());selectedSize=selected.sizes?.[0]||selected.label||'';if(p.giftBoxType){if(!preserveSelection||!giftBoxState||giftBoxState.type!==p.giftBoxType)giftBoxState=normalizeGiftBoxState(p.giftBoxType);return giftBoxDetail(p,giftBoxState,{crumbs,imageBlock,escape,money,language:locale(),products,productHref,canBuy});}if(hasVariants(p)||hasOffer(p)||(p.isReal&&!canBuy(p))||route().params.get('pickup')==='1'){const pickupMode=route().params.get('pickup')==='1';return accessoryDetail(p,{detailHeading,crumbs,imageBlock,escape,icon,favorites,goodTogether:pickupMode?pickupTogether:goodTogether,money,translate,variantId:selectedVariantId,variantHref:variantId=>variantHref(location.href,variantId),quantity:detailQuantity,language:locale(),configuration:detailOptions,pickupMode})+(pickupMode?pickupBar():'');}return `<div class="page">${crumbs(p.name)}<div class="detail-grid">${productGallery(p,imageBlock,escape,locale())}<div class="detail-copy"><span class="eyebrow">${p.line}</span><h1>${escape(detailHeading || p.name)}</h1><div class="detail-price">${money(p.price)} ${oldPrice(p,money)}${offerBadge(p)} ${p.old&&!hasOffer(p)?`<span class="old-price">${money(p.old)}</span>`:''}</div>${p.isReal?`<p class="retail-note">Цена товара${p.packageWeightKg ? ` · ${money(p.price/p.packageWeightKg)} / кг` : ''}</p>`:''}${atelierDescriptionMarkup(p, locale(), escape) || `<p>${p.description}</p>`}${atelierHasOptions(p.id)?atelierOptionsMarkup(p.id,detailOptions,locale(),escape):`<span class="size-label">${p.optionLabel||'Размер'}</span><div class="size-options" aria-label="Вариант товара">${p.sizes.map((s,i)=>`<button class="size ${i===0?'active':''}" data-size="${s}" aria-pressed="${i===0}">${s}</button>`).join('')}</div>`}<div class="buy-row"><div class="quantity"><button data-detail-qty="-1" aria-label="Уменьшить количество">${icon('minus')}</button><span id="detail-qty">1</span><button data-detail-qty="1" aria-label="Увеличить количество">${icon('plus')}</button></div><button class="button" data-buy="${p.id}">Добавить в корзину ${icon('bag')}</button><button class="icon-button favorite-detail ${favorites.includes(p.id)?'selected':''}" data-favorite="${p.id}" aria-label="В избранное" aria-pressed="${favorites.includes(p.id)}">${icon('heart')}</button></div><div class="detail-service">${icon('check')} Выбирайте то, что подходит именно вашему питомцу<br>${deliveryDetail(shopAvailability(p,selected,locale()),locale(),detailQuantity)||deliveryTiming(productDeliveryKind(p, selected), locale())} · <a class="text-link" href="#/info/delivery">подробнее</a></div><p class="detail-import-note">${escape(importChargesNotice(locale()))}</p>${customerDetails(p.details, translate, escape, p.category)}</div></div></div>${goodTogether(p)}`;}
+let packUndo, dismissedPack;
+const packReady = new WeakMap();
+const cartState = () => JSON.stringify([cart, checkoutPromo(), recurringDraft]);
+function finishSwap() {
+  hideToast();
+  persist();
+  render();
+  const focus = app.querySelector('[data-pack-undo], [data-pack-swap], #checkout');
+  focus?.focus({preventScroll:true});
+  focus?.scrollIntoView({block:'nearest'});
+}
+app.addEventListener('click', async event => {
+  const button = event.target.closest('[data-pack-swap],[data-pack-undo],[data-pack-dismiss]');
+  if (!button || route().path!=='/cart') return;
+  const state = cartState();
+  if (button.hasAttribute('data-pack-undo')) {
+    if (packUndo?.state!==state) return;
+    cart[packUndo.index] = packUndo.original;
+    packUndo = null;
+    finishSwap();
+    return;
+  }
+  if (button.hasAttribute('data-pack-dismiss')) {
+    dismissedPack = state;
+    button.closest('[data-pack-slot]').replaceChildren();
+    return;
+  }
+  const slot = button.closest('[data-pack-slot]');
+  const entries = basketGroups(cart,products).entries;
+  const plan = packPlans(entries,checkoutPromo(),packReady.get(slot),locale(),new Date()).plans[Number(button.dataset.packSwap)];
+  if (!plan || plan.target.id!==button.dataset.packId || recurringDraft?.enabled) { render(); return; }
+  const message = slot.querySelector('[data-pack-message]');
+  const buttons = slot.querySelectorAll('button');
+  buttons.forEach(el=>el.disabled=true);
+  const t = (ru,uk,es)=>({ru,uk,es})[locale()];
+  message.textContent = t('Проверяем наличие…','Перевіряємо наявність…','Comprobando existencias…');
+  try {
+    const response = await fetch('/api/cart/ready',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({lines:plan.verify}),signal:AbortSignal.timeout(10000)});
+    if (!response.ok) throw new Error();
+    const {ready} = await response.json();
+    if (!button.isConnected || state!==cartState()) return;
+    if (!plan.verify.every(([id])=>ready.includes(id))) {
+      message.textContent = t('Цена или наличие изменились. Обновите страницу. Корзина сохранена.',
+        'Ціна або наявність змінилися. Оновіть сторінку. Кошик збережено.',
+        'Ha cambiado el precio o la disponibilidad. Actualiza la página. Tu cesta sigue igual.');
+      return;
+    }
+  } catch {
+    message.textContent = t('Не удалось проверить наличие. Попробуйте ещё раз.',
+      'Не вдалося перевірити наявність. Спробуйте ще раз.','No pudimos comprobar las existencias. Inténtalo de nuevo.');
+    return;
+  } finally { buttons.forEach(el=>el.disabled=false); }
+  const original = cart[plan.index];
+  cart[plan.index] = plan.updated;
+  packUndo = {state:cartState(),original,index:plan.index};
+  finishSwap();
+});
+
 function cartPage(readyIds) {
-  return renderLiveBasket({ cart, products, readyIds, promo: checkoutPromo(), grouping: CUSTOMER_SPLIT_CHECKOUT_ENABLED ? basketGrouping : 'together',
+  const state = cartState();
+  if (packUndo?.state !== state) packUndo = null;
+  if (dismissedPack !== state) dismissedPack = null;
+  return renderLiveBasket({ cart, products, readyIds, packUndo, hidePacks: recurringDraft?.enabled || dismissedPack===state, promo: checkoutPromo(), grouping: CUSTOMER_SPLIT_CHECKOUT_ENABLED ? basketGrouping : 'together',
     allowSplit: CUSTOMER_SPLIT_CHECKOUT_ENABLED, language: locale(),
     continueHref: route().params.get('from')==='quick-basket'&&quickBasketPet ? location.pathname+location.search+'#/' : undefined,
     recurringHtml: renderRecurringCart({ cart, products, draft: recurringDraft,
@@ -1322,10 +1385,15 @@ function watchHomeBannerPreview(carousel) {
 }
 
 async function checkBasketQuantities(node) {
-  if (!node?.dataset.check) return;
+  if (!node) return;
+  const slot = node.matches('.basket-delivery') && app.querySelector('[data-pack-slot]');
+  const extra = slot && slot.querySelector('[data-pack-check]')?.dataset.packCheck;
+  if (!node.dataset.check && !extra) return;
+  const lines = [...JSON.parse(node.dataset.check || '[]'), ...JSON.parse(extra || '[]')];
+  if (!lines.length) return;
   try {
     const response = await fetch('/api/cart/ready', { method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({lines:JSON.parse(node.dataset.check)}) });
+      body:JSON.stringify({lines}) });
     if (!response.ok) return;
     const {ready} = await response.json();
     if (!node.isConnected || !Array.isArray(ready)) return;
@@ -1337,6 +1405,11 @@ async function checkBasketQuantities(node) {
     template.innerHTML = cartPage(new Set(ready));
     const updated = template.content.querySelector('.basket-delivery');
     if (!updated) return;
+    const panel = template.content.querySelector('[data-pack-slot]');
+    if (slot && panel) {
+      packReady.set(slot,new Set(ready));
+      slot.replaceChildren(...panel.childNodes);
+    }
     node.replaceChildren(...updated.childNodes);
     node.dataset.check = '';
     node.dataset.cutoff = updated.dataset.cutoff;

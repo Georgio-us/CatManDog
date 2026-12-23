@@ -1,7 +1,7 @@
 import { reviewCosts } from './order-review.js';
 import { registerTimeline, appendActions, listTimelines } from './timeline.js';
 import { recordMarketing, releaseRetailSplit } from './marketing.js';
-import { offerPrice } from '../sku-offers.js';
+import { offerPrice, offerRow } from '../sku-offers.js';
 import { catalogUnitPrice } from './purchase-reference.js';
 import { recordChecks } from './check-history.js';
 import { preserveCapitalIssues, issuePurpose } from './inventory-capital.js';
@@ -2777,13 +2777,20 @@ export async function handleApi(db, req, res, pathname) {
       rateLimit(req, 'cart-ready', 60, 60);
       const lines = (await readJson(req))?.lines;
       if (!Array.isArray(lines) || !lines.length || lines.length > 100 ||
-          lines.some(pair => !Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string' ||
-            !Number.isSafeInteger(pair[1]) || pair[1] < 2)) bad('Проверьте количество');
-      const quantities = new Map(lines);
-      const ready = (await liveCatalogSnapshot(db)).filter(row => !row.storefront_hidden &&
-        row.pickup_available && quantities.has(row.variant_id) &&
-        row.stock_quantity - (row.reserved_quantity || 0) - (row.committed_quantity || 0) >= quantities.get(row.variant_id)
-      ).map(row => row.variant_id);
+          lines.some(pair => !Array.isArray(pair) || ![2,4].includes(pair.length) || typeof pair[0] !== 'string' ||
+            !Number.isSafeInteger(pair[1]) || pair[1] < 1 ||
+            (pair.length===4 && (!Number.isSafeInteger(pair[2]) || !Number.isSafeInteger(pair[3])))))
+        bad('Проверьте количество');
+      const quantities = new Map(lines.map(line=>[line[0],line]));
+      const ready = (await liveCatalogSnapshot(db)).filter(row => {
+        const requested = quantities.get(row.variant_id);
+        if (!requested || row.storefront_hidden || !row.pickup_available ||
+            !(row.stock_quantity - (row.reserved_quantity || 0) - (row.committed_quantity || 0) >= requested[1])) return false;
+        if (requested.length===2) return true;
+        const offer = offerRow(row);
+        return row.orderable && row.price_accepted && offer.sale_price_cents === requested[2] &&
+          (offer.offerPercent || 0) === requested[3];
+      }).map(row=>row.variant_id);
       return json(res, 200, { ready });
     }
     if (pathname === '/api/catalog' && req.method === 'GET') {
