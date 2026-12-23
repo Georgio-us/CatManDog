@@ -1,3 +1,4 @@
+import { estimatedNote, weightMessage } from './mainland-limit.js';
 import { afterLocalCutoff } from './delivery-display.js';
 import { deliveryTiming } from './delivery-timing.js';
 import { mainlandRate } from './mainland-rate.js';
@@ -50,9 +51,10 @@ export function basketDelivery(entries, combined, promo, language, escape, money
   const {local,national,note,query,late,rate,states,stocked} =
     deliveryFacts(entries,promo,language,escape,readyIds,now);
   const zone = (title, timing, fee) => `<div class="basket-zone"><strong>${title}</strong><b>${fee == null ? '' : fee ? money(fee) : t('Бесплатно','Безплатно','Gratis')}</b><small>${timing}</small></div>`;
+  const limit = rate.available ? null : weightMessage(rate,language);
   const html = `<section class="basket-delivery" data-no-translate data-cutoff="${late}" data-check="${query}" aria-live="polite">
     ${note}${zone(t('Валенсия','Валенсія','València'),local,combined.delivery)}
-    ${zone(t('Материковая Испания','Материкова Іспанія','España peninsular'),rate.available ? national : t('До 32 кг. Уменьшите вес заказа','До 32 кг. Зменште вагу замовлення','Máximo 32 kg. Reduce el peso del pedido'),rate.available ? rate.deliveryCents/100 : null)}
+    ${zone(t('Материковая Испания','Материкова Іспанія','España peninsular'),rate.available ? [national,estimatedNote(rate,language)].filter(Boolean).join('<br>') : [limit.message,limit.note].filter(Boolean).join(' '),rate.available ? rate.deliveryCents/100 : null)}
     <a href="#/info/delivery">${t('Острова, Сеута и Мелилья','Острови, Сеута й Мелілья','Islas, Ceuta y Melilla')}</a></section>`;
   function row(entry) {
     const kind = states[entry.index];

@@ -1,4 +1,4 @@
-// Merchandise weight, in integer grams. Unknown weights do not contribute to the tariff.
+// Merchandise weight, in integer grams. Only the mainland tariff uses the fallback, never carrier labels.
 // Uniko Tofu 18 L and 6 L: https://pilesan.com/wp-content/uploads/2026/03/catalogo-uniko-mini_compressed.pdf
 const packGrams = new Map([
   ['cat-litter-uniko-tofu-18l-pack', 7700],
@@ -19,15 +19,21 @@ export function merchandiseGrams(row) {
   return 0;
 }
 
+export const UNKNOWN_UNIT_GRAMS = 100;
+export const MAINLAND_MAX_GRAMS = 32000;
+
 export function mainlandRate(lines, variants, freeDelivery) {
   const byId = new Map(variants.map(v => [v.variant_id, v]));
-  let grams = 0;
+  let grams = 0, estimatedUnits = 0;
   for (const line of lines) {
     const row = byId.get(line.variantId);
     if (!row || row.product_id !== line.productId || !Number.isInteger(line.qty) || line.qty < 1)
       throw new Error('Проверьте товары в корзине');
-    grams += merchandiseGrams(row) * line.qty;
+    const known = merchandiseGrams(row);
+    if (!known) estimatedUnits += line.qty;
+    grams += (known || UNKNOWN_UNIT_GRAMS) * line.qty;
   }
-  if (grams > 32000) return { available:false, reason:'mainland_over_32kg' };
-  return { available:true, deliveryCents:freeDelivery ? 0 : grams <= 20000 ? 999 : 1499 };
+  if (grams > MAINLAND_MAX_GRAMS) return { available:false, reason:'mainland_over_32kg',
+    grams, estimatedUnits, excessGrams:grams-MAINLAND_MAX_GRAMS };
+  return { available:true, grams, estimatedUnits, deliveryCents:freeDelivery ? 0 : grams <= 20000 ? 999 : 1499 };
 }
