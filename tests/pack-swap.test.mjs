@@ -1,3 +1,4 @@
+import { createBasketController } from '../basket-controller.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {packPlans,packPanel} from '../pack-swap.js';
@@ -71,4 +72,43 @@ test('Valencia local cutoff changes the offer, explicit undo and dismiss control
     assert.ok(html.includes('data-pack-dismiss'));
   }
   assert.match(packPanel(entries,null,null,'ru',new Date(),String,String,true),/data-pack-undo/);
+});
+
+function setupController(checkReady) {
+  const items = cart('two','ten');
+  const slot = { querySelector: () => ({}), querySelectorAll: () => [] };
+  const button = { dataset:{packSwap:'0',packId:'four'}, isConnected:true,
+    closest: () => slot, hasAttribute: () => false };
+  const controller = createBasketController({
+    app:{querySelector:()=>null}, products:[kitten], getCart:()=>items,
+    getRecurring:()=>null, checkoutPromo:()=>null, route:()=>({path:'/cart'}),
+    locale:()=> 'ru', hideToast(){}, persist(){}, render(){}, checkReady
+  });
+  return { items, controller, button, click:()=>controller.click({target:{closest:()=>button}}) };
+}
+
+test('verified swap can be undone without changing other items', async () => {
+  const {items, button, controller, click} = setupController(async () => ['two','four']);
+  await click();
+  assert.equal(items[1].variantId, 'four');
+  assert.ok(controller.panelState().packUndo);
+  button.hasAttribute = attr => attr === 'data-pack-undo';
+  await click();
+  assert.deepEqual(items, cart('two','ten'));
+  assert.equal(controller.panelState().packUndo, null);
+});
+
+test('partial availability or a late response cannot replace a pack', async () => {
+  const partial = setupController(async () => ['two']);
+  await partial.click();
+  assert.deepEqual(partial.items, cart('two','ten'));
+  let resolve;
+  const pending = setupController(() => new Promise(done => { resolve = done; }));
+  const result = pending.click();
+  pending.items[0].qty++;
+  resolve(['two','four']);
+  await result;
+  assert.equal(pending.items[1].variantId, 'ten');
+  assert.equal(pending.items[0].qty, 2);
+  assert.equal(pending.controller.panelState().packUndo, null);
 });

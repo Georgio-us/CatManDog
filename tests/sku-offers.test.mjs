@@ -170,3 +170,13 @@ test('switching a five percent offer to seven reprices the original unit on site
     assert.equal(priceQuote([lines[0]],[sku],null,0).totalCents,expected);
   }
 });
+
+test('free shipping coupon applies only with a regular line below the local threshold', () => {
+  const sale = { price: 10, qty: 1, offerPercent: 7 };
+  const regular = { price: 12, qty: 1 };
+  for (const [items, fee] of [[[sale], 4.99], [[regular], 0], [[regular, sale], 0]]) {
+    assert.equal(checkoutTotals(items, promo).delivery, fee);
+    assert.equal(checkoutTotals(items, { ...promo, freeShipping:false }).delivery, 4.99);
+  }
+  assert.equal(checkoutTotals([{ ...sale, qty:10 }], null).delivery, 0);
+});

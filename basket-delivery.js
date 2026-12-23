@@ -1,3 +1,4 @@
+import { shippingCouponApplies } from './sku-offers.js';
 import { estimatedNote, weightMessage } from './mainland-limit.js';
 import { afterLocalCutoff } from './delivery-display.js';
 import { deliveryTiming } from './delivery-timing.js';
@@ -19,7 +20,7 @@ export function deliveryFacts(entries, promo, language, escape, readyIds, now = 
   const lines = entries.map(({sku,product,item}) => ({variantId:sku.id, productId:product.id, qty:Number(item.qty)}));
   const rows = entries.map(({sku,product}) => ({variant_id:sku.id, product_id:product.id,
     label:sku.label, declared_weight:sku.declaredWeight, package_weight_kg:sku.packageWeightKg}));
-  const rate = mainlandRate(lines, rows, promo?.freeShipping && entries.some(e => !e.sku.offerPercent));
+  const rate = mainlandRate(lines, rows, shippingCouponApplies(entries, promo));
   const counts = new Map();
   for (const {variantId,qty} of lines) counts.set(variantId,(counts.get(variantId)||0)+qty);
   const check = new Map();
