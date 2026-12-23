@@ -1,3 +1,4 @@
+import { catalogHeading } from '../catalog-heading.js';
 import { deliveryText } from '../delivery-display.js';
 import { productLayout } from '../product-layout.js';
 import { shopAvailability } from '../storefront-availability.js';
@@ -146,7 +147,7 @@ function storefrontServerCard(row, language, money, single) {
   const label = language === 'es' ? spanishVariantLabel(row.label) : localizedText(row.label || '', language);
   return renderCatFoodListingCard({
     id: row.product_id, sku: row.variant_id, href: single && !row.offerPercent ? href : `${href}?variant=${encodeURIComponent(row.variant_id)}`,
-    name: localizedProductCopy({ id: row.product_id, name: row.name }, language).name,
+    name: catalogHeading(row.product_id, language, localizedProductCopy({ id: row.product_id, name: row.name }, language).name),
     language, availability: shopAvailability({ id:row.product_id, brand:row.brand }, { ...row, serverSourcingAvailability:row.sourcing_availability }, language),
     label, offerPercent: row.offerPercent, regular: row.offerPercent ? money.format(row.regularPriceCents / 100) : null,
     price: money.format(row.sale_price_cents / 100), image: productImage(null, row)
@@ -265,12 +266,13 @@ async function pageData(pathname, rows, selectedVariantId, language) {
             ru: 'Наличие можно уточнить по запросу.',
             uk: 'Наявність можна уточнити за запитом.' }[language] : '';
     const sizeNote = product.approximateSize ? marketApproximateSizeNote[language] : null;
-    const name = publishedProduct.localizedTitles?.[language] || copy.name;
+    const originalName = publishedProduct.localizedTitles?.[language] || copy.name;
+    const name = catalogHeading(product.id, language, originalName);
     const trail = productTrail(publishedProduct, product, language, name);
     const navigation = productBreadcrumbs(trail, escapeHtml);
     const seoTitle = language === 'es' ? publishedProduct.title : publishedProduct.localizedTitles?.[language];
     return {
-      title: `${seoTitle || name} | CatManDog`, name, description,
+      title: `${seoTitle || originalName} | CatManDog`, name, description,
       robots: publishedProduct.indexable ? null : 'noindex,follow',
       content: productLayout(
         `<nav class="product-navigation">${navigation}<a class="product-back-link" href="${storefrontHref('/catalogo', language)}">${{es:'Volver al catálogo',ru:'Назад в каталог',uk:'Назад до каталогу'}[language]}</a></nav>`,

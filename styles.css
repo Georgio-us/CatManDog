@@ -5868,3 +5868,22 @@ details .text-link {
 }
 .product-media > .product-availability-tag { overflow-wrap: anywhere; }
 .availability-selected [data-delivery-clock] { font-weight: 500; line-height: 1.5; }
+
+/* Let longer Russian headings wrap, keeping prices aligned within each row. */
+html[lang="ru"] .product-card:not(.cat-food-ssr-card) {
+  display: flex;
+  flex-direction: column;
+}
+html[lang="ru"] .product-card > .product-info {
+  flex: 1;
+  grid-template-rows: 1.6em 1fr 1.5em var(--card-price-height);
+}
+html[lang="ru"] .quick-basket-item .product-info {
+  grid-template-rows: 1.6em 1fr 1.5em 58px var(--card-price-height);
+}
+html[lang="ru"] .product-info .product-title { min-height: calc(2 * var(--card-title-line)); overflow: visible; }
+html[lang="ru"] .product-info h3 {
+  display: block;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}

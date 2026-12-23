@@ -1,3 +1,4 @@
+import { catalogHeading } from './catalog-heading.js';
 import { offerBadge, oldPrice } from './sku-offers.js';
 import { churuGiftToy, giftBoxToyIds as toyIds } from './gift-box-configuration.js';
 
@@ -120,7 +121,7 @@ export function giftBoxLanding(products, helpers) {
   const cards = ids.map((id, index) => {
     const product = products.find(item => item.id === id);
     if (!product) return '';
-    const name = product.localized?.[language]?.name || product.name;
+    const name = catalogHeading(product.id, language, product.localized?.[language]?.name || product.name);
     const href = productHref(id);
     const image = product.landingImage || product.image;
     const previewIds = index ? ['tuna', 'chicken', 'cheese', 'scallop', churuGiftToy] : ['tuna', 'royal', 'leonardo-wet-pure-chicken', 'mice'];
@@ -252,7 +253,7 @@ export function giftBoxDetail(product, state, helpers) {
   const countError = churuOnly && chosenCount !== 12
     ? `<p class="giftbox-error" role="alert">${escape(copy.countError)}</p>` : '';
   const siblingId = churuOnly ? 'cmd-gift-box-mix' : 'cmd-gift-box-churu-12';
-  return `<div class="page giftbox-detail" data-giftbox-id="${escape(product.id)}">${crumbs(product.localized?.[language]?.name || product.name)}
+  return `<div class="page giftbox-detail" data-giftbox-id="${escape(product.id)}">${crumbs(catalogHeading(product.id, language, product.localized?.[language]?.name || product.name))}
     <div class="detail-grid">
       <div class="giftbox-gallery" aria-label="${escape(copy.gallery)}">
         ${imageBlock(current, 'detail-image')}
@@ -262,7 +263,7 @@ export function giftBoxDetail(product, state, helpers) {
       </div>
       <div class="detail-copy giftbox-copy">
         <span class="eyebrow">CatManDog</span>
-        <h1>${escape(product.localized?.[language]?.name || product.name)}</h1>
+        <h1>${escape(catalogHeading(product.id, language, product.localized?.[language]?.name || product.name))}</h1>
         <div class="giftbox-price-line"><div class="detail-price">${money(product.price)}${oldPrice(product,money)}${offerBadge(product)}</div><span class="giftbox-status">${escape(canBuy?.(product) === false ? copy.unavailable : copy.draft)}</span></div>
         <div class="giftbox-builder"><h2>${escape(copy.start)}</h2><div class="giftbox-fields">${fields}${toyRow}</div>${adjustCounts}${countError}</div>
         <div class="giftbox-purchase-actions">
