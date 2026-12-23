@@ -4,15 +4,15 @@ import { cartParcel, nationalShippingQuote, pricedShippingOptions, skuWeightKg }
 import { validateCheckout } from '../checkout-model.js';
 import { validateAddress, validateDelivery, priceQuote } from '../server/pricing.js';
 import { isMainlandPostcode, isOutsideSpanishIvaTerritory, isSupportedSpanishPostcode,
-  nationalDeliveryFeeCents } from '../shipping-policy.js';
+  nonMainlandDeliveryFeeCents } from '../shipping-policy.js';
 
-test('mainland delivery uses fixed customer bands after discounts', () => {
-  assert.equal(nationalDeliveryFeeCents(2399), 999);
-  assert.equal(nationalDeliveryFeeCents(4899), 999);
-  assert.equal(nationalDeliveryFeeCents(4900), 399);
-  assert.equal(nationalDeliveryFeeCents(9899), 399);
-  assert.equal(nationalDeliveryFeeCents(9900), 0);
-  assert.equal(nationalDeliveryFeeCents(1000, true), 0);
+test('non-mainland delivery uses fixed customer bands after discounts', () => {
+  assert.equal(nonMainlandDeliveryFeeCents(2399), 999);
+  assert.equal(nonMainlandDeliveryFeeCents(4899), 999);
+  assert.equal(nonMainlandDeliveryFeeCents(4900), 399);
+  assert.equal(nonMainlandDeliveryFeeCents(9899), 399);
+  assert.equal(nonMainlandDeliveryFeeCents(9900), 0);
+  assert.equal(nonMainlandDeliveryFeeCents(1000, true), 0);
   assert.equal(isMainlandPostcode('28001'), true);
   for (const postcode of ['07001', '35001', '38001', '51001', '52001'])
     assert.equal(isMainlandPostcode(postcode), false);
@@ -90,7 +90,7 @@ test('national quote exposes the assumed parcel size and keeps it unverified', a
       } });
     assert.equal(quote.available, true);
     assert.equal(quote.carrierCents, 725);
-    assert.equal(quote.deliveryCents, 399);
+    assert.equal(quote.deliveryCents, 999);
     assert.equal(quote.packagingVerified, false);
     assert.deepEqual(quote.parcel, { weightKg:2.5, lengthCm:40, widthCm:30, heightCm:20 });
   } finally {
@@ -120,7 +120,7 @@ test('fixed mainland delivery stays available without a measured parcel or Sendc
   }
 });
 
-test('all Spanish destinations use the same national customer tariff', async () => {
+test('islands and autonomous cities use the same national customer tariff', async () => {
   const lines = [{ productId:'bowl', variantId:'bowl-1', qty:1 }];
   const variants = [{ product_id:'bowl', variant_id:'bowl-1', category:'Миски и поилки', label:'Одна миска' }];
   for (const postalCode of ['07001', '35001', '38001', '51001', '52001']) {
@@ -149,5 +149,5 @@ test('national address and customer price stay distinct from Valencia rules', ()
   const variants = [{ product_id:'rc', variant_id:'rc-2kg', label:'2 кг',
     source_price_cents:2909, price_confirmed:true, sale_status:'available', name:'Royal Canin' }];
   assert.equal(priceQuote(lines, variants, null, 999).totalCents, 3908);
-  assert.equal(priceQuote(lines, variants).deliveryCents, 399);
+  assert.equal(priceQuote(lines, variants).deliveryCents, 499);
 });

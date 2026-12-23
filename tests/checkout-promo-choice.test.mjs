@@ -16,7 +16,7 @@ test('a buyer can skip a saved coupon without removing it from the account', () 
         name:'Корм', variant:'2 кг', qty:1, price:50 }], isReady:()=>true,
       getPromo:()=>coupon, applyPromo:()=>{}, render:()=>{} });
     assert.match(ui.page(),/Промокод CMD10-SAVED/);
-    assert.match(ui.page(),/48\.99 €/);
+    assert.match(ui.page(),/49\.99 €/);
     const form = { values:{ promoCode:coupon.code } };
     ui.click({ hasAttribute:name=>name==='data-checkout-promo-remove', closest:()=>form });
     assert.doesNotMatch(ui.page(),/Промокод CMD10-SAVED/);

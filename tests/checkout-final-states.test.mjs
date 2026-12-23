@@ -35,7 +35,7 @@ test('real checkout never fabricates confirmation or payment failure', () => {
     assert.match(ui.resultPage('accepted'), /Заказ не найден/);
     const form = { values: { name: 'Антон', email: 'anton@example.com', phone: '+34 600 000 000',
       city: 'València', postcode: '46001', street: 'Carrer de la Pau', building: '12',
-      deliveryMode: 'scheduled', deliveryDate: '2099-10-19', deliveryTime: '18:00' },
+      deliveryMode: 'local' },
       matches: selector => selector === '[data-checkout-form]' };
     ui.submit(form);
     assert.equal(location.hash, '/checkout/preview');

@@ -1,5 +1,5 @@
-export const LOCAL_FREE_DELIVERY_FROM_CENTS = 4900;
-export const LOCAL_DELIVERY_FEE_CENTS = 399;
+export const LOCAL_FREE_DELIVERY_FROM_CENTS = 9900;
+export const LOCAL_DELIVERY_FEE_CENTS = 499;
 export const NATIONAL_LOWER_THRESHOLD_CENTS = 4900;
 export const NATIONAL_FREE_DELIVERY_FROM_CENTS = 9900;
 export const NATIONAL_LOW_ORDER_FEE_CENTS = 999;
@@ -34,7 +34,7 @@ function swissStreet(value) {
   });
 }
 
-export function isFreeLocalDeliveryAddress(address) {
+export function isVerifiedSuissaAddress(address) {
   return String(address?.postcode || '').trim() === '46024' &&
     plain(address?.city).replace(/[^a-z]/g, '') === 'valencia' &&
     swissStreet(address?.street) && /^14$/.test(String(address?.building || '').trim());
@@ -59,7 +59,7 @@ export function isOutsideSpanishIvaTerritory(value) {
   return isSupportedSpanishPostcode(value) && /^(35|38|51|52)/.test(String(value).trim());
 }
 
-export function nationalDeliveryFeeCents(productsCents, freeDelivery = false) {
+export function nonMainlandDeliveryFeeCents(productsCents, freeDelivery = false) {
   if (!Number.isInteger(productsCents) || productsCents < 0)
     throw new Error('Некорректная стоимость товаров');
   if (freeDelivery || productsCents >= NATIONAL_FREE_DELIVERY_FROM_CENTS) return 0;

@@ -20,8 +20,8 @@ test('delivery page explains exceptional lead times in all three languages', () 
     const page = deliveryPage(language);
     assert.match(page, /Cat’s Atelier/);
     assert.match(page, /HeyboPet/);
-    assert.match(page, /24-48/);
-    assert.match(page, /4-6|4 a 6/);
+    assert.match(page, /1-2/);
+    assert.match(page, /2-5/);
     assert.doesNotMatch(deliveryTiming('heybo', language), /24-48/);
   }
 });

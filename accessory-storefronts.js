@@ -33,7 +33,7 @@ const assortment = {
 const copy = {
   es: {
     products: 'Productos',
-    standardTiming: 'Plazos habituales tras el pago: 24-48 horas en València y 2-4 días laborables en la península',
+    standardTiming: 'València · 1-2 días laborables en stock, 2-3 con reposición · Península · 2-5 días laborables',
     [catGroomingPath]: {
       heading: 'Cuidado del pelo y las uñas de gatos',
       title: 'Comprar productos para el pelo y las uñas de gatos en España',
@@ -54,12 +54,12 @@ const copy = {
       heading: 'Estantes de ventana para gatos', title: 'Comprar estantes de ventana para gatos en España',
       description: 'Compara los estantes de ventana Cat’s Atelier de 60 y 75 cm. Elige el modelo para tu ventana y consulta el precio y el envío.',
       intro: 'Compara los modelos rectos y curvos de Cat’s Atelier. Antes de elegir, comprueba el ancho y la forma del marco de tu ventana',
-      timing: 'Cat’s Atelier fabrica estas repisas por encargo. El plazo estimado es de 4 a 6 días laborables tras la confirmación.'
+      timing: 'Cat’s Atelier fabrica estas repisas por encargo. Confirmaremos el plazo individualmente.'
     }
   },
   ru: {
     products: 'Товары',
-    standardTiming: 'Обычные сроки после оплаты: 24-48 часов в Валенсии, 2-4 рабочих дня по материковой Испании',
+    standardTiming: 'Валенсия · 1-2 рабочих дня со склада, 2-3 при обычной закупке · Материк · 2-5 рабочих дней',
     [catGroomingPath]: {
       heading: 'Уход за шерстью и когтями кошек',
       title: 'Купить средства для ухода за шерстью и когтями кошек в Испании',
@@ -80,12 +80,12 @@ const copy = {
       heading: 'Оконные полки для кошек', title: 'Купить оконную полку для кошки с доставкой по Испании',
       description: 'Сравните оконные полки Cat’s Atelier шириной 60 и 75 см. Выберите модель под своё окно и посмотрите цену и условия доставки.',
       intro: 'Сравните прямые и изогнутые полки Cat’s Atelier. Перед выбором проверьте ширину и форму рамы вашего окна.',
-      timing: 'Cat’s Atelier изготавливает эти полки под заказ. Ориентировочный срок - 4-6 рабочих дней после подтверждения.'
+      timing: 'Cat’s Atelier изготавливает полки под заказ. Срок согласуем отдельно.'
     }
   },
   uk: {
     products: 'Товари',
-    standardTiming: 'Звичайні строки після оплати: 24-48 годин у Валенсії, 2-4 робочі дні в материковій Іспанії',
+    standardTiming: 'Валенсія · 1-2 робочі дні зі складу, 2-3 за звичайної закупівлі · Материк · 2-5 робочих днів',
     [catGroomingPath]: {
       heading: 'Догляд за шерстю та кігтями котів',
       title: 'Купити засоби для догляду за шерстю та кігтями котів в Іспанії',
@@ -106,7 +106,7 @@ const copy = {
       heading: 'Віконні полиці для котів', title: 'Купити віконну полицю для кота з доставкою по Іспанії',
       description: 'Порівняйте віконні полиці Cat’s Atelier завширшки 60 і 75 см. Оберіть модель для свого вікна й дізнайтеся ціну та умови доставки.',
       intro: 'Порівняйте прямі та вигнуті полиці Cat’s Atelier. Перед вибором перевірте ширину й форму рами вашого вікна.',
-      timing: 'Cat’s Atelier виготовляє ці полиці під замовлення. Орієнтовний строк - 4-6 робочих днів після підтвердження.'
+      timing: 'Cat’s Atelier виготовляє полиці під замовлення. Строк узгодимо окремо.'
     }
   }
 };

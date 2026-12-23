@@ -336,8 +336,8 @@ test('server ignores browser price and totals exact variant, discount and delive
   const quote = priceQuote(lines, [variant], { code:'WELCOME10',percent_off:10,free_delivery:false });
   assert.equal(quote.subtotalCents, 5818);
   assert.equal(quote.discountCents, 582);
-  assert.equal(quote.deliveryCents, 0);
-  assert.equal(quote.totalCents, 5236);
+  assert.equal(quote.deliveryCents, 499);
+  assert.equal(quote.totalCents, 5735);
   assert.equal(quote.items[0].unitPriceCents, 2909);
   assert.equal(quote.orderable, true);
 });
@@ -378,10 +378,11 @@ test('basic address fields and desired delivery time are checked before geocodin
   assert.ok(validateAddress({ ...address, city:'' }));
   assert.ok(validateAddress({ ...address, postcode:'28001' }));
   const future = new Date('2026-10-19T08:00:00Z');
-  assert.equal(validateDelivery({ mode:'scheduled', date:'2026-10-20', time:'18:00' }, future), null);
-  assert.ok(validateDelivery({ mode:'scheduled', date:'2026-10-20', time:'99:00' }, future));
+  assert.equal(validateDelivery({ mode:'scheduled', date:'2026-10-20', time:'18:00' }, future, true), null);
+  assert.ok(validateDelivery({ mode:'scheduled', date:'2026-10-20', time:'99:00' }, future, true));
   assert.equal(priceQuote([{ ...lines[0], qty:1 }], [variant]).addressVerification, 'manual_required');
-  assert.equal(validateDelivery({ mode:'slot', date:'2026-10-20', window:'14-20' }, future), null);
+  assert.equal(validateDelivery({ mode:'local' }, future), null);
+  assert.ok(validateDelivery({ mode:'slot', date:'2026-10-20', window:'14-20' }, future));
   assert.ok(validateDelivery({ mode:'slot', date:'2026-10-19', window:'10-14' }, future));
   assert.ok(validateDelivery({ mode:'soon' }, future));
   assert.ok(validateDelivery({ mode:'scheduled', date:'2026-10-19', time:'18:00' }, future));
