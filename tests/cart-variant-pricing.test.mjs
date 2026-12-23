@@ -61,9 +61,9 @@ test('Sterilised 37 keeps its retail price when supplier availability changes', 
     favorites: [], goodTogether: () => '', money: euro, language: 'ru'
   };
   const stock = accessoryDetail(product, { ...helpers, variantId: product.variants[0].id });
-  assert.match(stock, /400 г<\/strong><\/a>/);
-  assert.match(stock, /4 кг<\/strong><\/a>/);
-  assert.match(stock, /10 кг<\/strong><small>Недоступно<\/small>/);
+  assert.match(stock, /400 г<\/strong><small data-no-translate>Обычная доставка<\/small><\/a>/);
+  assert.match(stock, /4 кг<\/strong><small data-no-translate>Обычная доставка<\/small><\/a>/);
+  assert.match(stock, /10 кг<\/strong><small data-no-translate>Недоступно<\/small>/);
   assert.match(stock, /data-buy="rc-sterilised"[^>]*>Добавить в корзину/);
 
   const unconfirmed = accessoryDetail(product, { ...helpers, variantId: product.variants[2].id });
@@ -86,8 +86,8 @@ test('Spanish detail distinguishes free stock from orderable supplier inventory'
   });
   assert.match(html, /En stock.*17:00/u);
   assert.doesNotMatch(html, /Por encargo|proveedor/u);
-  assert.match(html, /400 г<\/strong><\/a>/u);
-  assert.match(html, /2 кг<\/strong><\/a>/u);
+  assert.match(html, /400 г<\/strong><small data-no-translate>En stock<\/small><\/a>/u);
+  assert.match(html, /2 кг<\/strong><small data-no-translate>Entrega estándar<\/small><\/a>/u);
   assert.doesNotMatch(html, /Recogida disponible|>Disponible</u);
 });
 

@@ -425,7 +425,7 @@
 .cat-picks-page a:focus-visible,
 .cat-picks-page button:focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 3px;
+  outline-offset: -2px;
 }
 
 @media (max-width: 1080px) {

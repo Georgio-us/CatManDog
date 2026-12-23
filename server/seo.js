@@ -239,7 +239,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
       ? orderedVariants({ variants: formatVariants }).map(variant => {
         const label = escapeHtml(labelFor(variant.label)) + (variant.offerPercent ? ` (-${variant.offerPercent}%)` : '');
         if (formatVariants.length === 1) return label;
-        if (variant.saleStatus === 'unavailable' && formatVariants.some(v => v.saleStatus === 'available'))
+        if (variant.saleStatus === 'unavailable')
           return `<span aria-disabled="true">${label} · ${({es:'No disponible',ru:'Недоступно',uk:'Недоступно'})[language]}</span>`;
         return `<a href="${escapeHtml(productPath)}?variant=${encodeURIComponent(variant.id)}">${label}</a>`;
       })

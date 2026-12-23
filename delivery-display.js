@@ -1,5 +1,6 @@
 // Display only. Basket eligibility, pickup and shipping tariffs remain independent.
 const clock = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Madrid',hour:'2-digit',hourCycle:'h23'});
+export const afterLocalCutoff = now => Number(clock.format(now)) >= 17;
 const copy = {
   ru: {
     badge:'Доставка сегодня',
@@ -24,7 +25,7 @@ const copy = {
 export function deliveryText(language, kind, now = new Date(), quantity = 1) {
   const t = copy[language] || copy.ru;
   if (kind === 'badge') return t.badge + ' · ' + t.city;
-  const day = Number(clock.format(now)) >= 17 ? 1 : 0;
+  const day = afterLocalCutoff(now) ? 1 : 0;
   if (kind === 'stock' && quantity > 1) return t.more;
   return (kind === 'stock' ? t.stock[day] + ' ' : t.normal + ' · ') + t.national;
 }

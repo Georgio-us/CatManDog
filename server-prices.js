@@ -96,6 +96,7 @@ export function applyServerCatalog(products, catalogProducts, entries) {
         pet: product.pet, image: product.image, description: product.description,
         details: product.details, isReal: true });
       sku.label = row.label;
+      sku.declaredWeight = row.declared_weight;
       const packageWeightKg = Number(row.package_weight_kg);
       if (packageWeightKg > 0) sku.packageWeightKg = packageWeightKg;
       sku.name = product.name;

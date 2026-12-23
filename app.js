@@ -1,5 +1,5 @@
 import { catalogHeading } from './catalog-heading.js';
-import { deliveryBadge, deliveryDetail, refreshDelivery } from './delivery-display.js';
+import { deliveryBadge, deliveryDetail, refreshDelivery, afterLocalCutoff } from './delivery-display.js';
 import { catalogControls, priceFilter, discountFilter, selectedLabel } from './catalog-controls.js';
 import { activateHome, activateListing } from './listing-layout.js';
 import { enhanceProduct } from './product-layout.js';
@@ -1241,8 +1241,8 @@ function detail(id, preserveSelection = false) {
 }
 
 function productDetail(id,preserveSelection=false){const p=products.find(p=>p.id===id)||products.find(p=>hasVariants(p)&&p.variants.some(v=>v.id===id));if(!p)return notFound();if(p.storefrontRetired)return `<div class="page">${crumbs('Каталог')}${empty('Товар больше не представлен','Мы обновили ассортимент - посмотрите актуальные товары для вашего питомца','В каталог','#/catalog')}</div>`;if(!preserveSelection){detailOptions=atelierDefaults(p.id);selectedVariantId=hasVariants(p)?(detailVariantId(p,id,route().params.get('variant'))):null;detailQuantity=1;}const selected=resolveVariant(p,selectedVariantId);if(!selected)return notFound();const detailHeading=(!location.hash && seoProductForPath(pathname)?.id === p.id && initialHeading) || productDetailHeading(p.id,locale());selectedSize=selected.sizes?.[0]||selected.label||'';if(p.giftBoxType){if(!preserveSelection||!giftBoxState||giftBoxState.type!==p.giftBoxType)giftBoxState=normalizeGiftBoxState(p.giftBoxType);return giftBoxDetail(p,giftBoxState,{crumbs,imageBlock,escape,money,language:locale(),products,productHref,canBuy});}if(hasVariants(p)||hasOffer(p)||(p.isReal&&!canBuy(p))||route().params.get('pickup')==='1'){const pickupMode=route().params.get('pickup')==='1';return accessoryDetail(p,{detailHeading,crumbs,imageBlock,escape,icon,favorites,goodTogether:pickupMode?pickupTogether:goodTogether,money,translate,variantId:selectedVariantId,variantHref:variantId=>variantHref(location.href,variantId),quantity:detailQuantity,language:locale(),configuration:detailOptions,pickupMode})+(pickupMode?pickupBar():'');}return `<div class="page">${crumbs(p.name)}<div class="detail-grid">${productGallery(p,imageBlock,escape,locale())}<div class="detail-copy"><span class="eyebrow">${p.line}</span><h1>${escape(detailHeading || p.name)}</h1><div class="detail-price">${money(p.price)} ${oldPrice(p,money)}${offerBadge(p)} ${p.old&&!hasOffer(p)?`<span class="old-price">${money(p.old)}</span>`:''}</div>${p.isReal?`<p class="retail-note">Цена товара${p.packageWeightKg ? ` · ${money(p.price/p.packageWeightKg)} / кг` : ''}</p>`:''}${atelierDescriptionMarkup(p, locale(), escape) || `<p>${p.description}</p>`}${atelierHasOptions(p.id)?atelierOptionsMarkup(p.id,detailOptions,locale(),escape):`<span class="size-label">${p.optionLabel||'Размер'}</span><div class="size-options" aria-label="Вариант товара">${p.sizes.map((s,i)=>`<button class="size ${i===0?'active':''}" data-size="${s}" aria-pressed="${i===0}">${s}</button>`).join('')}</div>`}<div class="buy-row"><div class="quantity"><button data-detail-qty="-1" aria-label="Уменьшить количество">${icon('minus')}</button><span id="detail-qty">1</span><button data-detail-qty="1" aria-label="Увеличить количество">${icon('plus')}</button></div><button class="button" data-buy="${p.id}">Добавить в корзину ${icon('bag')}</button><button class="icon-button favorite-detail ${favorites.includes(p.id)?'selected':''}" data-favorite="${p.id}" aria-label="В избранное" aria-pressed="${favorites.includes(p.id)}">${icon('heart')}</button></div><div class="detail-service">${icon('check')} Выбирайте то, что подходит именно вашему питомцу<br>${deliveryDetail(shopAvailability(p,selected,locale()),locale(),detailQuantity)||deliveryTiming(productDeliveryKind(p, selected), locale())} · <a class="text-link" href="#/info/delivery">подробнее</a></div><p class="detail-import-note">${escape(importChargesNotice(locale()))}</p>${customerDetails(p.details, translate, escape, p.category)}</div></div></div>${goodTogether(p)}`;}
-function cartPage() {
-  return renderLiveBasket({ cart, products, promo: checkoutPromo(), grouping: CUSTOMER_SPLIT_CHECKOUT_ENABLED ? basketGrouping : 'together',
+function cartPage(readyIds) {
+  return renderLiveBasket({ cart, products, readyIds, promo: checkoutPromo(), grouping: CUSTOMER_SPLIT_CHECKOUT_ENABLED ? basketGrouping : 'together',
     allowSplit: CUSTOMER_SPLIT_CHECKOUT_ENABLED, language: locale(),
     continueHref: route().params.get('from')==='quick-basket'&&quickBasketPet ? location.pathname+location.search+'#/' : undefined,
     recurringHtml: renderRecurringCart({ cart, products, draft: recurringDraft,
@@ -1319,6 +1319,28 @@ function watchHomeBannerPreview(carousel) {
   return stop;
 }
 
+async function checkBasketQuantities(node) {
+  if (!node?.dataset.check) return;
+  try {
+    const response = await fetch('/api/cart/ready', { method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({lines:JSON.parse(node.dataset.check)}) });
+    if (!response.ok) return;
+    const {ready} = await response.json();
+    if (!node.isConnected || !Array.isArray(ready)) return;
+    const template = document.createElement('template');
+    template.innerHTML = cartPage(new Set(ready));
+    const updated = template.content.querySelector('.basket-delivery');
+    if (!updated) return;
+    node.replaceChildren(...updated.childNodes);
+    node.dataset.check = '';
+    node.dataset.cutoff = updated.dataset.cutoff;
+    const statuses = template.content.querySelectorAll('.basket-status');
+    app.querySelectorAll('.basket-status').forEach((el,i) => {
+      if (statuses[i]) el.replaceChildren(...statuses[i].childNodes);
+    });
+  } catch { /* Keep the unconfirmed estimate offline. */ }
+}
+
 function render(){
   stopHomeBannerPreview?.();
   stopHomeBannerPreview=undefined;
@@ -1352,6 +1374,7 @@ function render(){
       mounted = activateListing(app, html);
   }
   if (!mounted) app.innerHTML = html;
+  if (path === '/cart') checkBasketQuantities(app.querySelector('.basket-delivery'));
   if (journalEntry) app.dataset.journalFilter = journalCategory;
   else delete app.dataset.journalFilter;
   app.removeAttribute('data-server-content');
@@ -1837,7 +1860,10 @@ async function applyTrackedPromo(code){
 
 // Keep open tabs current across 17:00, midnight and browser sleep.
 function syncDeliveryClock() {
-  if (!document.hidden) refreshDelivery(document, locale());
+  if (document.hidden) return;
+  refreshDelivery(document, locale());
+  const delivery = document.querySelector('.basket-delivery');
+  if (delivery && delivery.dataset.cutoff !== String(afterLocalCutoff(new Date()))) render();
 }
 function scheduleDeliveryClock() {
   syncDeliveryClock();
