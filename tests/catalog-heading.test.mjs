@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalogHeading } from '../catalog-heading.js';
+import { ukrainianHeadings } from '../locales/catalog-headings-uk.js';
 import { spanishHeadings } from '../locales/catalog-headings-es.js';
 import { russianHeadings } from '../locales/catalog-headings-ru.js';
 import { productDetailHeading, seoProductForId } from '../seo-products.js';
@@ -18,7 +19,7 @@ test('reviewed Russian headings are unique, localized and mapped to published fa
     assert.equal(productDetailHeading(id,'ru'),heading);
     assert.match(heading,/[а-яё]/iu);
     assert.doesNotMatch(heading,/\s{2}|^\s|[.\s]$|[—–]|undefined|\bnull\b/u);
-    assert.equal(catalogHeading(id,'uk','original'),'original');
+    assert.equal(catalogHeading(id,'uk','original'),ukrainianHeadings[id]);
     assert.equal(catalogHeading(id,'es','original'),spanishHeadings[id]);
   }
   assert.equal(catalogHeading('new-product','ru','Новый товар'),'Новый товар');
@@ -65,4 +66,24 @@ test('Spanish variant labels translate assorted colours before and after hydrati
   const {translateFor}=await import('../locale.js');
   assert.equal(spanishVariantLabel('7 см, цвет ассорти'),'7 cm, color surtido');
   assert.equal(translateFor('7 см, цвет ассорти','es',true),'7 cm, color surtido');
+});
+
+test('Ukrainian titles cover the same families without Russian labels or accidental duplicates',()=>{
+  assert.deepEqual(Object.keys(ukrainianHeadings).sort(),Object.keys(russianHeadings).sort());
+  assert.equal(new Set(Object.values(ukrainianHeadings)).size,Object.keys(ukrainianHeadings).length);
+  for(const [id,title] of Object.entries(ukrainianHeadings)){
+    assert.equal(productDetailHeading(id,'uk'),title);
+    assert.doesNotMatch(title,/[ыэёъЫЭЁЪ]|\s{2}|^\s|[.\s]$|[—–]|undefined|\bnull\b/u,id);
+  }
+  assert.equal(catalogHeading('new-product','uk','Товар'),'Товар');
+});
+test('Ukrainian search and family headings keep species and distinct pack choices',async()=>{
+  for (const [id,words] of [['rc-kitten-regular','корм для кошенят'],['leonardo-light','стерилізованих котів'],['yagu-donut-pana','кругла вельветова']]){
+    const p=products.find(item=>item.id===id);
+    assert.ok(findStoreProducts([p],words,String,false,'uk').length,id);
+    const title=ukrainianHeadings[id];
+    assert.doesNotMatch(title,/кг|\d+ г(?: |$)|бежев|сірий/iu);
+    assert.ok((await seoDocument('/uk'+seoProductForId(id).path)).includes('<h1>'+title.replaceAll('&','&amp;')+'</h1>'));
+  }
+  assert.match(ukrainianHeadings['yagu-2170001'],/10 л$/);
 });
