@@ -13,6 +13,11 @@ export function offerRow(row) {
   return { ...row, regularPriceCents: base, offerPercent: row.offer_percent, sale_price_cents: price };
 }
 
+// Basket entries wrap the variant in sku, checkout lines carry the offer directly.
+export function shippingCouponApplies(items, promo) {
+  return Boolean(promo?.freeShipping && items.some(item => !(item.sku ?? item).offerPercent));
+}
+
 export function couponBase(items) {
   return items.reduce((sum, item) => item.offerPercent ? sum :
     sum + (item.lineCents ?? Math.round(item.price * 100) * item.qty), 0);
