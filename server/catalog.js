@@ -1875,6 +1875,28 @@ export async function importCatalog(db, items = products) {
             WHERE id=ANY($1::text[]) AND active=true AND sale_status='available'`, [ids, reason]);
         }
       }
+      // Apply once to the reviewed live SKUs. Later admin edits, including 5%, must persist.
+      const offerChange = await client.query(`INSERT INTO catalog_migrations(name)
+        VALUES('owner_seven_percent_20261223') ON CONFLICT DO NOTHING RETURNING name`);
+      if (offerChange.rowCount) {
+        const updated = await client.query(`UPDATE catalog_variants
+          SET offer_percent=7, updated_at=now()
+          WHERE active AND offer_percent=5 AND id=ANY($1::text[]) RETURNING id`, [[
+          'acana-first-feast-1800g',
+          'acana-grasslands-1800g',
+          'acana-hp-indoor-1800g',
+          'acana-wet-salmon-85g',
+          'acana-puppy-11-4kg',
+          'leonardo-salmon-300g',
+          'leonardo-wet-pulled-lamb-70g',
+          'leonardo-senior-gf-1800g'
+        ]]);
+        for (const { id } of updated.rows) {
+          await client.query(`INSERT INTO admin_audit_events(id,action,target_id,details)
+            VALUES($1,'variant_offer_updated',$2,$3)`,
+          [randomUUID(), id, { previousPercent: 5, percent: 7, source: 'owner_seven_percent_20261223' }]);
+        }
+      }
       if (!isStaging()) await seedInitialSalesLedger(client);
     }
     await client.query('COMMIT');

@@ -155,3 +155,18 @@ test('offers HTML uses browser shelf priority across sizes and shows the euro sy
     assert.match(html, /class="product-price">45,00\s*€/);
   }
 });
+
+test('switching a five percent offer to seven reprices the original unit on site and at checkout', () => {
+  for (const [regular,expected] of [[2189,2036],[139,129],[140,130],[7379,6862]]) {
+    const sku = {...rows[0],source_price_cents:regular,sale_price_cents:regular,offer_percent:5};
+    const [before] = storefrontCatalogRows([sku]);
+    sku.offer_percent = 7;
+    const [after] = storefrontCatalogRows([sku]);
+    assert.equal(before.regularPriceCents,regular);
+    assert.equal(after.regularPriceCents,regular);
+    assert.equal(after.offerPercent,7);
+    assert.equal(after.priceCents,expected);
+    assert.equal(offerRow(sku).sale_price_cents,expected);
+    assert.equal(priceQuote([lines[0]],[sku],null,0).totalCents,expected);
+  }
+});
