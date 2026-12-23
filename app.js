@@ -261,6 +261,8 @@ const checkout = createCheckoutUI({
       variant: churuGiftCartLabel(parent, item.configuration, locale()) ||
         (item.configuration && copy?.cartLabel) || item.variantLabel || item.size,
       image: copy?.name && image && typeof image === 'object' ? { ...image, alt: copy.name } : image,
+      deliverySku: {id:sku?.id,label:sku?.label,packageWeightKg:sku?.packageWeightKg,declaredWeight:sku?.declaredWeight,
+        orderConfirmationRequired:sku?.orderConfirmationRequired},
       qty: item.qty, price: cartUnitPrice(item), offerPercent: sku?.offerPercent, fulfillment: fulfillmentState(sku), saleStatus: sku?.saleStatus,
       serverSourcingAvailability: sku?.serverSourcingAvailability, pickupAvailable: sku?.pickupAvailable,
       serverAvailabilityStatus: sku?.serverAvailabilityStatus, configuration:item.configuration || null };
@@ -1327,6 +1329,10 @@ async function checkBasketQuantities(node) {
     if (!response.ok) return;
     const {ready} = await response.json();
     if (!node.isConnected || !Array.isArray(ready)) return;
+    if (node.matches('[data-checkout-timing]')) {
+      checkout.refreshEstimate(node,new Set(ready));
+      return;
+    }
     const template = document.createElement('template');
     template.innerHTML = cartPage(new Set(ready));
     const updated = template.content.querySelector('.basket-delivery');
@@ -1375,6 +1381,8 @@ function render(){
   }
   if (!mounted) app.innerHTML = html;
   if (path === '/cart') checkBasketQuantities(app.querySelector('.basket-delivery'));
+  if (path === '/checkout' || path === '/checkout/preview')
+    checkBasketQuantities(app.querySelector('[data-checkout-timing]'));
   if (journalEntry) app.dataset.journalFilter = journalCategory;
   else delete app.dataset.journalFilter;
   app.removeAttribute('data-server-content');
@@ -1862,6 +1870,8 @@ async function applyTrackedPromo(code){
 function syncDeliveryClock() {
   if (document.hidden) return;
   refreshDelivery(document, locale());
+  const timing = document.querySelector('[data-checkout-timing]');
+  if (timing && timing.dataset.cutoff !== String(afterLocalCutoff(new Date()))) checkout.refreshEstimate(timing);
   const delivery = document.querySelector('.basket-delivery');
   if (delivery && delivery.dataset.cutoff !== String(afterLocalCutoff(new Date()))) render();
 }

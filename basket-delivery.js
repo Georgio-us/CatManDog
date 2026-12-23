@@ -13,7 +13,7 @@ export function basketLink(product, sku, language) {
   return storefrontHref(sku?.id ? variantHref(path, sku.id) : path, language);
 }
 
-export function basketDelivery(entries, combined, promo, language, escape, money, readyIds, now) {
+export function deliveryFacts(entries, promo, language, escape, readyIds, now = new Date()) {
   const t = (ru, uk, es) => ({ru, uk, es})[language];
   const late = afterLocalCutoff(now);
   const lines = entries.map(({sku,product,item}) => ({variantId:sku.id, productId:product.id, qty:Number(item.qty)}));
@@ -39,11 +39,18 @@ export function basketDelivery(entries, combined, promo, language, escape, money
     : slow === 'unknown' ? t('Уточним срок для всего количества','Уточнимо строк для всієї кількості','Confirmaremos el plazo para todas las unidades')
     : deliveryTiming(special,language);
   const national = special ? local : t('2–5 рабочих дней','2–5 робочих днів','2–5 días laborables');
-  const zone = (title, timing, fee) => `<div class="basket-zone"><strong>${title}</strong><b>${fee == null ? '' : fee ? money(fee) : t('Бесплатно','Безплатно','Gratis')}</b><small>${timing}</small></div>`;
   const cause = entries[states.indexOf(slow)];
   const mixed = new Set(states).size > 1;
   const note = mixed && slow !== 'unknown' ? `<div class="basket-note">${t('Отправим всё вместе. Срок зависит от товара','Відправимо все разом. Строк залежить від товару','Enviaremos todo junto. El plazo depende de')} <strong>${escape(cause.product.localized?.[language]?.name || translateFor(cause.product.name,language,true))} · ${escape(translateFor(cause.sku.label,language,true))}</strong></div>` : '';
   const query = readyIds == null && check.size ? escape(JSON.stringify([...check])) : '';
+  return {local,national,note,query,late,rate,states,counts,stocked,special};
+}
+
+export function basketDelivery(entries, combined, promo, language, escape, money, readyIds, now) {
+  const t = (ru, uk, es) => ({ru, uk, es})[language];
+  const {local,national,note,query,late,rate,states,counts,stocked} =
+    deliveryFacts(entries,promo,language,escape,readyIds,now);
+  const zone = (title, timing, fee) => `<div class="basket-zone"><strong>${title}</strong><b>${fee == null ? '' : fee ? money(fee) : t('Бесплатно','Безплатно','Gratis')}</b><small>${timing}</small></div>`;
   const html = `<section class="basket-delivery" data-no-translate data-cutoff="${late}" data-check="${query}" aria-live="polite">
     ${note}${zone(t('Валенсия','Валенсія','València'),local,combined.delivery)}
     ${zone(t('Материковая Испания','Материкова Іспанія','España peninsular'),rate.available ? national : t('До 32 кг. Уменьшите вес заказа','До 32 кг. Зменште вагу замовлення','Máximo 32 kg. Reduce el peso del pedido'),rate.available ? rate.deliveryCents/100 : null)}

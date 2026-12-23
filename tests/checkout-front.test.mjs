@@ -96,7 +96,9 @@ test('national checkout shows the approved customer delivery bands', () => {
     ui.change({ name:'deliveryRegion', value:'national', form:{} });
     const html = ui.page();
     assert.match(html, /Resto de España, incluidas las islas, Ceuta y Melilla/);
-    assert.match(html, /20 kg - 9,99 €.*32 kg - 14,99 €/);
+    assert.match(html, /España peninsular.*9\.99 €/);
+    assert.match(html, /39\.08 €/);
+    assert.doesNotMatch(html, /После проверки|Tras la comprobación/);
     assert.doesNotMatch(html, /тариф по весу|условная коробка|без IVA/);
   } finally {
     globalThis.FormData = previousFormData;
@@ -236,7 +238,7 @@ test('supplier items use the same preferred delivery flow as the rest of the bas
     applyPromo: () => {}, render: () => {} });
   const html = ui.page();
   assert.doesNotMatch(html, /Желаемое время доставки/);
-  assert.match(html, /2-3/);
+  assert.match(html, /2–3/);
   assert.doesNotMatch(html, /способ доставки/);
   assert.doesNotMatch(html, /Срок согласуем отдельно/);
 });

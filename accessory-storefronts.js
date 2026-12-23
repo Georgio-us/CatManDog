@@ -33,7 +33,7 @@ const assortment = {
 const copy = {
   es: {
     products: 'Productos',
-    standardTiming: 'València · 1-2 días laborables en stock, 2-3 con reposición · Península · 2-5 días laborables',
+    standardTiming: 'València · en stock, entrega hoy si pides antes de las 17:00 o mañana a partir de las 17:00. Con reposición, 2-3 días laborables · Península · 2-5 días laborables',
     [catGroomingPath]: {
       heading: 'Cuidado del pelo y las uñas de gatos',
       title: 'Comprar productos para el pelo y las uñas de gatos en España',
@@ -59,7 +59,7 @@ const copy = {
   },
   ru: {
     products: 'Товары',
-    standardTiming: 'Валенсия · 1-2 рабочих дня со склада, 2-3 при обычной закупке · Материк · 2-5 рабочих дней',
+    standardTiming: 'Валенсия · со склада до 17:00 доставим сегодня, с 17:00 завтра. При обычной закупке 2-3 рабочих дня · Материк · 2-5 рабочих дней',
     [catGroomingPath]: {
       heading: 'Уход за шерстью и когтями кошек',
       title: 'Купить средства для ухода за шерстью и когтями кошек в Испании',
@@ -85,7 +85,7 @@ const copy = {
   },
   uk: {
     products: 'Товари',
-    standardTiming: 'Валенсія · 1-2 робочі дні зі складу, 2-3 за звичайної закупівлі · Материк · 2-5 робочих днів',
+    standardTiming: 'Валенсія · зі складу до 17:00 доставимо сьогодні, з 17:00 завтра. За звичайної закупівлі 2-3 робочі дні · Материк · 2-5 робочих днів',
     [catGroomingPath]: {
       heading: 'Догляд за шерстю та кігтями котів',
       title: 'Купити засоби для догляду за шерстю та кігтями котів в Іспанії',

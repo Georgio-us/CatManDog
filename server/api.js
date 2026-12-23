@@ -2958,7 +2958,8 @@ export async function handleApi(db, req, res, pathname) {
       const delivery = preference?.mode === 'slot'
         ? { mode: 'slot', date: preference.date, window: preference.window }
         : ['local','national'].includes(preference?.mode)
-          ? { mode:preference.mode, ...(preference.specialOrder ? { specialOrder:true } : {}) } : undefined;
+          ? { mode:preference.mode, ...(preference.businessWindow ? { businessWindow:{
+              from:preference.businessWindow.from, to:preference.businessWindow.to } } : {}), ...(preference.specialOrder ? { specialOrder:true } : {}) } : undefined;
       return json(res, 200, { number: rows[0].number, orderId: rows[0].id, delivery,
         paymentStatus: rows[0].payment_status, totalCents: rows[0].total_cents,
         subtotalCents: rows[0].subtotal_cents, discountCents: rows[0].discount_cents,

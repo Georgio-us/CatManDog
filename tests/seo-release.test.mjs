@@ -700,7 +700,7 @@ test('cat food storefronts localize each route and link only eligible delivery v
       assert.match(html, /data-listing-sku="wet-delivery/u);
       assert.doesNotMatch(html, /data-listing-sku="dry-unavailable|data-listing-sku="treat/u);
       const main = html.match(/<main id="app"[^>]*>([\s\S]*?)<\/main>/u)[1];
-      assert.equal(main.includes('1-2 '), basePath === valenciaCatFoodPath);
+      assert.equal(main.includes('17:00'), basePath === valenciaCatFoodPath);
       const navigation = main.match(/<nav class="catalog-food-links"[^>]*>([\s\S]*?)<\/nav>/u)[1];
       assert.match(navigation, /#cat-food-dry/);
       assert.match(navigation, /#cat-food-wet/);
@@ -760,7 +760,7 @@ test('dog food and Royal Canin kitten storefronts expose localized, buyable sele
       assert.doesNotMatch(html, excluded);
       assert.match(html, /15,90/u);
       if (path === dogFoodPath) {
-        assert.match(html, /1-2/u);
+        assert.match(html, /17:00/u);
         assert.ok(html.includes(`href="${href(dryDogFoodPath)}"`));
       }
     }
@@ -832,11 +832,11 @@ test('toy, window shelf and cat grooming pages publish only buyable products for
     const home = await seoDocument(storefrontHref('/', language));
     const [main, footer] = ['main', 'footer'].map(tag => home.match(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, 'u'))[0]);
     for (const [path, included, excluded, timing, price] of [
-      [catToysPath, /data-listing-sku="cat-mice"/u, /cat-mice-second|cat-unavailable|cat-bed|window-75|balcony-net|dog-ball/u, /1-2/u, /15,90/u],
+      [catToysPath, /data-listing-sku="cat-mice"/u, /cat-mice-second|cat-unavailable|cat-bed|window-75|balcony-net|dog-ball/u, /17:00/u, /15,90/u],
       [catWindowShelvesPath, /data-listing-sku="window-75"/u, /cat-mice|cat-unavailable|cat-bed|balcony-net|wall-shelf|shelf-cover|dog-ball/u, /Cat’s Atelier/u, /155,00/u],
-      [dogToysPath, /data-listing-sku="dog-ball"/u, /dog-unavailable|dog-harness|dog-lick-mat|cat-mice|window-75/u, /1-2/u, /5,00/u],
+      [dogToysPath, /data-listing-sku="dog-ball"/u, /dog-unavailable|dog-harness|dog-lick-mat|cat-mice|window-75/u, /17:00/u, /5,00/u],
       [catGroomingPath, /data-listing-sku="cat-shampoo"[\s\S]*data-listing-sku="cat-nail-scissors"/u,
-        /dog-nail-clippers|cat-malt-paste|textile-lint-roller|data-listing-sku="dog-ball/u, /1-2/u, /7,91[\s\S]+12,99/u]
+        /dog-nail-clippers|cat-malt-paste|textile-lint-roller|data-listing-sku="dog-ball/u, /17:00/u, /7,91[\s\S]+12,99/u]
     ]) {
       const current = storefrontHref(path, language);
       const html = await seoDocument(current, db);

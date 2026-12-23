@@ -15,6 +15,11 @@ export function businessWindow(at, [min,max]) {
   const iso = () => cursor.toISOString().slice(0,10);
   const next = () => cursor.setUTCDate(cursor.getUTCDate()+1);
   const closed = () => [0,6].includes(cursor.getUTCDay()) || fixed.has(iso().slice(5)) || special.has(iso());
+  // Local stock follows calendar days, including weekends and holidays.
+  if (min === 0 && max === 0) {
+    if (+hour >= 17) next();
+    return {processing:iso(),from:iso(),to:iso()};
+  }
   if (+hour >= 17) next();
   while (closed()) next();
   const processing = iso();
@@ -32,5 +37,5 @@ export function orderLeadTime(items, mode, postcode) {
     fulfillment:item.sourceMode === 'on_hand' ? 'stock' : 'supplier'
   }) !== 'standard')) return null;
   if (mode === 'national') return /^(35|38|51|52)/.test(postcode) ? [4,10] : [2,5];
-  return items.every(item => item.sourceMode === 'on_hand') ? [1,2] : [2,3];
+  return items.every(item => item.sourceMode === 'on_hand') ? [0,0] : [2,3];
 }

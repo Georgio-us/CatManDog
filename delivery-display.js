@@ -24,7 +24,8 @@ const copy = {
 
 export function deliveryText(language, kind, now = new Date(), quantity = 1) {
   const t = copy[language] || copy.ru;
-  if (kind === 'badge') return t.badge + ' · ' + t.city;
+  if (kind === 'badge') return (afterLocalCutoff(now)
+    ? ({ru:'Доставка завтра',es:'Entrega mañana',uk:'Доставка завтра'})[language] : t.badge) + ' · ' + t.city;
   const day = afterLocalCutoff(now) ? 1 : 0;
   if (kind === 'stock' && quantity > 1) return t.more;
   return (kind === 'stock' ? t.stock[day] + ' ' : t.normal + ' · ') + t.national;
@@ -35,7 +36,7 @@ export function deliveryBadge(display, language, escape) {
   const stock = display.status === 'available';
   const text = stock ? deliveryText(language,'badge') : display.label;
   const style = display.status === 'preorder' ? 'supplier' : display.status;
-  return `<span class="product-availability-tag product-availability-${style}" data-no-translate${stock ? ' data-local-delivery' : ''}>${escape(text)}</span>`;
+  return `<span class="product-availability-tag product-availability-${style}" data-no-translate${stock ? ' data-local-delivery data-delivery-clock="badge"' : ''}>${escape(text)}</span>`;
 }
 
 export function deliveryDetail(display, language, quantity = 1) {

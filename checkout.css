@@ -206,3 +206,7 @@
   .checkout-page .checkout-summary .summary-line { gap: 16px; line-height: 1.45; }
   .checkout-page .checkout-summary .summary-line strong { white-space: normal; }
 }
+
+.checkout-section [data-checkout-timing] { margin: 14px 0 22px; color: var(--ink); line-height: 1.55; font-size: 14px }
+[data-checkout-timing] .basket-note { margin-top: 8px; font-size: 14px }
+.checkout-preview [data-checkout-timing] { margin: 0 }
