@@ -1,3 +1,4 @@
+import { catalogHeading } from './catalog-heading.js';
 import { heyboConfirmationFamilies } from './heybopet-merchandising.js';
 import { retiredProductIds } from './catalog-policy.js';
 import { seoProductSlugs } from './seo-product-slugs.js?v=rc-energy-4300-20261210';
@@ -358,8 +359,8 @@ export const seoProductForId = id => byId.get(id) || null;
 // These cards need the same distinguishing detail before and after hydration.
 export function productDetailHeading(id, language) {
   const page = seoProductForId(id);
-  if (!page?.localizedTitles) return undefined;
-  return language === 'es' ? page.name : page.localizedTitles[language];
+  return catalogHeading(id, language, page?.localizedTitles
+    ? (language === 'es' ? page.name : page.localizedTitles[language]) : undefined);
 }
 
 export const productHref = id => seoProductForId(id)?.path || `#/product/${encodeURIComponent(id)}`;

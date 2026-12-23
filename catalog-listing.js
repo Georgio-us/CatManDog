@@ -1,3 +1,4 @@
+import { catalogHeading } from './catalog-heading.js';
 import { hasOffer } from './sku-offers.js';
 import { catalogCollection } from './catalog-collections.js';
 import { catalogPrice, canBuy, resolveVariant, snapshots } from './variants.js';
@@ -77,7 +78,7 @@ export function filterCatalog(items, params, { translate, language, priceLimit =
   if (q) {
     const exactFormat = /\d\s*(?:kg|кг|g|г|ml|мл|l|л)(?![\p{L}])/iu.test(q);
     const foodCategory = foodCategoryForQuery(q);
-    list = findStoreProducts(list, q, translate).map(({ entry: { product }, variant: { sku } }) => {
+    list = findStoreProducts(list, q, translate, false, language).map(({ entry: { product }, variant: { sku } }) => {
       if (matchedVariants && product.variants?.length > 1 && !foodCategory &&
           (sku.id !== resolveVariant(product)?.id || exactFormat)) {
         matchedVariants.set(product.id, sku);
@@ -101,12 +102,12 @@ export function filterCatalog(items, params, { translate, language, priceLimit =
   return keepUnavailableLast(list);
 }
 
-export function findStoreProducts(list, query, translate, alternatives = false){
+export function findStoreProducts(list, query, translate, alternatives = false, language){
   if(!query.trim())return [];
   const foodType=foodCategoryForQuery(query);
   const entries=(foodType?list.filter(product=>matchesFoodCategory(product,foodType)):list).map(product=>({
     product,
-    title: translate(product.name),
+    title: catalogHeading(product.id,language,translate(product.name)),
     brand: product.brand,
     details: [product.name, translate(product.category), translate(product.tag||''), translate(product.description||''), ...(product.details||[]).map(translate)].join(' '),
     variants: snapshots(product).filter(sku=>!sku.storefrontRetired).toSorted((a,b)=>Number(hasOffer(b))-Number(hasOffer(a))||Number(b.id===product.defaultVariantId)-Number(a.id===product.defaultVariantId)).map(sku=>({
