@@ -5858,8 +5858,8 @@ details .text-link {
 }
 .detail-copy .shop-pickup-hint { margin-top: 6px; font-size: 14px; }
 
-/* Reserve the top corner for one message. Discounts keep their own space. */
-.product-media:not(:has(> .offer-badge)) > .product-availability-tag {
+/* Delivery stays at the bottom, away from discounts and favourites. */
+.product-media:not(:has(> .offer-badge)) > .product-availability-tag:not([data-local-delivery]) {
   top: 12px;
   bottom: auto;
   left: 12px;
