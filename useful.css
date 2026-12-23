@@ -84,7 +84,7 @@
 .use-check-box svg { width: 15px; height: 15px; opacity: 0; }
 .use-check-row input:checked + .use-check-box { background: #e6edd7; border-color: #849b59; }
 .use-check-row input:checked + .use-check-box svg { opacity: 1; }
-.use-check-row input:focus-visible + .use-check-box { outline: 2px solid var(--ink); outline-offset: 3px; }
+.use-check-row input:focus-visible + .use-check-box { outline: 2px solid var(--ink); outline-offset: -2px; }
 .use-check-row strong { display: block; font-size: 13px; line-height: 1.5; }
 .use-check-row small { display: block; color: var(--muted); font-size: 11px; line-height: 1.8; margin-top: 7px; }
 .use-check-row .use-source { margin-left: 37px; }
@@ -129,7 +129,7 @@
 .use-home-open { display: inline-flex; margin-top: 12px; }
 .use-home-open svg { width: 17px; height: 17px; }
 .use-home-item:hover .use-home-circle { transform: translateY(-3px); border-color: #c9cbbd; background-color: #f4f5ef; }
-.use-home-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; border-radius: 8px; }
+.use-home-item:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 8px; }
 @media (max-width: 1050px) {
   .use-tool { padding: 28px; }
   .use-filter-bar { align-items: start; flex-direction: column; }

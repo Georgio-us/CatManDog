@@ -61,7 +61,7 @@
 .rc-flow-summary > p { margin-top: 24px; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .rc-flow-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .rc-flow-fields > label, .rc-flow-select { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 650; }
-.rc-flow-fields input, .rc-flow-fields textarea, .rc-flow-fields select, .rc-flow-select select { width: 100%; min-width: 0; min-height: 50px; padding: 12px 15px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--ink); font: inherit; font-weight: 400; outline-offset: 2px; }
+.rc-flow-fields input, .rc-flow-fields textarea, .rc-flow-fields select, .rc-flow-select select { width: 100%; min-width: 0; min-height: 50px; padding: 12px 15px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--ink); font: inherit; font-weight: 400; outline-offset: -2px; }
 .rc-flow-select-wrap { display: block; position: relative; }
 .rc-flow-select-wrap select { appearance: none; -webkit-appearance: none; padding-right: 48px; cursor: pointer; }
 .rc-flow-select-wrap svg { position: absolute; top: 50%; right: 16px; width: 18px; height: 18px; transform: translateY(-50%); pointer-events: none; }
@@ -127,7 +127,7 @@
 .recurring-cart-items .recurring-product-card { display: grid; }
 .recurring-product-card { display: grid; grid-template-columns: 20px 76px minmax(0,1fr) auto; gap: 13px; align-items: center; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: white; color: var(--ink); cursor: pointer; }
 .recurring-product-card.is-selected { border-color: #a8bd79; background: #fbfdf5; }
-.recurring-product-card:focus-within { outline: 2px solid #8ca65a; outline-offset: 2px; }
+.recurring-product-card:focus-within { outline: 2px solid #8ca65a; outline-offset: -2px; }
 .recurring-product-card > input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .recurring-product-photo { display: block; width: 76px; height: 76px; overflow: hidden; border-radius: 10px; background: var(--surface); }
 .recurring-product-photo .product-image, .recurring-product-missing { display: block; width: 100%; height: 100%; border-radius: inherit; }
@@ -159,4 +159,16 @@
   .live-order-page .rc-flow-summary-item > strong { grid-column: 2; white-space: normal; text-align: left; }
   .live-order-page .rc-flow-total-line { gap: 16px; line-height: 1.45; }
   .live-order-page .rc-flow-actions { gap: 14px; margin-top: 30px; }
+}
+
+.basket-delivery { margin:18px 0; border-top:1px solid #dedfd8; padding-top:14px; display:grid; gap:14px; font-size:14px; line-height:1.45 }
+.basket-zone { display:grid; grid-template-columns:1fr auto; column-gap:10px }
+.basket-zone small { grid-column:1/-1; font-size:13px }
+.basket-delivery a, .rc-flow-basket-item .basket-alt { text-decoration:underline; text-underline-offset:3px; font-size:13px }
+.basket-note { background:#f7f5ea; border-radius:10px; padding:10px; overflow-wrap:anywhere }
+.rc-flow-basket-item .basket-alt { display:block; color:#11643f; margin:4px 0 }
+@media (max-width:900px) {
+  .basket-layout { display:flex; flex-direction:column; gap:20px; align-items:stretch }
+  .basket-layout .rc-flow-main { display:contents }
+  .basket-layout .rc-flow-actions { order:2 }
 }

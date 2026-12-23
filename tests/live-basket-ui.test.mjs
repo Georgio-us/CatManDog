@@ -29,14 +29,14 @@ test('Cat’s Atelier shelf shows its preorder estimate in each language', () =>
   }
 });
 
-test('real basket uses server availability and defers delivery cost until the address is chosen', () => {
+test('real basket uses server availability and previews both zones before the address is chosen', () => {
   assert.equal(basketGroups(cart, [product]).stock.length, 1);
   const one = renderLiveBasket({ ...helpers, cart, grouping: 'together' });
   assert.doesNotMatch(one, /Один заказ - одна доставка|Два заказа/);
-  assert.match(one, /Валенсия · 1-2 рабочих дня/);
-  assert.match(one, /Материк · 2-5 рабочих дней/);
+  assert.match(one, /Валенсия.*2–3 рабочих дня/);
+  assert.match(one, /Материковая Испания.*2–5 рабочих дней/);
   assert.match(one, /После выбора адреса/);
-  assert.match(one, /Материк · от 9,99 € по весу/);
+  assert.match(one, /Материковая Испания.*9\.99 €/);
   assert.doesNotMatch(one, /45\.39 €/);
   const separate = renderLiveBasket({ ...helpers, cart, grouping: 'separate', allowSplit: true });
   assert.match(separate, /data-live-checkout-group="stock"/);
@@ -101,4 +101,33 @@ test('configured gift boxes show the active language even with legacy Spanish ca
       }
     }
   }
+});
+
+test('actual stock uses Madrid cutoff, unknown quantity cannot promise today', () => {
+  const view = (qty,now,readyIds) => renderLiveBasket({...helpers,cart:[{...cart[0],qty}],now:new Date(now),readyIds});
+  const early = '2026-12-23T15:59:00Z';
+  assert.match(view(1,early),/Сегодня при заказе до 17:00/);
+  assert.match(view(1,'2026-12-23T16:00:00Z'),/Завтра/);
+  assert.match(view(2,early),/Уточним срок/);
+  assert.match(view(2,early,new Set()),/2–3 рабочих дня/);
+  assert.match(view(2,early,new Set(['food-small'])),/Сегодня при заказе/);
+});
+
+test('weight bands, mixed shipment, discount threshold and free shipping', () => {
+  const view = (qty,promo) => renderLiveBasket({...helpers,cart:[{...cart[1],qty}],promo});
+  assert.match(view(5),/9\.99 €/);
+  assert.match(view(8),/14\.99 €/);
+  assert.match(view(9,{freeShipping:true}),/До 32 кг/);
+  assert.match(view(3),/Валенсия.*Бесплатно/);
+  assert.match(view(3,{percent:10}),/Валенсия.*4\.99 €/);
+  assert.match(view(1,{freeShipping:true}),/Материковая Испания.*Бесплатно/);
+  assert.match(renderLiveBasket({...helpers,cart}),/Отправим всё вместе.*4 кг/);
+});
+
+test('links to an in-stock alternative without changing selected variant', () => {
+  const items = structuredClone(product);
+  items.variants[0].pickupAvailable = true;
+  const html = renderLiveBasket({...helpers,products:[items],cart:[cart[1]]});
+  assert.match(html,/class="basket-alt" data-no-translate href="[^"]*variant=food-small/);
+  assert.match(html,/variant=food-large/);
 });

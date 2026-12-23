@@ -145,7 +145,7 @@
 .service-upload-button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 99px; background: #fff; font-size: 12px; font-weight: 650; white-space: nowrap; }
 .service-upload-button svg { width: 17px; height: 17px; }
 .service-upload-control:hover .service-upload-button { border-color: var(--ink); }
-.service-upload-control:focus-within .service-upload-button { outline: 2px solid var(--ink); outline-offset: 3px; }
+.service-upload-control:focus-within .service-upload-button { outline: 2px solid var(--ink); outline-offset: -2px; }
 .service-upload-name { min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; font-weight: 400; }
 .service-form-footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-top: 27px; }
 .service-form-footer p { max-width: 430px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }

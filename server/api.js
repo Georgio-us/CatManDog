@@ -2773,6 +2773,19 @@ export async function handleApi(db, req, res, pathname) {
         supportEnabled: enabled('SUPPORT_ENABLED') && emailReady(),
         testEnvironment: isStaging() });
     }
+    if (pathname === '/api/cart/ready' && req.method === 'POST') {
+      rateLimit(req, 'cart-ready', 60, 60);
+      const lines = (await readJson(req))?.lines;
+      if (!Array.isArray(lines) || !lines.length || lines.length > 100 ||
+          lines.some(pair => !Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string' ||
+            !Number.isSafeInteger(pair[1]) || pair[1] < 2)) bad('Проверьте количество');
+      const quantities = new Map(lines);
+      const ready = (await liveCatalogSnapshot(db)).filter(row => !row.storefront_hidden &&
+        row.pickup_available && quantities.has(row.variant_id) &&
+        row.stock_quantity - (row.reserved_quantity || 0) - (row.committed_quantity || 0) >= quantities.get(row.variant_id)
+      ).map(row => row.variant_id);
+      return json(res, 200, { ready });
+    }
     if (pathname === '/api/catalog' && req.method === 'GET') {
       const list = await liveCatalogSnapshot(db);
       return json(res, 200, { variants: storefrontCatalogRows(list) });
