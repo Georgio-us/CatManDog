@@ -31,31 +31,33 @@ export function renderRecurringCart({ cart, products, draft, signedIn, accountsA
     uk: ['Купувати регулярно', 'Оберіть товари та період. Перед кожним наступним замовленням ми перевіримо наявність, ціну й доставку. Оплата лише після вашого підтвердження'] };
   const [heading, description] = names[language] || names.ru;
   const labels = {
-    ru: { step: 'Шаг 1 · Корзина', guest: 'Выбрать товары можно здесь до оформления или после оплаты в кабинете',
+    ru: { enable: 'Включить повтор',
       login: 'Войти, чтобы настроить регулярный заказ', legend: 'Выберите товары для повтора',
       frequency: 'Как часто', nextDate:'Желаемая дата следующего заказа', selected: 'Вы выбираете товары сейчас, до оформления. План сохранится после оплаты этой покупки. Следующую покупку и её цену согласуем с вами отдельно',
       idle: 'Можно выбрать нужные товары сейчас или вернуться к ним после оплаты в кабинете' },
-    es: { step: 'Paso 1 · Cesta', guest: 'Puedes elegir los productos aquí antes de pagar o después en tu cuenta',
+    es: { enable: 'Programar compras',
       login: 'Iniciar sesión para programar compras periódicas', legend: 'Elige los productos que quieres repetir',
       frequency: 'Frecuencia', nextDate:'Fecha deseada para el próximo pedido', selected: 'Elige los productos antes de finalizar la compra. Guardaremos el plan después del pago. Confirmaremos contigo la próxima compra y su precio',
       idle: 'Puedes elegir los productos ahora o después del pago en tu cuenta' },
-    uk: { step: 'Крок 1 · Кошик', guest: 'Товари можна вибрати тут до оформлення або після оплати в кабінеті',
+    uk: { enable: 'Увімкнути повтор',
       login: 'Увійти, щоб налаштувати регулярне замовлення', legend: 'Оберіть товари для повторення',
       frequency: 'Як часто', nextDate:'Бажана дата наступного замовлення', selected: 'Виберіть товари зараз, до оформлення. План збережеться після оплати цієї покупки. Наступну покупку та її ціну узгодимо з вами окремо',
       idle: 'Можна вибрати товари зараз або повернутися до них після оплати в кабінеті' }
   }[language] || null;
-  const copy = labels || { step: 'Шаг 1 · Корзина', guest: '', login: 'Войти', legend: 'Выберите товары для повтора',
+  const copy = labels || { enable: 'Включить повтор', login: 'Войти', legend: 'Выберите товары для повтора',
     frequency: 'Как часто', selected: '', idle: '' };
   const cadenceLabel = weeks => language === 'es' ? `Cada ${weeks} semanas`
     : language === 'uk' ? `Кожні ${weeks} ${weeks === 6 ? 'тижнів' : 'тижні'}`
       : `Каждые ${weeks} ${weeks === 6 ? 'недель' : 'недели'}`;
-  if (!signedIn) return `<section class="rc-flow-panel recurring-cart-card"><span class="recurring-step-label">${copy.step}</span>${current.enabled && current.items.length ? `<label class="recurring-main-toggle"><input type="checkbox" checked disabled><span><strong>${heading}</strong><small>${description}</small></span></label>` : `<h2>${heading}</h2><p>${description}</p>`}<p>${copy.guest}</p><a class="text-link" href="#/account/login?return=cart">${copy.login} ${icon('arrow')}</a></section>`;
-  return `<section class="rc-flow-panel recurring-cart-card"><span class="recurring-step-label">${copy.step}</span><label class="recurring-main-toggle"><input type="checkbox" data-recurring-enable ${current.enabled ? 'checked' : ''}><span><strong>${heading}</strong><small>${description}</small></span></label>${current.enabled ? `<fieldset class="recurring-cart-items"><legend>${copy.legend}</legend>${cart.map(item => {
+  const panel = `<details class="recurring-cart-card" data-no-translate ${current.enabled ? 'open' : ''}>
+    <summary class="order-disclosure">${heading}${signedIn && current.enabled && current.items.length ? ' ✓' : ''}</summary>`;
+  if (!signedIn) return `${panel}<p>${description}</p><a class="text-link" href="#/account/login?return=cart">${copy.login} ${icon('arrow')}</a></details>`;
+  return `${panel}<label class="recurring-main-toggle"><input type="checkbox" data-recurring-enable ${current.enabled ? 'checked' : ''}><span><strong>${copy.enable}</strong><small>${description}</small></span></label>${current.enabled ? `<fieldset class="recurring-cart-items"><legend>${copy.legend}</legend>${cart.map(item => {
     const sku = cartSku(item, products);
     const product = products.find(entry => entry.id === (item.productId || item.id));
     const key = recurringKey(item);
     return recurringProductCard({ item: { ...item, displayPrice: storefrontPrice(sku) }, sku, product,
       imageBlock, escape, money, language, selected: current.items.includes(key),
       input: `<input type="checkbox" data-recurring-item value="${escape(key)}" ${current.items.includes(key) ? 'checked' : ''}>` });
-  }).join('')}</fieldset><div class="recurring-cart-schedule"><label class="recurring-cadence">${copy.nextDate}<input type="date" data-recurring-next-date min="${nextRecurringDate()}" value="${current.nextDate}"></label><label class="recurring-cadence">${copy.frequency}<select data-recurring-weeks>${recurringWeeks.map(weeks => `<option value="${weeks}" ${current.cadenceWeeks === weeks ? 'selected' : ''}>${cadenceLabel(weeks)}</option>`).join('')}</select></label></div><p class="rc-flow-help">${copy.selected}</p>` : `<p class="rc-flow-help">${copy.idle}</p>`}</section>`;
+  }).join('')}</fieldset><div class="recurring-cart-schedule"><label class="recurring-cadence">${copy.nextDate}<input type="date" data-recurring-next-date min="${nextRecurringDate()}" value="${current.nextDate}"></label><label class="recurring-cadence">${copy.frequency}<select data-recurring-weeks>${recurringWeeks.map(weeks => `<option value="${weeks}" ${current.cadenceWeeks === weeks ? 'selected' : ''}>${cadenceLabel(weeks)}</option>`).join('')}</select></label></div><p class="rc-flow-help">${copy.selected}</p>` : `<p class="rc-flow-help">${copy.idle}</p>`}</details>`;
 }

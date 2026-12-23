@@ -144,7 +144,10 @@ test('switching from urgent local delivery to national clears the urgent checkou
       isReady: () => true, getPromo: () => null, applyPromo: () => {}, render: () => {} });
     ui.change({ name: 'deliveryRegion', value: 'national', form: {} });
     const html = ui.page();
-    assert.match(html, /Envío a toda España/);
+    assert.match(html, /name="deliveryRegion" value="national" checked/);
+    assert.doesNotMatch(html, /name="deliveryRegion" value="local" checked/);
+    assert.deepEqual([...html.matchAll(/<span>(0[0-9])<\/span>/g)].map(match => match[1]), ['01', '02', '03']);
+    assert.match(html, /<details class="checkout-section promo-panel"\s*>/);
     assert.match(html, /<span>3<\/span>Оплата/);
     assert.doesNotMatch(html, /Оплата только после звонка|На следующем шаге проверьте и отправьте заявку/);
   } finally { globalThis.FormData = originalFormData; }
@@ -276,6 +279,7 @@ test('checkout restores local and national reviews across reload and payment can
       querySelector: () => ({ textContent: '' }) };
     create().capture(form);
     assert.match(create().page(), /name="email"[^>]*value="ana@example.es"/);
+    assert.match(create().page(), /<details class="checkout-section promo-panel" open>/);
     assert.match(create().page(), /name="promoCode"[^>]*value="TEST10"/);
     create().submit(form);
     assert.equal(location.hash, '/checkout/preview');

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { recurringChoice, selectedRecurringItems, activateRecurringIntent,
   createRecurringFromPurchase, updateRecurringForCustomer } from '../server/recurring-orders.js';
-import { normalizeRecurringDraft, recurringChoiceFromCart } from '../recurring-cart.js';
+import { renderRecurringCart, normalizeRecurringDraft, recurringChoiceFromCart } from '../recurring-cart.js';
 import { recurringProductCard } from '../recurring-product-ui.js';
 
 const purchased = [
@@ -86,4 +86,21 @@ test('post-purchase plan requires a matching paid order and can be paused', asyn
   assert.match(calls.at(-1)[0], /UPDATE recurring_orders/);
   assert.equal(calls.at(-1)[1][4], 'paused');
   await assert.rejects(updateRecurringForCustomer(db, 'owner', 'plan', { cadenceWeeks: 1 }), /период/);
+});
+
+test('recurring settings start collapsed and reopen with the selected products', () => {
+  const options = { cart: purchased, products: [], accountsAvailable: true,
+    icon: () => '', imageBlock: () => '', escape: String, money: String };
+  for (const language of ['ru', 'es', 'uk']) {
+    const guest = renderRecurringCart({ ...options, language });
+    assert.match(guest, /<details[^>]*>\s+<summary/);
+    assert.doesNotMatch(guest, /<details[^>]* open|data-recurring-enable/);
+    assert.match(guest, /login\?return=cart/);
+    const active = renderRecurringCart({ ...options, language, signedIn: true,
+      draft: { enabled: true, items: ['food|food-1'] } });
+    assert.match(active, /<details[^>]* open>/);
+    assert.match(active, /data-recurring-enable checked/);
+    assert.match(active, /value="food\|food-1" checked/);
+    assert.doesNotMatch(active, /value="toy\|toy-1" checked/);
+  }
 });
