@@ -1,3 +1,4 @@
+import { deliveryText } from '../delivery-display.js';
 import { productLayout } from '../product-layout.js';
 import { shopAvailability } from '../storefront-availability.js';
 import { offerRow, offersPage, offerSeo } from '../sku-offers.js';
@@ -146,7 +147,7 @@ function storefrontServerCard(row, language, money, single) {
   return renderCatFoodListingCard({
     id: row.product_id, sku: row.variant_id, href: single && !row.offerPercent ? href : `${href}?variant=${encodeURIComponent(row.variant_id)}`,
     name: localizedProductCopy({ id: row.product_id, name: row.name }, language).name,
-    availability: shopAvailability({ id:row.product_id, brand:row.brand }, { ...row, serverSourcingAvailability:row.sourcing_availability }, language),
+    language, availability: shopAvailability({ id:row.product_id, brand:row.brand }, { ...row, serverSourcingAvailability:row.sourcing_availability }, language),
     label, offerPercent: row.offerPercent, regular: row.offerPercent ? money.format(row.regularPriceCents / 100) : null,
     price: money.format(row.sale_price_cents / 100), image: productImage(null, row)
   });
@@ -449,7 +450,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
       const offer = `${family ? `<p class="variant-current">${escapeHtml(option)}: ${escapeHtml(label)}</p>` : ''}
         <span class="detail-price-label">${escapeHtml(caption)}</span>
         <div class="detail-price">${money.format(selected.sale_price_cents / 100)}${discount}</div>
-        <p class="product-seo-offer">${escapeHtml([!family && label, display.label, display.pickup].filter(Boolean).join(' · '))}</p>`;
+        <p class="product-seo-offer">${escapeHtml([!family && label, display.status === 'available' ? deliveryText(language,display.pickup ? 'stock' : 'normal') : display.label].filter(Boolean).join(' · '))}</p>`;
       data.content = data.content.replace('</h1>', () => '</h1>' + offer);
     }
   }
