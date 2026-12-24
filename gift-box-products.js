@@ -113,7 +113,7 @@ for (const [index,id] of Object.keys(dogSets).entries()) {
     }[lang][index]+c[8], details:[...dogContents(dogSets[id],lang),c[9]]
   }]));
   const landingImage = {src:'/media/dog-gift/'+(index?'second':'set')+'.webp',alt:localized.es.name,presentation:'editorial'};
-  const gallery = [mixedGallery[0],landingImage,churuGallery[2]];
+  const gallery = [landingImage,mixedGallery[0],churuGallery[2]];
   giftBoxProducts.push({
     id, ...localized.es, localized, brand:'CatManDog', category:'Подарочные наборы', pet:'dog',
     price:14.99,priceStatus:'confirmed',saleStatus:'available',availabilityStatus:'source_on_demand',

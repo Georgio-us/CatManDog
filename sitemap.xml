@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>https://catmandog.es/</loc></url>
   <url><loc>https://catmandog.es/catalogo</loc></url>
+  <url><loc>https://catmandog.es/regalos/gatos</loc></url>
+  <url><loc>https://catmandog.es/regalos/perros</loc></url>
   <url><loc>https://catmandog.es/selecciones/gatos</loc></url>
   <url><loc>https://catmandog.es/selecciones/perros</loc></url>
   <url><loc>https://catmandog.es/catalogo/gatos/comida</loc></url>

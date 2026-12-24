@@ -1,4 +1,68 @@
 {
+  "cmd-gift-box-mix": {
+    "productId": "cmd-gift-box-mix",
+    "reviewedAt": "2026-12-24",
+    "sourceUrl": "https://github.com/Georgio-us/CatManDog/blob/82d95476aa09d2820e2ff8ded9c588b8eb1274b7/gift-box-products.js",
+    "saleUnit": "1 комплект CatManDog",
+    "variantIds": [
+      "cmd-gift-box-mix"
+    ],
+    "editorialSha256": "4a56826bc6c0dceaf23410dbd8d9e1bcde7acba66027061b5cd3577df877605e",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://catmandog.es/media/gift-box-2026-11-28/mixed-house-and-contents-light-v4.webp",
+    "imagePaths": {
+      "cmd-gift-box-mix": "/media/gift-box-2026-11-28/house-front-black-ribbon-light-v4.webp"
+    },
+    "note": "Сверены коробка, цвет ленты и пример наполнения по галерее CatManDog. Состав меняется при выборе."
+  },
+  "cmd-gift-box-churu-12": {
+    "productId": "cmd-gift-box-churu-12",
+    "reviewedAt": "2026-12-24",
+    "sourceUrl": "https://github.com/Georgio-us/CatManDog/blob/82d95476aa09d2820e2ff8ded9c588b8eb1274b7/gift-box-products.js",
+    "saleUnit": "1 комплект CatManDog",
+    "variantIds": [
+      "cmd-gift-box-churu-12"
+    ],
+    "editorialSha256": "df82d676cf020e2e90e458074e0d128ce4663688cdcd7be28b46c446f44a6392",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://catmandog.es/media/gift-box-2026-11-28/churu-house-side-spill-light-v4.webp",
+    "imagePaths": {
+      "cmd-gift-box-churu-12": "/media/gift-box-2026-11-28/house-front-green-ribbon-light-v4.webp"
+    },
+    "note": "Сверены коробка, цвет ленты и пример наполнения по галерее CatManDog. Состав меняется при выборе."
+  },
+  "cmd-gift-box-dog-classic": {
+    "productId": "cmd-gift-box-dog-classic",
+    "reviewedAt": "2026-12-24",
+    "sourceUrl": "https://github.com/Georgio-us/CatManDog/blob/82d95476aa09d2820e2ff8ded9c588b8eb1274b7/gift-box-products.js",
+    "saleUnit": "1 комплект CatManDog",
+    "variantIds": [
+      "cmd-gift-box-dog-classic"
+    ],
+    "editorialSha256": "f158a4a1813f11a9240e3c1bc37b0a5d940093f902723dc5a20510e79e540bd0",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://github.com/Georgio-us/CatManDog/blob/82d95476aa09d2820e2ff8ded9c588b8eb1274b7/dog-gifts.js",
+    "imagePaths": {
+      "cmd-gift-box-dog-classic": "/media/dog-gift/set.webp"
+    },
+    "note": "Пример стартового набора CatManDog. Сверены коробка и четыре компонента по отдельным изображениям из dogItems и составу dogSets. Иллюстрация, не фотография конкретного заказа."
+  },
+  "cmd-gift-box-dog-play": {
+    "productId": "cmd-gift-box-dog-play",
+    "reviewedAt": "2026-12-24",
+    "sourceUrl": "https://github.com/Georgio-us/CatManDog/blob/82d95476aa09d2820e2ff8ded9c588b8eb1274b7/gift-box-products.js",
+    "saleUnit": "1 комплект CatManDog",
+    "variantIds": [
+      "cmd-gift-box-dog-play"
+    ],
+    "editorialSha256": "e274709466c34fcc319e10dc822ec6adad8213320bae5309fcd22e74b1a94174",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://github.com/Georgio-us/CatManDog/blob/82d95476aa09d2820e2ff8ded9c588b8eb1274b7/dog-gifts.js",
+    "imagePaths": {
+      "cmd-gift-box-dog-play": "/media/dog-gift/second.webp"
+    },
+    "note": "Пример стартового набора CatManDog. Сверены коробка и четыре компонента по отдельным изображениям из dogItems и составу dogSets. Иллюстрация, не фотография конкретного заказа."
+  },
   "dog-true-origins-wild-lamb-salmon-100g": {
     "productId": "dog-true-origins-wild-lamb-salmon-100g",
     "reviewedAt": "2026-12-22",

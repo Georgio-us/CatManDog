@@ -236,6 +236,25 @@ export async function importCatalog(db, items = products) {
       await client.query(`UPDATE catalog_variants SET price_confirmed=true,updated_at=now()
         WHERE id='rc-energy-4300-15kg' AND source_price_cents=9499
           AND price_override_cents IS NULL AND price_confirmed=false`);
+      const giftRevision = 'gift_house_gallery_and_churu_toy_20261224';
+      if (!(await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1', [giftRevision])).rows.length) {
+        for (const {product} of rows) {
+          if (['cmd-gift-box-dog-classic','cmd-gift-box-dog-play'].includes(product.id)) {
+            await client.query(`UPDATE catalog_products SET image_path=$2, source=source || jsonb_build_object('image',$3::jsonb)
+              WHERE id=$1 AND image_path='/media/gift-box-2026-11-28/house-front-black-ribbon-light-v4.webp'`,
+              [product.id, product.imagePath, JSON.stringify(product.source.image)]);
+          }
+          if (product.id === 'cmd-gift-box-churu-12') {
+            const args = [product.id, product.description, JSON.stringify(product.details),
+              'Una casita regalo con doce sticks Churu individuales. Combina cuatro sabores para prepararla a tu gusto.'];
+            for (const table of ['catalog_products','catalog_variants']) {
+              await client.query(`UPDATE ${table} SET description=$2,details=$3::jsonb
+                WHERE id=$1 AND description=$4 AND details->>1='Contiene 12 sticks Churu individuales'`, args);
+            }
+          }
+        }
+        await client.query('INSERT INTO catalog_migrations(name) VALUES($1)',[giftRevision]);
+      }
       for (const id of giftBoxIds) await client.query(`UPDATE catalog_variants
         SET source_price_cents=1499,price_confirmed=true,source_orderable=true,
           sale_status='available',availability='source_on_demand',updated_at=now()
