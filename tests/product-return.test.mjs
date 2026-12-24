@@ -41,3 +41,37 @@ test('browser Back can restore the home catalog filters and scroll after a fresh
   requestProductReturn(productOrigin('leonardo-kitten', session), session);
   assert.deepEqual(browserProductReturn('/', 'navigate', session)?.home, home);
 });
+
+import { claimOrigin, sourceTrail, anchorScroll } from '../product-return.js';
+import { JSDOM } from 'jsdom';
+
+test('a visit from home has one contextual link and unrelated direct entries do not reuse it',()=>{
+  const session=storage();
+  const home={label:'Главная',href:'/ru/'},current={label:'Корм'};
+  rememberProductOrigin('food',{url:'/ru/#home-catalog',path:'/',scrollY:900},session);
+  const from=claimOrigin('food',null,'/ru/',session);
+  assert.deepEqual(sourceTrail(from,home,current),[{label:'Главная',href:'/ru/#home-catalog',returnIndex:0},current]);
+  assert.equal(claimOrigin('food',null,'/ru/',session),null);
+  assert.equal(claimOrigin('food',from,'',session),from);
+  rememberProductOrigin('food',{url:'/ru/ofertas',path:'/ofertas'},session);
+  assert.equal(claimOrigin('food',null,'',session),null);
+});
+
+test('gift and offer parents preserve the real home section and filtered source',()=>{
+  const source={path:'/catalog',url:'/catalogo?pet=dog&shown=48',label:'Catálogo',
+    parents:[{path:'/',url:'/#home-catalog',scrollY:420}]};
+  const items=sourceTrail(source,{href:'/',label:'Inicio'},{label:'Mini'});
+  assert.deepEqual(items.map(i=>i.href),['/#home-catalog','/catalogo?pet=dog&shown=48',undefined]);
+});
+
+test('relative anchor compensates for layout change and falls back when a card disappears',()=>{
+  const {window}=new JSDOM('<a href="/p"></a><a href="/p"></a>');
+  const card=window.document.links[1];
+  card.getBoundingClientRect=()=>({top:1700});
+  card.getClientRects=()=>[{}];
+  const saved={anchor:{key:'/p',index:1,top:200},scrollY:1180};
+  assert.equal(anchorScroll(saved,window.document,50),1550);
+  card.remove();
+  assert.equal(anchorScroll(saved,window.document,50),1180);
+  window.close();
+});
