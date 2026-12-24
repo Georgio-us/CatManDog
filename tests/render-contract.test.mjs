@@ -18,12 +18,12 @@ const variants = family.variants.map(v=>({
   source_orderable:true, availableForCart:true, sale_status:'available', deliveryAvailable:true
 }));
 
-async function visit(path, response, check, {beforeLoad, duringLoad, db} = {}) {
+async function visit(path, response, check, {beforeLoad, duringLoad, db, suffix=''} = {}) {
   const page = await seoDocument(path, db);
   const errors = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => errors.push(error.message));
-  const dom = new JSDOM(page,{virtualConsole,url:'https://catmandog.es'+path,runScripts:'outside-only',pretendToBeVisual:true});
+  const dom = new JSDOM(page,{virtualConsole,url:'https://catmandog.es'+path+suffix,runScripts:'outside-only',pretendToBeVisual:true});
   const w = dom.window, d = w.document;
   let release;
   w.performance.getEntriesByType = () => [];
@@ -144,4 +144,78 @@ test('direct catalog and category entries retain headings and activate filters',
       assert.notEqual(read()[1], initial[1]);
     },{db,duringLoad:d=>assert.ok(d.querySelector('#catalog-grid .product-card a'),path)});
   }
+});
+
+function changeHash(w, hash) {
+  const changed = new Promise(resolve => w.addEventListener('hashchange', resolve, {once:true}));
+  w.location.hash = hash;
+  return changed;
+}
+
+test('document anchors preserve the product, selected SKU and canonical on entry and history traversal', async()=>{
+  const sku = variants[1].variant_id;
+  for (const prefix of ['', '/ru', '/uk']) {
+    const path = prefix + productPath;
+    await visit(path,{variants},async(d,h)=>{
+      const w = d.defaultView;
+      const canonical = d.querySelector('link[rel="canonical"]').href;
+      const image = d.querySelector('.detail-image img');
+      const check = () => {
+        assert.equal(w.location.pathname,path);
+        assert.equal(d.querySelector('main h1'),h);
+        assert.equal(d.querySelector('.detail-image img'),image);
+        assert.equal(d.querySelector('[data-product-reviews]').dataset.productReviews,sku);
+        assert.equal(d.querySelector('link[rel="canonical"]').href,canonical);
+      };
+      check();
+      await changeHash(w,'#reviews');
+      check();
+      const back = new Promise(resolve => w.addEventListener('hashchange',resolve,{once:true}));
+      w.history.back();
+      await back;
+      assert.equal(w.location.hash,'#details');
+      check();
+      await changeHash(w,'');
+      check();
+    },{suffix:'?variant='+sku+'#details'});
+  }
+});
+
+test('anchors keep server content when the catalog fails or omits the required SKU', async()=>{
+  for (const path of ['/ru'+productPath,'/catalogo/gatos/arena','/uk/selecciones/gatos']) {
+    await visit(path,null,(d,h,html)=>assert.equal(d.querySelector('main').innerHTML,html),
+      {suffix:'#details'});
+  }
+  await visit(productPath,{variants:variants.slice(1)},(d,h,html)=>assert.equal(d.querySelector('main').innerHTML,html),{
+    suffix:'#details',
+    beforeLoad:w=>{
+      const guard = w.document.createElement('meta');
+      guard.name='catalog-snapshot';
+      guard.content='1';
+      guard.dataset.sku=variants[0].variant_id;
+      w.document.head.append(guard);
+    }
+  });
+});
+
+test('a legacy cart route still opens and returning to an anchor restores the page', async()=>{
+  await visit('/ru/',{variants},async(d,h)=>{
+    const w=d.defaultView;
+    await changeHash(w,'#/cart');
+    assert.equal(d.querySelector('.hero-title'),null);
+    assert.ok(d.querySelector('main h1'));
+    await changeHash(w,'#home-catalog');
+    assert.ok(d.querySelector('#home-catalog'));
+  },{suffix:'#home-catalog'});
+});
+
+test('journal anchors retain the heading and active checklist without the catalog', async()=>{
+  await visit('/revista/esterilizacion-gatos',null,async(d,h)=>{
+    const box = d.querySelector('#journal-prep input[type=checkbox]');
+    box.click();
+    await changeHash(d.defaultView,'#reviews');
+    assert.equal(d.querySelector('main h1'),h);
+    assert.equal(d.querySelector('#journal-prep input[type=checkbox]'),box);
+    assert.ok(box.checked);
+  },{suffix:'#journal-prep'});
 });
