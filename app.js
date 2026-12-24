@@ -63,7 +63,7 @@ import { createCartActivity } from './cart-activity.js?v=internal-browser-202611
 import { foodCategoryForQuery } from './catalog-search.js?v=brand-alias-20261127';
 import { catalogBatchSize, catalogBrandFilterValue, catalogCategories, catalogShownCount, categoryKey, categoryLabel, filterCatalog, offerProducts, findStoreProducts as findCatalogProducts, normalizeCatalogParams } from './catalog-listing.js';
 import { keepUnavailableLast } from './catalog-stock-sort.js?v=heybo-stock-order3-20261125';
-import { rememberProductOrigin, productOrigin, browserProductReturn, requestProductReturn,
+import { rememberProductOrigin, claimOrigin, sourceTrail, anchorScroll, browserProductReturn, requestProductReturn,
   takeProductReturnScroll } from './product-return.js';
 import { variantHref } from './variant-url.js';
 
@@ -152,9 +152,22 @@ let catalogUnavailable = false;
 let catalogLoading = ['http:', 'https:'].includes(location.protocol);
 const cartActivity = createCartActivity(() => catalogLoading ? [] : cart, () => activityStage());
 let homeOffers=false, homePet='cat', homeGroup='', homeBrand='', homePrice='', homeFeature='', homeVisible=homePageSize(), selectedSize='', detailQuantity=1, detailOptions={}, priceLimit=catalogPriceMax, journalCategory='';
-const browserReturn = browserProductReturn(location.pathname + location.search + location.hash,
-  performance.getEntriesByType('navigation')[0]?.type);
+const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+const position = history.state?.storefrontPosition;
+const browserReturn = navigationType === 'back_forward' && position?.url === location.pathname + location.search + location.hash
+  ? position : browserProductReturn(location.pathname + location.search + location.hash, navigationType);
 let browserReturnPending = Boolean(browserReturn);
+const pageUrl = () => location.pathname + location.search + location.hash;
+const referringUrl = document.referrer && new URL(document.referrer);
+const referrerPath = referringUrl?.origin === location.origin ? referringUrl.pathname + referringUrl.search : '';
+const entryId = seoProductForPath(pathname)?.id || pathname;
+const returnParents = browserReturn?.parents;
+const incoming = returnParents?.length
+  ? {...returnParents.at(-1), productId:entryId, parents:returnParents.slice(0,-1)}
+  : claimOrigin(entryId, history.state?.storefrontSource, referrerPath);
+if (incoming) history.replaceState({...history.state, storefrontSource:incoming}, '');
+if (browserReturn?.path === '/catalog' && Number.isFinite(browserReturn.priceLimit))
+  priceLimit = browserReturn.priceLimit;
 if (browserReturn?.path === '/') {
   const home = browserReturn.home;
   if (home && (home.pet === 'cat' || home.pet === 'dog')) {
@@ -164,7 +177,7 @@ if (browserReturn?.path === '/') {
     homeBrand = home.brand || '';
     homePrice = home.price || '';
     homeFeature = home.feature || '';
-    homeVisible = Math.max(homePageSize(), Math.min(200, Number(home.visible) || homePageSize()));
+    homeVisible = Math.max(homePageSize(), Math.min(catalogProducts.length, Number(home.visible) || homePageSize()));
   }
 }
 let selectedVariantId=null;
@@ -363,31 +376,45 @@ function route(){
     return { path: '/commercial-storefront', params: new URLSearchParams(location.search) };
   const journal=journalRoute(location.pathname);const category=seoCategoryForPath(pathname);const product=seoProductForPath(pathname);const pick=seoPickForPath(pathname);const cleanPath=product?`/product/${product.id}`:pick?`/picks/${pick.pet}`:(category||pathname==='/catalogo')?'/catalog':pathname==='/pet'?'/pet':pathname==='/regalos/gatos'?'/gift-boxes':pathname==='/regalos/perros'?'/gift-boxes-dog':pathname==='/ofertas'?'/ofertas':pathname==='/recogida'?'/pickup':journal?(journal.id?`/journal/${journal.id}`:'/journal'):'/';const raw=hasRouteHash()?location.hash.slice(1):`${cleanPath}${location.search}`;const [path,query]=raw.split('?');const params=new URLSearchParams(query);if(category&&!hasRouteHash()){params.set('pet',category.pet);params.set('group',category.group);}return {path,params:normalizeCatalogParams(params)};}
 document.addEventListener('click', event => {
+  if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const returnLink = event.target.closest('[data-product-return]');
-  if (returnLink) {
-    const id = route().path.split('/')[2];
-    const product = products.find(item => item.id === id || item.variants?.some(variant => variant.id === id));
-    const origin = productOrigin(product?.id);
-    if (origin) {
-      const url = localizedHref(origin.url);
-      if (returnLink.getAttribute('href') === url) requestProductReturn({ ...origin, url });
-    }
+  if (returnLink && incoming) {
+    const sources = [...(incoming.parents || []),incoming];
+    const index = returnLink.dataset.productReturn === '' ? sources.length-1 : Number(returnLink.dataset.productReturn);
+    const source = sources[index];
+    if (source && returnLink.getAttribute('href') === source.url)
+      requestProductReturn({...source,parents:sources.slice(0,index)});
     return;
   }
   const target = event.target.closest('a[href], button[data-configure]');
-  if (!target) return;
+  if (!target || target.target === '_blank') return;
   const href = target.getAttribute('href') || '';
-  const id = target.dataset.configure || target.dataset.productId ||
-    (href.startsWith('/producto/') ? seoProductForPath(new URL(href, location.origin).pathname)?.id : null) ||
-    (href.startsWith('#/product/') ? href.slice('#/product/'.length).split('?')[0] : null);
-  if (!id || route().path === `/product/${id}`) return;
+  const destination = new URL(href,location.href);
+  if (destination.origin !== location.origin) return;
+  const destPath = storefrontRoute(destination.pathname).pathname;
   const sourcePath = route().path;
+  const id = target.dataset.configure || seoProductForPath(destPath)?.id ||
+    (href.startsWith('#/product/') ? href.slice('#/product/'.length).split('?')[0] : null);
+  const collection = ['/regalos/perros','/regalos/gatos','/ofertas','/recogida','/catalogo','/selecciones/gatos','/selecciones/perros'].includes(destPath)
+    && destination.pathname !== location.pathname && !destination.hash;
+  if ((!id && !collection) || sourcePath === '/product/'+id) return;
   if (!['/', '/catalog', '/commercial-storefront', '/ofertas', '/pickup', '/favorites', '/picks/cat', '/picks/dog', '/gift-boxes-dog', '/gift-boxes'].includes(sourcePath) &&
-      !sourcePath.startsWith('/product/')) return;
-  rememberProductOrigin(id, { url: location.pathname + location.search + location.hash,
-    path: sourcePath, scrollY: window.scrollY,
+      !sourcePath.startsWith('/product/') && !sourcePath.startsWith('/journal')) return;
+  const key = href || target.dataset.configure;
+  const matches = [...app.querySelectorAll('a[href],button[data-configure]')]
+    .filter(node => (node.getAttribute('href') || node.dataset.configure) === key);
+  const index = matches.indexOf(target);
+  const anchor = index < 0 ? null : {key,index,top:target.getBoundingClientRect().top};
+  const parents = incoming && !hasRouteHash() ? [...(incoming.parents || []),incoming].map(({parents,...item})=>item) : [];
+  const repeated = parents.findIndex(item => item.productId === (id || destPath));
+  const label = app.querySelector('h1')?.textContent.trim() || document.title.split('|')[0].trim();
+  const source = {url:pageUrl(), path:sourcePath, label, anchor, priceLimit, scrollY:window.scrollY,
+    parents: repeated < 0 ? parents : parents.slice(0,repeated),
     home: sourcePath === '/' ? { pet:homePet, group:homeGroup, brand:homeBrand,
-      offers:homeOffers, price:homePrice, feature:homeFeature, visible:homeVisible } : null });
+      offers:homeOffers, price:homePrice, feature:homeFeature, visible:homeVisible,
+      gift:target.dataset.giftSlide } : null };
+  rememberProductOrigin(id || destPath, source);
+  history.replaceState({...history.state, storefrontPosition:source}, '');
 }, true);
 const journalHref = id => journalPath(locale(), id);
 let lastCommerceView = '';
@@ -435,7 +462,7 @@ function crumbs(title){
     return `<div class="breadcrumbs"><a href="/">Главная</a><span>/</span><span>${escape(title)}</span></div>`;
   const id = path.split('/')[2];
   const product = products.find(item => item.id === id || item.variants?.some(variant => variant.id === id));
-  const origin = productOrigin(product?.id);
+  const origin = incoming?.productId === product?.id ? incoming : null;
   const giftBox = Boolean(product?.giftBoxType);
   const destination = origin?.url || (giftBox ? localizedHref(product.pet==='dog' ? '/regalos/perros' : '/regalos/gatos') : `/#/catalog?pet=${product?.pet === 'dog' ? 'dog' : 'cat'}`);
   const previousProduct = origin?.path?.startsWith('/product/')
@@ -445,7 +472,8 @@ function crumbs(title){
     origin?.path === '/picks/dog' ? 'Подборка для собак' :
       origin?.path === '/favorites' ? 'Избранное' : origin?.path === '/' ? 'Главная' :
         previousProduct?.name || 'Каталог';
-  const back = origin?.path === '/ofertas' ? {es:'Volver a las ofertas',uk:'Назад до акцій',ru:'Назад к акциям'}[locale()] :
+  const back = origin && (origin.path === '/commercial-storefront' || origin.path.startsWith('/journal'))
+    ? ({es:'Volver',ru:'Назад',uk:'Назад'}[locale()]) : origin?.path === '/ofertas' ? {es:'Volver a las ofertas',uk:'Назад до акцій',ru:'Назад к акциям'}[locale()] :
     origin?.path === '/pickup' ? {es:'Volver a recogida',uk:'Назад до самовивозу',ru:'Назад к самовывозу'}[locale()] :
     source === 'Подарочные наборы'
     ? ({ es: 'Volver a los sets', uk: 'Назад до наборів', ru: 'Назад к наборам' }[locale()] || 'Назад к наборам')
@@ -454,7 +482,8 @@ function crumbs(title){
         `Назад ${source === 'Главная' ? 'на главную' : source === 'Каталог' ? 'в каталог' : source === 'Избранное' ? 'в избранное' : previousProduct ? 'к товару' : 'к подборке'}`;
   const entry = seoProductForId(product?.id);
   const trail = entry ? productTrail(entry, product, locale(), (!hasRouteHash() && initialTitle && initialHeading) || product.localized?.[locale()]?.name || translate(title)) : null;
-  const breadcrumbs = trail ? productBreadcrumbs(trail, escape)
+  const visibleTrail = origin && trail ? sourceTrail(origin,trail[0],trail.at(-1)) : trail;
+  const breadcrumbs = visibleTrail ? productBreadcrumbs(visibleTrail, escape)
     : `<div class="breadcrumbs"><a href="/">Главная</a><span>/</span><span>${escape(title)}</span></div>`;
   const navigationLabel = { ru: 'Путь по каталогу', es: 'Ruta del catálogo', uk: 'Шлях каталогом' }[locale()] || 'Путь по каталогу';
   return `<nav class="product-navigation" aria-label="${navigationLabel}">${breadcrumbs}<a class="product-back-link" href="${escape(destination)}" data-product-return>${icon('arrow')}<span>${escape(back)}</span></a></nav>`;
@@ -1315,10 +1344,15 @@ function notFound(){return `<div class="page">${empty('Эта страница �
 function restoreProductReturnScroll(){
   if (catalogLoading) return;
   const y = takeProductReturnScroll(location.pathname + location.search + location.hash);
-  const target = y ?? (browserReturnPending ? browserReturn?.scrollY : null);
+  const snapshot = browserReturnPending ? browserReturn : null;
+  const target = y ?? snapshot?.scrollY;
   browserReturnPending = false;
   if (target !== null && target !== undefined)
-    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, target)));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (snapshot?.url && pageUrl() !== snapshot.url) return;
+      if (snapshot?.home?.gift === 'dog') app.querySelector('[data-gift-switch="dog"]')?.click();
+      window.scrollTo(0, anchorScroll(snapshot,app,window.scrollY) ?? target);
+    }));
 }
 let stopHomeBannerPreview;
 
