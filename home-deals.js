@@ -11,9 +11,9 @@ const slots=[
   ['dog-orijen-original-2-','ORIJEN','Original Dog','Original Dog','Original Dog','2 кг','2 kg','2 кг']
 ];
 const copy={
-  ru:['Посмотреть все акционные предложения','К товару','Предложения','Смотреть каталог'],
-  es:['Ver todas las ofertas','Ver producto','Destacados','Ver catálogo'],
-  uk:['Переглянути всі акційні пропозиції','До товару','Пропозиції','До каталогу']
+  ru:['Все акционные предложения','Предложения','Смотреть каталог'],
+  es:['Todas las ofertas','Destacados','Ver catálogo'],
+  uk:['Усі акційні пропозиції','Пропозиції','До каталогу']
 };
 const captions=[
   ['Для кошек','Para gatos','Для котів'],
@@ -26,7 +26,7 @@ const escapeAttr=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').r
 
 export function homeDeals(rows,lang,icon) {
   const idx=['ru','es','uk'].indexOf(lang);
-  const [all,see,label,catalog]=copy[lang]||copy.ru;
+  const [all,label,catalog]=copy[lang]||copy.ru;
   const money=cents=>(cents/100).toFixed(2).replace('.',',')+' €';
   const available=rows.filter(r=>r.deliveryAvailable && r.availableForCart && r.priceCents>0);
   const slides=[],dots=[];
@@ -38,14 +38,13 @@ export function homeDeals(rows,lang,icon) {
     const title=names[idx], size=names[idx+3];
     const url=storefrontHref(productHref(row.product_id),lang)+'?variant='+encodeURIComponent(id);
     const i=slides.length;
-    slides.push(`<a class="deal-slide" data-deal="${id}" data-tone="${slot}" href="${escapeAttr(url)}" ${i?'hidden':''}>
-      <div class="deal-body">
-        <span class="deal-brand">${brand}</span>
-        <h2>${title}</h2><span class="deal-size">${captions[slot][idx]} · ${size}</span>
+    slides.push(`<a class="deal-slide" data-deal="${id}" href="${escapeAttr(url)}" ${i?'hidden':''}>
+      <div class="promo-copy">
+        <span class="deal-brand">${brand} ${hasOffer(row)?`<b>-${Number(row.offerPercent)}%</b>`:''}</span>
+        <h2>${title}</h2><p>${captions[slot][idx]} · ${size}</p>
         <div class="deal-price"><strong>${money(row.priceCents)}</strong>${hasOffer(row)?`<s>${money(row.regularPriceCents)}</s>`:''}</div>
-        <span class="deal-open">${see} ${icon('arrow')}</span>
       </div>
-      <div class="deal-art"><img alt="" src="${escapeAttr(image)}" loading="lazy" draggable="false">${hasOffer(row)?`<b>-${Number(row.offerPercent)}%</b>`:''}</div>
+      <div class="deal-art"><img alt="" src="${escapeAttr(image)}" loading="lazy" draggable="false"></div>
     </a>`);
     dots.push(`<button type="button" data-deal-index="${i}" aria-label="${brand} ${title}, ${size}" aria-pressed="${!i}"></button>`);
   }
@@ -53,8 +52,8 @@ export function homeDeals(rows,lang,icon) {
   if(!slides.length) return '';
   return `<div class="home-deals" role="group" aria-label="${label}" data-no-translate>
     ${slides.join('')}
-    ${slides.length>1?`<div class="deal-controls">${dots.join('')}</div>`:''}
-    <div class="deal-bar"><a href="${storefrontHref(offers?'/ofertas':'/catalogo',lang)}"><span>${offers?all:catalog}</span>${icon('arrow')}</a></div>
+    ${slides.length>1?`<div class="gift-dots deal-controls">${dots.join('')}</div>`:''}
+    <div class="deal-bar"><a class="promo-link" href="${storefrontHref(offers?'/ofertas':'/catalogo',lang)}"><span>${offers?all:catalog}</span>${icon('arrow')}</a></div>
   </div>`;
 }
 
