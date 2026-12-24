@@ -68,17 +68,17 @@ export function visitPlatform(search, referrer) {
 export function consentCopy(language) {
   return language === 'uk' ? {
     title: 'Аналітика сайту',
-    description: 'З вашого дозволу ми використовуємо Google Analytics і зберігаємо склад та етап кошика, щоб розуміти, де покупці зупиняються. Власник бачить джерело, пристрій, сторінки, теплову карту кліків і глибину прокручування, пошук без тексту запиту, обране й кошик. Історія пов’язана із замовленням і зберігається 30 днів. Сповіщення про візити надходять власнику в Telegram. До вашої згоди аналітика не завантажується.',
+    description: 'З вашого дозволу Microsoft Clarity створює теплові карти й записи сеансів на вітрині. Ми використовуємо Google Analytics і зберігаємо склад та етап кошика, щоб розуміти, де покупці зупиняються. Власник бачить джерело, пристрій, сторінки, теплову карту кліків і глибину прокручування, пошук без тексту запиту, обране й кошик. Історія пов’язана із замовленням і зберігається 30 днів. Сповіщення про візити надходять власнику в Telegram. До вашої згоди аналітика не завантажується.',
     accept: 'Прийняти', reject: 'Відхилити', settings: 'Налаштування аналітики',
     privacy: 'Конфіденційність'
   } : language === 'ru' ? {
     title: 'Аналитика сайта',
-    description: 'С вашего разрешения мы используем Google Analytics и сохраняем состав и этап корзины, чтобы понимать, где покупатели останавливаются. Владелец видит источник, устройство, страницы, тепловую карту кликов и глубину прокрутки, поиск без текста запроса, избранное и корзину. История связана с заказом и хранится 30 дней. Уведомления о визитах приходят владельцу в Telegram. До согласия аналитика не загружается.',
+    description: 'С вашего разрешения Microsoft Clarity создаёт тепловые карты и записи сеансов на витрине. Мы используем Google Analytics и сохраняем состав и этап корзины, чтобы понимать, где покупатели останавливаются. Владелец видит источник, устройство, страницы, тепловую карту кликов и глубину прокрутки, поиск без текста запроса, избранное и корзину. История связана с заказом и хранится 30 дней. Уведомления о визитах приходят владельцу в Telegram. До согласия аналитика не загружается.',
     accept: 'Принять', reject: 'Отклонить', settings: 'Настройки аналитики',
     privacy: 'Конфиденциальность'
   } : {
     title: 'Analítica del sitio',
-    description: 'Con tu permiso, usamos Google Analytics y guardamos el contenido y la etapa de la cesta para saber dónde se detienen los compradores. El titular ve el origen, dispositivo, páginas, mapas de clics y profundidad de desplazamiento, búsquedas sin el texto, favoritos y cesta. El historial se vincula al pedido y se guarda 30 días. El titular recibe avisos de visitas por Telegram. No activamos la analítica antes de tu consentimiento.',
+    description: 'Con tu permiso, Microsoft Clarity crea mapas de calor y grabaciones de sesiones en la tienda. Usamos Google Analytics y guardamos el contenido y la etapa de la cesta para saber dónde se detienen los compradores. El titular ve el origen, dispositivo, páginas, mapas de clics y profundidad de desplazamiento, búsquedas sin el texto, favoritos y cesta. El historial se vincula al pedido y se guarda 30 días. El titular recibe avisos de visitas por Telegram. No activamos la analítica antes de tu consentimiento.',
     accept: 'Aceptar', reject: 'Rechazar', settings: 'Preferencias de analítica',
     privacy: 'Privacidad'
   };
@@ -95,6 +95,43 @@ export function heatCell(event, width, height, scroll) {
   const zones = ['.header','.hero','.product-card','.food-filters,.home-catalog-filters','footer','button','a'];
   const index = zones.findIndex(selector => event.target.closest(selector));
   return {qty:y*12+x,detail:['header','hero','card','filters','footer','button','link'][index] || 'body'};
+}
+
+export function clarityPage({origin,pathname,search,hash}) {
+  if (origin!=='https://catmandog.es' || /[?&](q|email|token|key|session_id|code)=/i.test(search+hash)) return false;
+  const path=publicVisitPath(pathname,hash);
+  return !!(path && telegramVisitPage(path)) ||
+    (!hash.startsWith('#/') && /^\/(?:ru\/|uk\/)?regalos\/(gatos|perros)$/.test(pathname));
+}
+
+export function clarityTracker(win,doc) {
+  let started=false, stopped=false;
+  function stop(revoke=false) {
+    if (revoke) {
+      win.clarity?.('consentv2',{ad_Storage:'denied',analytics_Storage:'denied'});
+      for (const name of ['_clck','_clsk']) {
+        for (const domain of ['', '; Domain=.catmandog.es'])
+          doc.cookie=name+'=; Max-Age=0; Path=/'+domain;
+      }
+    }
+    if (!started || stopped) return;
+    stopped=true;
+    win.clarity('stop');
+  }
+  function start() {
+    if (started || !clarityPage(win.location) || isInternalBrowser()) return;
+    started=true;
+    win.clarity=win.clarity || function(){ (win.clarity.q ||= []).push(arguments); };
+    win.clarity('consentv2',{ad_Storage:'denied',analytics_Storage:'granted'});
+    const script=doc.createElement('script');
+    script.async=true;
+    script.src='https://www.clarity.ms/tag/zy63uc04ya';
+    doc.head.append(script);
+    // Search terms can enter the hash through replaceState before the next render.
+    doc.addEventListener('input',()=>stop(),true);
+    win.addEventListener('hashchange',()=>{ if(!clarityPage(win.location)) stop(); });
+  }
+  return {start,stop};
 }
 
 export function installAnalytics(language) {
@@ -120,8 +157,9 @@ export function installAnalytics(language) {
   settings.textContent = copy.settings;
   let choice;
   try { choice = localStorage.getItem(CONSENT_KEY); } catch { choice = null; }
-  const expandedKey = 'catmandog-timeline-consent-v1';
+  const expandedKey = 'catmandog-timeline-consent-v2';
   try { if(choice==='accepted' && localStorage.getItem(expandedKey)!=='yes') choice=null; } catch { choice=null; }
+  const clarity=clarityTracker(window,document);
   let enabled = false;
   let lastPage = null;
   let entryContextUsed = false;
@@ -151,6 +189,7 @@ export function installAnalytics(language) {
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
     document.head.append(script);
+    clarity.start();
   }
 
   function anonymousCartId() {
@@ -255,7 +294,7 @@ export function installAnalytics(language) {
   },true);
   window.addEventListener('pagehide',()=>{activity();flush();});
   window.addEventListener('storage',e=>{
-    if (e.key===CONSENT_KEY && e.newValue!=='accepted') { enabled=false; current=null; }
+    if (e.key===CONSENT_KEY && e.newValue!=='accepted') { enabled=false; current=null; clarity.stop(true); }
   });
   function visitId(){
     if(!enabled) return null;
@@ -299,6 +338,7 @@ export function installAnalytics(language) {
     let previousId = null;
     try { previousId = localStorage.getItem(CART_ID_KEY); } catch {}
     choice = 'rejected';
+    clarity.stop(true);
     current=null;
     try { localStorage.removeItem(expandedKey); } catch {}
     const wasEnabled = enabled;
@@ -367,5 +407,7 @@ export function installAnalytics(language) {
     if (!['email', 'google'].includes(detail?.method)) return;
     window.gtag('event', detail.event, { method: detail.method });
   });
-  return { pageView, track, visitId };
+  return { pageView, track, visitId, beforeRender() {
+    if (!clarityPage(window.location)) clarity.stop();
+  } };
 }

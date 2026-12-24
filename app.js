@@ -1367,6 +1367,7 @@ function restoreProductReturnScroll(){
 let stopHomeBannerPreview;
 
 function render(){
+  analytics.beforeRender?.();
   stopHomeBannerPreview?.();
   stopHomeBannerPreview=undefined;
   const {path}=route();
