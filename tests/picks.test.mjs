@@ -30,7 +30,7 @@ test('selections show real available catalog products in each language', () => {
   }
 });
 
-test('homepage promotions lead to the gift box preview and Cat’s Atelier', () => {
+test('homepage promotions keep gift links without a stale Atelier banner', () => {
   for (const [language, title] of [
     ['ru', 'Новогодний домик для кота'],
     ['es', 'Casita navideña para tu gato'],
@@ -40,6 +40,6 @@ test('homepage promotions lead to the gift box preview and Cat’s Atelier', () 
     assert.ok(html.includes(title));
     for (const pet of ['gatos','perros']) assert.ok(html.includes('href="' + (language === 'es' ? '' : '/' + language) + '/regalos/' + pet + '"'));
     assert.match(html, /giftbox-banner-image/u);
-    assert.match(html, /href="\/catalogo\?q=Cat%E2%80%99s%20Atelier"/u);
+    assert.doesNotMatch(html, /promo-atelier|Cat’s Atelier/u);
   }
 });

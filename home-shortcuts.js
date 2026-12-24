@@ -1,3 +1,4 @@
+import { homeDeals } from './home-deals.js';
 import { storefrontHref } from './storefront-language-routes.js';
 import { canBuy, snapshots } from './variants.js';
 import { catPickLanding } from './cat-picks.js?v=mobile-cards-20261115';
@@ -100,45 +101,35 @@ export function homeShortcutProducts(products, pet) {
 
 const homePromotionCopy = {
   ru: {
-    label: 'Подарки и идеи для дома',
+    label: 'Подарки и акции',
     comingSoon: 'Новинка CatManDog',
     giftTitle: 'Новогодний домик для кота',
     giftDescription: 'Набор с паучами и игрушкой или домик с 12 стиками Churu',
     giftAction: 'Смотреть два набора',
-    atelierTitle: 'Любимое место у окна',
-    atelierDescription: 'Полки для окна и балконной рамы без сверления. А если хочется больше высоты, есть настенные маршруты',
-    atelierAction: 'Смотреть Cat’s Atelier',
   },
   es: {
-    label: 'Regalos e ideas para casa',
+    label: 'Regalos y ofertas',
     comingSoon: 'Novedad CatManDog',
     giftTitle: 'Casita navideña para tu gato',
     giftDescription: 'Un set con sobres y juguete o una casita con 12 sticks Churu',
     giftAction: 'Ver los dos sets',
-    atelierTitle: 'Su rincón favorito junto a la ventana',
-    atelierDescription: 'Baldas para marcos de ventanas y balcones sin taladrar. También hay recorridos de pared para trepar más alto',
-    atelierAction: 'Ver Cat’s Atelier',
   },
   uk: {
-    label: 'Подарунки та ідеї для дому',
+    label: 'Подарунки та акції',
     comingSoon: 'Новинка CatManDog',
     giftTitle: 'Новорічний будиночок для кота',
     giftDescription: 'Набір із паучами та іграшкою або будиночок із 12 стіками Churu',
     giftAction: 'Переглянути два набори',
-    atelierTitle: 'Улюблене місце біля вікна',
-    atelierDescription: 'Полиці для віконних і балконних рам без свердління. А для тих, хто любить забиратися вище, є настінні маршрути',
-    atelierAction: 'Переглянути Cat’s Atelier',
   },
 };
 
-export function homePromotions(icon, language) {
+export function homePromotions(icon, language, rows=[]) {
   const copy = homePromotionCopy[language] ?? homePromotionCopy.ru;
   const dog = {
     ru:['Новогодний домик для собаки','Два лакомства, влажный корм и игрушка на выбор','Для кота','Для собаки'],
     es:['Casita navideña para tu perro','Dos premios, comida húmeda y un juguete a elegir','Para gatos','Para perros'],
     uk:['Новорічний будиночок для собаки','Два види ласощів, вологий корм та іграшка на вибір','Для кота','Для собаки']
   }[language] || ['Casita navideña para tu perro','Dos premios, comida húmeda y un juguete a elegir','Para gatos','Para perros'];
-  const atelierHref = '/catalogo?q=' + encodeURIComponent('Cat’s Atelier');
 
   return `<section class="editorial-promos home-shortcuts" aria-label="${copy.label}">
     <div class="gift-switcher">
@@ -168,15 +159,7 @@ export function homePromotions(icon, language) {
         ${['cat','dog'].map((pet,i) => `<button type="button" data-gift-dot="${pet}" aria-label="${dog[i+2]}" aria-pressed="${!i}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg></button>`).join('')}
       </div>
     </div>
-    <a class="editorial-promo promo-atelier" href="${atelierHref}">
-      <img class="shortcut-image" src="https://img.catmandog.es/assets/cats-atelier/SH-W-F75-G-studio-v6.webp" alt="" loading="lazy">
-      <div class="promo-copy">
-        <span class="direction-label">Cat’s Atelier</span>
-        <h2>${copy.atelierTitle}</h2>
-        <p>${copy.atelierDescription}</p>
-        <span class="promo-link">${copy.atelierAction} ${icon('arrow')}</span>
-      </div>
-    </a>
+    ${homeDeals(rows,language,icon)}
   </section>`;
 }
 
