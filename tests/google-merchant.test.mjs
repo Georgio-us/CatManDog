@@ -418,3 +418,25 @@ test('Merchant quotes one unit at checkout rates and does not advertise an overw
     assert.doesNotMatch(item,/g:postal_code/);
   }
 });
+
+test('stock-only Merchant offers require free inventory in every language', async () => {
+  const cases = [
+    ['rc-training-treats-110g','rc-training-treats-110g','3182551063714'],
+    ['rc-sphynx-adult-2kg','rc-sphynx-adult','3182550758840'],
+    ['acana-homestead-4500g','acana-homestead','064992714376'],
+    ['yagu-M0295-studio','yagu-M0295-studio',null]
+  ];
+  for (const suffix of ['', '-ru', '-uk']) {
+    for (const free of [true, false]) {
+      const rows = cases.map(([variant_id, product_id]) => ({ ...stocked, variant_id, product_id,
+        stock_quantity: 2, reserved_quantity: 1, committed_quantity: free ? 0 : 1 }));
+      const response = feedResponse();
+      await serveMerchantFeed({method:'GET'}, response, '/google-products'+suffix+'.xml', dbWith(rows));
+      const items = itemsById(response.body);
+      for (const [id,,gtin] of cases) {
+        assert.equal(items.has(id), free, id);
+        if (free && gtin) assert.ok(items.get(id).includes('<g:gtin>'+gtin+'</g:gtin>'), id);
+      }
+    }
+  }
+});

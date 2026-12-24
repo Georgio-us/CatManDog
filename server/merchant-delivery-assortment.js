@@ -144,8 +144,17 @@ const previouslyApproved = new Set([
   "yagu-7517019-catalog-pack",
   "yagu-7570675-studio",
   "yagu-7570678-studio",
-  "yagu-M0295-studio",
 ]);
 
-export const merchantDeliverySkuApproved = id => previouslyApproved.has(id) || deliveryAssortment.has(id);
-export const merchantDeliveryRetailGtin = id => deliveryAssortment.get(id);
+// Admission limited to free physical stock. Never fall back to a retail purchase.
+const stockOnly = new Map([
+  ['rc-training-treats-110g', '3182551063714'],
+  ['rc-sphynx-adult-2kg', '3182550758840'],
+  ['acana-homestead-4500g', '064992714376'],
+  ['yagu-M0295-studio', undefined], // Keep the existing catalog GTIN resolution.
+]);
+
+export const merchantDeliverySkuApproved = (id, freeStock = false) => stockOnly.has(id)
+  ? freeStock === true
+  : previouslyApproved.has(id) || deliveryAssortment.has(id);
+export const merchantDeliveryRetailGtin = id => stockOnly.get(id) ?? deliveryAssortment.get(id);

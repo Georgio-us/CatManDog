@@ -1988,7 +1988,7 @@ export async function catalogSnapshot(db) {
     const sellableNow = orderable && !heyboConfirmationFamilies.has(row.product_id) && row.sale_status !== 'preorder';
     const sourcingAvailability = !orderable ? 'unavailable' :
       physicalPickupAvailable && sellableNow ? 'on_hand' : 'source_on_demand';
-    const merchantApproved = merchantDeliverySkuApproved(row.variant_id);
+    const merchantApproved = merchantDeliverySkuApproved(row.variant_id, physicalPickupAvailable);
     const merchantAvailability = merchantApproved && sellableNow ? 'in_stock' : null;
     return {
       ...row,
