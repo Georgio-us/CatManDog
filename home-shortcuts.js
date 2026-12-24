@@ -105,21 +105,21 @@ const homePromotionCopy = {
     comingSoon: 'Новинка CatManDog',
     giftTitle: 'Новогодний домик для кота',
     giftDescription: 'Набор с паучами и игрушкой или домик с 12 стиками Churu',
-    giftAction: 'Смотреть два набора',
+    giftAction: 'Выбрать набор',
   },
   es: {
     label: 'Regalos y ofertas',
     comingSoon: 'Novedad CatManDog',
     giftTitle: 'Casita navideña para tu gato',
     giftDescription: 'Un set con sobres y juguete o una casita con 12 sticks Churu',
-    giftAction: 'Ver los dos sets',
+    giftAction: 'Elegir un set',
   },
   uk: {
     label: 'Подарунки та акції',
     comingSoon: 'Новинка CatManDog',
     giftTitle: 'Новорічний будиночок для кота',
     giftDescription: 'Набір із паучами та іграшкою або будиночок із 12 стіками Churu',
-    giftAction: 'Переглянути два набори',
+    giftAction: 'Вибрати набір',
   },
 };
 
