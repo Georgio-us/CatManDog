@@ -11,9 +11,9 @@ const slots=[
   ['dog-orijen-original-2-','ORIJEN','Original Dog','Original Dog','Original Dog','2 кг','2 kg','2 кг']
 ];
 const copy={
-  ru:['Смотреть все акционные предложения','Предложения','Смотреть каталог','Подробнее'],
+  ru:['Смотреть все <span class="deal-qualifier">акционные </span>предложения','Предложения','Смотреть каталог','Подробнее'],
   es:['Ver todas las ofertas','Destacados','Ver catálogo','Ver detalles'],
-  uk:['Переглянути всі акційні пропозиції','Пропозиції','До каталогу','Докладніше']
+  uk:['Переглянути всі <span class="deal-qualifier">акційні </span>пропозиції','Пропозиції','До каталогу','Докладніше']
 };
 const captions=[
   ['Для кошек','Para gatos','Для котів'],

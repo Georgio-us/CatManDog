@@ -1,4 +1,5 @@
 import { offersPage } from '../sku-offers.js';
+import { homePromotions } from '../home-shortcuts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -74,5 +75,13 @@ test('offers listing has no secondary filter route and empty state retains catal
   for(const lang of ['ru','uk','es']){
     assert.doesNotMatch(offersPage('cards',lang,'/catalogo'),/<a /);
     assert.match(offersPage('',lang,'/catalogo'),/href="\/catalogo"/);
+  }
+});
+
+test('both pet banners invite the visitor to choose a set in the active language',()=>{
+  for(const [lang,label] of Object.entries({ru:'Выбрать набор',uk:'Вибрати набір',es:'Elegir un set'})){
+    const doc=new JSDOM(homePromotions(()=>'',lang)).window.document;
+    const actions=doc.querySelectorAll('[data-gift-slide] .promo-link');
+    assert.deepEqual([...actions].map(a=>a.textContent.trim()),[label,label]);
   }
 });

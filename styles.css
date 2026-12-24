@@ -5934,16 +5934,27 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
 .deal-art img {display:block;width:100%;height:100%;object-fit:contain;transition:transform var(--motion-duration,.5s)}
 .deal-slide:hover .deal-art img {transform:scale(1.035)}
 .deal-bar {grid-area:2/1;z-index:2;margin:0 12px 0 var(--inset);align-self:start}
-.home-shortcuts .deal-bar a,.deal-details {
+.home-shortcuts .deal-bar a,.home-shortcuts .promo-holiday .promo-link {
   display:flex;align-items:center;justify-content:center;gap:8px;
   min-height:44px;padding:10px 14px;margin:0;border-radius:28px;
   font-size:14px;line-height:1.2;font-weight:600;text-align:center;text-wrap:balance;
 }
-.home-shortcuts .deal-bar a {background:var(--lime)}
-.home-shortcuts .deal-bar a:hover {background:#cae853}
-.deal-details {margin-top:auto;border:1px solid #ccd0c4;padding-inline:18px}
+.home-shortcuts .deal-bar a,.home-shortcuts .promo-holiday .promo-link {background:var(--lime)}
+.home-shortcuts .deal-bar a:hover,.promo-holiday:hover .promo-link {background:#cae853}
+.home-shortcuts .promo-holiday .promo-link {margin-top:auto;padding-inline:20px}
+.deal-details {
+  display:inline-flex;align-items:center;gap:5px;padding:0 12px;min-height:32px;
+  font-size:13px;font-weight:500;line-height:1.2;border:1px solid #d9dbd3;border-radius:20px;
+}
+@media (min-width:801px) {
+  .deal-qualifier {display:none}
+  .home-shortcuts .gift-switcher .promo-copy {padding-bottom:40px}
+  .home-shortcuts .deal-slide .promo-copy {padding-bottom:20px}
+  .home-shortcuts .deal-bar a {width:fit-content;padding-inline:18px;font-size:clamp(13px,1vw,14px)}
+}
 .deal-slide:hover .deal-details {background:#f1f2eb}
-.deal-details svg,.deal-bar svg {width:18px;height:18px;flex:none}
+.deal-details svg {width:15px;height:15px}
+.deal-bar svg,.home-shortcuts .promo-holiday .promo-link svg {width:18px;height:18px;flex:none}
 .deal-controls button:before {content:"";width:8px;height:8px;background:currentColor;border-radius:50%}
 .home-deals :focus-visible {outline:2px solid currentColor;outline-offset:-2px}
 @media (max-width:800px) {
@@ -5952,11 +5963,12 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
   .home-shortcuts .deal-slide .promo-copy {padding:12px var(--inset) 0}
   .deal-brand {margin-bottom:12px}
   .home-shortcuts .deal-slide .promo-copy p {margin:8px 0}
+  .home-shortcuts .promo-holiday .promo-link {margin-top:12px}
   .deal-price {margin-bottom:0}
   .deal-art {grid-area:2/1;margin:12px auto;width:min(calc(100% - 36px),53vw,250px)}
   .deal-bar {grid-area:3/1;margin:0 var(--inset)}
   .home-shortcuts .deal-bar a {width:100%}
-  .deal-details {position:absolute;right:var(--inset);bottom:0;padding:8px 12px;font-size:13px;gap:4px}
+  .deal-details {position:absolute;right:var(--inset);bottom:6px}
   .deal-price {min-height:44px;align-items:center;max-width:calc(100% - 126px);line-height:1.1}
   .deal-price s {font-size:14px}
 }
