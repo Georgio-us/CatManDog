@@ -17,6 +17,10 @@ test('promos link to localized exact packs, using catalog offer prices',()=>{
     assert.equal(root.querySelector('.deal-bar a').getAttribute('href'),prefix+'/ofertas');
     assert.equal(root.querySelector('[data-deal]').getAttribute('href'),
       prefix+'/producto/heybopet-besprovodnoi-fontan-3-l?variant='+fountain.variant_id);
+    assert.equal(root.querySelector('[data-deal] .deal-details').textContent.trim(),
+      {ru:'Подробнее',uk:'Докладніше',es:'Ver detalles'}[lang]);
+    assert.equal(root.querySelector('.deal-bar a').textContent.trim(),
+      {ru:'Смотреть все акционные предложения',uk:'Переглянути всі акційні пропозиції',es:'Ver todas las ofertas'}[lang]);
     assert.match(root.textContent,/46,67/);
   }
   assert.equal(render([{...fountain,availableForCart:false},{...food,offerPercent:null}]),null);

@@ -11,9 +11,9 @@ const slots=[
   ['dog-orijen-original-2-','ORIJEN','Original Dog','Original Dog','Original Dog','2 кг','2 kg','2 кг']
 ];
 const copy={
-  ru:['Все акционные предложения','Предложения','Смотреть каталог'],
-  es:['Todas las ofertas','Destacados','Ver catálogo'],
-  uk:['Усі акційні пропозиції','Пропозиції','До каталогу']
+  ru:['Смотреть все акционные предложения','Предложения','Смотреть каталог','Подробнее'],
+  es:['Ver todas las ofertas','Destacados','Ver catálogo','Ver detalles'],
+  uk:['Переглянути всі акційні пропозиції','Пропозиції','До каталогу','Докладніше']
 };
 const captions=[
   ['Для кошек','Para gatos','Для котів'],
@@ -26,7 +26,7 @@ const escapeAttr=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').r
 
 export function homeDeals(rows,lang,icon) {
   const idx=['ru','es','uk'].indexOf(lang);
-  const [all,label,catalog]=copy[lang]||copy.ru;
+  const [all,label,catalog,details]=copy[lang]||copy.ru;
   const money=cents=>(cents/100).toFixed(2).replace('.',',')+' €';
   const available=rows.filter(r=>r.deliveryAvailable && r.availableForCart && r.priceCents>0);
   const slides=[],dots=[];
@@ -43,6 +43,7 @@ export function homeDeals(rows,lang,icon) {
         <span class="deal-brand">${brand} ${hasOffer(row)?`<b>-${Number(row.offerPercent)}%</b>`:''}</span>
         <h2>${title}</h2><p>${captions[slot][idx]} · ${size}</p>
         <div class="deal-price"><strong>${money(row.priceCents)}</strong>${hasOffer(row)?`<s>${money(row.regularPriceCents)}</s>`:''}</div>
+        <span class="deal-details">${details} ${icon('arrow')}</span>
       </div>
       <div class="deal-art"><img alt="" src="${escapeAttr(image)}" loading="lazy" draggable="false"></div>
     </a>`);
