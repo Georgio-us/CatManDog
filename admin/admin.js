@@ -3196,6 +3196,7 @@ function renderHeatmap(host,rows) {
   const pages=new Map();
   for(const row of rows) if(row.zone==='depth') pages.set(row.page,(pages.get(row.page)||0)+row.n);
   host.innerHTML=`<section class="session-log"><h2>Тепловая карта</h2>
+    <a href="https://clarity.microsoft.com/projects/view/zy63uc04ya/dashboard" target="_blank" rel="noopener noreferrer">Открыть в Microsoft Clarity</a>
     <p>Последние 30 дней · Только с согласия на аналитику</p>
     <div class="session-tools"><select aria-label="Страница">${[...pages].sort((a,b)=>b[1]-a[1]).map(([path,n])=>
       `<option value="${escape(path)}">${escape(path)} · ${n}</option>`).join('')}</select>
