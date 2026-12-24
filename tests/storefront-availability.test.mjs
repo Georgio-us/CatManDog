@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shopAvailability, listingAvailability } from '../storefront-availability.js';
+import { shopAvailability, listingAvailability, stockedListingVariant } from '../storefront-availability.js';
 import { renderLiveBasket } from '../live-basket-ui.js';
 
 const product = { id:'rc-sterilised' };
@@ -13,7 +13,7 @@ test('normal delivery is available regardless of sourcing, pickup belongs to a s
   for (const [language, word, hint] of [['ru','Доступно','Возможен самовывоз'],['es','Disponible','Recogida disponible'],['uk','Доступно','Можливий самовивіз']]) {
     assert.equal(shopAvailability(product, normal, language).label,word);
     assert.equal(shopAvailability(product, pickup, language).pickup,hint);
-    assert.equal(listingAvailability(product, [pickup,normal], language).pickup,'');
+    assert.equal(listingAvailability(product, [pickup,normal], language).pickup,hint);
     assert.equal(listingAvailability(product, [normal,special], language).label,word);
     assert.equal(listingAvailability(product, [pickup], language).pickup,hint);
     assert.equal(shopAvailability(product, off, language).pickup,'');
@@ -31,4 +31,14 @@ test('exceptional delivery has an explicit estimate or waits for confirmation', 
     cart:[{productId:product.id,variantId:'preorder1',qty:1}],promo:null,escape:String,icon:()=>'',money:String,imageBlock:()=>'' });
   assert.match(html,/Срок уточним/);
   assert.doesNotMatch(html,/24-48|поставщик/);
+});
+
+test('Uniko links to free 6 L stock without changing the 18 L promise', () => {
+  const small = {...pickup,id:'cat-litter-uniko-tofu-6l-pack'};
+  const large = {...normal,id:'cat-litter-uniko-tofu-18l-pack'};
+  const family = {id:'cat-litter-uniko-tofu',variants:[large,small],detailVariantId:large.id};
+  assert.equal(stockedListingVariant(family),small);
+  assert.equal(listingAvailability(family,[large]).pickup,'');
+  for (const blocked of [off,special,{...pickup,serverAvailableForCart:false},{...pickup,storefrontRetired:true}])
+    assert.equal(stockedListingVariant({...family,variants:[large,blocked]}),undefined);
 });

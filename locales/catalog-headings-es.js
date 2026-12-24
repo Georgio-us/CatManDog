@@ -450,7 +450,7 @@ export const spanishHeadings = {
   "tc-b85b72cc24": "Beaphar - gel dental para gatos, 100 g",
   "tc-db3fbe95f1": "Churu Stew - guiso de pollo para gatos, 40 g",
   "tc-dc3d6d94c2": "Churu - snack cremoso de pollo con queso para gatos",
-  "tc-ea417c8cdd": "PlaqueOff - polvo para la higiene dental de los gatos, 60 g",
+  "tc-ea417c8cdd": "ProDen PlaqueOff - polvo para la higiene dental de perros y gatos, 60 g",
   "yagu-1126841-studio": "Yagu Petral Reflectante Aqua - arnés reflectante para perros, talla T1",
   "yagu-1126845-studio": "Yagu Ramal Reflectante Aqua - correa reflectante para perros, talla T2",
   "yagu-1127836-studio": "Yagu Gulliver Louise - cama de pana para perros, talla T2",

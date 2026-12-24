@@ -20,8 +20,15 @@ export function shopAvailability(product, sku, language = 'ru') {
     timing: status === 'preorder' && kind === 'standard' ? 'supplier' : kind };
 }
 
+// The shelf can promote one stocked size. Explicit SKU links stay scoped to that SKU.
+export function stockedListingVariant(product) {
+  const available = product.variants?.filter(v => v.serverAvailableForCart !== false &&
+    v.serverPriceConfirmed !== false && shopAvailability(product, v).pickup);
+  return available?.find(v => v.id === product.detailVariantId) || available?.[0];
+}
+
 export function listingAvailability(product, variants, language) {
   const states = variants.map(sku => shopAvailability(product, sku, language));
   const first = states.find(s => s.status === 'available') || states.find(s => s.status === 'preorder') || states[0];
-  return { ...first, pickup: states.every(s => s.pickup) ? first?.pickup : '' };
+  return states.find(s => s.pickup) || first;
 }

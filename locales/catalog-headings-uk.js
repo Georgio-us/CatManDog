@@ -450,7 +450,7 @@ export const ukrainianHeadings = {
   "tc-b85b72cc24": "Beaphar - гель для чищення зубів у котів, 100 г",
   "tc-db3fbe95f1": "Churu Stew - рагу для котів, курка, 40 г",
   "tc-dc3d6d94c2": "Churu - кремові ласощі для котів, курка із сиром",
-  "tc-ea417c8cdd": "PlaqueOff - порошок для догляду за зубами котів, 60 г",
+  "tc-ea417c8cdd": "ProDen PlaqueOff - порошок для догляду за зубами собак і котів, 60 г",
   "yagu-1126841-studio": "Yagu Petral Reflectante Aqua - світловідбивна шлея для собак",
   "yagu-1126845-studio": "Yagu Ramal Reflectante Aqua - світловідбивний повідець для собак, T2",
   "yagu-1127836-studio": "Yagu Gulliver Louise - вельветова лежанка для собак, T2",

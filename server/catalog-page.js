@@ -5,7 +5,7 @@ import { litterDeliveryNotice } from '../delivery-page.js';
 import { products, catalogProducts, categories } from '../data.js';
 import { applyServerCatalog } from '../server-prices.js';
 import { catalogBatchSize, catalogCategories, catalogShownCount, categoryLabel, filterCatalog, normalizeCatalogParams } from '../catalog-listing.js';
-import { listingAvailability } from '../storefront-availability.js';
+import { listingAvailability, stockedListingVariant } from '../storefront-availability.js';
 import { snapshots, catalogPrice, hasVariants, resolveVariant, storefrontPrice } from '../variants.js';
 import { seoProducts, seoProductForId } from '../seo-products.js';
 import { renderCatFoodListingCard } from '../cat-food-storefront.js';
@@ -41,21 +41,23 @@ export function renderCatalogFirstPage(entries, language, query, landing = null)
   const shown = catalogShownCount(params, list.length);
   const hrefFor = (path, query) => storefrontHref(path, language) + (query?.size ? `?${query}` : '');
   const renderCard = (product, index = 0) => {
-    const featured = exact.get(product.id) || product.variants?.find(v => v.offerPercent) || (product.offerPercent ? product : null);
-    const sku = featured || resolveVariant(product);
+    const stocked = !exact.has(product.id) && product.variants?.length > 1 && stockedListingVariant(product);
+    const featured = exact.get(product.id) || (stocked ? (stocked.offerPercent ? stocked : null)
+      : product.variants?.find(v => v.offerPercent) || (product.offerPercent ? product : null));
+    const sku = featured || stocked || resolveVariant(product);
     const single = featured ? storefrontPrice(sku) : null;
     const { min, max } = featured ? { min: single, max: single } : catalogPrice(product);
     const price = min === null ? copy('Цена уточняется') :
       min === max ? money.format(min) : `${money.format(min)} - ${money.format(max)}`;
     const path = seoProductForId(product.id)?.path || `/#/product/${encodeURIComponent(product.id)}`;
-    const variantQuery = featured && new URLSearchParams({ variant: sku.id });
+    const variantQuery = (featured || stocked) && new URLSearchParams({ variant: sku.id });
     const label = featured ? copy(sku.label || '') :
       hasVariants(product) && product.variants.length === 1 ? copy(sku.label || '') : product.brand;
     return renderCatFoodListingCard({
       href: hrefFor(path, variantQuery), id: product.id, name: localizedProductCopy(product, language).name,
-      image: (featured || product.brand === 'Royal Canin' ? sku?.image || product.image : product.image)?.src,
+      image: (featured || stocked || product.brand === 'Royal Canin' ? sku?.image || product.image : product.image)?.src,
       offerPercent: sku?.offerPercent, regular: sku?.offerPercent ? money.format(sku.regularPriceCents / 100) : null,
-      availability: entries ? listingAvailability(product, featured ? [featured] : snapshots(product), language) : null,
+      availability: entries ? listingAvailability(product, featured || stocked ? [sku] : snapshots(product), language) : null,
       label: label || '', price, eager: index < 4
     });
   };

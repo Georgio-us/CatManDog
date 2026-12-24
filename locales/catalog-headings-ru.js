@@ -450,7 +450,7 @@ export const russianHeadings = {
   "tc-b85b72cc24": "Beaphar - гель для чистки зубов у кошек, 100 г",
   "tc-db3fbe95f1": "Churu Stew - рагу для кошек, курица, 40 г",
   "tc-dc3d6d94c2": "Churu - кремовое лакомство для кошек, курица с сыром",
-  "tc-ea417c8cdd": "PlaqueOff - порошок для ухода за зубами кошек, 60 г",
+  "tc-ea417c8cdd": "ProDen PlaqueOff - порошок для ухода за зубами собак и кошек, 60 г",
   "yagu-1126841-studio": "Yagu Petral Reflectante Aqua - светоотражающая шлейка для собак",
   "yagu-1126845-studio": "Yagu Ramal Reflectante Aqua - светоотражающий поводок для собак, T2",
   "yagu-1127836-studio": "Yagu Gulliver Louise - вельветовая лежанка для собак, T2",
