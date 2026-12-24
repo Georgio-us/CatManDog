@@ -1,8 +1,9 @@
+import { JSDOM } from 'jsdom';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalogProducts } from '../data.js';
 import {
-  homeGroupForProduct,
+  appendHomeBatch, homeGroupForProduct,
   homeGroupsForPet,
   homeFeatureOptions,
   matchesHomeFeature,
@@ -51,4 +52,32 @@ test('price filter uses confirmed variants and excludes demo prices', () => {
   assert.equal(matchesHomePrice(variantFamily, 20), true);
   assert.equal(matchesHomePrice(variantFamily, 10), false);
   assert.deepEqual(homePriceOptions([pending, priced, { price: 35, priceStatus: 'confirmed' }]), [20, 30]);
+});
+
+test('home expansion preserves prior cards, moves focus and handles a partial last batch', () => {
+  for (const [initial, total] of [[24, 400], [8, 19], [8, 9]]) {
+    const products = Array.from({ length: total }, (_, i) => String(i));
+    const calls = [];
+    const card = id => {
+      calls.push(id);
+      return `<article><a href="/${id}">${id}</a></article>`;
+    };
+    const { document } = new JSDOM(`<p class="home-catalog-count"></p>
+      <div id="selection-grid">${products.slice(0, initial).map(card).join('')}</div>
+      <div class="home-catalog-more"><button>More</button></div>`).window;
+    const grid = document.querySelector('#selection-grid');
+    const first = grid.firstElementChild;
+    for (let i = initial; i < total; i += 8) {
+      document.querySelector('button').focus();
+      const shown = appendHomeBatch(document.body, products, card, (n, size) => n + '/' + size);
+      assert.equal(shown, Math.min(i + 8, total));
+      assert.equal(document.querySelector('p').textContent, shown + '/' + total);
+      assert.equal(document.activeElement.textContent, String(i));
+      assert.equal(document.querySelector('button') === null, shown === total);
+      assert.equal(grid.firstElementChild, first);
+    }
+    assert.deepEqual(calls, products);
+    assert.deepEqual([...grid.children].map(node => node.textContent), products);
+    document.defaultView.close();
+  }
 });
