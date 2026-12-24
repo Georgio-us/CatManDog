@@ -8,7 +8,7 @@ const stock = {saleStatus:'available',pickupAvailable:true};
 const supplier = {...stock,pickupAvailable:false};
 const listing = (...skus) => listingAvailability({id:'yagu-donut-pana'},skus,'ru');
 test('mixed families promote a stocked option only on the family card',()=>{
-  assert.match(deliveryBadge(listing(supplier,stock),'ru',String),/Доставка сегодня/);
+  assert.match(deliveryBadge(listing(supplier,stock),'ru',String),/Доставка (сегодня|завтра) · Валенсия/);
   assert.equal(deliveryBadge(listing(supplier),'ru',String),'');
   assert.match(deliveryBadge(listing({...stock,saleStatus:'preorder'}),'ru',String),/Под заказ/);
   assert.match(deliveryBadge(listing({...stock,saleStatus:'unavailable'}),'ru',String),/Недоступно/);
