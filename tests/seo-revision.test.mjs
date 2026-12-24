@@ -25,3 +25,11 @@ test('legacy Duvo dimensions use the configured colours and preserve subsequent 
   assert.equal(es['Аромат'],'Aroma');
   assert.equal(es['Формат'],'Formato');
 });
+
+test('revision file keeps one baseline per product', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const file = await readFile(new URL('../seo-revision.json',import.meta.url),'utf8');
+  const keys = [...file.matchAll(/^    "([^"]+)": \{"path":/gmu)].map(match=>match[1]);
+  assert.equal(keys.length,Object.keys(JSON.parse(file).records).length);
+  assert.equal(new Set(keys).size,keys.length);
+});
