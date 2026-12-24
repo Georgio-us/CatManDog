@@ -958,11 +958,14 @@ test('gift landings serve distinct, linked and localized HTML before JavaScript'
       titles.add(html.match(/<title>(.*?)<\/title>/u)[1]);
       const links = [...html.matchAll(/class="giftbox-landing-card" href="([^"]+)"/gu)].map(m=>m[1]);
       assert.equal(new Set(links).size,2);
+      assert.match(html, /property="og:image" content="https:\/\/catmandog\.es\/media\//u);
       const mains = new Set();
       for (const link of links) {
         assert.ok(link.startsWith(prefix+'/producto/catmandog-casita-regalo-'+pet.slice(0,-1)+'-'));
         const detail = await seoDocument(link);
-        mains.add(detail.match(/<main[^>]*>[\s\S]*?<img src="([^"]+)"/u)[1]);
+        const src = detail.match(/<main[^>]*>[\s\S]*?<img src="([^"]+)"/u)[1];
+        assert.ok(detail.includes('property="og:image" content="https://catmandog.es'+src+'"'));
+        mains.add(src);
       }
       assert.equal(mains.size,2);
     }

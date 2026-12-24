@@ -198,7 +198,9 @@ async function pageData(pathname, rows, selectedVariantId, language) {
       const row = rows.find(item => item.product_id === product.id);
       return row?.sale_price_cents ? {...product, price:row.sale_price_cents / 100} : product;
     });
-    return {title:title+' | CatManDog', description, content:giftBoxLanding(items, {
+    const preview = items.find(item => item.pet === page.pet)?.landingImage;
+    return {title:title+' | CatManDog', description, image:absoluteImage(preview?.src), imageAlt:title,
+      content:giftBoxLanding(items, {
       language, pet:page.pet, escape:escapeHtml, money:formatter.format,
       productHref:id => storefrontHref(seoProductForId(id).path,language)
     })};
@@ -300,6 +302,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const seoTitle = language === 'es' ? publishedProduct.title : publishedProduct.localizedTitles?.[language];
     return {
       title: `${seoTitle || originalName} | CatManDog`, name, description,
+      ...(product.giftBoxType && image ? {image:absoluteImage(image), imageAlt:name} : {}),
       robots: publishedProduct.indexable ? null : 'noindex,follow',
       content: productLayout(
         `<nav class="product-navigation">${navigation}<a class="product-back-link" href="${storefrontHref('/catalogo', language)}">${{es:'Volver al catálogo',ru:'Назад в каталог',uk:'Назад до каталогу'}[language]}</a></nav>`,
