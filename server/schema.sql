@@ -955,3 +955,9 @@ ALTER TABLE order_items ADD COLUMN IF NOT EXISTS fulfilled_cost_cents integer CH
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS fulfilled_cost_ref text;
 
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS cost_review jsonb;
+
+CREATE TABLE IF NOT EXISTS visit_daily (
+  day date NOT NULL, source text NOT NULL, visits integer NOT NULL, detailed integer NOT NULL,
+  carts integer NOT NULL, checkouts integer NOT NULL, payments integer NOT NULL, paid integer NOT NULL,
+  PRIMARY KEY(day,source)
+);

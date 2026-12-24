@@ -18,7 +18,7 @@ export function takeVisitSession(storage, now, createId, campaignId = null) {
   const elapsed = now - Number(previous?.lastSeen);
   const active = validCartId(previous?.id) && Number.isFinite(elapsed) &&
     elapsed >= 0 && elapsed < VISIT_IDLE_MS;
-  const newCampaign = campaignId && previous?.campaignId && campaignId !== previous.campaignId;
+  const newCampaign = campaignId && campaignId !== previous?.campaignId;
   const isNew = !active || !!newCampaign;
   const id = isNew ? createId() : previous.id;
   storage.setItem(VISIT_SESSION_KEY, JSON.stringify({ id, lastSeen: now,
@@ -41,6 +41,19 @@ export function visitSource(referrer, origin) {
     if (/(^|\.)(?:instagram\.com|facebook\.com|fb\.com|tiktok\.com|pinterest\.com|youtube\.com|x\.com)$/.test(host)) return 'social';
     return 'other';
   } catch { return 'direct'; }
+}
+
+export function campaignFields(platform,id,search) {
+  if(platform==='telegram' && /^(?:tg-vlc-0[1-5]|tg-es-01)-w1$/.test(id||'')) {
+    return {campaign_source:'telegram',campaign_name:id,
+      campaign_medium:/^tg-vlc-0[125]-/.test(id)?'paid_social':'organic_social'};
+  }
+  const params=new URLSearchParams(search);
+  const medium=params.get('utm_medium');
+  if(['instagram','facebook','telegram','tiktok','pinterest','youtube'].includes(platform) &&
+    visitPlatform(search,'')===platform && ['social','organic_social','paid_social'].includes(medium))
+    return {campaign_source:platform,campaign_medium:medium};
+  return {};
 }
 
 export function visitPlatform(search, referrer) {
@@ -173,6 +186,25 @@ export function installAnalytics(language) {
   const entryCampaignId = /^(?:tg-vlc-0[1-5]|tg-es-01)-w1$/.test(campaignId || '') && entryPlatform === 'telegram'
     ? campaignId : null;
 
+  let campaignSent=false;
+  async function sendTelemetry(endpoint,payload) {
+    for(let i=0;i<3;i++) {
+      if(!enabled || isInternalBrowser()) return false;
+      try {
+        const response=await window.fetch('/api/telemetry/'+endpoint,{method:'POST',
+          credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(payload())});
+        if(response.ok) {
+          if(endpoint==='actions') return true;
+          const result=await response.json?.();
+          return !result?.owner && result?.accepted!==false;
+        }
+        if(response.status<500) return false;
+      } catch { /* Retry only the same visit/event IDs while consent is active. */ }
+      if(i<2) await new Promise(resolve=>window.setTimeout(resolve,500*(i+1)));
+    }
+    return false;
+  }
   function enable() {
     if (enabled) return;
     enabled = true;
@@ -218,9 +250,8 @@ export function installAnalytics(language) {
     const items=batch.events.splice(0,30);
     void batch.ready.then(async allowed=>{
       if (!enabled || !allowed || isInternalBrowser()) return;
-      const events=items.map(({when,...item})=>({...item,age:Math.min(60000,Date.now()-when)}));
-      await window.fetch('/api/telemetry/actions',{method:'POST',credentials:'same-origin',keepalive:true,
-        headers:{'Content-Type':'application/json'},body:JSON.stringify({cartId:batch.cartId,visitId:batch.id,events})});
+      await sendTelemetry('actions',()=>({cartId:batch.cartId,visitId:batch.id,
+        events:items.map(({when,...item})=>({...item,age:Math.min(60000,Date.now()-when)}))}));
     }).catch(()=>{});
   }
   function track(kind,{sku,qty,detail}={}) {
@@ -228,7 +259,7 @@ export function installAnalytics(language) {
       if (!enabled || isInternalBrowser()) return;
       const page=publicPageLocation(window.location);
       if (!page) return;
-      if (kind!=='active') reportVisit(page);
+      if (kind!=='active' || Date.now()-lastInput<30000) reportVisit(page);
       if (!current) return;
       const url=new URL(page);
       current.events.push({id:crypto.randomUUID(),kind,sku,qty,detail,page:url.pathname+url.hash,when:Date.now()});
@@ -254,9 +285,7 @@ export function installAnalytics(language) {
       campaignId: isEntry ? entryCampaignId : null,
       cartId: anonymousCartId(), visitId: session.id, timeline:true, language,browser,
       device:window.innerWidth<700?'mobile':window.innerWidth<1050?'tablet':'desktop' };
-    const ready=window.fetch('/api/telemetry/visit', { method: 'POST', credentials: 'same-origin',keepalive:true,
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(visit) })
-      .then(async r=>r.ok && !(await r.json?.())?.owner).catch(()=>false);
+    const ready=sendTelemetry('visit',()=>visit);
     current={id:session.id,cartId:visit.cartId,events:[],ready};
     tick=lastInput=Date.now();
   }
@@ -312,7 +341,9 @@ export function installAnalytics(language) {
     depth=0;
     lastPage = page;
     track('page');
-    window.gtag('event', 'page_view', { page_location: page, page_title: 'CatManDog' });
+    const campaign=campaignSent ? {} : campaignFields(entryPlatform,entryCampaignId,entryCampaign);
+    campaignSent=true;
+    window.gtag('event', 'page_view', { page_location: page, page_title: 'CatManDog', ...campaign });
   }
 
   window.addEventListener('pageshow', pageView);

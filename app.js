@@ -418,6 +418,15 @@ document.addEventListener('click', event => {
 }, true);
 const journalHref = id => journalPath(locale(), id);
 let lastCommerceView = '';
+window.addEventListener('catmandog:analytics-consent',({detail})=>{
+  if(detail?.accepted) { lastCommerceView=''; announceView(); }
+});
+function announceShelf(start=0) {
+  const order=homeShelfOrder();
+  const items=homeCatalogProducts().slice(start,Math.min(homeVisible,start+200)).map(product=>
+    analyticsItem(product,order && !snapshots(product).some(hasOffer) ? homeFeaturedVariant(product,order) : undefined));
+  announceCommerce('view_item_list',items,{item_list_id:'home'});
+}
 const cartCommerceItems = lines => lines.map(item => {
   const product = products.find(candidate => candidate.id === (item.productId || item.id));
   return analyticsItem(product, cartSku(item, products), item.qty);
@@ -428,7 +437,8 @@ function announceView() {
   if (key === lastCommerceView) return;
   cartActivity.sync(activityStage(), true);
   lastCommerceView = key;
-  if (path === '/catalog') {
+  if(path==='/' && document.querySelector('#home-catalog')) announceShelf();
+  else if (path === '/catalog') {
     const results = filteredProducts(params);
     if(params.get('q')) analytics.track?.('search',{qty:results.length});
     const list = results.slice(0, 20).map(product => analyticsItem(product));
@@ -750,6 +760,7 @@ function refreshHomeCatalog(attribute,value){
   if(!section) return;
   const y = scrollY;
   section.innerHTML = homeCatalog();
+  announceShelf();
   const control = [...section.querySelectorAll('button,select')].find(b=>b.hasAttribute(attribute)&&b.getAttribute(attribute)===value);
   control?.focus({preventScroll:true});
   window.scrollTo(0,y);
@@ -760,8 +771,10 @@ app.addEventListener('click',event=>{
   if(!button || !button.closest('#home-catalog'))return;
   if (button.hasAttribute('data-home-more')) {
     analytics.track?.('more');
+    const previousVisible=homeVisible;
     homeVisible = appendHomeBatch(button.closest('#home-catalog'), homeCatalogProducts(),
       homeCardRenderer(homeShelfOrder()), (shown, total) => translate(`Показано ${shown} из ${total}`));
+    announceShelf(previousVisible);
     return;
   }
   if(button.hasAttribute('data-home-pet')){
@@ -1475,7 +1488,7 @@ function add(id,size,qty=1,config,variantId){
   lastCartAddition={item:next,beforeQty,afterQty:item?.qty||next.qty};
   persist();
   announceCommerce('add_to_cart', [analyticsItem(p, selected, qty)],
-    route().path.startsWith('/journal/') ? { item_list_id: 'journal-' + route().path.split('/')[2] } : {});
+    route().path.startsWith('/journal/') ? { item_list_id: 'journal-' + route().path.split('/')[2] } : route().path==='/' ? {item_list_id:'home'} : {});
   notify('Товар добавлен в корзину',{cartAction:true});
 }
 function undoCartAddition(){

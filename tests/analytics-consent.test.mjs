@@ -190,8 +190,23 @@ test('Google tag and commerce events start only after acceptance; rejected visit
     assert.equal(purchase[2].shipping, 3.99);
     assert.equal(JSON.stringify(commands).includes('private@example.com'), false);
 
+    const sent=window.fetch;
+    let failed=false;
+    window.setTimeout=fn=>queueMicrotask(fn);
+    window.fetch=(url,options)=>{
+      if(!failed && url.endsWith('/actions')){
+        failed=true;
+        visitRequests.push({url,options});
+        return Promise.resolve({ok:false,status:503});
+      }
+      return sent(url,options);
+    };
     assert.equal(analytics.visitId(),visit.visitId);
     await new Promise(resolve => setImmediate(resolve));
+    const attempt=visitRequests.splice(1,1)[0];
+    assert.equal(failed,true);
+    assert.deepEqual(JSON.parse(attempt.options.body).events.map(e=>e.id),
+      JSON.parse(visitRequests[1].options.body).events.map(e=>e.id));
     const actions=visitRequests.splice(1,1)[0];
     assert.equal(actions.url,'/api/telemetry/actions');
     const events=JSON.parse(actions.options.body).events;
@@ -223,4 +238,15 @@ test('Clarity stays on production storefront routes without private pages or sea
   for(const path of ['https://staging.catmandog.es/','/admin/','/#/cart','/ru/#/account/login',
     '/#/checkout','/#/checkout/confirmation','/catalogo?q=private','/#/catalog?pet=cat&q=private'])
     assert.equal(allowed(path),false,path);
+});
+
+test('campaign fields keep approved sources without copying arbitrary query values', async ()=>{
+  const {campaignFields}=await import('../analytics-consent.js');
+  assert.deepEqual(campaignFields('telegram','tg-vlc-05-w1',''),{
+    campaign_source:'telegram',campaign_medium:'paid_social',campaign_name:'tg-vlc-05-w1'});
+  assert.equal(campaignFields('telegram','tg-es-01-w1','').campaign_medium,'organic_social');
+  assert.deepEqual(campaignFields('instagram',null,'?utm_source=ig&utm_medium=social&utm_campaign=private'),{
+    campaign_source:'instagram',campaign_medium:'social'});
+  assert.deepEqual(campaignFields('telegram','private','?utm_medium=private'),{});
+  assert.equal(publicPageLocation({origin:'https://catmandog.es',pathname:'/',hash:'#/checkout/preview?private=1'}),'https://catmandog.es/#/checkout/preview');
 });
