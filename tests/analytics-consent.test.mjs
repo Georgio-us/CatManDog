@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { consentCopy, installAnalytics, publicPageLocation, takeVisitSession, VISIT_IDLE_MS, visitSource,
+import { clarityPage, consentCopy, installAnalytics, publicPageLocation, takeVisitSession, VISIT_IDLE_MS, visitSource,
   visitPlatform } from '../analytics-consent.js';
 import { INTERNAL_BROWSER_KEY, isInternalBrowser, markInternalBrowser } from '../analytics-audience.js';
 import { visitAlertText } from '../server/telegram.js';
@@ -121,7 +121,7 @@ test('Google tag and commerce events start only after acceptance; rejected visit
   } };
   let reloads = 0;
   globalThis.document = {
-    cookie: '', referrer: 'https://www.google.es/search?q=private', head: { append(script) { scripts.push(script); } },
+    addEventListener() {}, cookie: '', referrer: 'https://www.google.es/search?q=private', head: { append(script) { scripts.push(script); } },
     createElement() { return {}; },
     querySelector(selector) { return { '#analytics-consent': panel, '#analytics-settings': settings }[selector]; }
   };
@@ -155,7 +155,9 @@ test('Google tag and commerce events start only after acceptance; rejected visit
     globalThis.window.location.hash = '#/product/leonardo-1';
     accept.listeners.click();
     assert.equal(values.get('catmandog-analytics-consent-v1'), 'accepted');
-    assert.equal(scripts.length, 1);
+    assert.equal(scripts.length, 2);
+    assert.equal(scripts[1].src,'https://www.clarity.ms/tag/zy63uc04ya');
+    assert.deepEqual([...window.clarity.q[0]],['consentv2',{ad_Storage:'denied',analytics_Storage:'granted'}]);
     assert.equal(visitRequests.length, 1);
     assert.equal(visitRequests[0].url, '/api/telemetry/visit');
     assert.equal(visitRequests[0].options.method, 'POST');
@@ -200,6 +202,8 @@ test('Google tag and commerce events start only after acceptance; rejected visit
     assert.equal(analytics.visitId(),null);
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(reloads, 1);
+    assert.deepEqual([...window.clarity.q.at(-2)],['consentv2',{ad_Storage:'denied',analytics_Storage:'denied'}]);
+    assert.equal(window.clarity.q.at(-1)[0],'stop');
     assert.equal(visitRequests[1].url, '/api/telemetry/visit');
     assert.equal(visitRequests[1].options.method, 'DELETE');
     assert.equal(JSON.parse(visitRequests[1].options.body).cartId, visit.cartId);
@@ -210,4 +214,13 @@ test('Google tag and commerce events start only after acceptance; rejected visit
     globalThis.localStorage = previous.localStorage;
     globalThis.sessionStorage = previous.sessionStorage;
   }
+});
+
+test('Clarity stays on production storefront routes without private pages or search terms',()=>{
+  const allowed=path=>clarityPage(new URL(path,'https://catmandog.es'));
+  for(const path of ['/','/ru/','/uk/catalogo','/producto/test','/regalos/gatos','/?utm_source=telegram'])
+    assert.equal(allowed(path),true,path);
+  for(const path of ['https://staging.catmandog.es/','/admin/','/#/cart','/ru/#/account/login',
+    '/#/checkout','/#/checkout/confirmation','/catalogo?q=private','/#/catalog?pet=cat&q=private'])
+    assert.equal(allowed(path),false,path);
 });
