@@ -216,12 +216,16 @@ async function loadSessions(){
   const id=location.hash.slice('#session='.length);
   const single=location.hash.startsWith('#session=') && id;
   const query=new URLSearchParams(single?{id}:sessionFilter);
-  const {sessions}=await api('/api/admin/sessions?'+query);
+  const {sessions,summary=[]}=await api('/api/admin/sessions?'+query);
   if(tab!=='sessions'||sessionRequest!==request)return;
   const options=(list,key)=>Object.entries(list).map(([v,label])=>
     `<option value="${v}" ${sessionFilter[key]===v?'selected':''}>${escape(label)}</option>`).join('');
   const host=$('admin-content');
   host.innerHTML=`<section class="session-log"><h2>Сессии посетителей</h2>
+    ${summary.length ? `<details><summary>Сводка за 90 дней · данные с ${escape(summary[0].since)} · все источники</summary>
+      <p>Число визитов с каждым действием. Оплаты учитываются только при связи с визитом. Фильтры ниже относятся к подробной истории</p>
+      <div style="overflow:auto"><table><thead><tr><th>Источник</th><th>Визиты</th><th>С историей</th><th>Добавили товар</th><th>Оформление</th><th>Переход к оплате</th><th>Оплатили</th></tr></thead>
+      <tbody>${summary.map(r=>`<tr><td>${escape(r.source||'Всего')}</td>${['visits','detailed','carts','checkouts','payments','paid'].map(k=>`<td>${Number(r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}
     <p>Последние 30 дней · Только с согласия · Время Валенсии · Один браузер может иметь несколько сессий</p>
     <div class="session-tools">${single?'<button type="button" data-step="all">Все сессии</button>':`
     <input id="session-q" aria-label="Браузер, сессия или заказ" placeholder="№ браузера, код или заказ" value="${escape(sessionFilter.q)}">

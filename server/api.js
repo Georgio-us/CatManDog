@@ -1,4 +1,5 @@
 import { reviewCosts } from './order-review.js';
+import { visitSummary } from './visit-summary.js';
 import { registerTimeline, appendActions, listTimelines, heatmap } from './timeline.js';
 import { recordMarketing, releaseRetailSplit } from './marketing.js';
 import { offerPrice, offerRow } from '../sku-offers.js';
@@ -850,7 +851,10 @@ async function adminRoute(db, req, res, path) {
   }
   if (path === '/api/admin/sessions' && req.method === 'GET') {
     res.setHeader('Cache-Control','no-store');
-    return json(res,200,{sessions:await listTimelines(db,new URL(req.url,'http://localhost').searchParams)});
+    const params=new URL(req.url,'http://localhost').searchParams;
+    const sessions=await listTimelines(db,params);
+    const summary=params.has('id') ? [] : await visitSummary(db);
+    return json(res,200,{sessions,summary});
   }
   if (path === '/api/admin/carts' && req.method === 'GET')
     return json(res, 200, { carts: await listObservedCarts(db) });

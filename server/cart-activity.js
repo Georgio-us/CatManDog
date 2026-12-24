@@ -1,3 +1,4 @@
+import { archiveVisits } from './visit-summary.js';
 import { randomUUID } from 'node:crypto';
 import { products as siteProducts } from '../data.js';
 
@@ -125,7 +126,9 @@ export async function listObservedCarts(db) {
 
 export function startObservedCartCleanup(db) {
   if (!db) return () => {};
-  const clean = () => {
+  const clean = async () => {
+    try { await archiveVisits(db); }
+    catch (error) { console.error('Visit summary failed:',error.message); }
     void db.query("DELETE FROM visit_timelines WHERE started_at < now() - interval '30 days'")
       .catch(error => console.error('Session cleanup failed:', error.message));
     return db.query(`DELETE FROM observed_carts
