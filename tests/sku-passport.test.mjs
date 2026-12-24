@@ -111,7 +111,7 @@ test('gift estimates reflect the default toys and do not assign an actual batch 
   const basic = normalizeGiftBoxState('mixed');
   assert.deepEqual([basic.wetOne,basic.wetTwo,basic.toy],['royal','leonardo-wet-pure-chicken','mice']);
   assert.equal(normalizeGiftBoxState('churu_only').toy,'mice');
-  for (const [variant_id,cents] of [['cmd-gift-box-mix',817],['cmd-gift-box-churu-12',882]]) {
+  for (const [variant_id,cents] of [['cmd-gift-box-mix',817],['cmd-gift-box-churu-12',882],['cmd-gift-box-dog-classic',1063],['cmd-gift-box-dog-play',1070]]) {
     const p = skuPassport({variant_id,product_id:variant_id},null,{});
     assert.equal(p.reference.cents,cents);
     assert.equal(p.unitCost,null);

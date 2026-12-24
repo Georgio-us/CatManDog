@@ -96,6 +96,8 @@ export const russianHeadings = {
   "churu-dog-tuna-pack4": "Churu DOG - кремовое лакомство для собак, курица с тунцом, 4 тюбика × 14 г",
   "churu-dog-tuna-pack8": "Churu DOG - кремовое лакомство для собак, курица с тунцом, 8 тюбиков × 20 г",
   "cmd-gift-box-churu-12": "Подарочный домик для кошек - 12 стиков Churu",
+  "cmd-gift-box-dog-classic": "Подарочный домик для собак - Classic",
+  "cmd-gift-box-dog-play": "Подарочный домик для собак - Play",
   "cmd-gift-box-mix": "Подарочный домик для кошек - Churu, 2 пауча и игрушка",
   "cmd-local-arquivet": "Arquivet - складная каркасная переноска для животных с сетчатыми окнами",
   "cmd-local-bamboo": "Миска для животных на бамбуковой подставке",

@@ -1,3 +1,5 @@
+import { dogSets, dogCopy, dogContents } from './dog-gifts.js';
+
 // Own assembled products. The customer selects the contents at checkout.
 const photo = (file, alt) => ({
   src: `/media/gift-box-2026-11-28/${file}`,
@@ -100,3 +102,22 @@ export const giftBoxProducts = [
     }
   }
 ];
+
+for (const [index,id] of Object.keys(dogSets).entries()) {
+  const localized = Object.fromEntries(Object.entries(dogCopy).map(([lang,c])=>[lang,{
+    name: c[0]+' - '+(index?'Play':'Classic'), cartLabel:c[3],
+    description:{
+      es:['La combinación inicial reúne tiras de cordero y salmón, un sobre Mini Adult y un hueso de algodón azul. ', 'La casita incluye de partida tiras de pollo y jabalí, pollo con calabaza y una cuerda Trixie. '],
+      ru:['В стартовом наборе полоски с ягнёнком и лососем, пауч Mini Adult и голубая хлопковая косточка. ', 'В основе набора полоски с курицей и кабаном, пауч с курицей и тыквой и канат Trixie. '],
+      uk:['У початковому наборі смужки з ягням і лососем, пауч Mini Adult та блакитна бавовняна кісточка. ', 'В основі набору смужки з куркою та кабаном, пауч із куркою та гарбузом і канат Trixie. ']
+    }[lang][index]+c[8], details:[...dogContents(dogSets[id],lang),c[9]]
+  }]));
+  const landingImage = {src:'/media/dog-gift/'+(index?'second':'set')+'.webp',alt:localized.es.name,presentation:'editorial'};
+  const gallery = [mixedGallery[0],landingImage,churuGallery[2]];
+  giftBoxProducts.push({
+    id, ...localized.es, localized, brand:'CatManDog', category:'Подарочные наборы', pet:'dog',
+    price:14.99,priceStatus:'confirmed',saleStatus:'available',availabilityStatus:'source_on_demand',
+    sourceOrderable:true,isReal:true,catalogHidden:true,giftBoxType:id,
+    image:gallery[0], landingImage, gallery, sizes:['1 set'], optionLabel:'Contenido'
+  });
+}

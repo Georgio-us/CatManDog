@@ -2,6 +2,8 @@ import { catalogHeading } from './catalog-heading.js';
 import { offerBadge, oldPrice } from './sku-offers.js';
 import { churuGiftToy, giftBoxToyIds as toyIds } from './gift-box-configuration.js';
 
+import {dogSets,dogChoices,dogCopy,dogItems,dogLabels,dogContents} from './dog-gifts.js';
+
 const text = {
   ru: {
     intro: 'Churu, два пауча и игрушка уже в наборе. Состав можно изменить',
@@ -105,6 +107,8 @@ const landingCopy = {
 };
 
 export function churuGiftCartLabel(product, configuration, language) {
+  if (Object.hasOwn(dogSets,product?.id) && configuration?.snack)
+    return dogContents(configuration,language).join(' · ');
   if (product?.giftBoxType !== 'churu_only' || !configuration) return null;
   const copy = text[language] || text.ru;
   const productCopy = product.localized[language] || product.localized.ru;
@@ -116,7 +120,9 @@ export function churuGiftCartLabel(product, configuration, language) {
 export function giftBoxLanding(products, helpers) {
   const { escape, money, language, productHref } = helpers;
   const copy = landingCopy[language] || landingCopy.ru;
-  const ids = ['cmd-gift-box-mix', 'cmd-gift-box-churu-12'];
+  const dog = helpers.pet === 'dog';
+  const dc=dogCopy[language] || dogCopy.ru;
+  const ids = dog ? Object.keys(dogSets) : ['cmd-gift-box-mix', 'cmd-gift-box-churu-12'];
   const showIntro = ids.every(id => products.find(item => item.id === id)?.price === 14.99);
   const cards = ids.map((id, index) => {
     const product = products.find(item => item.id === id);
@@ -124,19 +130,25 @@ export function giftBoxLanding(products, helpers) {
     const name = catalogHeading(product.id, language, product.localized?.[language]?.name || product.name);
     const href = productHref(id);
     const image = product.landingImage || product.image;
-    const previewIds = index ? ['tuna', 'chicken', 'cheese', 'scallop', churuGiftToy] : ['tuna', 'royal', 'leonardo-wet-pure-chicken', 'mice'];
-    const previewLabels = index ? [...copy.churuLabels, copy.mixedLabels[3]] : copy.mixedLabels;
+    const previewIds = dog ? ['training',...Object.values(dogSets[id])] : index ? ['tuna', 'chicken', 'cheese', 'scallop', churuGiftToy] : ['tuna', 'royal', 'leonardo-wet-pure-chicken', 'mice'];
+    const previewLabels = dog ? ['Training','Wild',dc[5],dc[6]] : index ? [...copy.churuLabels, copy.mixedLabels[3]] : copy.mixedLabels;
     const previews = previewIds.map((item, itemIndex) => {
-      const src = optionImage(item, products, Boolean(index));
+      const src = optionImage(item, products, !dog && Boolean(index));
       return `<span class="giftbox-landing-preview-item">${src ? `<img src="${escape(src)}" alt="" loading="lazy">` : ''}<span>${escape(previewLabels[itemIndex])}</span></span>`;
     }).join('');
-    return `<a class="giftbox-landing-card" href="${href}"><img class="giftbox-landing-photo" src="${escape(image.src)}" alt="${escape(name)}" width="1254" height="1254" loading="lazy"><span class="giftbox-landing-card-copy"><strong>${escape(index ? copy.churu : copy.mixed)}</strong><span class="giftbox-landing-contents">${escape(index ? copy.churuContents : copy.mixedContents)}</span><span class="giftbox-landing-preview"><span class="giftbox-landing-preview-title">${escape(index ? copy.churuPreview : copy.mixedPreview)}</span><span class="giftbox-landing-preview-items${index ? ' giftbox-landing-preview-items-churu' : ''}">${previews}</span></span><span class="giftbox-landing-footer"><span class="giftbox-landing-price">${money(product.price)}${oldPrice(product,money)}${offerBadge(product)}</span><span class="giftbox-landing-action">${escape(copy.action)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></span></span></a>`;
+    return `<a class="giftbox-landing-card" href="${href}"><img class="giftbox-landing-photo" src="${escape(image.src)}" alt="${escape(name)}" width="1254" height="1254" loading="lazy"><span class="giftbox-landing-card-copy"><strong>${escape(dog ? (index?'Play':'Classic')+' · '+dc[index+1].toLowerCase() : index ? copy.churu : copy.mixed)}</strong><span class="giftbox-landing-contents">${escape(dog ? dc[3] : index ? copy.churuContents : copy.mixedContents)}</span><span class="giftbox-landing-preview"><span class="giftbox-landing-preview-title">${escape(!dog && index ? copy.churuPreview : copy.mixedPreview)}</span><span class="giftbox-landing-preview-items${!dog && index ? ' giftbox-landing-preview-items-churu' : ''}">${previews}</span></span><span class="giftbox-landing-footer"><span class="giftbox-landing-price">${money(product.price)}${oldPrice(product,money)}${offerBadge(product)}</span><span class="giftbox-landing-action">${escape(copy.action)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></span></span></a>`;
   }).join('');
-  return `<div class="page giftbox-landing"><header class="giftbox-landing-intro"><span class="eyebrow">${escape(copy.eyebrow)}</span><h1>${escape(copy.title)}</h1>${showIntro ? `<p>${escape(copy.intro)}</p>` : ''}</header><div class="giftbox-landing-grid">${cards}</div></div>`;
+  return `<div class="page giftbox-landing${dog ? ' dog-landing' : ''}"><header class="giftbox-landing-intro"><span class="eyebrow">${escape(copy.eyebrow)}</span><h1>${escape(dog ? dc[0] : copy.title)}</h1>${showIntro ? `<p>${escape(copy.intro)}</p>` : ''}<a class="giftbox-other-set" href="${dog ? '#/gift-boxes' : '#/gift-boxes-dog'}">${escape(dog ? dc[10] : dc[11])}</a></header><div class="giftbox-landing-grid">${cards}</div></div>`;
 }
 
 export function normalizeGiftBoxState(type, input = {}) {
   const photoIndex = Number.isInteger(input.photoIndex) && input.photoIndex >= 0 ? input.photoIndex : 0;
+  if (Object.hasOwn(dogSets,type)) {
+    const state={ type, photoIndex, editField:input.editField || '' };
+    for (const [field,values] of Object.entries(dogChoices))
+      state[field]=values.includes(input[field]) ? input[field] : dogSets[type][field];
+    return state;
+  }
   if (type === 'churu_only') {
     const tuna = Number.isInteger(input.tuna) ? Math.max(0, Math.min(12, input.tuna)) : 6;
     const chicken = Number.isInteger(input.chicken) ? Math.max(0, Math.min(12, input.chicken)) : 6;
@@ -180,6 +192,7 @@ const productImages = {
 };
 
 function optionImage(id, products, sticks = false) {
+  if (Object.hasOwn(dogItems,id)) return dogItems[id][1];
   const [productId, variantId, fallbackImage, stickImage] = productImages[id] || [];
   const product = products?.find(item => item.id === (productId || id));
   const variant = product?.variants?.find(item => item.id === variantId);
@@ -210,7 +223,7 @@ function selectionRow(field, label, ids, state, copy, products, escape, stickFla
   const id = stickFlavor || state[field];
   const image = optionImage(id, products, Boolean(stickFlavor));
   const selectedLabel = copy[id] || products?.find(item => item.id === id)?.name || id;
-  const action = stickFlavor || field === 'churu' ? copy.changeFlavor : field === 'toy' ? copy.changeToy : copy.changePouch;
+  const action = stickFlavor || field === 'churu' || field === 'snack' ? copy.changeFlavor : field === 'toy' ? copy.changeToy : copy.changePouch;
   return `<section class="giftbox-component">${editRow(field, label, selectedLabel, image, state, action, copy, escape)}${state.editField === field ? optionCards(field, ids, id, label, copy, products, escape, Boolean(stickFlavor)) : ''}</section>`;
 }
 
@@ -233,9 +246,15 @@ export function giftBoxDetail(product, state, helpers) {
   const current = photos[Math.min(state.photoIndex, photos.length - 1)];
   const churuOnly = product.giftBoxType === 'churu_only';
   const chosenCount = flavorIds.reduce((sum, id) => sum + state[id], 0);
-  const toyRow = selectionRow('toy', copy.toy, toyIds, state,
+  const dog = Object.hasOwn(dogSets,product.id);
+  const dc=dogCopy[language] || dogCopy.ru;
+  const dogText={...copy,...dogLabels(language),changePouch:dc[7]};
+  const toyRow = dog ? '' : selectionRow('toy', copy.toy, toyIds, state,
     churuOnly ? { ...copy, [churuGiftToy]: copy.includedMouse } : copy, products, escape);
-  const fields = churuOnly ? flavorIds.filter(id => state[id] > 0).map(id => {
+  const fields = dog ? [
+    `<section class="giftbox-component"><div class="giftbox-component-head giftbox-fixed">${componentValue(dc[4],dogText.training,dogItems.training[1],escape)}</div></section>`,
+    ...Object.entries(dogChoices).map(([field,ids],i)=>selectionRow(field,['True Origins Wild',dc[5],dc[6]][i],ids,state,dogText,products,escape))
+  ].join('') : churuOnly ? flavorIds.filter(id => state[id] > 0).map(id => {
     const label = `${copy.churuFlavor} · ${state[id]} ${stickUnit(state[id], language)}`;
     const alternatives = flavorIds.filter(other => other === id || state[id] + state[other] <= 12);
     return selectionRow(`flavor-${id}`, label, alternatives, state, copy, products, escape, id);
@@ -252,8 +271,8 @@ export function giftBoxDetail(product, state, helpers) {
     }).join('')}</div>` : ''}</div>` : '';
   const countError = churuOnly && chosenCount !== 12
     ? `<p class="giftbox-error" role="alert">${escape(copy.countError)}</p>` : '';
-  const siblingId = churuOnly ? 'cmd-gift-box-mix' : 'cmd-gift-box-churu-12';
-  return `<div class="page giftbox-detail" data-giftbox-id="${escape(product.id)}">${crumbs(catalogHeading(product.id, language, product.localized?.[language]?.name || product.name))}
+  const siblingId = dog ? Object.keys(dogSets).find(id=>id!==product.id) : churuOnly ? 'cmd-gift-box-mix' : 'cmd-gift-box-churu-12';
+  return `<div class="page giftbox-detail${dog ? ' dog-detail' : ''}" data-giftbox-id="${escape(product.id)}">${crumbs(catalogHeading(product.id, language, product.localized?.[language]?.name || product.name))}
     <div class="detail-grid">
       <div class="giftbox-gallery" aria-label="${escape(copy.gallery)}">
         ${imageBlock(current, 'detail-image')}
@@ -264,13 +283,13 @@ export function giftBoxDetail(product, state, helpers) {
       <div class="detail-copy giftbox-copy">
         <span class="eyebrow">CatManDog</span>
         <h1>${escape(catalogHeading(product.id, language, product.localized?.[language]?.name || product.name))}</h1>
-        <div class="giftbox-price-line"><div class="detail-price">${money(product.price)}${oldPrice(product,money)}${offerBadge(product)}</div><span class="giftbox-status">${escape(canBuy?.(product) === false ? copy.unavailable : copy.draft)}</span></div>
-        <div class="giftbox-builder"><h2>${escape(copy.start)}</h2><div class="giftbox-fields">${fields}${toyRow}</div>${adjustCounts}${countError}</div>
+        <div class="giftbox-price-line"><div class="detail-price">${money(product.price)}${oldPrice(product,money)}${offerBadge(product)}</div><span class="giftbox-status">${escape(canBuy?.(product) === false ? copy.unavailable : dog ? dc[12] : copy.draft)}</span></div>
+        <div class="giftbox-builder"><h2>${escape(copy.start)}</h2><div class="giftbox-fields">${fields}${toyRow}</div>${adjustCounts}${countError}${dog ? `<small>${escape(dc[9])}</small>` : ''}</div>
         <div class="giftbox-purchase-actions">
           <button type="button" class="button giftbox-buy" data-giftbox-buy="${escape(product.id)}" ${churuOnly && chosenCount !== 12 || canBuy?.(product) === false ? 'disabled' : ''}>${escape(copy.buy)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16l-1.5 13h-13L4 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg></button>
           <a class="giftbox-other-set" href="${escape(productHref(siblingId))}">${escape(copy.otherSet)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
         </div>
-        <details class="customer-product-details"><summary>${escape(copy.specifications)}</summary><p>${escape(product.localized?.[language]?.description || product.description)}</p><ul>${(product.localized?.[language]?.details || product.details).map(detail => `<li>${escape(detail)}</li>`).join('')}</ul></details>
+        <details class="customer-product-details"><summary>${escape(copy.specifications)}</summary><p>${escape(product.localized?.[language]?.description || product.description)}</p><ul>${(dog ? dogContents(state,language) : product.localized?.[language]?.details || product.details).map(detail => `<li>${escape(detail)}</li>`).join('')}</ul></details>
       </div>
     </div>
   </div>`;

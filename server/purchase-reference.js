@@ -111,6 +111,12 @@ function defaultGiftCost(id) {
   // Terra Decor 26001856, Albet VM/26349, RC SIP26181705, Yagu FA2607714.
   // Keep fractional cents until the entire default configuration is priced.
   const box = (1199 + 1158) / 12;
+  if (id === 'cmd-gift-box-dog-classic' || id === 'cmd-gift-box-dog-play') {
+    // Default contents only. Reconcile replacements and actual packing at fulfilment.
+    const classic = id === 'cmd-gift-box-dog-classic';
+    return {example:true, cents:Math.round(box + 1801/7 + 349 + (classic ? 109 + 303/2 : 199 + 68)),
+      date:'2026-12-24', label:'Ориентир с налогами для стартового состава · при сборке сверить замены, чеки и расход бумаги'};
+  }
   const stick = 2329 / 48;
   const mouse = 414 / 2 / 2;
   const churuOnly = id === 'cmd-gift-box-churu-12';
@@ -164,7 +170,7 @@ export function purchaseReference(row, source, quote, baseCents) {
     return { article, ...grossUnit(caseCents,true,12), caseCents, units:12, date:'2026-11-03',
       label:'Albet · с IVA и recargo · коробка 12 шт', url:'https://www.albet.es/' + slug };
   }
-  if (['cmd-gift-box-mix','cmd-gift-box-churu-12'].includes(row.variant_id))
+  if (['cmd-gift-box-mix','cmd-gift-box-churu-12','cmd-gift-box-dog-classic','cmd-gift-box-dog-play'].includes(row.variant_id))
     return defaultGiftCost(row.variant_id);
   const supplier = source?.supplier;
   const regular = yaguBasePrice(row.variant_id, supplier);

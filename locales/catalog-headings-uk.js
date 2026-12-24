@@ -96,6 +96,8 @@ export const ukrainianHeadings = {
   "churu-dog-tuna-pack4": "Churu DOG - кремові ласощі для собак, курка з тунцем, 4 тюбики × 14 г",
   "churu-dog-tuna-pack8": "Churu DOG - кремові ласощі для собак, курка з тунцем, 8 тюбиків × 20 г",
   "cmd-gift-box-churu-12": "Подарунковий будиночок для котів - 12 стіків Churu",
+  "cmd-gift-box-dog-classic": "Подарунковий будиночок для собак - Classic",
+  "cmd-gift-box-dog-play": "Подарунковий будиночок для собак - Play",
   "cmd-gift-box-mix": "Подарунковий будиночок для котів - Churu, 2 паучі та іграшка",
   "cmd-local-arquivet": "Arquivet - складана каркасна переноска для тварин із сітчастими вікнами",
   "cmd-local-bamboo": "Миска для тварин на бамбуковій підставці",

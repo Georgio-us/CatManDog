@@ -1,4 +1,5 @@
-// The two assembled sets are CatManDog SKUs. Customer choices are order data,
+import {dogSets,dogChoices,dogContents} from './dog-gifts.js';
+// The assembled sets are CatManDog SKUs. Customer choices are order data,
 // not separate retail SKUs or manufacturer GTINs.
 const flavors = ['tuna', 'chicken', 'cheese', 'scallop'];
 const wet = ['royal', 'kittenJelly', 'kittenGravy', 'persianPate',
@@ -15,6 +16,13 @@ const churuToyLabels = { mice: '1 ratón Duvo+ (serie de dos ratones)', fish: '1
 const invalid = () => { throw new Error('Проверьте наполнение подарочного домика'); };
 
 export function giftBoxSelection(productId, configuration) {
+  if (Object.hasOwn(dogSets,productId)) {
+    if (!configuration || Object.keys(configuration).length !== 3 ||
+        Object.entries(dogChoices).some(([field,ids])=>!ids.includes(configuration[field]))) invalid();
+    const {snack,meal,toy}=configuration;
+    const options={snack,meal,toy};
+    return {options,label:dogContents(options,'es').join(' · ')};
+  }
   if (!['cmd-gift-box-mix', 'cmd-gift-box-churu-12'].includes(productId)) return null;
   if (!configuration || typeof configuration !== 'object' || Array.isArray(configuration)) invalid();
   if (productId === 'cmd-gift-box-mix') {

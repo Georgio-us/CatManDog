@@ -1,6 +1,7 @@
-export const giftBoxIds = ['cmd-gift-box-mix', 'cmd-gift-box-churu-12'];
+import {dogSets} from '../dog-gifts.js';
+export const giftBoxIds = ['cmd-gift-box-mix', 'cmd-gift-box-churu-12', ...Object.keys(dogSets)];
 
-// One physical pool serves both configurable SKUs. A pending Stripe session
+// One physical pool serves all configurable SKUs. A pending Stripe session
 // holds a house only until its payment deadline; a paid set consumes it.
 export async function giftBoxRemaining(db) {
   const { rows } = await db.query(`SELECT greatest(0, s.capacity - coalesce((
