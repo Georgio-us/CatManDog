@@ -299,13 +299,16 @@ async function pageData(pathname, rows, selectedVariantId, language) {
     const name = catalogHeading(product.id, language, originalName);
     const trail = productTrail(publishedProduct, product, language, name);
     const navigation = productBreadcrumbs(trail, escapeHtml);
+    const backPath = product.giftBoxType ? trail[1].href : storefrontHref('/catalogo', language);
+    const backText = product.giftBoxType ? {es:'Volver a los sets',ru:'Назад к наборам',uk:'Назад до наборів'} :
+      {es:'Volver al catálogo',ru:'Назад в каталог',uk:'Назад до каталогу'};
     const seoTitle = language === 'es' ? publishedProduct.title : publishedProduct.localizedTitles?.[language];
     return {
       title: `${seoTitle || originalName} | CatManDog`, name, description,
       ...(product.giftBoxType && image ? {image:absoluteImage(image), imageAlt:name} : {}),
       robots: publishedProduct.indexable ? null : 'noindex,follow',
       content: productLayout(
-        `<nav class="product-navigation">${navigation}<a class="product-back-link" href="${storefrontHref('/catalogo', language)}">${{es:'Volver al catálogo',ru:'Назад в каталог',uk:'Назад до каталогу'}[language]}</a></nav>`,
+        `<nav class="product-navigation">${navigation}<a class="product-back-link" href="${backPath}">${backText[language]}</a></nav>`,
         `<div class="product-image real-product-image detail-image${product.giftBoxType && product.pet === 'dog' ? ' dog-set-image' : ''}">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}</div>`,
         `<span class="eyebrow">${escapeHtml(product.brand || localizedText(product.category || '', language))}</span><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p>${confirmation ? `<p>${escapeHtml(confirmation)}</p>` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>${sizeNote ? `<p>${escapeHtml(sizeNote)}</p>` : ''}` : ''}`)
     };
