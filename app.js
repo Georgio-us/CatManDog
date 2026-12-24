@@ -6,7 +6,7 @@ import { catalogControls, priceFilter, discountFilter, selectedLabel } from './c
 import { activateHome, activateListing } from './listing-layout.js';
 import { enhanceProduct } from './product-layout.js';
 import { validCatalogResponse } from './catalog-response.js';
-import { listingAvailability, shopAvailability } from './storefront-availability.js';
+import { listingAvailability, shopAvailability, stockedListingVariant } from './storefront-availability.js';
 import { offerSeo, offersPage, hasOffer, offerBadge, oldPrice } from './sku-offers.js';
 import { detailVariantId } from './product-default.js?v=middle-size-20261214';
 import { catalogCollection } from './catalog-collections.js';
@@ -494,14 +494,15 @@ function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect='',s
   const pickup=Boolean(pickupSku && typeof pickupSku === 'object' && pickupSku.id);
   if (!pickup) pickupSku = null;
   if (!featuredSku?.id) featuredSku = null;
-  const promoted = !pickupSku && !featuredSku && snapshots(p).find(hasOffer);
+  const stocked = !pickupSku && !featuredSku && p.variants?.length>1 && stockedListingVariant(p);
+  const promoted = !pickupSku && !featuredSku && (stocked ? hasOffer(stocked) && stocked : snapshots(p).find(hasOffer));
   const exactSku=pickupSku||featuredSku||promoted;
   const family=(!exactSku||Boolean(promoted))&&hasVariants(p)&&p.variants.length>1;
   const exactPrice=exactSku?storefrontPrice(exactSku):null;
   const pricing=exactSku?{amount:exactPrice,min:exactPrice,max:exactPrice}:catalogPrice(p);
-  const sku=exactSku||resolveVariant(p);
-  const image=exactSku||p.brand==='Royal Canin' ? sku.image||p.image : p.image;
-  const display = listingAvailability(p, exactSku ? [exactSku] : snapshots(p), locale());
+  const sku=exactSku||stocked||resolveVariant(p);
+  const image=exactSku||stocked||p.brand==='Royal Canin' ? sku.image||p.image : p.image;
+  const display = listingAvailability(p, exactSku || stocked ? [sku] : snapshots(p), locale());
   const availabilityTag = pickup ? '' : deliveryBadge(display, locale(), escape);
   const configure=family||p.gift||Boolean(p.configurationType)||!canBuy(sku);
   const actionLabel=pickup ? (configure ? {es:'Elegir formato',ru:'Выбрать вариант',uk:'Вибрати варіант'}[locale()] : {es:'Añadir a la cesta',ru:'Добавить в корзину',uk:'Додати до кошика'}[locale()]) : family ? 'Выбрать вариант' : p.gift ? 'Выбрать набор' : !canBuy(sku) ? 'К товару' : 'В корзину';
@@ -511,8 +512,8 @@ function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect='',s
     : 'Цена с IVA';
   const displayPrice=pricing.amount===null?'Цена уточняется':pricing.min!==pricing.max?`${money(pricing.min)} - ${money(pricing.max)}`:`${p.gift==='personal'?'от ':''}${money(pricing.amount)}`;
   const linkFamily=commercial&&snapshots(p).length===1;
-  const href=exactSku&&(!linkFamily||hasOffer(sku))?`${productHref(p.id)}?variant=${encodeURIComponent(sku.id)}${pickup?'&pickup=1':''}`:productHref(p.id);
-  const action=exactSku&&configure
+  const href=(stocked || (exactSku && (!linkFamily||hasOffer(sku))))?`${productHref(p.id)}?variant=${encodeURIComponent(sku.id)}${pickup?'&pickup=1':''}`:productHref(p.id);
+  const action=(exactSku||stocked)&&configure
     ? `<a class="product-card-action" href="${escape(href)}" aria-label="${actionLabel}: ${escape(heading)} ${escape(sku.label||'')}">${actionLabel}${icon('arrow')}</a>`
     : `<button class="product-card-action" ${pickup?`data-pickup-add="${escape(sku.id)}" data-product-id="${escape(p.id)}"`:featuredSku?`data-add-variant="${escape(sku.id)}" data-product-id="${escape(p.id)}"`: `${configure?'data-configure':'data-add'}="${escape(p.id)}"`} aria-label="${actionLabel}: ${escape(heading)}${exactSku&&sku.label?` ${escape(sku.label)}`:''}">${buttonLabel}${icon(configure?'arrow':addIcon)}</button>`;
   return `<article class="product-card ${p.isReal||pickup?'real-product-card':''}"><a class="product-card-open" href="${escape(href)}" data-product-id="${escape(p.id)}" aria-label="Открыть товар: ${escape(heading)}${exactSku&&sku.label?` ${escape(sku.label)}`:''}"></a><div class="product-media">${imageBlock(image)}${hasOffer(sku)?offerBadge(sku):''}${availabilityTag}<button class="icon-button favorite ${favorites.includes(p.id)?'selected':''}" data-favorite="${escape(p.id)}" aria-label="${favorites.includes(p.id)?'Убрать из избранного':'В избранное'}: ${escape(heading)}" aria-pressed="${favorites.includes(p.id)}">${icon('heart')}</button></div><div class="product-info"><small>${escape(p.brand||'CatManDog')}${exactSku&&sku.label?` · ${escape(sku.label)}`:p.weight?` · ${escape(p.weight)}`:''}${family?` · ${variantCount(p.variants.length)}`:''}</small><div class="product-title"><h3>${escape(heading)} <span class="product-open-cue">${icon('arrow')}</span></h3></div><span class="retail-label" ${caption?'':'aria-hidden="true"'}>${caption}</span>${variantSelect}<div class="product-price"><div class="product-price-values"><span>${displayPrice}</span>${oldPrice(sku,money)}${!exactSku&&!pricing.demo&&!family&&p.old?`<span class="old-price">${money(p.old)}</span>`:''}</div>${action}</div></div></article>`;
@@ -861,7 +862,7 @@ function quickBasketCards(){
     ? findStoreProducts(eligible,quickBasketQuery).filter(({variant})=>variant.available)
       .map(({entry,variant})=>[entry.product,variant.sku])
     : prioritizeHomeShelf(quickBasketPet,eligible,order)
-      .map(product=>[product,snapshots(product).find(sku=>hasOffer(sku)&&canBuy(sku)) || homeFeaturedVariant(product,order)
+      .map(product=>[product,snapshots(product).find(sku=>hasOffer(sku)&&canBuy(sku)) || homeFeaturedVariant(product,order) || stockedListingVariant(product)
         || (canBuy(resolveVariant(product)) ? resolveVariant(product) : snapshots(product).find(canBuy))]);
   if(!matches.length) return `<p role="status">${escape(quickCopy()[4])}</p>`;
   const shown=matches;

@@ -7,8 +7,8 @@ import { listingAvailability } from '../storefront-availability.js';
 const stock = {saleStatus:'available',pickupAvailable:true};
 const supplier = {...stock,pickupAvailable:false};
 const listing = (...skus) => listingAvailability({id:'yagu-donut-pana'},skus,'ru');
-test('mixed families never inherit the one stocked colour or size',()=>{
-  assert.equal(deliveryBadge(listing(stock,supplier),'ru',String),'');
+test('mixed families promote a stocked option only on the family card',()=>{
+  assert.match(deliveryBadge(listing(supplier,stock),'ru',String),/Доставка (сегодня|завтра) · Валенсия/);
   assert.equal(deliveryBadge(listing(supplier),'ru',String),'');
   assert.match(deliveryBadge(listing({...stock,saleStatus:'preorder'}),'ru',String),/Под заказ/);
   assert.match(deliveryBadge(listing({...stock,saleStatus:'unavailable'}),'ru',String),/Недоступно/);

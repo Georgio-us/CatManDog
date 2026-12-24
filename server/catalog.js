@@ -1916,6 +1916,21 @@ export async function importCatalog(db, items = products) {
           [randomUUID(), id, { previousPercent: 5, percent: 7, source: 'owner_seven_percent_20261223' }]);
         }
       }
+      // The owner accepts local retail replenishment for these six tins only.
+      const wetRelease = await client.query(`INSERT INTO catalog_migrations(name)
+        VALUES('acana_wet_regular_delivery_20261224') ON CONFLICT DO NOTHING RETURNING name`);
+      if (wetRelease.rowCount) {
+        const ids = ['beef','chicken','kitten','lamb','salmon','tuna'].map(flavour => `acana-wet-${flavour}-85g`);
+        const changed = await client.query(`UPDATE catalog_variants SET
+          sale_status='available',sale_reason=NULL,source_orderable=true,
+          availability=CASE WHEN stock_quantity>0 THEN 'on_hand' ELSE 'source_on_demand' END,
+          updated_at=now() WHERE active AND sale_status='preorder' AND id=ANY($1::text[]) RETURNING id`, [ids]);
+        for (const { id } of changed.rows) {
+          await client.query(`INSERT INTO admin_audit_events(id,action,target_id,details)
+            VALUES($1,'variant_sale_status_updated',$2,$3)`,
+          [randomUUID(),id,{previousStatus:'preorder',status:'available',source:'acana_wet_regular_delivery_20261224'}]);
+        }
+      }
       if (!isStaging()) await seedInitialSalesLedger(client);
     }
     await client.query('COMMIT');

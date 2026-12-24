@@ -25,6 +25,32 @@
   </script>
 </head>
 <body>
+  <!-- Display-only white balance for the four lavender studio backdrops.
+       Keep the original files, packaging colours and the Merchant URLs. -->
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <filter id="rc-studio-neutral" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feColorMatrix in="SourceGraphic" result="cool" values="
+          0.3 0.6 0.1 0 0
+          0.3 0.6 0.1 0 0
+          0.3 0.6 0.1 0 0
+          -16 0 16 0 0"/>
+        <feColorMatrix in="SourceGraphic" result="lowChroma" values="
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          9 0 -9 0 2"/>
+        <feComposite in="cool" in2="lowChroma" operator="in"/>
+        <feComposite in2="SourceGraphic" operator="over"/>
+      </filter>
+    </defs>
+  </svg>
+  <style>
+    img:is([src*="/rc-light-1500g-studio-imagegen-v3."],
+           [src*="/rc-sterilised-senior-400g-studio-imagegen-v3."],
+           [src*="/rc-maine-coon-2000g-studio-imagegen-v3."],
+           [src*="/rc-british-2000g-studio-imagegen-v3."]) { filter: url(#rc-studio-neutral); }
+  </style>
   <div class="announcement">Pequeñas alegrías Gran amor</div>
   <div id="staging-banner" class="staging-banner" hidden></div>
   <header class="header">
