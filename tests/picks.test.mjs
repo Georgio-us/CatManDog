@@ -38,7 +38,7 @@ test('homepage promotions lead to the gift box preview and Cat’s Atelier', () 
   ]) {
     const html = homePromotions(helpers.icon, language);
     assert.ok(html.includes(title));
-    assert.match(html, /href="#\/gift-boxes"/u);
+    for (const pet of ['gatos','perros']) assert.ok(html.includes('href="' + (language === 'es' ? '' : '/' + language) + '/regalos/' + pet + '"'));
     assert.match(html, /giftbox-banner-image/u);
     assert.match(html, /href="\/catalogo\?q=Cat%E2%80%99s%20Atelier"/u);
   }

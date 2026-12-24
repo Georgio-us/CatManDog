@@ -1,3 +1,4 @@
+import { storefrontHref } from './storefront-language-routes.js';
 import { canBuy, snapshots } from './variants.js';
 import { catPickLanding } from './cat-picks.js?v=mobile-cards-20261115';
 import { dogPickLanding } from './dog-picks.js?v=mobile-cards-20261115';
@@ -145,7 +146,7 @@ export function homePromotions(icon, language) {
         <button type="button" data-gift-switch="cat" aria-pressed="true">${dog[2]}</button>
         <button type="button" data-gift-switch="dog" aria-pressed="false">${dog[3]}</button>
       </div>
-    <a class="editorial-promo promo-holiday" data-gift-slide="cat" href="#/gift-boxes">
+    <a class="editorial-promo promo-holiday" data-gift-slide="cat" href="${storefrontHref('/regalos/gatos', language)}">
       <div class="promo-copy">
         <span class="direction-label">${copy.comingSoon}</span>
         <h2>${copy.giftTitle}</h2>
@@ -154,7 +155,7 @@ export function homePromotions(icon, language) {
       </div>
       <img class="giftbox-banner-image" src="/media/gift-box-2026-11-28/banner-mixed-cutout-v1.webp" alt="" loading="lazy">
     </a>
-    <a class="editorial-promo promo-holiday" data-gift-slide="dog" hidden href="#/gift-boxes-dog">
+    <a class="editorial-promo promo-holiday" data-gift-slide="dog" hidden href="${storefrontHref('/regalos/perros', language)}">
       <div class="promo-copy">
         <span class="direction-label">${copy.comingSoon}</span>
         <h2>${dog[0]}</h2>

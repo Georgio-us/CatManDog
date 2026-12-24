@@ -57,7 +57,7 @@ export const seoWorkScope = row => {
 // an error, even when the public page is technically crawlable.
 export const seoVerdict = ({ product, variants, copy, translations, review, technical, liveChecked,
   knownIssue, liveUnavailable, catalogUnavailable, sitemapUnavailable, priorCopy,
-  revisionChanges = [], catalogIsLive = true }) => {
+  revisionChanges = [], catalogIsLive = true, catalogLanguage = 'ru' }) => {
   const failures = [];
   const needsReview = [...revisionChanges];
   const unavailable = [];
@@ -103,7 +103,7 @@ export const seoVerdict = ({ product, variants, copy, translations, review, tech
         || translations.details.some(detail => !detail.es || !detail.uk)) {
         needsReview.push('Не подтверждён полный комплект текста RU/ES/UK');
       }
-      if (!catalogUnavailable && variants.some(variant => variant.description !== copy.description)) {
+      if (!catalogUnavailable && variants.some(variant => variant.description !== (catalogLanguage === 'es' ? copy.esDescription : copy.description))) {
         const reason = catalogIsLive
           ? 'Описание в опубликованном каталоге не совпадает с проверенным текстом'
           : 'Описание в сохранённом снимке отличается; сверь с текущим сайтом';

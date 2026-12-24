@@ -5919,7 +5919,7 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
 .home-shortcuts .gift-switcher .promo-copy {padding-top:72px}
 .gift-switcher .direction-label {display:none}
 .giftbox-landing-intro .giftbox-other-set {margin-top:12px}
-.dog-landing .giftbox-landing-photo,.dog-detail .giftbox-thumbnails img,.dog-detail .detail-image img {object-fit:contain;background:#e4e7eb}
+.detail-image.real-product-image.dog-set-image img,.dog-landing .giftbox-landing-photo,.dog-detail .giftbox-thumbnails img,.dog-detail .detail-image img {object-fit:contain;background:#e4e7eb}
 .dog-detail .giftbox-fixed {cursor:default}
 .dog-detail .giftbox-fixed:hover {background:transparent}
 .dog-detail .giftbox-builder > small {display:block;margin-top:12px;color:var(--muted);line-height:1.45}

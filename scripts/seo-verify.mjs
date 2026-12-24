@@ -149,6 +149,7 @@ if (args.includes('--live')) {
     }
   }
 }
+import { giftBoxProducts } from '../gift-box-products.js';
 const products = targetId ? auditProducts.filter(product => product.id === targetId) : auditProducts;
 if (targetId && !products.length) throw new Error(`Неизвестный ID товара: ${targetId}`);
 const rows = products.map(product => {
@@ -171,7 +172,14 @@ const rows = products.map(product => {
     esDetails: duvo.localized.es.details, ukDescription: duvo.localized.uk.description,
     ukDetails: duvo.localized.uk.details
   };
-  const reviewedCopy = atelierCopy || duvoCopy;
+  const gift = giftBoxProducts.find(item => item.id === product.id);
+  const giftCopy = gift && {
+    source: 'https://github.com/Georgio-us/CatManDog/blob/82d95476aa09d2820e2ff8ded9c588b8eb1274b7/gift-box-products.js',
+    description:gift.localized.ru.description, details:gift.localized.ru.details,
+    esDescription:gift.localized.es.description, esDetails:gift.localized.es.details,
+    ukDescription:gift.localized.uk.description, ukDetails:gift.localized.uk.details
+  };
+  const reviewedCopy = atelierCopy || duvoCopy || giftCopy;
   const copy = reviewedCopy || catalogEditorialContent[product.id];
   const check = checks.get(product.id);
   const technical = [...(check?.problems || [])];
@@ -201,6 +209,7 @@ const rows = products.map(product => {
   const url = `${origin}${product.path}`;
   if (!product.indexable && sitemap?.includes(`<loc>${url}</loc>`)) technical.push('закрытый URL попал в sitemap');
   const verdict = seoVerdict({ product, variants: variantsByProduct.get(product.id) || [], copy,
+    catalogLanguage:gift ? 'es' : 'ru',
     translations: reviewedCopy ? { es: reviewedCopy.esDescription, uk: reviewedCopy.ukDescription,
       details: reviewedCopy.details.map((_, index) => ({ es: reviewedCopy.esDetails[index], uk: reviewedCopy.ukDetails[index] })) }
       : copy ? { es: editorialEs[copy.description], uk: editorialUk[copy.description],

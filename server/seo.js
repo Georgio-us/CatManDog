@@ -177,7 +177,32 @@ function localizedLanding(pathname, language, category, pick, ui) {
     content: `<div class="page"><h1 class="page-title">${escapeHtml(title)}</h1><p class="lead">${escapeHtml(description)}</p>${delivery}${catalogLink}<div class="journal-grid">${links}</div></div>` };
 }
 
+import { giftBoxProducts } from '../gift-box-products.js';
+import { giftBoxLanding } from '../gift-box-ui.js';
+const giftPages = new Map([
+  ['/regalos/gatos', {pet:'cat',
+    es:['Casitas regalo para gatos','Elige entre una casita con dos sobres y Churu o un surtido de 12 sticks. Personaliza los sabores y el juguete.'],
+    ru:['Подарочные домики для кошек','Выберите домик с двумя паучами и Churu или ассорти из 12 стиков. Подберите вкусы и игрушку.'],
+    uk:['Подарункові будиночки для котів','Виберіть будиночок із двома паучами та Churu або асорті з 12 стіків. Доберіть смаки й іграшку.']}],
+  ['/regalos/perros', {pet:'dog',
+    es:['Casitas regalo para perros','Compara Classic y Play. Elige los premios, la comida húmeda y el juguete para tu perro.'],
+    ru:['Подарочные домики для собак','Сравните наборы Classic и Play. Выберите лакомство, влажный корм и игрушку для собаки.'],
+    uk:['Подарункові будиночки для собак','Порівняйте набори Classic і Play. Виберіть ласощі, вологий корм та іграшку для собаки.']}]
+]);
 async function pageData(pathname, rows, selectedVariantId, language) {
+  if (giftPages.has(pathname)) {
+    const page = giftPages.get(pathname);
+    const [title, description] = page[language];
+    const formatter = new Intl.NumberFormat(intlLocale(language), {style:'currency',currency:'EUR'});
+    const items = giftBoxProducts.map(product => {
+      const row = rows.find(item => item.product_id === product.id);
+      return row?.sale_price_cents ? {...product, price:row.sale_price_cents / 100} : product;
+    });
+    return {title:title+' | CatManDog', description, content:giftBoxLanding(items, {
+      language, pet:page.pet, escape:escapeHtml, money:formatter.format,
+      productHref:id => storefrontHref(seoProductForId(id).path,language)
+    })};
+  }
   if (pathname === '/ofertas') {
     const money = new Intl.NumberFormat(intlLocale(language), {
       style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol'
@@ -278,7 +303,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
       robots: publishedProduct.indexable ? null : 'noindex,follow',
       content: productLayout(
         `<nav class="product-navigation">${navigation}<a class="product-back-link" href="${storefrontHref('/catalogo', language)}">${{es:'Volver al catálogo',ru:'Назад в каталог',uk:'Назад до каталогу'}[language]}</a></nav>`,
-        `<div class="product-image real-product-image detail-image">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}</div>`,
+        `<div class="product-image real-product-image detail-image${product.giftBoxType && product.pet === 'dog' ? ' dog-set-image' : ''}">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" width="640" height="640">` : ''}</div>`,
         `<span class="eyebrow">${escapeHtml(product.brand || localizedText(product.category || '', language))}</span><h1>${escapeHtml(name)}</h1><p class="editorial-deck">${escapeHtml(description)}</p>${confirmation ? `<p>${escapeHtml(confirmation)}</p>` : ''}${atelierCopy ? `<section aria-label="${language === 'es' ? 'Detalles del producto' : ui.details}">${atelierCopy.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>` : ''}${facts.length ? `<h2>${ui.details}</h2><ul>${facts.map(fact => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>` : ''}${formats.length ? `<h2>${ui.formats}</h2><p>${formats.join(', ')}</p>${sizeNote ? `<p>${escapeHtml(sizeNote)}</p>` : ''}` : ''}`)
     };
   }
@@ -363,7 +388,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
   const published = seoProductForPath(pathname);
   const catFood = catFoodPage(pathname, language);
   const directory = seoCategoryForPath(pathname) || seoPickForPath(pathname);
-  const snapshot = db && (directory || pathname === '/catalogo' || pathname === '/ofertas' || published || catFood || commercialFoodPage(pathname, language) || accessoryPage(pathname, language))
+  const snapshot = db && (directory || giftPages.has(pathname) || pathname === '/catalogo' || pathname === '/ofertas' || published || catFood || commercialFoodPage(pathname, language) || accessoryPage(pathname, language))
     ? (await catalogSnapshot(db)).filter(row => !row.storefront_hidden).map(offerRow) : [];
   const rows = published ? snapshot.filter(row => row.product_id === published.id) : snapshot;
   if (db && published?.id.startsWith('heybopet-') &&
@@ -489,7 +514,8 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
     ? `<meta name="catalog-snapshot" content="${published ? 1 : snapshot.length}"${preferred ? ` data-sku="${escapeHtml(preferred.variant_id)}"` : ''}>`
     : '';
   const html = template
-    .replace('<!-- footer-shopping-links -->', footerShoppingLinks(language) + accessoryFooterLinks(language))
+    .replace('<!-- footer-shopping-links -->', footerShoppingLinks(language) + accessoryFooterLinks(language) +
+      [...giftPages].map(([path,page]) => '<a data-no-translate href="'+storefrontHref(path,language)+'">'+page[language][0]+'</a>').join(''))
     .replace(/<title>[^<]*<\/title>/u, `<title>${escapeHtml(data.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/u,
       `<meta name="description" content="${escapeHtml(data.description)}">`)

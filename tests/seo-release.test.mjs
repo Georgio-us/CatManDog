@@ -95,6 +95,7 @@ test('the sitemap contains released public pages and every localized journal rou
   const sitemap = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(match => match[1]);
   assert.deepEqual(urls, ['https://catmandog.es/', 'https://catmandog.es/catalogo',
+    'https://catmandog.es/regalos/gatos', 'https://catmandog.es/regalos/perros',
     ...seoPicks.map(pick => `https://catmandog.es${pick.path}`),
     ...[catFoodPath, valenciaCatFoodPath, dogFoodPath, kittenFoodPath, catToysPath, catWindowShelvesPath, dogToysPath, catFountainsPath, catGroomingPath].map(path => `https://catmandog.es${path}`),
     ...seoCategories.filter(category => category.indexable).map(category => `https://catmandog.es${category.path}`),
@@ -942,4 +943,29 @@ test('Spanish food titles and H1 translate wet-food textures even on request-onl
     }
     assert.match(await seoDocument('/ru'+path), /<h1[^>]*>[^<]*в соусе/u, path);
   }
+});
+
+test('gift landings serve distinct, linked and localized HTML before JavaScript', async () => {
+  const titles = new Set();
+  for (const pet of ['gatos','perros']) {
+    for (const prefix of ['', '/ru', '/uk']) {
+      const path = prefix + '/regalos/' + pet;
+      const html = await seoDocument(path);
+      assert.ok(html.includes('rel="canonical" href="https://catmandog.es' + path + '"'));
+      for (const l of ['es','ru','uk']) assert.ok(html.includes('hreflang="' + l + '" href="https://catmandog.es' + (l==='es'?'':'/'+l) + '/regalos/' + pet + '"'));
+      assert.doesNotMatch(html, /#\/gift-boxes|noindex|src="undefined"/u);
+      assert.equal(html.match(/<h1\b/gu)?.length, 1);
+      titles.add(html.match(/<title>(.*?)<\/title>/u)[1]);
+      const links = [...html.matchAll(/class="giftbox-landing-card" href="([^"]+)"/gu)].map(m=>m[1]);
+      assert.equal(new Set(links).size,2);
+      const mains = new Set();
+      for (const link of links) {
+        assert.ok(link.startsWith(prefix+'/producto/catmandog-casita-regalo-'+pet.slice(0,-1)+'-'));
+        const detail = await seoDocument(link);
+        mains.add(detail.match(/<main[^>]*>[\s\S]*?<img src="([^"]+)"/u)[1]);
+      }
+      assert.equal(mains.size,2);
+    }
+  }
+  assert.equal(titles.size,6);
 });
