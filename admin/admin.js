@@ -1,6 +1,6 @@
 import { markInternalBrowser } from '../analytics-audience.js';
 
-let tab = location.hash.startsWith('#session=') ? 'sessions' : location.hash === '#reviews' ? 'orders' : 'overview';
+let tab = location.hash === '#heatmap' ? 'heatmap' : location.hash.startsWith('#session=') ? 'sessions' : location.hash === '#reviews' ? 'orders' : 'overview';
 let auditRows = [];
 let auditHistoryUnavailable = false;
 let suppliers = [];
@@ -1939,6 +1939,14 @@ async function load(background = false) {
       message('Сводка магазина');
       return;
     }
+    if (tab === 'heatmap') {
+      const {rows}=await api('/api/admin/heatmap');
+      if(tab==='heatmap') {
+        renderHeatmap($('admin-content'),rows);
+        message('Тепловая карта витрины');
+      }
+      return;
+    }
     if (tab === 'sessions') return await loadSessions();
     if (tab === 'carts') {
       const carts = (await api('/api/admin/carts')).carts;
@@ -2065,7 +2073,7 @@ setInterval(() => {
       !document.querySelector('.observed-cart-history:not([hidden])')) void load();
 }, 30000);
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
-  if(location.hash.startsWith('#session=')) history.replaceState(null,'',location.pathname);
+  if(location.hash==='#heatmap'||location.hash.startsWith('#session=')) history.replaceState(null,'',location.pathname);
   tab = button.dataset.tab;
   if (tab === 'brands') brandName = '';
   if (tab === 'products') openedProductId = '';
@@ -3180,4 +3188,45 @@ function passportDetails(row) {
       <dl class="passport-fields">${fields.map(([title,value]) => `<div><dt>${title}</dt><dd>${escape(value || 'Нет данных')}</dd></div>`).join('')}</dl>
       ${row.purchase_quote ? purchaseQuoteHtml(row.purchase_quote) : ''}
 `;
+}
+
+function renderHeatmap(host,rows) {
+  const labels={hero:'Главный баннер',header:'Шапка',card:'Карточки товаров',filters:'Фильтры',
+    footer:'Подвал',link:'Другие ссылки',button:'Другие кнопки',body:'Остальная страница'};
+  const pages=new Map();
+  for(const row of rows) if(row.zone==='depth') pages.set(row.page,(pages.get(row.page)||0)+row.n);
+  host.innerHTML=`<section class="session-log"><h2>Тепловая карта</h2>
+    <p>Последние 30 дней · Только с согласия на аналитику</p>
+    <div class="session-tools"><select aria-label="Страница">${[...pages].sort((a,b)=>b[1]-a[1]).map(([path,n])=>
+      `<option value="${escape(path)}">${escape(path)} · ${n}</option>`).join('')}</select>
+    <select aria-label="Устройство"><option value="">Все устройства</option><option value="mobile">Телефон</option>
+    <option value="desktop">Компьютер</option><option value="tablet">Планшет</option></select>
+    <button type="button">Обновить</button></div><div class="heat-result" aria-live="polite"></div></section>`;
+  const [page,device]=host.querySelectorAll('select');
+  host.querySelector('button').onclick=()=>load();
+  function draw(){
+    const cells=Array(240).fill(0), zones=new Map(), reach=[0,0,0,0,0];
+    for(const row of rows){
+      if(row.page!==page.value || (device.value && row.device!==device.value)) continue;
+      if(row.zone==='depth'){
+        reach.forEach((_,i)=>{if(row.cell>=i*25) reach[i]+=row.n;});
+      } else {
+        cells[row.cell]+=row.n;
+        zones.set(row.zone,(zones.get(row.zone)||0)+row.n);
+      }
+    }
+    const peak=Math.max(...cells),total=cells.reduce((a,b)=>a+b,0);
+    const bar=(label,n,max)=>`<div class="heat-bar"><span>${label}</span><meter min="0" max="${max}" value="${n}"></meter><b>${n}</b></div>`;
+    host.querySelector('.heat-result').innerHTML=reach[0] ? `
+      <div><h3>Клики · ${total}</h3>${peak?`<div class="heat-grid">${cells.map((n,i)=>
+        `<span title="Ряд ${1+Math.floor(i/12)}, столбец ${1+i%12}, кликов ${n}" style="background:${n?`hsl(${45-40*Math.sqrt(n/peak)} 94% ${88-38*Math.sqrt(n/peak)}%)`:'#eff1ed'}">${n||''}</span>`).join('')}</div>
+        <p>Сверху вниз по странице · Красный - максимум (${peak})</p>`:'<p>Кликов на карте пока нет</p>'}</div>
+      <div><h3>Сессии · ${reach[0]}</h3><p>До какой отметки прокрутили страницу хотя бы раз</p>
+        ${reach.slice(1).map((n,i)=>bar((i+1)*25+'%',n,reach[0])).join('')}
+        ${peak?`<h3>Клики по элементам</h3>${[...zones].sort((a,b)=>b[1]-a[1]).map(([key,n])=>bar(labels[key],n,total)).join('')}`:''}
+        <p>Сетка показывает примерное место клика. Высота страницы меняется при загрузке товаров. Для сравнения выберите одно устройство.</p>
+        <p>Данные о прокрутке доступны и за период до запуска карты. На коротких страницах прокрутки может не быть.</p></div>`:'<p>Нет сессий для этого выбора</p>';
+  }
+  page.onchange=device.onchange=draw;
+  draw();
 }

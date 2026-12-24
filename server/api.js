@@ -1,5 +1,5 @@
 import { reviewCosts } from './order-review.js';
-import { registerTimeline, appendActions, listTimelines } from './timeline.js';
+import { registerTimeline, appendActions, listTimelines, heatmap } from './timeline.js';
 import { recordMarketing, releaseRetailSplit } from './marketing.js';
 import { offerPrice, offerRow } from '../sku-offers.js';
 import { catalogUnitPrice } from './purchase-reference.js';
@@ -843,6 +843,10 @@ async function adminRoute(db, req, res, path) {
         expenseCents: line });
     } catch (error) { await client.query('ROLLBACK'); throw error; }
     finally { client.release(); }
+  }
+  if (path === '/api/admin/heatmap' && req.method === 'GET') {
+    res.setHeader('Cache-Control','no-store');
+    return json(res,200,await heatmap(db));
   }
   if (path === '/api/admin/sessions' && req.method === 'GET') {
     res.setHeader('Cache-Control','no-store');

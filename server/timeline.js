@@ -1,7 +1,7 @@
 import { validCartId } from './cart-activity.js';
-import { publicVisitPath } from '../visit-routes.js';
+import { telegramVisitPage, publicVisitPath } from '../visit-routes.js';
 
-const types = new Set(['page','select_item','view_item','variant','favorite','unfavorite',
+const types = new Set(['heat','page','select_item','view_item','variant','favorite','unfavorite',
   'search','filter','more','add_to_cart','remove_from_cart','view_cart','begin_checkout',
   'add_shipping_info','add_payment_info','coupon','coupon_error','quantity','image','active','depth','contact']);
 const filters = new Set(['pet','group','brand','offers','feature','price','foodType','maxPrice','reset','category','sort']);
@@ -25,6 +25,11 @@ export async function registerTimeline(db, body) {
 
 export function sanitizeAction(x) {
   if (!validCartId(x?.id) || !types.has(x.kind)) return null;
+  if (x.kind==='heat') {
+    if (!telegramVisitPage(x.page) || !Number.isInteger(x.qty) || x.qty<0 || x.qty>=240 ||
+        !['header','hero','card','filters','footer','button','link','body'].includes(x.detail)) return null;
+    return {id:x.id,kind:'heat',page:x.page,qty:x.qty,detail:x.detail,age:0};
+  }
   const sku = typeof x.sku==='string' && /^[a-z0-9][a-z0-9_-]{0,119}$/i.test(x.sku) ? x.sku : null;
   const detail = x.kind==='filter' && filters.has(x.detail) ? x.detail :
     x.kind==='contact' && ['WhatsApp','Telegram','Телефон','Email'].includes(x.detail) ? x.detail : null;
@@ -69,7 +74,7 @@ export async function listTimelines(db, params) {
       'detail',e.detail,'qty',e.quantity) ORDER BY e.happened_at,e.id) events
       FROM visit_actions e LEFT JOIN catalog_variants cv ON cv.id=e.sku
       LEFT JOIN catalog_products p ON p.id=cv.product_id
-      WHERE e.timeline_id=t.id AND e.action<>'active') a ON true
+      WHERE e.timeline_id=t.id AND e.action NOT IN ('active','heat')) a ON true
     LEFT JOIN LATERAL (SELECT json_agg(json_build_object('number',r.number,'created',r.created_at,
       'status',r.payment_status,'amount',r.total_cents,'paid',(SELECT min(h.created_at)
         FROM order_events h WHERE h.order_id=r.id AND h.type='payment_paid')) ORDER BY r.created_at) orders
@@ -85,4 +90,22 @@ export async function listTimelines(db, params) {
     ORDER BY t.updated_at DESC,t.id LIMIT 31 OFFSET $2`,
     [id||null,offset,params.get('source')||'',(params.get('q')||'').trim().replace(/^№/,''),params.get('action')||'']);
   return rows;
+}
+
+// One maximum per visit and page, even if a visitor returned or jumped several steps.
+export async function heatmap(db) {
+  const {rows}=await db.query(`WITH visits AS (
+    SELECT e.page,t.device,t.id,max(CASE WHEN e.action='depth' AND e.quantity IN (25,50,75,100)
+      THEN e.quantity ELSE 0 END) AS depth
+    FROM visit_timelines t JOIN visit_actions e ON e.timeline_id=t.id
+    WHERE t.started_at>now()-interval '30 days' AND e.action IN ('page','depth','heat')
+    GROUP BY e.page,t.device,t.id
+  )
+  SELECT page,device,'depth' AS zone,depth AS cell,count(*)::int AS n FROM visits GROUP BY page,device,depth
+  UNION ALL
+  SELECT e.page,t.device,e.detail,e.quantity,count(*)::int
+    FROM visit_timelines t JOIN visit_actions e ON e.timeline_id=t.id
+    WHERE t.started_at>now()-interval '30 days' AND e.action='heat'
+    GROUP BY e.page,t.device,e.detail,e.quantity`);
+  return {rows:rows.filter(row=>telegramVisitPage(row.page))};
 }
