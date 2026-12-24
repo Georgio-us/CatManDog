@@ -85,3 +85,28 @@ test('both pet banners invite the visitor to choose a set in the active language
     assert.deepEqual([...actions].map(a=>a.textContent.trim()),[label,label]);
   }
 });
+
+test('all five localized banners use exact variants, live prices and matching artwork',async()=>{
+  const {slots}=await import('../home-deal-art.js');
+  const rows=slots.map(({id},i)=>({...food,variant_id:id,priceCents:1000+i}));
+  for(const [idx,lang] of ['ru','es','uk'].entries()){
+    const root=render(rows,lang);
+    const slides=root.querySelectorAll('[data-deal]');
+    assert.equal(slides.length,5);
+    slides.forEach((slide,i)=>{
+      const slot=slots[i];
+      assert.equal(slide.querySelector('p').textContent,slot.caption[idx]);
+      assert.equal(slide.querySelector('h2').innerHTML,slot.title[idx]);
+      assert.ok(slide.href.endsWith('?variant='+slot.id));
+      assert.ok(slide.querySelector('strong').textContent.includes('10,0'+i));
+      if(slot.box){
+        assert.equal(slide.querySelector('image').getAttribute('href'),slot.image);
+        assert.equal(slide.querySelector('clipPath').id,'pack-'+slot.id);
+      }else assert.equal(slide.querySelector('img').getAttribute('src'),slot.image);
+    });
+  }
+  rows[1].offerPercent=0;
+  rows[2].availableForCart=false;
+  assert.deepEqual([...render(rows).querySelectorAll('[data-deal]')].map(a=>a.dataset.deal),
+    [slots[0].id,slots[3].id,slots[4].id]);
+});

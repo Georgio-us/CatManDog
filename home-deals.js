@@ -2,26 +2,13 @@ import { storefrontHref } from './storefront-language-routes.js';
 import { productHref } from './seo-products.js';
 import { hasOffer } from './sku-offers.js';
 
-const fountain='heybopet-hb-pwfs-s30s-white';
-const slots=[
-  [fountain,'HeyboPet','Фонтан без проводов','Fuente sin cables','Бездротовий фонтан','3 л','3 L','3 л'],
-  ['orijen-kitten-340g','ORIJEN','Kitten','Kitten','Kitten','340 г','340 g','340 г'],
-  ['acana-first-feast-1800g','ACANA','First Feast','First Feast','First Feast','1,8 кг','1,8 kg','1,8 кг'],
-  ['leonardo-salmon-300g','LEONARDO','Adult GF Salmon','Adult GF Salmon','Adult GF Salmon','300 г','300 g','300 г'],
-  ['dog-orijen-original-2-','ORIJEN','Original Dog','Original Dog','Original Dog','2 кг','2 kg','2 кг']
-];
+import { slots } from './home-deal-art.js';
+
 const copy={
-  ru:['Смотреть все <span class="deal-qualifier">акционные </span>предложения','Предложения','Смотреть каталог','Подробнее'],
+  ru:['Смотреть все акционные предложения','Предложения','Смотреть каталог','Подробнее'],
   es:['Ver todas las ofertas','Destacados','Ver catálogo','Ver detalles'],
-  uk:['Переглянути всі <span class="deal-qualifier">акційні </span>пропозиції','Пропозиції','До каталогу','Докладніше']
+  uk:['Переглянути всі акційні пропозиції','Пропозиції','До каталогу','Докладніше']
 };
-const captions=[
-  ['Для кошек','Para gatos','Для котів'],
-  ['Корм для котят','Pienso para gatitos','Корм для кошенят'],
-  ['Корм для котят','Pienso para gatitos','Корм для кошенят'],
-  ['Корм для кошек','Pienso para gatos','Корм для котів'],
-  ['Корм для собак','Pienso para perros','Корм для собак']
-];
 const escapeAttr=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 
 export function homeDeals(rows,lang,icon) {
@@ -30,24 +17,27 @@ export function homeDeals(rows,lang,icon) {
   const money=cents=>(cents/100).toFixed(2).replace('.',',')+' €';
   const available=rows.filter(r=>r.deliveryAvailable && r.availableForCart && r.priceCents>0);
   const slides=[],dots=[];
-  for(const [slot,[id,brand,...names]] of slots.entries()) {
+  for(const {id,brand,title,caption,image,box,outline,lines,wash,tint} of slots) {
     const row=available.find(r=>r.variant_id===id);
-    if(!row || (id!==fountain && !hasOffer(row))) continue;
-    const image=row.variant_image_path || row.image_path;
-    if(!image || !/^https:\/\/img\.catmandog\.es\//.test(image)) continue;
-    const title=names[idx], size=names[idx+3];
+    if(!row || (box && !hasOffer(row))) continue;
     const url=storefrontHref(productHref(row.product_id),lang)+'?variant='+encodeURIComponent(id);
     const i=slides.length;
+    const art=box?`<svg class="deal-pack" viewBox="${box}" aria-hidden="true">
+      <defs><clipPath id="pack-${id}"><path clip-rule="evenodd" d="${outline}"/></clipPath></defs>
+      <image width="1254" height="1254" clip-path="url(#pack-${id})" href="${image}"/></svg>`
+      :`<img alt="" src="${image}" draggable="false">`;
+    const pattern=box?`<svg class="deal-lines" aria-hidden="true" viewBox="0 0 416 510" preserveAspectRatio="none"><path d="${lines}"/></svg>`
+      :`<svg class="deal-water" aria-hidden="true" viewBox="0 0 620 240"><ellipse cx="350" cy="182" rx="157" ry="25"/><ellipse cx="350" cy="182" rx="203" ry="39"/><ellipse cx="350" cy="182" rx="259" ry="57"/><ellipse cx="350" cy="182" rx="333" ry="83"/></svg>`;
     slides.push(`<a class="deal-slide" data-deal="${id}" href="${escapeAttr(url)}" ${i?'hidden':''}>
-      <div class="promo-copy">
-        <span class="deal-brand">${brand} ${hasOffer(row)?`<b>-${Number(row.offerPercent)}%</b>`:''}</span>
-        <h2>${title}</h2><p>${captions[slot][idx]} · ${size}</p>
-        <div class="deal-price"><strong>${money(row.priceCents)}</strong>${hasOffer(row)?`<s>${money(row.regularPriceCents)}</s>`:''}</div>
+      <div class="deal-back" aria-hidden="true" ${box?`style="--wash:${wash};--tint:${tint}"`:''}>${pattern}</div>
+      <span class="deal-brand">${brand} ${hasOffer(row)?`<b>-${Number(row.offerPercent)}%</b>`:''}</span>
+      <h2>${title[idx]}</h2><p>${caption[idx]}</p>
+      <div class="deal-stage">${art}
+        <span class="deal-price"><strong>${money(row.priceCents)}</strong>${hasOffer(row)?`<s>${money(row.regularPriceCents)}</s>`:''}</span>
         <span class="deal-details">${details} ${icon('arrow')}</span>
       </div>
-      <div class="deal-art"><img alt="" src="${escapeAttr(image)}" loading="lazy" draggable="false"></div>
     </a>`);
-    dots.push(`<button type="button" data-deal-index="${i}" aria-label="${brand} ${title}, ${size}" aria-pressed="${!i}"></button>`);
+    dots.push(`<button type="button" data-deal-index="${i}" aria-label="${brand} ${caption[idx]}" aria-pressed="${!i}"></button>`);
   }
   const offers=available.some(hasOffer);
   if(!slides.length) return '';
@@ -72,9 +62,7 @@ export function mountDeals(root) {
   function sync() {
     win.clearInterval(timer);
     if(manual || touch || hover || focus || motion?.matches || !visible || doc.hidden) return;
-    const preload=()=>{slides[(index+1)%slides.length].querySelector('img').loading='eager';};
-    preload();
-    timer=win.setInterval(()=>{show(index+1);preload();},1500);
+    timer=win.setInterval(()=>show(index+1),1500);
   }
   const events=new win.AbortController();
   const on=(target,name,fn,opts={})=>target?.addEventListener?.(name,fn,{signal:events.signal,...opts});
