@@ -80,7 +80,7 @@ export function preferOfferRows(rows) {
 export function offersPage(cards, language, catalogHref) {
   const [title, empty, link] = offerCopy[language];
   return `<div class="page offers-page"><h1 class="page-title">${title}</h1>${cards
-    ? `<p class="lead" data-no-translate>${offerSeo[language][1]}</p><a class="text-link" data-no-translate href="${catalogHref}#/catalog?offers=1">${{es:'Filtrar y ordenar ofertas',ru:'Фильтровать и сортировать акции',uk:'Фільтрувати та сортувати акції'}[language]}</a><div class="product-grid">${cards}</div>`
+    ? `<p class="lead" data-no-translate>${offerSeo[language][1]}</p><div class="product-grid">${cards}</div>`
     : `<p class="lead">${empty}</p><a class="button button-primary" href="${catalogHref}">${link}</a>`}</div>`;
 }
 

@@ -1,3 +1,4 @@
+import { offersPage } from '../sku-offers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -34,11 +35,40 @@ test('rotation is 1500 ms, pauses on selection, stops on disposal and respects r
   root.querySelector('[data-deal-index]').click();
   assert.equal(tick,null);
   assert.equal(root.querySelector('[data-deal]:not([hidden])').dataset.deal,fountain.variant_id);
-  root.querySelector('[data-deal-toggle]').click();
-  assert.ok(tick);
+  assert.equal(root.querySelector('[data-deal-toggle]'),null);
   dispose();
   assert.equal(tick,null);
   win.matchMedia=()=>({matches:true});
   mountDeals(root)();
-  assert.equal(root.querySelector('[data-deal-toggle]').dataset.paused,'true');
+  assert.equal(tick,null);
+});
+
+test('hover pauses, vertical scroll is ignored, a swipe changes slides without navigation',()=>{
+  const root=render([food,fountain]), win=root.ownerDocument.defaultView;
+  let running=false;
+  win.setInterval=()=>{running=true;return 1;};
+  win.clearInterval=()=>{running=false;};
+  const dispose=mountDeals(root);
+  const current=()=>root.querySelector('[data-deal]:not([hidden])');
+  const pointer=(type,x,y,pointerType='touch')=>current().dispatchEvent(Object.assign(
+    new win.Event(type,{bubbles:true}),{pointerType,clientX:x,clientY:y,pointerId:1}));
+  pointer('pointerenter',0,0,'mouse');
+  assert.equal(running,false);
+  pointer('pointerleave',0,0,'mouse');
+  assert.equal(running,true);
+  pointer('pointerdown',100,20);
+  pointer('pointerup',50,110);
+  assert.equal(current().dataset.deal,fountain.variant_id);
+  pointer('pointerdown',100,20);
+  pointer('pointerup',20,25);
+  assert.equal(current().dataset.deal,food.variant_id);
+  assert.equal(current().dispatchEvent(new win.MouseEvent('click',{bubbles:true,cancelable:true,detail:1})),false);
+  assert.equal(running,false);
+  dispose();
+});
+test('offers listing has no secondary filter route and empty state retains catalog link',()=>{
+  for(const lang of ['ru','uk','es']){
+    assert.doesNotMatch(offersPage('cards',lang,'/catalogo'),/<a /);
+    assert.match(offersPage('',lang,'/catalogo'),/href="\/catalogo"/);
+  }
 });
