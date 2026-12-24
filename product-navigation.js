@@ -58,6 +58,12 @@ export function productTrail(entry, product, language, name) {
 }
 
 export function productBreadcrumbs(items, escape) {
+  if (items.some(item => item.returnIndex !== undefined)) {
+    const links = items.map(({label,href,returnIndex}) => href
+      ? `<a href="${escape(href)}"${returnIndex === undefined ? '' : ` data-product-return="${returnIndex}"`}>${escape(label)}</a>`
+      : `<span aria-current="page">${escape(label)}</span>`);
+    return `<div class="breadcrumbs" data-no-translate>${links.join('<span aria-hidden="true">/</span>')}</div>`;
+  }
   const crumbs = items.map(({ label, href }, index) => {
     const name = `<span itemprop="name">${escape(label)}</span>`;
     const content = href
