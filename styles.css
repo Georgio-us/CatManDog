@@ -5911,14 +5911,29 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
 
 /* Home gift switcher */
 .gift-switcher {position:relative;display:grid;min-width:0;scroll-snap-align:start}
-.home-shortcuts .gift-switcher [hidden] {display:none}
+.home-shortcuts .gift-switcher [data-gift-slide] {grid-area:1/1}
+.home-shortcuts .gift-switcher [data-gift-slide][hidden] {display:flex;visibility:hidden;pointer-events:none}
+@media (min-width:801px) {
+  .home-shortcuts .gift-switcher .promo-holiday > .giftbox-banner-image {bottom:29px}
+}
 .gift-switch-controls {position:absolute;z-index:3;top:17px;left:clamp(20px,2.4vw,36px);display:flex;gap:4px;padding:3px;border-radius:24px;background:#f1f2eb}
 .gift-switch-controls button {border:0;border-radius:20px;min-height:34px;padding:5px 14px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .gift-switch-controls button[aria-pressed="true"] {background:var(--lime)}
 .gift-switch-controls button:focus-visible {outline:2px solid currentColor}
 .home-shortcuts .gift-switcher .promo-copy {padding-top:72px}
 .gift-switcher .direction-label {display:none}
-.giftbox-landing-intro .giftbox-other-set {margin-top:12px}
+.gift-dots {position:absolute;bottom:5px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center}
+.gift-dots button {display:grid;place-items:center;width:26px;height:30px;padding:0;border:0;background:transparent;color:#a6a69e;cursor:pointer}
+.gift-dots button[aria-pressed="true"] {color:var(--ink)}
+.gift-dots button:focus-visible {outline:2px solid currentColor;border-radius:12px}
+@media (prefers-reduced-motion:no-preference) {
+  .gift-switcher [data-gift-slide]:not([hidden]) {animation:gift-enter .32s ease-out}
+  @keyframes gift-enter {from {opacity:.55} to {opacity:1}}
+}
+@media (max-width:800px) {
+  .home-shortcuts .gift-switcher .promo-holiday {padding-bottom:29px}
+  .home-shortcuts .gift-switcher .promo-holiday > .giftbox-banner-image {aspect-ratio:1254/720}
+}
 .detail-image.real-product-image.dog-set-image img,.dog-landing .giftbox-landing-photo,.dog-detail .giftbox-thumbnails img,.dog-detail .detail-image img {object-fit:contain;background:#e4e7eb}
 .dog-detail .giftbox-fixed {cursor:default}
 .dog-detail .giftbox-fixed:hover {background:transparent}

@@ -1,4 +1,3 @@
-import { storefrontHref } from './storefront-language-routes.js';
 import { catalogHeading } from './catalog-heading.js';
 import { offerBadge, oldPrice } from './sku-offers.js';
 import { churuGiftToy, giftBoxToyIds as toyIds } from './gift-box-configuration.js';
@@ -132,14 +131,18 @@ export function giftBoxLanding(products, helpers) {
     const href = productHref(id);
     const image = product.landingImage || product.image;
     const previewIds = dog ? ['training',...Object.values(dogSets[id])] : index ? ['tuna', 'chicken', 'cheese', 'scallop', churuGiftToy] : ['tuna', 'royal', 'leonardo-wet-pure-chicken', 'mice'];
-    const previewLabels = dog ? ['Training','Wild',dc[5],dc[6]] : index ? [...copy.churuLabels, copy.mixedLabels[3]] : copy.mixedLabels;
+    const previewLabels = dog ? ['Training Treats','True Origins Wild',...({
+      ru:[['Mini Adult','Косточка Duvo+'],['Курица и тыква','Канат Trixie']],
+      uk:[['Mini Adult','Кісточка Duvo+'],['Курка й гарбуз','Канат Trixie']],
+      es:[['Mini Adult','Hueso Duvo+'],['Pollo y calabaza','Cuerda Trixie']]
+    }[language] || [dc.slice(5,7),dc.slice(5,7)])[index]] : index ? [...copy.churuLabels, copy.mixedLabels[3]] : copy.mixedLabels;
     const previews = previewIds.map((item, itemIndex) => {
       const src = optionImage(item, products, !dog && Boolean(index));
       return `<span class="giftbox-landing-preview-item">${src ? `<img src="${escape(src)}" alt="" loading="lazy">` : ''}<span>${escape(previewLabels[itemIndex])}</span></span>`;
     }).join('');
     return `<a class="giftbox-landing-card" href="${href}"><img class="giftbox-landing-photo" src="${escape(image.src)}" alt="${escape(name)}" width="1254" height="1254" loading="lazy"><span class="giftbox-landing-card-copy"><strong>${escape(dog ? (index?'Play':'Classic')+' · '+dc[index+1].toLowerCase() : index ? copy.churu : copy.mixed)}</strong><span class="giftbox-landing-contents">${escape(dog ? dc[3] : index ? copy.churuContents : copy.mixedContents)}</span><span class="giftbox-landing-preview"><span class="giftbox-landing-preview-title">${escape(!dog && index ? copy.churuPreview : copy.mixedPreview)}</span><span class="giftbox-landing-preview-items${!dog && index ? ' giftbox-landing-preview-items-churu' : ''}">${previews}</span></span><span class="giftbox-landing-footer"><span class="giftbox-landing-price">${money(product.price)}${oldPrice(product,money)}${offerBadge(product)}</span><span class="giftbox-landing-action">${escape(copy.action)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></span></span></a>`;
   }).join('');
-  return `<div class="page giftbox-landing${dog ? ' dog-landing' : ''}"><header class="giftbox-landing-intro"><span class="eyebrow">${escape(copy.eyebrow)}</span><h1>${escape(dog ? dc[0] : copy.title)}</h1>${showIntro ? `<p>${escape(copy.intro)}</p>` : ''}<a class="giftbox-other-set" href="${storefrontHref(dog ? '/regalos/gatos' : '/regalos/perros', language)}">${escape(dog ? dc[10] : dc[11])}</a></header><div class="giftbox-landing-grid">${cards}</div></div>`;
+  return `<div class="page giftbox-landing${dog ? ' dog-landing' : ''}"><header class="giftbox-landing-intro"><span class="eyebrow">${escape(copy.eyebrow)}</span><h1>${escape(dog ? dc[0] : copy.title)}</h1>${showIntro ? `<p>${escape(copy.intro)}</p>` : ''}</header><div class="giftbox-landing-grid">${cards}</div></div>`;
 }
 
 export function normalizeGiftBoxState(type, input = {}) {
@@ -284,7 +287,7 @@ export function giftBoxDetail(product, state, helpers) {
       <div class="detail-copy giftbox-copy">
         <span class="eyebrow">CatManDog</span>
         <h1>${escape(catalogHeading(product.id, language, product.localized?.[language]?.name || product.name))}</h1>
-        <div class="giftbox-price-line"><div class="detail-price">${money(product.price)}${oldPrice(product,money)}${offerBadge(product)}</div><span class="giftbox-status">${escape(canBuy?.(product) === false ? copy.unavailable : dog ? dc[12] : copy.draft)}</span></div>
+        <div class="giftbox-price-line"><div class="detail-price">${money(product.price)}${oldPrice(product,money)}${offerBadge(product)}</div><span class="giftbox-status">${escape(canBuy?.(product) === false ? copy.unavailable : copy.draft)}</span></div>
         <div class="giftbox-builder"><h2>${escape(copy.start)}</h2><div class="giftbox-fields">${fields}${toyRow}</div>${adjustCounts}${countError}${dog ? `<small>${escape(dc[9])}</small>` : ''}</div>
         <div class="giftbox-purchase-actions">
           <button type="button" class="button giftbox-buy" data-giftbox-buy="${escape(product.id)}" ${churuOnly && chosenCount !== 12 || canBuy?.(product) === false ? 'disabled' : ''}>${escape(copy.buy)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16l-1.5 13h-13L4 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg></button>
