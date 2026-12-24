@@ -1,6 +1,6 @@
 import { journalIds } from './journal-routes.js';
 import { INTERNAL_BROWSER_KEY, isInternalBrowser } from './analytics-audience.js';
-import { publicVisitPath } from './visit-routes.js?v=sessions-1';
+import { telegramVisitPage, publicVisitPath } from './visit-routes.js?v=sessions-1';
 
 const CONSENT_KEY = 'catmandog-analytics-consent-v1';
 const MEASUREMENT_ID = 'G-CTTBQ7PJP9';
@@ -68,20 +68,33 @@ export function visitPlatform(search, referrer) {
 export function consentCopy(language) {
   return language === 'uk' ? {
     title: 'Аналітика сайту',
-    description: 'З вашого дозволу ми використовуємо Google Analytics і зберігаємо склад та етап кошика, щоб розуміти, де покупці зупиняються. Власник бачить джерело, пристрій, сторінки, кліки, пошук без тексту запиту, обране й кошик. Історія пов’язана із замовленням і зберігається 30 днів. Сповіщення про візити надходять власнику в Telegram. До вашої згоди аналітика не завантажується.',
+    description: 'З вашого дозволу ми використовуємо Google Analytics і зберігаємо склад та етап кошика, щоб розуміти, де покупці зупиняються. Власник бачить джерело, пристрій, сторінки, теплову карту кліків і глибину прокручування, пошук без тексту запиту, обране й кошик. Історія пов’язана із замовленням і зберігається 30 днів. Сповіщення про візити надходять власнику в Telegram. До вашої згоди аналітика не завантажується.',
     accept: 'Прийняти', reject: 'Відхилити', settings: 'Налаштування аналітики',
     privacy: 'Конфіденційність'
   } : language === 'ru' ? {
     title: 'Аналитика сайта',
-    description: 'С вашего разрешения мы используем Google Analytics и сохраняем состав и этап корзины, чтобы понимать, где покупатели останавливаются. Владелец видит источник, устройство, страницы, клики, поиск без текста запроса, избранное и корзину. История связана с заказом и хранится 30 дней. Уведомления о визитах приходят владельцу в Telegram. До согласия аналитика не загружается.',
+    description: 'С вашего разрешения мы используем Google Analytics и сохраняем состав и этап корзины, чтобы понимать, где покупатели останавливаются. Владелец видит источник, устройство, страницы, тепловую карту кликов и глубину прокрутки, поиск без текста запроса, избранное и корзину. История связана с заказом и хранится 30 дней. Уведомления о визитах приходят владельцу в Telegram. До согласия аналитика не загружается.',
     accept: 'Принять', reject: 'Отклонить', settings: 'Настройки аналитики',
     privacy: 'Конфиденциальность'
   } : {
     title: 'Analítica del sitio',
-    description: 'Con tu permiso, usamos Google Analytics y guardamos el contenido y la etapa de la cesta para saber dónde se detienen los compradores. El titular ve el origen, dispositivo, páginas, clics, búsquedas sin el texto, favoritos y cesta. El historial se vincula al pedido y se guarda 30 días. El titular recibe avisos de visitas por Telegram. No activamos la analítica antes de tu consentimiento.',
+    description: 'Con tu permiso, usamos Google Analytics y guardamos el contenido y la etapa de la cesta para saber dónde se detienen los compradores. El titular ve el origen, dispositivo, páginas, mapas de clics y profundidad de desplazamiento, búsquedas sin el texto, favoritos y cesta. El historial se vincula al pedido y se guarda 30 días. El titular recibe avisos de visitas por Telegram. No activamos la analítica antes de tu consentimiento.',
     accept: 'Aceptar', reject: 'Rechazar', settings: 'Preferencias de analítica',
     privacy: 'Privacidad'
   };
+}
+
+// Only coarse document cells and fixed categories leave the browser.
+export function heatCell(event, width, height, scroll) {
+  if (!event.detail || !(width>0 && height>0) || !event.target?.closest ||
+      !event.target.closest('main,.header,footer') ||
+      event.target.closest('form,input,textarea,select,[contenteditable],dialog,[role="dialog"],#analytics-consent,#analytics-settings')) return null;
+  const x = Math.floor(event.clientX / width * 12);
+  const y = Math.floor((event.clientY + scroll) / height * 20);
+  if (!(x>=0 && x<12 && y>=0 && y<20)) return null;
+  const zones = ['.header','.hero','.product-card','.food-filters,.home-catalog-filters','footer','button','a'];
+  const index = zones.findIndex(selector => event.target.closest(selector));
+  return {qty:y*12+x,detail:['header','hero','card','filters','footer','button','link'][index] || 'body'};
 }
 
 export function installAnalytics(language) {
@@ -229,6 +242,12 @@ export function installAnalytics(language) {
   },{passive:true});
   document.addEventListener?.('click',e=>{
     if(!enabled) return;
+    const page=publicVisitPath(window.location.pathname,window.location.hash);
+    if (page && telegramVisitPage(page)) {
+      const root=document.documentElement;
+      const cell=heatCell(e,root.clientWidth,root.scrollHeight,window.scrollY);
+      if (cell) track('heat',cell);
+    }
     const href=e.target.closest?.('a')?.getAttribute('href')||'';
     const channel=/^https:\/\/wa\.me\//i.test(href)?'WhatsApp':/^https:\/\/t\.me\//i.test(href)?'Telegram':
       /^tel:/i.test(href)?'Телефон':/^mailto:/i.test(href)?'Email':'';

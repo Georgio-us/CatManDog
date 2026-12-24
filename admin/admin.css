@@ -497,3 +497,10 @@ nav{flex-wrap:wrap}
 .session-card ol {padding:0;margin:16px 0 0}
 .session-card li {display:grid;grid-template-columns:78px 1fr;border-top:1px solid #ecefe6;padding:10px 0}
 .session-card time {font-variant-numeric:tabular-nums;color:#596052}
+
+.heat-result {display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:32px}
+.heat-grid {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
+.heat-grid span {display:grid;place-items:center;min-height:22px;border-radius:4px;font-size:11px;font-weight:700;color:#20251e}
+.heat-bar {display:grid;grid-template-columns:42% 1fr auto;align-items:center;gap:12px;margin:10px 0;font-size:14px}
+.heat-bar meter {width:100%;min-width:0;height:20px}
+@media(max-width:780px){.heat-result{grid-template-columns:minmax(0,1fr);gap:8px}}
