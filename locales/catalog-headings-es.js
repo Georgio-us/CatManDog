@@ -96,6 +96,8 @@ export const spanishHeadings = {
   "churu-dog-tuna-pack4": "Churu DOG - snack cremoso de pollo y atún para perros, 4 × 14 g",
   "churu-dog-tuna-pack8": "Churu DOG - snack cremoso de pollo y atún para perros, 8 × 20 g",
   "cmd-gift-box-churu-12": "Casita de regalo para gatos con 12 sticks de Churu",
+  "cmd-gift-box-dog-classic": "Casita regalo para perros - Classic",
+  "cmd-gift-box-dog-play": "Casita regalo para perros - Play",
   "cmd-gift-box-mix": "Casita de regalo para gatos con Churu, 2 sobres de comida húmeda y un juguete",
   "cmd-local-arquivet": "Arquivet - transportín plegable de tela con estructura y ventanas de malla",
   "cmd-local-bamboo": "Cuenco de cerámica con soporte de bambú para mascotas",

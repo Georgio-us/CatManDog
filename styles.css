@@ -5908,3 +5908,22 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
   .availability-options .availability-option { padding:10px }
   .availability-option strong { font-size:14px }
 }
+
+/* Home gift switcher */
+.gift-switcher {position:relative;display:grid;min-width:0;scroll-snap-align:start}
+.home-shortcuts .gift-switcher [hidden] {display:none}
+.gift-switch-controls {position:absolute;z-index:3;top:17px;left:clamp(20px,2.4vw,36px);display:flex;gap:4px;padding:3px;border-radius:24px;background:#f1f2eb}
+.gift-switch-controls button {border:0;border-radius:20px;min-height:34px;padding:5px 14px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.gift-switch-controls button[aria-pressed="true"] {background:var(--lime)}
+.gift-switch-controls button:focus-visible {outline:2px solid currentColor}
+.home-shortcuts .gift-switcher .promo-copy {padding-top:72px}
+.gift-switcher .direction-label {display:none}
+.giftbox-landing-intro .giftbox-other-set {margin-top:12px}
+.dog-landing .giftbox-landing-photo,.dog-detail .giftbox-thumbnails img,.dog-detail .detail-image img {object-fit:contain;background:#e4e7eb}
+.dog-detail .giftbox-fixed {cursor:default}
+.dog-detail .giftbox-fixed:hover {background:transparent}
+.dog-detail .giftbox-builder > small {display:block;margin-top:12px;color:var(--muted);line-height:1.45}
+@media (max-width:800px) {
+  .gift-switch-controls {top:12px}
+  .home-shortcuts .gift-switcher .promo-copy {padding-top:64px}
+}

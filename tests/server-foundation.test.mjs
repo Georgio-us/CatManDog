@@ -272,7 +272,7 @@ test('public catalog keeps the sale status separate from payment readiness', asy
   const rows = await catalogSnapshot(db);
   assert.match(query, /p\.active=true AND v\.active=true/);
   assert.match(query, /p\.id=ANY/);
-  assert.deepEqual(parameters, [['cmd-gift-box-mix', 'cmd-gift-box-churu-12']]);
+  assert.deepEqual(parameters, [['cmd-gift-box-mix', 'cmd-gift-box-churu-12', 'cmd-gift-box-dog-classic', 'cmd-gift-box-dog-play']]);
   assert.equal(rows[0].sale_price_cents, 1299);
   assert.equal(rows[0].sale_status, 'available');
   assert.equal(rows[0].orderable, true);

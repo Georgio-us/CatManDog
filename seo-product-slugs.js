@@ -11,6 +11,8 @@ export const seoProductSlugs = Object.freeze({
   'albet-103010-200ml': 'buddycare-spray-desenredante-perros',
   'albet-103058-200ml': 'buddycare-limpiador-patas-avena',
   'rc-energy-4300-15kg': 'royal-canin-sporting-life-trail-4300-15kg',
+  "cmd-gift-box-dog-classic": "catmandog-casita-regalo-perro-cordero-salmon",
+  "cmd-gift-box-dog-play": "catmandog-casita-regalo-perro-pollo-jabali",
   "cmd-gift-box-mix": "catmandog-casita-regalo-gato-churu-sobres-juguete",
   "cmd-gift-box-churu-12": "catmandog-casita-regalo-gato-12-sticks-churu",
   "rc-sterilised": "royal-canin-sterilised-37",

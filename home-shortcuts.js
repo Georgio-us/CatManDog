@@ -132,10 +132,20 @@ const homePromotionCopy = {
 
 export function homePromotions(icon, language) {
   const copy = homePromotionCopy[language] ?? homePromotionCopy.ru;
+  const dog = {
+    ru:['Новогодний домик для собаки','Два лакомства, влажный корм и игрушка на выбор','Для кота','Для собаки'],
+    es:['Casita navideña para tu perro','Dos premios, comida húmeda y un juguete a elegir','Para gatos','Para perros'],
+    uk:['Новорічний будиночок для собаки','Два види ласощів, вологий корм та іграшка на вибір','Для кота','Для собаки']
+  }[language] || ['Casita navideña para tu perro','Dos premios, comida húmeda y un juguete a elegir','Para gatos','Para perros'];
   const atelierHref = '/catalogo?q=' + encodeURIComponent('Cat’s Atelier');
 
   return `<section class="editorial-promos home-shortcuts" aria-label="${copy.label}">
-    <a class="editorial-promo promo-holiday" href="#/gift-boxes">
+    <div class="gift-switcher">
+      <div class="gift-switch-controls">
+        <button type="button" data-gift-switch="cat" aria-pressed="true">${dog[2]}</button>
+        <button type="button" data-gift-switch="dog" aria-pressed="false">${dog[3]}</button>
+      </div>
+    <a class="editorial-promo promo-holiday" data-gift-slide="cat" href="#/gift-boxes">
       <div class="promo-copy">
         <span class="direction-label">${copy.comingSoon}</span>
         <h2>${copy.giftTitle}</h2>
@@ -144,6 +154,16 @@ export function homePromotions(icon, language) {
       </div>
       <img class="giftbox-banner-image" src="/media/gift-box-2026-11-28/banner-mixed-cutout-v1.webp" alt="" loading="lazy">
     </a>
+    <a class="editorial-promo promo-holiday" data-gift-slide="dog" hidden href="#/gift-boxes-dog">
+      <div class="promo-copy">
+        <span class="direction-label">${copy.comingSoon}</span>
+        <h2>${dog[0]}</h2>
+        <p>${dog[1]}</p>
+        <span class="promo-link">${copy.giftAction} ${icon('arrow')}</span>
+      </div>
+      <img class="giftbox-banner-image" src="/media/dog-gift/set.webp" alt="" loading="lazy">
+    </a>
+    </div>
     <a class="editorial-promo promo-atelier" href="${atelierHref}">
       <img class="shortcut-image" src="https://img.catmandog.es/assets/cats-atelier/SH-W-F75-G-studio-v6.webp" alt="" loading="lazy">
       <div class="promo-copy">
