@@ -295,3 +295,20 @@ export function matchesHomePrice(product, maxPrice) {
   const limit = Number(maxPrice);
   return Number.isFinite(limit) && snapshots(product).some(variant => canBuy(variant) && (confirmedPrice(variant) ?? Infinity) <= limit);
 }
+
+// Keep existing card nodes, loaded images and focus when expanding the home shelf.
+export function appendHomeBatch(section, products, renderCard, countLabel) {
+  const grid = section.querySelector('#selection-grid');
+  const offset = grid.childElementCount;
+  const batch = products.slice(offset, offset + 8);
+  const shown = offset + batch.length;
+  const previous = grid.lastElementChild;
+  const more = section.querySelector('.home-catalog-more');
+  if (batch.length) grid.insertAdjacentHTML('beforeend', batch.map(renderCard).join(''));
+  section.querySelector('.home-catalog-count').textContent = countLabel(shown, products.length);
+  if (more?.contains(section.ownerDocument.activeElement)) {
+    previous?.nextElementSibling?.querySelector('a[href]')?.focus({ preventScroll: true });
+  }
+  if (shown >= products.length) more?.remove();
+  return shown;
+}
