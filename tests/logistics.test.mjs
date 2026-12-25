@@ -10,7 +10,7 @@ const quote = (pairs, freeDelivery=false, postalCode='28001') => nationalShippin
   variants:pairs.map(([label],i)=>({variant_id:String(i),product_id:'p',label})),
   quoteOptions:async()=>[]
 });
-test('mainland tariff counts 100 g per unknown unit without inferring mass from dimensions or volume',async()=>{
+test('national tariff counts 100 g per unknown unit without inferring mass from dimensions or volume',async()=>{
   for (const [pairs, cents] of [
     [[['15 кг',1],['переноска',3],['40 × 50 см',2]],999],
     [[['18 л',5]],999],[[['10 kg',2],['bed',5]],1499],
@@ -19,7 +19,7 @@ test('mainland tariff counts 100 g per unknown unit without inferring mass from 
   ]) assert.equal((await quote(pairs)).deliveryCents,cents);
   assert.equal((await quote([['10 кг',3]],true)).deliveryCents,0);
   assert.equal((await quote([['11 кг',3]],true)).reason,'mainland_over_32kg');
-  assert.equal((await quote([['11 кг',3]],false,'07001')).deliveryCents,0);
+  assert.equal((await quote([['11 кг',3]],false,'07001')).available,false);
   assert.equal(merchandiseGrams({label:'M - 6-11 кг, 30-50 см'}),0);
   assert.equal(merchandiseGrams({label:'до 12 кг'}),0);
   assert.equal(merchandiseGrams({label:'10 л / 6,25 кг'}),6250);
@@ -57,7 +57,7 @@ test('Valencia stock follows local calendar days through weekends, holidays and 
     assert.deepEqual(businessWindow(at,[0,0]),{processing:date,from:date,to:date});
 });
 
-test('mainland uses 100 g per unknown unit, even across several lines, and never for carrier weight',async()=>{
+test('national uses 100 g per unknown unit, even across several lines, and never for carrier weight',async()=>{
   const {mainlandRate}=await import('../mainland-rate.js');
   const {cartParcel}=await import('../server/national-shipping.js');
   const variants=['cat-litter-uniko-tofu-18l-pack','toy','bed'].map(variant_id=>({product_id:'p',variant_id}));
@@ -72,5 +72,5 @@ test('mainland uses 100 g per unknown unit, even across several lines, and never
   assert.equal(cartParcel(lines(5),variants).available,false);
   assert.equal((await quote([['19,9 кг',1],['миска',1]])).deliveryCents,999);
   assert.equal((await quote([['19,9 кг',1],['миска',2]])).deliveryCents,1499);
-  assert.equal((await quote([['32 кг',1],['1 л',1]],false,'35001')).available,true);
+  assert.equal((await quote([['32 кг',1],['1 л',1]],false,'35001')).available,false);
 });

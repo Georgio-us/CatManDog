@@ -56,13 +56,13 @@ export function packPanel(entries,promo,readyIds,language,now,escape,money,undo)
   const {plans,check} = packPlans(entries,promo,readyIds,language,now);
   if (!plans.length) return check.length ? `<div data-pack-check="${check.length ? escape(JSON.stringify(check)) : ''}"></div>` : '';
   const mainland = plans[0].zone==='mainland';
-  const heading = mainland ? t('Как уложиться в 32 кг для материка','Як вкластися у 32 кг для материка','Cómo no superar los 32 kg para la península')
+  const heading = mainland ? t('Как уложиться в 32 кг','Як вкластися у 32 кг','Cómo no superar los 32 kg')
     : plans[0].late ? t('Получить весь заказ завтра в Валенсии?','Отримати все замовлення завтра у Валенсії?','¿Quieres recibir todo mañana en València?')
     : t('Получить весь заказ сегодня в Валенсии?','Отримати все замовлення сьогодні у Валенсії?','¿Quieres recibir todo hoy en València?');
   const description = mainland
-    ? t('Выберите меньшую фасовку того же корма. В итог включена доставка по материку.',
-        'Виберіть меншу фасовку того самого корму. У суму включено доставку материком.',
-        'Elige un formato más pequeño del mismo alimento. El total incluye el envío peninsular.')
+    ? t('Выберите меньшую фасовку того же корма. В итог включена доставка по Испании.',
+        'Виберіть меншу фасовку того самого корму. У суму включено доставку Іспанією.',
+        'Elige un formato más pequeño del mismo alimento. El total incluye el envío nacional.')
     : t('Выберите другую фасовку того же корма со склада','Виберіть іншу фасовку того самого корму зі складу','Elige otro formato del mismo alimento en stock') +
       (plans[0].late ? '' : t(' и оформите заказ до 17:00',' та оформіть замовлення до 17:00',' y haz tu pedido antes de las 17:00'));
   const label = v=>escape(translateFor(v.label,language,true));

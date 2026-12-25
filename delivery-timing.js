@@ -59,10 +59,10 @@ export function deliveryTiming(kind, language = 'ru', region = 'all') {
 
 export function importChargesNotice(language = 'ru') {
   return ({
-    ru: 'Для Канарских островов, Сеуты и Мелильи при вручении возможны местные налоги и таможенные сборы. Их оплачивает получатель отдельно; бесплатная доставка от 99 € покрывает только перевозку',
-    es: 'Para Canarias, Ceuta y Melilla pueden aplicarse impuestos locales y gastos de aduana a la entrega. Los paga el destinatario por separado; el envío gratuito a partir de 99 € solo cubre el transporte',
-    uk: 'Для Канарських островів, Сеути й Мелільї під час вручення можливі місцеві податки та митні збори. Їх окремо сплачує одержувач; безплатна доставка від 99 € покриває лише перевезення'
-  })[language] || 'Для Канарских островов, Сеуты и Мелильи при вручении возможны местные налоги и таможенные сборы. Их оплачивает получатель отдельно; бесплатная доставка от 99 € покрывает только перевозку';
+    ru: 'Для Канарских островов, Сеуты и Мелильи при вручении возможны местные налоги и таможенные сборы. Их оплачивает получатель отдельно',
+    es: 'Para Canarias, Ceuta y Melilla pueden aplicarse impuestos locales y gastos de aduana a la entrega. Los paga el destinatario por separado',
+    uk: 'Для Канарських островів, Сеути й Мелільї під час вручення можливі місцеві податки та митні збори. Їх окремо сплачує одержувач'
+  })[language] || 'Для Канарских островов, Сеуты и Мелильи при вручении возможны местные налоги и таможенные сборы. Их оплачивает получатель отдельно';
 }
 
 export function deliveryLinkLabel(language) {

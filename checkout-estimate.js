@@ -1,9 +1,7 @@
 import { deliveryFacts } from './basket-delivery.js';
 import { checkoutTotals } from './checkout-model.js';
-import { shippingCouponApplies } from './sku-offers.js';
 import { weightMessage } from './mainland-limit.js';
-import { isMainlandPostcode, isSupportedSpanishPostcode, isOutsideSpanishIvaTerritory,
-  nonMainlandDeliveryFeeCents } from './shipping-policy.js';
+import { isMainlandPostcode, isSupportedSpanishPostcode, isOutsideSpanishIvaTerritory } from './shipping-policy.js';
 
 export function checkoutEstimate(items, promo, values, { ready, language, escape, localArea, now }) {
   const t = (ru, uk, es) => ({ru, uk, es})[language];
@@ -17,9 +15,7 @@ export function checkoutEstimate(items, promo, values, { ready, language, escape
   const outside = national && isSupportedSpanishPostcode(code) && !isMainlandPostcode(code);
   const customs = outside && isOutsideSpanishIvaTerritory(code);
   const base = checkoutTotals(items,promo);
-  const free = shippingCouponApplies(items, promo);
-  const cents = !national ? Math.round(base.delivery*100) : outside
-    ? nonMainlandDeliveryFeeCents(Math.round(base.products*100),free) : facts.rate.deliveryCents;
+  const cents = national ? facts.rate.deliveryCents : Math.round(base.delivery*100);
   const label = !national ? localArea : outside
     ? t('Острова, Сеута и Мелилья','Острови, Сеута й Мелілья','Islas, Ceuta y Melilla')
     : t('Материковая Испания','Материкова Іспанія','España peninsular');

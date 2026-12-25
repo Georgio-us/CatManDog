@@ -1,4 +1,4 @@
-// Merchandise weight, in integer grams. Only the mainland tariff uses the fallback, never carrier labels.
+// Merchandise weight, in integer grams. All national shipments use the same tariff fallback, never carrier labels.
 // Uniko Tofu 18 L and 6 L: https://pilesan.com/wp-content/uploads/2026/03/catalogo-uniko-mini_compressed.pdf
 const packGrams = new Map([
   ['cat-litter-uniko-tofu-18l-pack', 7700],

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {weightDestination,weightMessage} from '../mainland-limit.js';
 import {createCheckoutUI} from '../checkout-ui.js';
 
-test('postal prefix 46 needs full verification and non-mainland zones are exempt',()=>{
+test('postal prefix 46 needs full verification and all other zones enforce the weight limit',()=>{
   for (const postcode of ['46002','46950']) assert.equal(weightDestination(postcode),'check-local');
-  for (const postcode of ['07001','35001','38001','51001','52001']) assert.equal(weightDestination(postcode),'national');
+  for (const postcode of ['07001','35001','38001','51001','52001']) assert.equal(weightDestination(postcode),'blocked');
   for (const postcode of ['28013','41001','29001']) assert.equal(weightDestination(postcode),'blocked');
   for (const postcode of ['','00000','53000','46']) assert.equal(weightDestination(postcode),'invalid');
 });

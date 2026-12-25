@@ -1,6 +1,6 @@
 import { sendcloudReady, sendcloudShippingOptions } from './sendcloud.js';
 import { mainlandRate } from './mainland-rate.js';
-import { nonMainlandDeliveryFeeCents, isMainlandPostcode, isSupportedSpanishPostcode } from '../shipping-policy.js';
+import { isSupportedSpanishPostcode } from '../shipping-policy.js';
 
 // Only a mass explicitly attached to a SKU can be used for a carrier quote.
 // Package and carrier measurements are confirmed when the label is created.
@@ -69,12 +69,10 @@ export function pricedShippingOptions(options) {
   }).sort((a, b) => a.priceCents - b.priceCents);
 }
 
-export async function nationalShippingQuote({ postalCode, lines, variants, productsCents,
+export async function nationalShippingQuote({ postalCode, lines, variants,
   freeDelivery = false, quoteOptions = sendcloudShippingOptions }) {
   if (!isSupportedSpanishPostcode(postalCode)) return { available: false, reason: 'unsupported_postcode' };
-  const rate = isMainlandPostcode(postalCode)
-    ? mainlandRate(lines, variants, freeDelivery)
-    : { available:true, deliveryCents:nonMainlandDeliveryFeeCents(productsCents, freeDelivery) };
+  const rate = mainlandRate(lines, variants, freeDelivery);
   if (!rate.available) return rate;
   const { deliveryCents } = rate;
   const measured = cartParcel(lines, variants);
