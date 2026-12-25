@@ -12,7 +12,7 @@ for (const group of [
   'влажныи мокрыи вологии humedo humeda',
   'наполнитель наполнителя наполнители наповнювач наповнювача наповнювачі arena arenas',
   'лакомства лакомство лакомств ласощі premios premio',
-  'стерилизованных sterilised sterilized sterilisation',
+  'стерилизованных sterilised sterilized sterilisation стерилаизд стерилаизед стерілаизд стерілаизед стерилизед',
 ]) {
   const words = group.split(' ');
   for (const word of words) aliases.set(word, words[0]);
