@@ -1,4 +1,3 @@
-import { bannerNav } from './home-banner-nav.js';
 import { homeDeals } from './home-deals.js';
 import { storefrontHref } from './storefront-language-routes.js';
 import { canBuy, snapshots } from './variants.js';
@@ -133,7 +132,7 @@ export function homePromotions(icon, language, rows=[]) {
   }[language] || ['Casita navideña para tu perro','Dos premios, comida húmeda y un juguete a elegir','Para gatos','Para perros'];
 
   const deals=homeDeals(rows,language,icon);
-  return `${deals?bannerNav(language):''}<section class="editorial-promos home-shortcuts" aria-label="${copy.label}">
+  return `<section class="editorial-promos home-shortcuts" aria-label="${copy.label}">
     <div class="gift-switcher">
       <div class="gift-switch-controls">
         <button type="button" data-gift-switch="cat" aria-pressed="true">${dog[2]}</button>

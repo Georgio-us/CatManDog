@@ -154,3 +154,35 @@ test('outer swipes leave the SKU alone and only the center accepts short horizon
   assert.equal(slide().dataset.deal,food.variant_id);
   dispose();
 });
+
+test('mobile swipes use the starting zone in either direction, without an extra selector',()=>{
+  const {window:win}=new JSDOM(homePromotions(()=>'', 'ru',[food,fountain]),{pretendToBeVisual:true});
+  const track=win.document.querySelector('.home-shortcuts');
+  assert.equal(win.document.querySelector('.banner-nav'),null);
+  const root=track.querySelector('.home-deals');
+  win.matchMedia=q=>({matches:q.includes('max-width')});
+  Object.defineProperty(track,'scrollWidth',{value:680});
+  Object.defineProperty(track,'clientWidth',{value:360});
+  track.scrollTo=({left})=>{track.scrollLeft=left;};
+  const dispose=mountDeals(root);
+  const current=()=>root.querySelector('[data-deal]:not([hidden])');
+  function swipe(start,dx){
+    for(const [type,el,x] of [['pointerdown',start,150],['pointerup',track,150+dx]]){
+      el.dispatchEvent(Object.assign(new win.Event(type,{bubbles:true}),
+        {pointerType:'touch',pointerId:2,clientX:x,clientY:100}));
+    }
+  }
+  for(const dx of [65,-65]){
+    swipe(current().querySelector('.deal-stage .deal-swipe'),dx);
+    assert.equal(current().dataset.deal,food.variant_id);
+    assert.equal(track.scrollLeft,0);
+    swipe(current(),dx);
+    assert.equal(track.scrollLeft,320);
+    swipe(track.querySelector('.gift-switcher'),dx);
+    assert.equal(track.scrollLeft,0);
+    assert.equal(current().dataset.deal,food.variant_id);
+    swipe(current().querySelector('.deal-swipe'),-dx);
+    assert.equal(current().dataset.deal,fountain.variant_id);
+  }
+  dispose();
+});
