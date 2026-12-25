@@ -1,3 +1,4 @@
+import { bannerNav } from './home-banner-nav.js';
 import { homeDeals } from './home-deals.js';
 import { storefrontHref } from './storefront-language-routes.js';
 import { canBuy, snapshots } from './variants.js';
@@ -131,7 +132,8 @@ export function homePromotions(icon, language, rows=[]) {
     uk:['Новорічний будиночок для собаки','Два види ласощів, вологий корм та іграшка на вибір','Для кота','Для собаки']
   }[language] || ['Casita navideña para tu perro','Dos premios, comida húmeda y un juguete a elegir','Para gatos','Para perros'];
 
-  return `<section class="editorial-promos home-shortcuts" aria-label="${copy.label}">
+  const deals=homeDeals(rows,language,icon);
+  return `${deals?bannerNav(language):''}<section class="editorial-promos home-shortcuts" aria-label="${copy.label}">
     <div class="gift-switcher">
       <div class="gift-switch-controls">
         <button type="button" data-gift-switch="cat" aria-pressed="true">${dog[2]}</button>
@@ -159,7 +161,7 @@ export function homePromotions(icon, language, rows=[]) {
         ${['cat','dog'].map((pet,i) => `<button type="button" data-gift-dot="${pet}" aria-label="${dog[i+2]}" aria-pressed="${!i}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg></button>`).join('')}
       </div>
     </div>
-    ${homeDeals(rows,language,icon)}
+    ${deals}
   </section>`;
 }
 

@@ -27,6 +27,7 @@ export function mountGiftSlider(group) {
       if (!group.isConnected || reduced?.matches) return stop();
       if (group.ownerDocument.hidden || group.matches(':hover')) return;
       show(current === 'cat' ? 'dog' : 'cat');
+      if (current === 'cat') stop();
     }, 5000);
   }
   if (!reduced?.matches) {

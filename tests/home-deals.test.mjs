@@ -55,7 +55,7 @@ test('hover pauses, vertical scroll is ignored, a swipe changes slides without n
   win.clearInterval=()=>{running=false;};
   const dispose=mountDeals(root);
   const current=()=>root.querySelector('[data-deal]:not([hidden])');
-  const pointer=(type,x,y,pointerType='touch')=>current().dispatchEvent(Object.assign(
+  const pointer=(type,x,y,pointerType='touch')=>current().querySelector('.deal-swipe').dispatchEvent(Object.assign(
     new win.Event(type,{bubbles:true}),{pointerType,clientX:x,clientY:y,pointerId:1}));
   pointer('pointerenter',0,0,'mouse');
   assert.equal(running,false);
@@ -109,4 +109,48 @@ test('all five localized banners use exact variants, live prices and matching ar
   rows[2].availableForCart=false;
   assert.deepEqual([...render(rows).querySelectorAll('[data-deal]')].map(a=>a.dataset.deal),
     [slots[0].id,slots[3].id,slots[4].id]);
+});
+
+test('one complete pass returns to the fountain and stays stopped after re-entry',()=>{
+  const root=render([food,fountain]), win=root.ownerDocument.defaultView;
+  let tick,observe;
+  win.IntersectionObserver=class {
+    constructor(cb){observe=ratio=>cb([{intersectionRatio:ratio,isIntersecting:!!ratio}]);}
+    observe(){}
+    disconnect(){}
+  };
+  win.setInterval=fn=>{tick=fn;return 1;};
+  win.clearInterval=()=>{tick=null;};
+  const dispose=mountDeals(root);
+  observe(1);
+  tick();
+  observe(0);
+  assert.equal(tick,null);
+  observe(1);
+  tick();
+  assert.equal(root.querySelector('[data-deal]:not([hidden])').dataset.deal,fountain.variant_id);
+  assert.equal(tick,null);
+  observe(0);
+  observe(1);
+  assert.equal(tick,null);
+  root.querySelector('[data-deal-index="1"]').click();
+  assert.equal(root.querySelector('[data-deal]:not([hidden])').dataset.deal,food.variant_id);
+  dispose();
+});
+
+test('outer swipes leave the SKU alone and only the center accepts short horizontal gestures',()=>{
+  const root=render([food,fountain]),win=root.ownerDocument.defaultView;
+  const dispose=mountDeals(root);
+  const slide=()=>root.querySelector('[data-deal]:not([hidden])');
+  function gesture(selector){
+    for(const [type,clientX] of [['pointerdown',90],['pointerup',62]]){
+      slide().querySelector(selector).dispatchEvent(Object.assign(new win.Event(type,{bubbles:true}),
+        {pointerType:'touch',pointerId:1,clientX,clientY:120}));
+    }
+  }
+  gesture('h2');
+  assert.equal(slide().dataset.deal,fountain.variant_id);
+  gesture('.deal-swipe');
+  assert.equal(slide().dataset.deal,food.variant_id);
+  dispose();
 });

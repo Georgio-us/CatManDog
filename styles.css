@@ -5917,7 +5917,7 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
   border:1px solid #dfe4d8;border-radius:20px;overflow:hidden;color:var(--ink);container-type:inline-size;
 }
 .deal-slide {grid-area:1/1;display:flex;flex-direction:column;align-items:flex-start;
-  padding:17px var(--inset) 0;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-drag:none}
+  padding:17px var(--inset) 0;user-select:none;-webkit-user-drag:none}
 .deal-slide[hidden] {display:flex;visibility:hidden;pointer-events:none}
 .deal-back {position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(137deg,#fff 12%,var(--wash,#f0fafb) 60%,var(--tint,#cde9ef))}
 .deal-lines,.deal-water {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:white;stroke-width:1.8;opacity:.86}
@@ -5956,4 +5956,23 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
   .deal-details {top:42%}
   .deal-bar {margin:11px clamp(16px,5.3cqw,22px) clamp(16px,5.3cqw,22px);width:auto;max-width:none}
   .home-shortcuts .deal-bar a {font-size:clamp(13px,3.8cqw,14px)}
+}
+
+/* Native horizontal scrolling everywhere except the central 18% of the offer. */
+.deal-swipe {display:none}
+.home-deals:has(.deal-controls) .deal-swipe {
+  display:block;position:absolute;inset:33% 24%;touch-action:pan-y pinch-zoom;
+}
+.banner-nav {display:none}
+@media (max-width:760px) {
+  .banner-nav {
+    display:flex;gap:3px;align-items:center;width:fit-content;
+    margin:32px var(--gutter) 12px;padding:3px;background:#f1f2eb;border-radius:26px;
+  }
+  .banner-nav button {
+    border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;
+    font-size:clamp(12px,3.55vw,14px);border-radius:24px;padding:6px 14px;min-height:38px;
+  }
+  .banner-nav button[aria-pressed=true] {background:var(--lime)}
+  .banner-nav + .editorial-promos.home-shortcuts {margin-top:0}
 }
