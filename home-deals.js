@@ -36,6 +36,7 @@ export function homeDeals(rows,lang,icon) {
         <span class="deal-price"><strong>${money(row.priceCents)}</strong>${hasOffer(row)?`<s>${money(row.regularPriceCents)}</s>`:''}</span>
         <span class="deal-details">${details} ${icon('arrow')}</span>
       </div>
+      <span class="deal-swipe" aria-hidden="true"></span>
     </a>`);
     dots.push(`<button type="button" data-deal-index="${i}" aria-label="${brand} ${caption[idx]}" aria-pressed="${!i}"></button>`);
   }
@@ -53,7 +54,7 @@ export function mountDeals(root) {
   const doc=root.ownerDocument, win=doc.defaultView;
   const slides=[...root.querySelectorAll('[data-deal]')],dots=root.querySelectorAll('[data-deal-index]');
   const motion=win.matchMedia?.('(prefers-reduced-motion: reduce)');
-  let index=0,manual=false,visible=!win.IntersectionObserver,hover=false,focus=false,timer,touch;
+  let index=0,stopped=false,visible=!win.IntersectionObserver,hover=false,focus=false,timer,touch;
   let suppressUntil=0;
   function show(next) {
     index=(next+slides.length)%slides.length;
@@ -61,8 +62,14 @@ export function mountDeals(root) {
   }
   function sync() {
     win.clearInterval(timer);
-    if(manual || touch || hover || focus || motion?.matches || !visible || doc.hidden) return;
-    timer=win.setInterval(()=>show(index+1),1500);
+    if(stopped || touch || hover || focus || motion?.matches || !visible || doc.hidden) return;
+    timer=win.setInterval(()=>{
+      show(index+1);
+      if(index===0) {
+        stopped=true;
+        win.clearInterval(timer);
+      }
+    },1500);
   }
   const events=new win.AbortController();
   const on=(target,name,fn,opts={})=>target?.addEventListener?.(name,fn,{signal:events.signal,...opts});
@@ -71,20 +78,21 @@ export function mountDeals(root) {
       e.preventDefault();e.stopPropagation();return;
     }
     const dot=e.target.closest('[data-deal-index]');
-    if(dot) {manual=true;show(Number(dot.dataset.dealIndex));sync();}
+    if(dot) {stopped=true;show(Number(dot.dataset.dealIndex));sync();}
   },{capture:true});
   on(root,'pointerdown',e=>{
     if(e.pointerType!=='touch'||!e.target.closest('[data-deal]')||touch) return;
-    touch={id:e.pointerId,x:e.clientX,y:e.clientY};
+    touch={id:e.pointerId,x:e.clientX,y:e.clientY,inner:!!e.target.closest('.deal-swipe')};
     sync();
   });
   function finish(e) {
     if(!touch || touch.id!==e.pointerId) return;
     const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
+    const inner=touch.inner;
     touch=null;
-    if(e.type==='pointerup' && Math.abs(dx)>32 && Math.abs(dx)>Math.abs(dy)*1.3) {
+    if(inner && e.type==='pointerup' && Math.abs(dx)>22 && Math.abs(dx)>Math.abs(dy)*1.15) {
       suppressUntil=Date.now()+400;
-      manual=true;
+      stopped=true;
       show(index+(dx<0?1:-1));
     }
     sync();
@@ -99,7 +107,6 @@ export function mountDeals(root) {
   on(motion,'change',sync);
   const observer=win.IntersectionObserver && new win.IntersectionObserver(([entry])=>{
     visible=entry.intersectionRatio>=0.4;
-    if(!entry.isIntersecting) manual=false;
     sync();
   },{threshold:[0,0.4]});
   observer?.observe(root);

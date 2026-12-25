@@ -43,3 +43,18 @@ test('gift trail follows the localized gift collection and skips general catalog
     }
   }
 });
+
+test('gift rotation ends on the cat after showing both sets',()=>{
+  const {window}=new JSDOM(homePromotions(()=>'', 'ru'),{pretendToBeVisual:true});
+  const group=window.document.querySelector('.gift-switcher');
+  let tick;
+  window.setInterval=fn=>{tick=fn;return 1;};
+  window.clearInterval=()=>{tick=null;};
+  const dispose=mountGiftSlider(group);
+  tick();
+  tick();
+  assert.equal(tick,null);
+  assert.equal(group.querySelector('[data-gift-slide]:not([hidden])').dataset.giftSlide,'cat');
+  dispose();
+  window.close();
+});
