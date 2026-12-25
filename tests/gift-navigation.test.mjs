@@ -5,7 +5,7 @@ import { mountGiftSlider } from '../gift-slider.js';
 import { homePromotions } from '../home-shortcuts.js';
 import { seoDocument } from '../server/seo.js';
 
-test('gift slider keeps buttons, links and dots in sync and stops after interaction', () => {
+test('gift slider keeps buttons, links and dots in sync without autoplay', () => {
   const {window} = new JSDOM(homePromotions(()=>'', 'ru'), {pretendToBeVisual:true});
   const group = window.document.querySelector('.gift-switcher');
   let tick;
@@ -18,7 +18,8 @@ test('gift slider keeps buttons, links and dots in sync and stops after interact
     assert.equal(group.querySelector('[data-gift-dot][aria-pressed=true]').dataset.giftDot,pet);
   }
   check('cat');
-  tick();
+  assert.equal(tick,undefined);
+  group.querySelector('[data-gift-switch=dog]').click();
   check('dog');
   group.querySelector('[data-gift-dot=cat] svg').dispatchEvent(new window.MouseEvent('click',{bubbles:true}));
   check('cat');
@@ -42,19 +43,4 @@ test('gift trail follows the localized gift collection and skips general catalog
       assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[prefix+'/',path,path]);
     }
   }
-});
-
-test('gift rotation ends on the cat after showing both sets',()=>{
-  const {window}=new JSDOM(homePromotions(()=>'', 'ru'),{pretendToBeVisual:true});
-  const group=window.document.querySelector('.gift-switcher');
-  let tick;
-  window.setInterval=fn=>{tick=fn;return 1;};
-  window.clearInterval=()=>{tick=null;};
-  const dispose=mountGiftSlider(group);
-  tick();
-  tick();
-  assert.equal(tick,null);
-  assert.equal(group.querySelector('[data-gift-slide]:not([hidden])').dataset.giftSlide,'cat');
-  dispose();
-  window.close();
 });

@@ -5918,7 +5918,6 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
 }
 .deal-slide {grid-area:1/1;display:flex;flex-direction:column;align-items:flex-start;
   padding:17px var(--inset) 0;user-select:none;-webkit-user-drag:none}
-.deal-slide[hidden] {display:flex;visibility:hidden;pointer-events:none}
 .deal-back {position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(137deg,#fff 12%,var(--wash,#f0fafb) 60%,var(--tint,#cde9ef))}
 .deal-lines,.deal-water {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:white;stroke-width:1.8;opacity:.86}
 .deal-water {inset:auto -31% 12% auto;width:155%;height:auto;opacity:.76;stroke-width:1.5}
@@ -5933,9 +5932,6 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
 .deal-stage img,.deal-pack {position:absolute;bottom:8%;right:3%;width:43%;height:80%;object-fit:contain;filter:drop-shadow(0 10px 8px #2b51522b);transition:transform var(--motion-duration,.5s)}
 .deal-pack {right:5%;width:37%;filter:drop-shadow(3px 8px 6px #40213125)}
 .deal-bar {z-index:1;margin:10px 0 34px var(--inset);width:fit-content;max-width:48%}
-.deal-controls:not(:focus-within) {clip-path:inset(50%);pointer-events:none}
-.deal-controls:focus-within {background:white;border-radius:24px}
-.deal-controls button:before {content:"";width:8px;height:8px;background:currentColor;border-radius:50%}
 .home-deals :focus-visible {outline:2px solid currentColor;outline-offset:-2px}
 @media (prefers-reduced-motion:no-preference) {
   .deal-slide:hover :is(img,.deal-pack) {transform:scale(1.035)}
@@ -5958,14 +5954,6 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
   .home-shortcuts .deal-bar a {font-size:clamp(13px,3.8cqw,14px)}
 }
 
-/* Only the middle of the product artwork cycles offers. */
-.deal-swipe {display:none}
-.home-deals:has(.deal-controls) .deal-swipe {
-  display:block;position:absolute;inset:17% 10% 18% 63%;touch-action:pan-y pinch-zoom;
-}
-@container (max-width:550px) {
-  .home-deals:has(.deal-controls) .deal-swipe {inset:12% 21% 12% 41%}
-}
 @media (max-width:760px) {
   .editorial-promos.home-shortcuts:has(.home-deals) {touch-action:pan-y pinch-zoom}
   .deal-slide::before {content:"";position:absolute;inset:0}
