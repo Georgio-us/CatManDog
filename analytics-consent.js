@@ -114,7 +114,7 @@ export function clarityPage({origin,pathname,search,hash}) {
   if (origin!=='https://catmandog.es' || /[?&](q|email|token|key|session_id|code)=/i.test(search+hash)) return false;
   const path=publicVisitPath(pathname,hash);
   return !!(path && telegramVisitPage(path)) ||
-    (!hash.startsWith('#/') && /^\/(?:ru\/|uk\/)?regalos\/(gatos|perros)$/.test(pathname));
+    (!hash.startsWith('#/') && /^\/(?:ru\/|uk\/)?regalos(?:\/(gatos|perros))?$/.test(pathname));
 }
 
 export function clarityTracker(win,doc) {

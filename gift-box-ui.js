@@ -1,3 +1,6 @@
+import { giftCopy, giftSection } from './gift-collection.js';
+import { productBreadcrumbs } from './product-navigation.js';
+import { storefrontHref } from './storefront-language-routes.js';
 import { catalogHeading } from './catalog-heading.js';
 import { offerBadge, oldPrice } from './sku-offers.js';
 import { churuGiftToy, giftBoxToyIds as toyIds } from './gift-box-configuration.js';
@@ -118,6 +121,20 @@ export function churuGiftCartLabel(product, configuration, language) {
 }
 
 export function giftBoxLanding(products, helpers) {
+  const {language,escape,pet='cat'}=helpers;
+  const copy=giftCopy[language] || giftCopy.es;
+  const trail=[{label:copy.home,href:storefrontHref('/',language)}];
+  if(pet!=='all') trail.push({label:copy.title,href:storefrontHref('/regalos',language)});
+  trail.push({label:pet==='all'?copy.title:copy[pet]});
+  const nav=`<nav class="gift-trail">${productBreadcrumbs(trail,escape)}</nav>`;
+  if(pet!=='all') return nav+giftGroup(products,helpers);
+  return `<div class="page giftbox-landing gift-hub" data-no-translate>${nav}
+    <header class="giftbox-landing-intro"><h1>${copy.title}</h1></header>
+    ${['cat','dog'].map(kind=>giftGroup(products,{...helpers,pet:kind,combined:true})).join('')}
+  </div>`;
+}
+
+function giftGroup(products, helpers) {
   const { escape, money, language, productHref } = helpers;
   const copy = landingCopy[language] || landingCopy.ru;
   const dog = helpers.pet === 'dog';
@@ -142,6 +159,12 @@ export function giftBoxLanding(products, helpers) {
     }).join('');
     return `<a class="giftbox-landing-card" href="${href}"><img class="giftbox-landing-photo" src="${escape(image.src)}" alt="${escape(name)}" width="1254" height="1254" loading="lazy"><span class="giftbox-landing-card-copy"><strong>${escape(dog ? (index?'Play':'Classic')+' · '+dc[index+1].toLowerCase() : index ? copy.churu : copy.mixed)}</strong><span class="giftbox-landing-contents">${escape(dog ? dc[3] : index ? copy.churuContents : copy.mixedContents)}</span><span class="giftbox-landing-preview"><span class="giftbox-landing-preview-title">${escape(!dog && index ? copy.churuPreview : copy.mixedPreview)}</span><span class="giftbox-landing-preview-items${!dog && index ? ' giftbox-landing-preview-items-churu' : ''}">${previews}</span></span><span class="giftbox-landing-footer"><span class="giftbox-landing-price">${money(product.price)}${oldPrice(product,money)}${offerBadge(product)}</span><span class="giftbox-landing-action">${escape(copy.action)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></span></span></a>`;
   }).join('');
+  if(helpers.combined) {
+    const pet=helpers.pet;
+    return `<section id="${giftSection(pet)}" class="gift-group${dog?' dog-landing':''}">
+      <h2>${giftCopy[language][pet]}</h2><div class="giftbox-landing-grid">${cards}</div>
+    </section>`;
+  }
   return `<div class="page giftbox-landing${dog ? ' dog-landing' : ''}"><header class="giftbox-landing-intro"><span class="eyebrow">${escape(copy.eyebrow)}</span><h1>${escape(dog ? dc[0] : copy.title)}</h1>${showIntro ? `<p>${escape(copy.intro)}</p>` : ''}</header><div class="giftbox-landing-grid">${cards}</div></div>`;
 }
 

@@ -5864,33 +5864,10 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
   .availability-option strong { font-size:14px }
 }
 
-/* Home gift switcher */
-.gift-switcher {position:relative;display:grid;min-width:0;scroll-snap-align:start}
-.home-shortcuts .gift-switcher [data-gift-slide] {grid-area:1/1}
-.home-shortcuts .gift-switcher [data-gift-slide][hidden] {display:flex;visibility:hidden;pointer-events:none}
-@media (min-width:801px) {
-  .home-shortcuts .gift-switcher .promo-holiday > .giftbox-banner-image {bottom:29px}
-}
-.gift-switch-controls {position:absolute;z-index:3;top:17px;left:clamp(20px,2.4vw,36px);display:flex;gap:4px;padding:3px;border-radius:24px;background:#f1f2eb}
-.gift-switch-controls button {border:0;border-radius:20px;min-height:34px;padding:5px 14px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.gift-switch-controls button[aria-pressed="true"] {background:var(--lime)}
-.gift-switch-controls button:focus-visible {outline:2px solid currentColor}
-.home-shortcuts .gift-switcher .promo-copy {padding-top:72px}
-.gift-switcher .direction-label {display:none}
-@media (prefers-reduced-motion:no-preference) {
-  .gift-switcher [data-gift-slide]:not([hidden]) {animation:gift-enter .32s ease-out}
-  @keyframes gift-enter {from {opacity:.55} to {opacity:1}}
-}
-@media (max-width:800px) {
-  .home-shortcuts .gift-switcher .promo-holiday > .giftbox-banner-image {aspect-ratio:1254/720}
-}
 .detail-image.real-product-image.dog-set-image img,.dog-landing .giftbox-landing-photo,.dog-detail .giftbox-thumbnails img,.dog-detail .detail-image img {object-fit:contain;background:#e4e7eb}
 .dog-detail .giftbox-fixed {cursor:default}
 .dog-detail .giftbox-fixed:hover {background:transparent}
 .dog-detail .giftbox-builder > small {display:block;margin-top:12px;color:var(--muted);line-height:1.45}
-@media (max-width:800px) {
-  .gift-switch-controls {top:12px}
-}
 
 /* Home promotions */
 .home-shortcuts .promo-holiday .promo-link,.home-shortcuts .deal-bar a {
@@ -5931,15 +5908,14 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
   .deal-slide:hover :is(img,.deal-pack) {transform:scale(1.035)}
 }
 @media (max-width:800px) {
-  .home-shortcuts .gift-switcher .promo-holiday {
+  .home-shortcuts .promo-holiday {
     --gift-inset:clamp(16px,5vw,22px);
-    padding:65px var(--gift-inset) var(--gift-inset);
+    padding:var(--gift-inset);
   }
-  .gift-switcher .gift-switch-controls {left:clamp(16px,5vw,22px)}
-  .home-shortcuts .gift-switcher .promo-copy {display:contents}
-  .home-shortcuts .gift-switcher .promo-copy p {max-width:none;margin:10px 0 0}
-  .home-shortcuts .gift-switcher .promo-holiday > .giftbox-banner-image {
-    width:calc(100% + 16px);margin:auto -8px;align-self:center;flex:none;
+  .home-shortcuts .promo-holiday .promo-copy {display:contents}
+  .home-shortcuts .promo-holiday .promo-copy p {max-width:none;margin:10px 0 0}
+  .home-shortcuts .promo-holiday > .giftbox-banner-image {
+    width:calc(100% + 16px);aspect-ratio:1681/936;margin:auto -8px;align-self:center;flex:none;
   }
   .home-shortcuts .promo-holiday .promo-link {order:1;margin:8px 0 0;align-self:stretch}
 }
@@ -5960,8 +5936,33 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
 
 @media (max-width:760px) {
   .editorial-promos.home-shortcuts {overscroll-behavior-x:none}
-  .home-shortcuts .gift-switcher .editorial-promo {scroll-snap-align:none}
   .home-shortcuts .deal-bar {pointer-events:none}
   .home-shortcuts .deal-bar a {pointer-events:auto}
   .deal-slide::before {content:"";position:absolute;inset:0}
+}
+
+@media (min-width:1200px) {
+  .home-shortcuts .promo-holiday > .giftbox-banner-image {width:55%;right:8px;bottom:15px}
+}
+@media (max-width:800px) {
+  .home-shortcuts .promo-holiday:before {background-position:right 8px top 40%;background-size:95px auto;opacity:.38}
+}
+/* Gift collection */
+.gift-trail {max-width:1210px;margin:0 auto}
+.gift-hub .giftbox-landing-intro {margin:20px 0 30px}
+.gift-group {scroll-margin-top:114px;margin-bottom:36px}
+.gift-group h2 {font-size:clamp(22px,2.2vw,30px);margin:0 0 14px;letter-spacing:-.04em}
+.gift-hub .giftbox-landing-footer {margin-top:auto;padding-top:10px}
+.gift-hub .giftbox-landing-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1050px) {
+  .gift-hub .giftbox-landing-grid {gap:clamp(8px,2.5vw,16px)}
+  .gift-hub .giftbox-landing-card {display:flex;flex-direction:column;min-height:0;border-radius:14px}
+  .gift-hub .giftbox-landing-photo {aspect-ratio:1;height:auto;object-fit:contain}
+  .gift-hub .giftbox-landing-preview {display:none}
+  .gift-hub .giftbox-landing-card-copy {flex:1;padding:clamp(9px,2.8vw,16px);width:100%;gap:6px}
+  .gift-hub .giftbox-landing-card-copy strong {font-size:clamp(15px,4vw,19px);letter-spacing:-.03em}
+  .gift-hub .giftbox-landing-contents {font-size:13px;line-height:1.4}
+  .gift-hub .giftbox-landing-price {font-size:17px}
+  .gift-hub .giftbox-landing-action {width:100%;background:var(--lime);border:0;justify-content:center;text-align:center;padding:6px;min-height:44px;border-radius:24px}
+  .gift-hub .giftbox-landing-action svg {flex:none}
 }

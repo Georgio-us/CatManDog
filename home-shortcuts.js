@@ -1,3 +1,4 @@
+import { giftArtwork, giftCopy } from './gift-collection.js';
 import { homeDeals } from './home-deals.js';
 import { storefrontHref } from './storefront-language-routes.js';
 import { canBuy, snapshots } from './variants.js';
@@ -99,64 +100,19 @@ export function homeShortcutProducts(products, pet) {
       snapshots(product).some(canBuy));
 }
 
-const homePromotionCopy = {
-  ru: {
-    label: 'Подарки и акции',
-    comingSoon: 'Новинка CatManDog',
-    giftTitle: 'Новогодний домик для кота',
-    giftDescription: 'Набор с паучами и игрушкой или домик с 12 стиками Churu',
-    giftAction: 'Выбрать набор',
-  },
-  es: {
-    label: 'Regalos y ofertas',
-    comingSoon: 'Novedad CatManDog',
-    giftTitle: 'Casita navideña para tu gato',
-    giftDescription: 'Un set con sobres y juguete o una casita con 12 sticks Churu',
-    giftAction: 'Elegir un set',
-  },
-  uk: {
-    label: 'Подарунки та акції',
-    comingSoon: 'Новинка CatManDog',
-    giftTitle: 'Новорічний будиночок для кота',
-    giftDescription: 'Набір із паучами та іграшкою або будиночок із 12 стіками Churu',
-    giftAction: 'Вибрати набір',
-  },
-};
-
 export function homePromotions(icon, language, rows=[]) {
-  const copy = homePromotionCopy[language] ?? homePromotionCopy.ru;
-  const dog = {
-    ru:['Новогодний домик для собаки','Два лакомства, влажный корм и игрушка на выбор','Для кота','Для собаки'],
-    es:['Casita navideña para tu perro','Dos premios, comida húmeda y un juguete a elegir','Para gatos','Para perros'],
-    uk:['Новорічний будиночок для собаки','Два види ласощів, вологий корм та іграшка на вибір','Для кота','Для собаки']
-  }[language] || ['Casita navideña para tu perro','Dos premios, comida húmeda y un juguete a elegir','Para gatos','Para perros'];
-
+  const copy = giftCopy[language] || giftCopy.es;
+  const [label,action] = {ru:['Подарки и акции','Выбрать набор'],uk:['Подарунки та акції','Вибрати набір'],es:['Regalos y ofertas','Elegir un set']}[language] || ['Regalos y ofertas','Elegir un set'];
   const deals=homeDeals(rows,language,icon);
-  return `<section class="editorial-promos home-shortcuts" aria-label="${copy.label}">
-    <div class="gift-switcher">
-      <div class="gift-switch-controls">
-        <button type="button" data-gift-switch="cat" aria-pressed="true">${dog[2]}</button>
-        <button type="button" data-gift-switch="dog" aria-pressed="false">${dog[3]}</button>
-      </div>
-    <a class="editorial-promo promo-holiday" data-gift-slide="cat" href="${storefrontHref('/regalos/gatos', language)}">
+  return `<section class="editorial-promos home-shortcuts" aria-label="${label}">
+    <a class="editorial-promo promo-holiday" data-no-translate href="${storefrontHref('/regalos', language)}">
       <div class="promo-copy">
-        <span class="direction-label">${copy.comingSoon}</span>
-        <h2>${copy.giftTitle}</h2>
-        <p>${copy.giftDescription}</p>
-        <span class="promo-link">${copy.giftAction} ${icon('arrow')}</span>
+        <h2>${copy.banner}</h2>
+        <p>${copy.caption}</p>
+        <span class="promo-link">${action} ${icon('arrow')}</span>
       </div>
-      <img class="giftbox-banner-image" src="/media/gift-box-2026-11-28/banner-mixed-cutout-v1.webp" alt="" loading="lazy">
+      <img class="giftbox-banner-image" src="${giftArtwork}" alt="" loading="lazy">
     </a>
-    <a class="editorial-promo promo-holiday" data-gift-slide="dog" hidden href="${storefrontHref('/regalos/perros', language)}">
-      <div class="promo-copy">
-        <span class="direction-label">${copy.comingSoon}</span>
-        <h2>${dog[0]}</h2>
-        <p>${dog[1]}</p>
-        <span class="promo-link">${copy.giftAction} ${icon('arrow')}</span>
-      </div>
-      <img class="giftbox-banner-image" src="/media/dog-gift/set.webp" alt="" loading="lazy">
-    </a>
-    </div>
     ${deals}
   </section>`;
 }

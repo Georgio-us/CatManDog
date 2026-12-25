@@ -95,7 +95,7 @@ test('the sitemap contains released public pages and every localized journal rou
   const sitemap = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(match => match[1]);
   assert.deepEqual(urls, ['https://catmandog.es/', 'https://catmandog.es/catalogo',
-    'https://catmandog.es/regalos/gatos', 'https://catmandog.es/regalos/perros',
+    'https://catmandog.es/regalos', 'https://catmandog.es/regalos/gatos', 'https://catmandog.es/regalos/perros',
     ...seoPicks.map(pick => `https://catmandog.es${pick.path}`),
     ...[catFoodPath, valenciaCatFoodPath, dogFoodPath, kittenFoodPath, catToysPath, catWindowShelvesPath, dogToysPath, catFountainsPath, catGroomingPath].map(path => `https://catmandog.es${path}`),
     ...seoCategories.filter(category => category.indexable).map(category => `https://catmandog.es${category.path}`),

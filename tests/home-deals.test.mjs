@@ -36,11 +36,11 @@ test('offers listing has no secondary filter route and empty state retains catal
   }
 });
 
-test('both pet banners invite the visitor to choose a set in the active language',()=>{
+test('shared gift banner invite the visitor to choose a set in the active language',()=>{
   for(const [lang,label] of Object.entries({ru:'Выбрать набор',uk:'Вибрати набір',es:'Elegir un set'})){
     const doc=new JSDOM(homePromotions(()=>'',lang)).window.document;
-    const actions=doc.querySelectorAll('[data-gift-slide] .promo-link');
-    assert.deepEqual([...actions].map(a=>a.textContent.trim()),[label,label]);
+    const actions=doc.querySelectorAll('.promo-holiday .promo-link');
+    assert.deepEqual([...actions].map(a=>a.textContent.trim()),[label]);
   }
 });
 
@@ -95,7 +95,7 @@ test('native horizontal pan survives pointer cancellation and only outward swipe
   assert.deepEqual(calls,[]);
   swipe(image,90);
   track.scrollLeft=320;
-  const gift=track.querySelector('.gift-switcher');
+  const gift=track.querySelector('.promo-holiday');
   swipe(gift,90);
   swipe(gift,-90);
   assert.deepEqual(calls,[320,0]);

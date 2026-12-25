@@ -1,3 +1,4 @@
+import { giftArtwork, giftCopy } from '../gift-collection.js';
 import { mainlandRate } from './mainland-rate.js';
 import { catalogHeading } from '../catalog-heading.js';
 import { deliveryText } from '../delivery-display.js';
@@ -180,6 +181,7 @@ function localizedLanding(pathname, language, category, pick, ui) {
 import { giftBoxProducts } from '../gift-box-products.js';
 import { giftBoxLanding } from '../gift-box-ui.js';
 const giftPages = new Map([
+  ['/regalos', {pet:'all', ...Object.fromEntries(Object.entries(giftCopy).map(([lang,c])=>[lang,[c.seo,c.description]]))}],
   ['/regalos/gatos', {pet:'cat',
     es:['Casitas regalo para gatos','Elige entre una casita con dos sobres y Churu o un surtido de 12 sticks. Personaliza los sabores y el juguete.'],
     ru:['Подарочные домики для кошек','Выберите домик с двумя паучами и Churu или ассорти из 12 стиков. Подберите вкусы и игрушку.'],
@@ -198,8 +200,9 @@ async function pageData(pathname, rows, selectedVariantId, language) {
       const row = rows.find(item => item.product_id === product.id);
       return row?.sale_price_cents ? {...product, price:row.sale_price_cents / 100} : product;
     });
-    const preview = items.find(item => item.pet === page.pet)?.landingImage;
-    return {title:title+' | CatManDog', description, image:absoluteImage(preview?.src), imageAlt:title,
+    const preview = page.pet==='all' ? {src:giftArtwork} : items.find(item => item.pet === page.pet)?.landingImage;
+    const list=items.filter(item=>page.pet==='all'||item.pet===page.pet).map(item=>({product_id:item.id}));
+    return {title:title+' | CatManDog', description, list, image:absoluteImage(preview?.src), imageAlt:title,
       content:giftBoxLanding(items, {
       language, pet:page.pet, escape:escapeHtml, money:formatter.format,
       productHref:id => storefrontHref(seoProductForId(id).path,language)
@@ -494,7 +497,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
     '@context': 'https://schema.org', '@type': 'ItemList', name: data.title,
     itemListElement: data.list.map((row, i) => ({
       '@type': 'ListItem', position: i + 1,
-      url: variantUrl(storefrontHref(seoProductForId(row.product_id).path, language), row.variant_id)
+      url: row.variant_id ? variantUrl(storefrontHref(seoProductForId(row.product_id).path, language), row.variant_id) : origin+storefrontHref(seoProductForId(row.product_id).path, language)
     }))
   })}</script>` : '';
   const websiteMarkup = isHome && language === 'es'
