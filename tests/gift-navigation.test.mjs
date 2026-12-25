@@ -5,7 +5,7 @@ import { mountGiftSlider } from '../gift-slider.js';
 import { homePromotions } from '../home-shortcuts.js';
 import { seoDocument } from '../server/seo.js';
 
-test('gift slider keeps buttons, links and dots in sync without autoplay', () => {
+test('gift slider keeps buttons and links in sync without autoplay', () => {
   const {window} = new JSDOM(homePromotions(()=>'', 'ru'), {pretendToBeVisual:true});
   const group = window.document.querySelector('.gift-switcher');
   let tick;
@@ -15,13 +15,14 @@ test('gift slider keeps buttons, links and dots in sync without autoplay', () =>
   function check(pet) {
     assert.equal(group.querySelector('[data-gift-slide]:not([hidden])').dataset.giftSlide,pet);
     assert.equal(group.querySelector('[data-gift-switch][aria-pressed=true]').dataset.giftSwitch,pet);
-    assert.equal(group.querySelector('[data-gift-dot][aria-pressed=true]').dataset.giftDot,pet);
+    assert.equal(group.querySelector('.gift-dots,[data-gift-dot]'),null);
+    assert.equal(group.querySelector('[data-gift-slide]:not([hidden])').getAttribute('href'),pet==='cat'?'/ru/regalos/gatos':'/ru/regalos/perros');
   }
   check('cat');
   assert.equal(tick,undefined);
   group.querySelector('[data-gift-switch=dog]').click();
   check('dog');
-  group.querySelector('[data-gift-dot=cat] svg').dispatchEvent(new window.MouseEvent('click',{bubbles:true}));
+  group.querySelector('[data-gift-switch=cat]').click();
   check('cat');
   assert.equal(tick,undefined);
   group.querySelector('[data-gift-switch=dog]').click();

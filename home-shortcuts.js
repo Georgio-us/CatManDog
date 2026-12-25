@@ -156,9 +156,6 @@ export function homePromotions(icon, language, rows=[]) {
       </div>
       <img class="giftbox-banner-image" src="/media/dog-gift/set.webp" alt="" loading="lazy">
     </a>
-      <div class="gift-dots">
-        ${['cat','dog'].map((pet,i) => `<button type="button" data-gift-dot="${pet}" aria-label="${dog[i+2]}" aria-pressed="${!i}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg></button>`).join('')}
-      </div>
     </div>
     ${deals}
   </section>`;
