@@ -66,5 +66,8 @@ test('localized queries respect species and category for results and suggestions
   assert.deepEqual(searchCatalog(entries,'наполнитель для собак', {alternatives:true}), []);
   assert.deepEqual(searchCatalog(entries,'корм для кота роял канин 5 кг',{alternatives:true}).map(hit=>hit.entry), [cat]);
   assert.equal(searchCatalog(entries, 'роял канін для кота 2 кг')[0].variant.label,'2 кг');
+  for (const q of ['роял канин стерилайзд 2 кг', 'роял канін стерілайзд 2 кг']) {
+    assert.equal(searchCatalog(entries, q)[0]?.variant.label, '2 кг');
+  }
   assert.equal(searchCatalog([churu], 'чуру')[0].entry,churu);
 });
