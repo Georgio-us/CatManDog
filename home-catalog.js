@@ -290,10 +290,17 @@ export function homePriceOptions(products) {
   return [3, 5, 10, 20, 30, 50, 100, 200].filter(limit => amounts.some(amount => amount <= limit) && amounts.some(amount => amount > limit && Number.isFinite(amount)));
 }
 
+export function withinBudget(variant, limit) {
+  return canBuy(variant) && (confirmedPrice(variant) ?? Infinity) <= limit;
+}
+
+export function homePriceVariant(product, limit) {
+  return snapshots(product).filter(sku => withinBudget(sku, limit))
+    .sort((a,b) => confirmedPrice(a) - confirmedPrice(b))[0];
+}
+
 export function matchesHomePrice(product, maxPrice) {
-  if (!maxPrice) return true;
-  const limit = Number(maxPrice);
-  return Number.isFinite(limit) && snapshots(product).some(variant => canBuy(variant) && (confirmedPrice(variant) ?? Infinity) <= limit);
+  return !maxPrice || snapshots(product).some(variant => withinBudget(variant, maxPrice));
 }
 
 // Keep existing card nodes, loaded images and focus when expanding the home shelf.

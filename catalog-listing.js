@@ -3,7 +3,7 @@ import { hasOffer } from './sku-offers.js';
 import { catalogCollection } from './catalog-collections.js';
 import { catalogPrice, canBuy, resolveVariant, snapshots } from './variants.js';
 import { foodCategoryForQuery, matchesFoodCategory, searchCatalog } from './catalog-search.js';
-import { homeGroupForProduct, matchesPet, matchesHomeFeature, matchesHomePrice, prioritizeCatalogCategory, prioritizePetCatalog } from './home-catalog.js';
+import { homeGroupForProduct, matchesPet, matchesHomeFeature, matchesHomePrice, homePriceVariant, withinBudget, prioritizeCatalogCategory, prioritizePetCatalog } from './home-catalog.js';
 import { keepUnavailableLast } from './catalog-stock-sort.js';
 
 export const catalogBatchSize = 24;
@@ -64,6 +64,8 @@ export function filterCatalog(items, params, { translate, language, priceLimit =
   const collection = catalogCollection(group, feature);
   const popular = !sort || sort === 'popular';
   const offersOnly = params.get('offers') === '1';
+  const budget = maxPrice ? Number(maxPrice) : priceLimit;
+  const limited = budget !== Infinity;
   let list = (offersOnly ? offerProducts(items) : items).filter(product =>
     (!pet || matchesPet(product, pet)) &&
     (!category || categoryKey(product) === category) &&
@@ -71,20 +73,25 @@ export function filterCatalog(items, params, { translate, language, priceLimit =
     (!(group || category === 'Корм') || !filterBrand || catalogBrandFilterValue(product.brand, pet) === filterBrand) &&
     (!group || !feature || (collection ? collection.ids.has(product.id) : matchesHomeFeature(product, group, feature))) &&
     (category !== 'Корм' || !foodType || product.foodType === foodType) &&
-    (maxPrice ? matchesHomePrice(product, maxPrice) : (displayedMinPrice(product) ?? 0) <= priceLimit));
+    (!limited || matchesHomePrice(product, budget)));
 
   if (!offersOnly && !q && popular) list = category || group
     ? prioritizeCatalogCategory(list, category, group) : prioritizePetCatalog(list, pet);
   if (q) {
     const exactFormat = /\d\s*(?:kg|кг|g|г|ml|мл|l|л)(?![\p{L}])/iu.test(q);
     const foodCategory = foodCategoryForQuery(q);
-    list = findStoreProducts(list, q, translate, false, language).map(({ entry: { product }, variant: { sku } }) => {
-      if (matchedVariants && product.variants?.length > 1 && !foodCategory &&
-          (sku.id !== resolveVariant(product)?.id || exactFormat)) {
+    list = findStoreProducts(list, q, translate, false, language, budget).map(({ entry: { product }, variant: { sku } }) => {
+      if (matchedVariants && product.variants?.length > 1 && (limited ||
+          (!foodCategory && (sku.id !== resolveVariant(product)?.id || exactFormat)))) {
         matchedVariants.set(product.id, sku);
       }
       return product;
     });
+  }
+  if (limited && matchedVariants && !q) {
+    for (const product of list) {
+      if (product.variants?.length > 1) matchedVariants.set(product.id, homePriceVariant(product, budget));
+    }
   }
   if (popular && q.trim().toLowerCase() === 'cat’s atelier') {
     list.sort((a, b) => Number(b.productType === 'window') - Number(a.productType === 'window'));
@@ -102,7 +109,8 @@ export function filterCatalog(items, params, { translate, language, priceLimit =
   return keepUnavailableLast(list);
 }
 
-export function findStoreProducts(list, query, translate, alternatives = false, language){
+export function findStoreProducts(list, query, translate, alternatives = false, language, budget = Infinity){
+  language = language?.split("-")[0];
   if(!query.trim())return [];
   const foodType=foodCategoryForQuery(query);
   const entries=(foodType?list.filter(product=>matchesFoodCategory(product,foodType)):list).map(product=>({
@@ -110,7 +118,7 @@ export function findStoreProducts(list, query, translate, alternatives = false, 
     title: catalogHeading(product.id,language,translate(product.name)),
     brand: product.brand,
     details: [product.name, language === 'es' || language === 'uk' ? translate(product.name) : '', translate(product.category), translate(product.tag||''), translate(product.description||''), ...(product.details||[]).map(translate)].join(' '),
-    variants: snapshots(product).filter(sku=>!sku.storefrontRetired).toSorted((a,b)=>Number(hasOffer(b))-Number(hasOffer(a))||Number(b.id===product.defaultVariantId)-Number(a.id===product.defaultVariantId)).map(sku=>({
+    variants: snapshots(product).filter(sku=>!sku.storefrontRetired && (budget === Infinity || withinBudget(sku,budget))).toSorted((a,b)=>Number(hasOffer(b))-Number(hasOffer(a))||Number(b.id===product.defaultVariantId)-Number(a.id===product.defaultVariantId)).map(sku=>({
       sku,
       label: [sku.label, sku.weight, ...(sku.sizes||[]), sku.manufacturerSku, sku.model].filter(Boolean).join(' '),
       available: canBuy(sku)

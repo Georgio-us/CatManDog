@@ -1,3 +1,5 @@
+import { searchWord, searchIntent } from './search-vocabulary.js';
+
 export function normalizeSearch(value) {
   return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().trim();
 }
@@ -18,14 +20,12 @@ export function matchesFoodCategory(product, foodType) {
 
 const units = { кг: 'kg', г: 'g', л: 'l', мл: 'ml' };
 
-const brandAliases = new Map([['леонардо', 'leonardo']]);
-
 function tokens(value) {
   const words = normalizeSearch(value)
     .replace(/(\d)[,.](\d)/g, '$1.$2')
     .replace(/(\d+(?:\.\d+)?)\s*(kg|ml|кг|мл|g|l|г|л)(?!\p{L})/gu, (_, amount, unit) => amount + (units[unit] || unit))
     .match(/\d+(?:\.\d+)?(?:kg|ml|g|l)?|\p{L}+/gu) || [];
-  return words.map(word => brandAliases.get(word) ?? word);
+  return words.map(searchWord);
 }
 
 function nearWord(a, b) {
@@ -54,10 +54,12 @@ function scoreWords(query, words, fuzzyWords = []) {
 }
 
 export function searchCatalog(entries, value, { alternatives = false } = {}) {
-  const query = tokens(value);
-  if (!query.length) return [];
+  const intent = searchIntent(tokens(value));
+  if (!intent.terms.length) return [];
   const hits = [];
   for (const entry of entries) {
+    if (!intent.accepts(entry.product)) continue;
+    const query = entry.product ? intent.keywords : intent.terms;
     let best = null;
     const title = tokens(entry.title);
     const brand = tokens(entry.brand);
@@ -79,11 +81,12 @@ export function searchCatalog(entries, value, { alternatives = false } = {}) {
   if (hits.some(hit => hit.exact && hit.primary)) return hits.filter(hit => hit.exact && hit.primary);
   if (hits.some(hit => hit.exact)) return hits.filter(hit => hit.exact);
   if (hits.length || !alternatives) return hits;
-  const anchor = query.filter(word => word.length >= 3 && !/^\d/.test(word));
+  const anchor = intent.keywords.filter(word => word.length >= 3 && !/^\d/.test(word));
   return entries.flatMap(entry => {
-    const words = tokens([entry.title, entry.brand, entry.details].join(' '));
+    if (!intent.accepts(entry.product)) return [];
+    const words = tokens([entry.title, entry.brand].join(' '));
     const rank = anchor.filter(word => words.includes(word)).length;
     const variant = entry.variants.find(item => item.available);
-    return rank && variant ? [{ entry, variant, rank, alternative: true }] : [];
+    return rank && rank === anchor.length && variant ? [{ entry, variant, rank, alternative: true }] : [];
   }).sort((a, b) => b.rank - a.rank);
 }
