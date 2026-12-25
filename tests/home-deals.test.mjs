@@ -29,48 +29,6 @@ test('promos link to localized exact packs, using catalog offer prices',()=>{
   assert.equal(single.querySelector('s,button,b'),null);
   assert.equal(single.querySelector('.deal-bar a').getAttribute('href'),'/ru/catalogo');
 });
-test('rotation is 1500 ms, pauses on selection, stops on disposal and respects reduced motion',()=>{
-  const root=render([food,fountain]), win=root.ownerDocument.defaultView;
-  let tick;
-  win.setInterval=(cb,ms)=>{assert.equal(ms,1500);tick=cb;return 1;};
-  win.clearInterval=()=>{tick=null;};
-  const dispose=mountDeals(root);
-  tick();
-  assert.equal(root.querySelector('[data-deal]:not([hidden])').dataset.deal,food.variant_id);
-  root.querySelector('[data-deal-index]').click();
-  assert.equal(tick,null);
-  assert.equal(root.querySelector('[data-deal]:not([hidden])').dataset.deal,fountain.variant_id);
-  assert.equal(root.querySelector('[data-deal-toggle]'),null);
-  dispose();
-  assert.equal(tick,null);
-  win.matchMedia=()=>({matches:true});
-  mountDeals(root)();
-  assert.equal(tick,null);
-});
-
-test('hover pauses, vertical scroll is ignored, a swipe changes slides without navigation',()=>{
-  const root=render([food,fountain]), win=root.ownerDocument.defaultView;
-  let running=false;
-  win.setInterval=()=>{running=true;return 1;};
-  win.clearInterval=()=>{running=false;};
-  const dispose=mountDeals(root);
-  const current=()=>root.querySelector('[data-deal]:not([hidden])');
-  const pointer=(type,x,y,pointerType='touch')=>current().querySelector('.deal-swipe').dispatchEvent(Object.assign(
-    new win.Event(type,{bubbles:true}),{pointerType,clientX:x,clientY:y,pointerId:1}));
-  pointer('pointerenter',0,0,'mouse');
-  assert.equal(running,false);
-  pointer('pointerleave',0,0,'mouse');
-  assert.equal(running,true);
-  pointer('pointerdown',100,20);
-  pointer('pointerup',50,110);
-  assert.equal(current().dataset.deal,fountain.variant_id);
-  pointer('pointerdown',100,20);
-  pointer('pointerup',20,25);
-  assert.equal(current().dataset.deal,food.variant_id);
-  assert.equal(current().dispatchEvent(new win.MouseEvent('click',{bubbles:true,cancelable:true,detail:1})),false);
-  assert.equal(running,false);
-  dispose();
-});
 test('offers listing has no secondary filter route and empty state retains catalog link',()=>{
   for(const lang of ['ru','uk','es']){
     assert.doesNotMatch(offersPage('cards',lang,'/catalogo'),/<a /);
@@ -92,9 +50,12 @@ test('all five localized banners use exact variants, live prices and matching ar
   for(const [idx,lang] of ['ru','es','uk'].entries()){
     const root=render(rows,lang);
     const slides=root.querySelectorAll('[data-deal]');
-    assert.equal(slides.length,5);
-    slides.forEach((slide,i)=>{
-      const slot=slots[i];
+    assert.equal(slides.length,1);
+    assert.equal(slides[0].dataset.deal,fountain.variant_id);
+    assert.equal(root.querySelector('.deal-swipe,button'),null);
+    assert.equal(slots.length,5);
+    slots.forEach((slot,i)=>{
+      const slide=new JSDOM(homeDeals(rows,lang,()=>'',slot)).window.document.querySelector('[data-deal]');
       assert.equal(slide.querySelector('p').textContent,slot.caption[idx]);
       assert.equal(slide.querySelector('h2').innerHTML,slot.title[idx]);
       assert.ok(slide.href.endsWith('?variant='+slot.id));
@@ -105,57 +66,10 @@ test('all five localized banners use exact variants, live prices and matching ar
       }else assert.equal(slide.querySelector('img').getAttribute('src'),slot.image);
     });
   }
-  rows[1].offerPercent=0;
-  rows[2].availableForCart=false;
-  assert.deepEqual([...render(rows).querySelectorAll('[data-deal]')].map(a=>a.dataset.deal),
-    [slots[0].id,slots[3].id,slots[4].id]);
+  assert.equal(render(rows.slice(1)),null);
 });
 
-test('one complete pass returns to the fountain and stays stopped after re-entry',()=>{
-  const root=render([food,fountain]), win=root.ownerDocument.defaultView;
-  let tick,observe;
-  win.IntersectionObserver=class {
-    constructor(cb){observe=ratio=>cb([{intersectionRatio:ratio,isIntersecting:!!ratio}]);}
-    observe(){}
-    disconnect(){}
-  };
-  win.setInterval=fn=>{tick=fn;return 1;};
-  win.clearInterval=()=>{tick=null;};
-  const dispose=mountDeals(root);
-  observe(1);
-  tick();
-  observe(0);
-  assert.equal(tick,null);
-  observe(1);
-  tick();
-  assert.equal(root.querySelector('[data-deal]:not([hidden])').dataset.deal,fountain.variant_id);
-  assert.equal(tick,null);
-  observe(0);
-  observe(1);
-  assert.equal(tick,null);
-  root.querySelector('[data-deal-index="1"]').click();
-  assert.equal(root.querySelector('[data-deal]:not([hidden])').dataset.deal,food.variant_id);
-  dispose();
-});
-
-test('outer swipes leave the SKU alone and only the center accepts short horizontal gestures',()=>{
-  const root=render([food,fountain]),win=root.ownerDocument.defaultView;
-  const dispose=mountDeals(root);
-  const slide=()=>root.querySelector('[data-deal]:not([hidden])');
-  function gesture(selector){
-    for(const [type,clientX] of [['pointerdown',90],['pointerup',62]]){
-      slide().querySelector(selector).dispatchEvent(Object.assign(new win.Event(type,{bubbles:true}),
-        {pointerType:'touch',pointerId:1,clientX,clientY:120}));
-    }
-  }
-  gesture('h2');
-  assert.equal(slide().dataset.deal,fountain.variant_id);
-  gesture('.deal-swipe');
-  assert.equal(slide().dataset.deal,food.variant_id);
-  dispose();
-});
-
-test('mobile swipes use the starting zone in either direction, without an extra selector',()=>{
+test('all horizontal swipes switch banners and preserve the fountain',()=>{
   const {window:win}=new JSDOM(homePromotions(()=>'', 'ru',[food,fountain]),{pretendToBeVisual:true});
   const track=win.document.querySelector('.home-shortcuts');
   assert.equal(win.document.querySelector('.banner-nav'),null);
@@ -173,16 +87,17 @@ test('mobile swipes use the starting zone in either direction, without an extra 
     }
   }
   for(const dx of [65,-65]){
-    swipe(current().querySelector('.deal-stage .deal-swipe'),dx);
-    assert.equal(current().dataset.deal,food.variant_id);
-    assert.equal(track.scrollLeft,0);
-    swipe(current(),dx);
-    assert.equal(track.scrollLeft,320);
-    swipe(track.querySelector('.gift-switcher'),dx);
-    assert.equal(track.scrollLeft,0);
-    assert.equal(current().dataset.deal,food.variant_id);
-    swipe(current().querySelector('.deal-swipe'),-dx);
-    assert.equal(current().dataset.deal,fountain.variant_id);
+    for(const start of [current().querySelector('img'),current(),root.querySelector('.deal-bar a')]){
+      swipe(start,dx);
+      assert.equal(track.scrollLeft,320);
+      swipe(track.querySelector('.gift-switcher'),-dx);
+      assert.equal(track.scrollLeft,0);
+      assert.equal(current().dataset.deal,fountain.variant_id);
+    }
   }
+  swipe(current(),4);
+  assert.equal(track.scrollLeft,0);
   dispose();
+  swipe(current(),65);
+  assert.equal(track.scrollLeft,0);
 });
