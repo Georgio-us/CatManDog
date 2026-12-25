@@ -37,7 +37,8 @@ import { categories, products as initialProducts } from './data.js?v=rc-energy-4
 import { churuGiftCartLabel, giftBoxDetail, giftBoxLanding, normalizeGiftBoxState, replaceGiftBoxFlavor } from './gift-box-ui.js?v=giftbox-sale-20261128';
 import { giftBoxSelection, sameCartConfiguration } from './gift-box-configuration.js';
 import { createCheckoutUI } from './checkout-ui.js?v=sessions-1';
-import { normalizeRecurringDraft, recurringChoiceFromCart, renderRecurringCart, recurringKey } from './recurring-cart.js?v=quick-basket-20261127';
+import { quickBasketMatches } from './quick-basket-search.js';
+import { draftAfterQuickAdd, normalizeRecurringDraft, recurringChoiceFromCart, renderRecurringCart, recurringKey } from './recurring-cart.js?v=quick-basket-20261127';
 import { availabilityRequestPage } from './availability-request-ui.js?v=yagu-toys-20261116';
 import { orderVariantId } from './order-progress.js';
 import { applyServerCatalog } from './server-prices.js?v=delivery-display-1';
@@ -153,7 +154,14 @@ let catalogPriceMax = Math.max(100, Math.ceil(Math.max(...catalogProducts.map(p 
 let catalogUnavailable = false;
 let catalogLoading = ['http:', 'https:'].includes(location.protocol);
 const cartActivity = createCartActivity(() => catalogLoading ? [] : cart, () => activityStage());
-let homeOffers=false, homePet='cat', homeGroup='', homeBrand='', homePrice='', homeFeature='', homeVisible=homePageSize(), selectedSize='', detailQuantity=1, detailOptions={}, priceLimit=catalogPriceMax, journalCategory='';
+const browsingPetKey = 'catmandog-browsing-pet';
+let browsingPet = (() => {
+  try {
+    const pet = sessionStorage.getItem(browsingPetKey);
+    return ['cat','dog'].includes(pet) ? pet : '';
+  } catch { return ''; }
+})();
+let homeOffers=false, homePet=browsingPet || 'cat', homeGroup='', homeBrand='', homePrice='', homeFeature='', homeVisible=homePageSize(), selectedSize='', detailQuantity=1, detailOptions={}, priceLimit=catalogPriceMax, journalCategory='';
 const navigationType = performance.getEntriesByType('navigation')[0]?.type;
 const position = history.state?.storefrontPosition;
 const browserReturn = navigationType === 'back_forward' && position?.url === location.pathname + location.search + location.hash
@@ -218,6 +226,8 @@ let lastCartAddition = null;
 // Account initialization can finish after the catalog. Only the header
 // depends on it here. A full render would reset the selected pack and quantity.
 function refreshAccountView() {
+  const description = app.querySelector('#quick-basket-description');
+  if (description) description.innerHTML = quickBasketIntro().description;
   const path = route().path;
   if (path.startsWith('/product/') || path === '/journal' || path.startsWith('/journal/') ||
       (!hasRouteHash() && (path === '/' || path === '/catalog' || path.startsWith('/picks/') ||
@@ -455,7 +465,11 @@ function announceView() {
   }
 }
 function imageStyle(index){if(typeof index==='string')return `background-image:url('${index}');background-size:cover;background-position:center`; const tile=index%8;return `--px:${(tile%4)*100/3}%;--py:${Math.floor(tile/4)*100}%;--product-sheet:url('https://img.catmandog.es/assets/products-cats-${Math.floor(index/8)+1}.png')`;}
-function categoryImageStyle(name){if(name==='Лакомства')return "--category-sheet:url('https://img.catmandog.es/assets/category-treats-v2.webp');--category-size:cover;--category-radius:0;--px:center;--py:center";const tile=({Корм:0,Наполнитель:1,'Игрушки и аксессуары':2,'Миски и поилки':4,Переноски:5,'Окна и балконы':6,Уход:7})[name]??0;return `--px:${(tile%4)*100/3}%;--py:${Math.floor(tile/4)*100}%`;}
+function categoryImageStyle(name){
+  if (name === 'Лакомства' && browsingPet === 'dog') {
+    return "--category-sheet:url('/media/dog/royal-canin-training-treats-110g-studio-v1.webp');--category-size:contain;--category-radius:12px;--px:center;--py:center";
+  }
+  if(name==='Лакомства')return "--category-sheet:url('https://img.catmandog.es/assets/category-treats-v2.webp');--category-size:cover;--category-radius:0;--px:center;--py:center";const tile=({Корм:0,Наполнитель:1,'Игрушки и аксессуары':2,'Миски и поилки':4,Переноски:5,'Окна и балконы':6,Уход:7})[name]??0;return `--px:${(tile%4)*100/3}%;--py:${Math.floor(tile/4)*100}%`;}
 function imageBlock(index,extra='',decorative=false){
   if(index?.placeholder) return `<div class="product-image product-image-placeholder ${extra}" aria-hidden="true"><span>CatManDog</span></div>`;
   if(index && typeof index==='object'){
@@ -785,6 +799,7 @@ app.addEventListener('click',event=>{
   if(button.hasAttribute('data-home-pet')){
     analytics.track?.('filter',{detail:'pet'});
     homePet=button.dataset.homePet;
+    rememberBrowsingPet(homePet);
     homeGroup='';homeBrand='';homePrice='';homeFeature='';homeVisible=homePageSize();
     refreshHomeCatalog('data-home-pet',homePet);
   }else if(button.hasAttribute('data-home-group')){
@@ -881,15 +896,12 @@ const quickCopy = () => quickBasketCopy[locale()] || quickBasketCopy.ru;
 
 function quickBasketCards(){
   if(!quickBasketGroup && !quickBasketQuery.trim()) return '';
-  const eligible = catalogProducts.filter(product => matchesPet(product,quickBasketPet)
-    && quickBasketGroups.includes(homeGroupForProduct(product))
-    && (!quickBasketGroup || homeGroupForProduct(product)===quickBasketGroup)
-    && snapshots(product).some(canBuy));
+  const result = quickBasketMatches(catalogProducts, {
+    pet: quickBasketPet, group: quickBasketGroup, groups: quickBasketGroups,
+    query: quickBasketQuery, search: findStoreProducts
+  });
   const order = quickBasketPet==='cat' ? homeCatOrder : homeDogOrder;
-  const matches = quickBasketQuery.trim()
-    ? findStoreProducts(eligible,quickBasketQuery).filter(({variant})=>variant.available)
-      .map(({entry,variant})=>[entry.product,variant.sku])
-    : prioritizeHomeShelf(quickBasketPet,eligible,order)
+  const matches = result.matches ?? prioritizeHomeShelf(quickBasketPet,result.selected,order)
       .map(product=>[product,snapshots(product).find(sku=>hasOffer(sku)&&canBuy(sku)) || homeFeaturedVariant(product,order) || stockedListingVariant(product)
         || (canBuy(resolveVariant(product)) ? resolveVariant(product) : snapshots(product).find(canBuy))]);
   if(!matches.length) return `<p role="status">${escape(quickCopy()[4])}</p>`;
@@ -897,11 +909,15 @@ function quickBasketCards(){
   queueMicrotask(()=>primeQuickBasketImages(app.querySelector('.quick-basket-products')));
   const labels=quickBasketResultsCopy[locale()]||quickBasketResultsCopy.ru;
   const params=new URLSearchParams({pet:quickBasketPet});
-  if(quickBasketGroup) params.set('group',quickBasketGroup);
+  if(result.group) params.set('group',result.group);
   if(quickBasketQuery.trim()) params.set('q',quickBasketQuery.trim());
-  return `<div class="quick-basket-results-head">
+  const groupName = homeGroups.find(group=>group.id===result.group)?.label;
+  const other = {ru:'Нашлось в других категориях',uk:'Знайдено в інших категоріях',es:'Resultados de otras categorías'}[locale()];
+  const found = {ru:'Нашли в категории',uk:'Знайдено в категорії',es:'Resultados en la categoría'}[locale()];
+  const note = result.outside ? `<p role="status">${groupName ? escape(found) + ' «' + escape(translate(groupName)) + '»' : escape(other)}</p>` : '';
+  return `${note}<div class="quick-basket-results-head">
       <span id="quick-basket-results-count" role="status">${escape(itemCount(shown.length))}</span>
-      ${quickBasketGroup?`<a class="text-link" href="${escape(location.pathname+location.search)}#/catalog?${escape(params.toString())}">${escape(labels.all)} ${icon('arrow')}</a>`:''}
+      ${result.group?`<a class="text-link" href="${escape(location.pathname+location.search)}#/catalog?${escape(params.toString())}">${escape(labels.all)} ${icon('arrow')}</a>`:''}
       ${shown.length>4?`<div class="quick-basket-arrows">
         <button type="button" class="icon-button" data-quick-basket-step="-1" aria-label="${labels.previous}" disabled>${icon('arrow')}</button>
         <button type="button" class="icon-button" data-quick-basket-step="1" aria-label="${labels.next}">${icon('arrow')}</button>
@@ -997,12 +1013,11 @@ app.addEventListener('click',event=>{
   centerQuickBasketCard(item);
   const quickProduct=item.dataset.quickProduct;
   const quickVariant=button.dataset.addVariant;
-  add(quickProduct,null,1,undefined,quickVariant||undefined);
   const key=recurringKey({productId:quickProduct,variantId:quickVariant});
+  const alreadyInCart=cart.some(item=>recurringKey(item)===key);
+  add(quickProduct,null,1,undefined,quickVariant||undefined);
   if(!cart.some(item=>recurringKey(item)===key))return;
-  recurringDraft=normalizeRecurringDraft(recurringDraft,cart);
-  recurringDraft.enabled=true;
-  recurringDraft.items=[...new Set([...recurringDraft.items,key])];
+  recurringDraft=draftAfterQuickAdd(recurringDraft,cart,key,alreadyInCart);
   saveRecurringDraft();
 });
 
@@ -1028,7 +1043,7 @@ function quickBasketControls(){
     <div class="quick-basket-results" data-quick-basket-results>${quickBasketCards()}</div>`;
 }
 
-function quickBasket(){
+function quickBasketIntro(){
   const guestHint = account.isSignedIn() ? '' : {
     ru:'Разовый заказ можно оформить без входа. Для повторов войдите в аккаунт в корзине. Автосписаний нет.',
     uk:'Разове замовлення можна оформити без входу. Для повторів увійдіть в акаунт у кошику. Автоматичних списань немає.',
@@ -1039,12 +1054,17 @@ function quickBasket(){
     es:['Pedido recurrente','Elige la frecuencia en la cesta'],
     uk:['Регулярне замовлення','Періодичність можна вибрати в кошику']
   }[locale()];
+  return {title:desktopCopy[0], description:`<span class="quick-basket-mobile-intro">${escape(guestHint || quickCopy()[6])}</span><span class="quick-basket-desktop-intro">${guestHint || desktopCopy[1]}</span>`};
+}
+
+function quickBasket(){
+  const intro=quickBasketIntro();
   return `<section class="section quick-basket" id="home-recurring" aria-labelledby="quick-basket-title" aria-describedby="quick-basket-description">
     <div class="pet-panel quick-basket-panel ${quickBasketPet?'is-expanded':''}">
       <div class="quick-basket-heading">
-        <h2 id="quick-basket-title"><span class="quick-basket-mobile-intro">${escape(quickCopy()[0])}</span><span class="quick-basket-desktop-intro">${desktopCopy[0]}</span></h2>
+        <h2 id="quick-basket-title"><span class="quick-basket-mobile-intro">${escape(quickCopy()[0])}</span><span class="quick-basket-desktop-intro">${intro.title}</span></h2>
       </div>
-      <p class="quick-basket-description" id="quick-basket-description"><span class="quick-basket-mobile-intro">${escape(guestHint || quickCopy()[6])}</span><span class="quick-basket-desktop-intro">${guestHint || desktopCopy[1]}</span></p>
+      <p class="quick-basket-description" id="quick-basket-description">${intro.description}</p>
       <div class="quick-basket-pets" role="group" aria-label="${escape(translate('Для кого товары'))}">
         ${[['cat','Для кошек','cat'],['dog','Для собак','paw']].map(([pet,label,symbol])=>`
           <button type="button" class="tab quick-basket-pet ${quickBasketPet===pet?'active':''}" data-quick-basket-pet="${pet}" aria-pressed="${quickBasketPet===pet}">
@@ -1087,6 +1107,7 @@ app.addEventListener('click',event=>{
   }else{
     const pet=button.dataset.quickBasketPet;
     quickBasketPet=pet===quickBasketPet?'':pet;
+    if (quickBasketPet) rememberBrowsingPet(quickBasketPet);
     quickBasketGroup='';
     quickBasketQuery='';
     const block=button.closest('.quick-basket');
@@ -1116,12 +1137,47 @@ app.addEventListener('input',event=>{
   saveQuickBasket();
 });
 
+function homeCategories() {
+  const available = catalogCategories(catalogProducts, categories, browsingPet)
+    .filter(category => category !== 'Подарочные наборы');
+  const label = {
+    ru: {cat:'Категории для кошек', dog:'Категории для собак'},
+    uk: {cat:'Категорії для котів', dog:'Категорії для собак'},
+    es: {cat:'Categorías para gatos', dog:'Categorías para perros'}
+  }[locale()][browsingPet] || translate('Категории товаров');
+  const href = category => {
+    const params = new URLSearchParams();
+    if (browsingPet) params.set('pet', browsingPet);
+    if (category) params.set('category', category);
+    return escape(localizedHref('#/catalog' + (params.size ? '?' + params : '')));
+  };
+  return `<section class="section home-categories">
+    <div class="section-head"><h2>${escape(label)}</h2><a class="text-link" href="${href()}">${escape(translate('Весь каталог'))}</a></div>
+    <div class="categories" data-count="${available.length}">${available.map(category =>
+      `<a class="category" href="${href(category)}"><div class="category-image" style="${categoryImageStyle(category)}"></div><span>${escape(translate(categoryLabel(category)))}</span></a>`
+    ).join('')}</div></section>`;
+}
+
+function rememberBrowsingPet(pet) {
+  browsingPet = pet;
+  try { sessionStorage.setItem(browsingPetKey, pet); } catch {}
+  const tiles = app.querySelector('.home-categories');
+  if (tiles) tiles.outerHTML = homeCategories();
+  if (pet && pet !== homePet) {
+    homePet = pet;
+    homeGroup = homeBrand = homePrice = homeFeature = '';
+    homeVisible = homePageSize();
+    const shelf = app.querySelector('#home-catalog');
+    if (shelf) shelf.innerHTML = homeCatalog();
+  }
+}
+
 function home(){
   const { headline, summary, imageAlt } = homeSeoCopy[locale()];
   return `<section class="hero hero-studio-center">
     <picture><source media="(max-width: 760px)" srcset="/storefront-media/hero-studio-white-mobile.webp"><img src="/storefront-media/hero-studio-white-desktop.webp" alt="${imageAlt}" fetchpriority="high"></picture>
     <div class="hero-studio-right" aria-hidden="true"></div>
-    <div class="hero-copy"><h1 class="hero-title"><span>${headline[0]}</span><span>${headline[1]}</span></h1><p>${summary}</p><form class="hero-search search-combo" data-search-form="hero" role="search"><label class="visually-hidden" for="hero-search">Поиск товаров</label><div class="search-combo-field">${icon('search')}<input id="hero-search" data-search-input type="search" placeholder="Найти товар или бренд" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="hero-search-suggestions" aria-expanded="false"></div><div class="search-suggestions" id="hero-search-suggestions" hidden></div></form><div class="hero-actions"><a class="button hero-catalog-cta" href="#home-catalog"><span>В каталог</span><svg class="hero-catalog-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a></div></div></section>${homePromotions(icon,locale(),storefrontRows)}${quickBasket()}<section class="section home-categories"><div class="section-head"><h2>Категории товаров</h2><a class="text-link" href="#/catalog">Весь каталог</a></div><div class="categories">${categories.filter(c=>c!=='Подарочные наборы').map((c,i)=>`<a class="category" href="#/catalog?category=${encodeURIComponent(c)}"><div class="category-image" style="${categoryImageStyle(c)}"></div><span>${categoryLabel(c)}</span></a>`).join('')}</div></section><section class="section home-catalog" id="home-catalog" aria-labelledby="home-catalog-title">${homeCatalog()}</section>${service()}<section class="section journal-section"><div class="section-head journal-section-head"><div><span class="eyebrow">Идеи для жизни вместе</span><h2>Журнал о питомцах</h2><p class="journal-intro">Про уютный дом, игры и поездки с питомцем</p></div><a class="text-link" href="${journalHref()}">Весь журнал</a></div><div class="journal-grid">${displayArticles.slice(0, 3).map(articleCard).join('')}</div></section>${homeUseful()}<section class="brand-story"><h2>Они делают нашу жизнь лучше<br>А мы - их</h2><div><p>CatManDog - про жизнь вместе Про утренние прогулки, тёплые носы и вещи, которые помогают заботиться каждый день</p><a class="text-link" href="#/about">Ближе познакомиться</a></div></section>`;}
+    <div class="hero-copy"><h1 class="hero-title"><span>${headline[0]}</span><span>${headline[1]}</span></h1><p>${summary}</p><form class="hero-search search-combo" data-search-form="hero" role="search"><label class="visually-hidden" for="hero-search">Поиск товаров</label><div class="search-combo-field">${icon('search')}<input id="hero-search" data-search-input type="search" placeholder="Найти товар или бренд" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="hero-search-suggestions" aria-expanded="false"></div><div class="search-suggestions" id="hero-search-suggestions" hidden></div></form><div class="hero-actions"><a class="button hero-catalog-cta" href="#home-catalog"><span>В каталог</span><svg class="hero-catalog-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a></div></div></section>${homePromotions(icon,locale(),storefrontRows)}${quickBasket()}${homeCategories()}<section class="section home-catalog" id="home-catalog" aria-labelledby="home-catalog-title">${homeCatalog()}</section>${service()}<section class="section journal-section"><div class="section-head journal-section-head"><div><span class="eyebrow">Идеи для жизни вместе</span><h2>Журнал о питомцах</h2><p class="journal-intro">Про уютный дом, игры и поездки с питомцем</p></div><a class="text-link" href="${journalHref()}">Весь журнал</a></div><div class="journal-grid">${displayArticles.slice(0, 3).map(articleCard).join('')}</div></section>${homeUseful()}<section class="brand-story"><h2>Они делают нашу жизнь лучше<br>А мы - их</h2><div><p>CatManDog - про жизнь вместе Про утренние прогулки, тёплые носы и вещи, которые помогают заботиться каждый день</p><a class="text-link" href="#/about">Ближе познакомиться</a></div></section>`;}
 function foodFilters(params){return `<div class="food-filters"><div class="food-types" aria-label="Тип корма">${[['','Весь корм'],['dry','Сухой'],['wet','Влажный']].map(([value,label])=>`<button class="pill ${(params.get('foodType')||'')===value?'active':''}" data-food-type="${value}" aria-pressed="${(params.get('foodType')||'')===value}">${label}</button>`).join('')}</div><label class="food-brand">Бренд <select id="food-brand"><option value="">Все бренды</option>${[...new Set(catalogProducts.filter(p=>p.isReal&&p.category==='Корм'&&(!params.get('pet')||matchesPet(p,params.get('pet')))).map(p=>catalogBrandFilterValue(p.brand,params.get('pet'))))].sort((a,b)=>a.localeCompare(b)).map(brand=>`<option value="${escape(brand)}" ${params.get('brand')===brand?'selected':''}>${escape(brand)}</option>`).join('')}</select></label></div>`;}
 function offerToggle(area, active) {
   return discountFilter(area, active, locale());
@@ -1521,7 +1577,12 @@ function render(){
   document.querySelector('nav').classList.remove('open');document.querySelector('#mobile-toggle').setAttribute('aria-expanded','false');const currentNavHrefs={'/catalog':['/catalogo','/#/catalog','#/catalog'],'/pickup':['/recogida','#/pickup'],'/picks/cat':['/selecciones/gatos','#/picks/cat'],'/picks/dog':['/selecciones/perros','#/picks/dog'],'/journal':[journalHref()]}[path]||[location.hash];document.querySelectorAll('.header nav a').forEach(a=>a.setAttribute('aria-current',currentNavHrefs.some(href=>localizedHref(href)===a.getAttribute('href'))?'page':'false'));updateHeader();account.afterRender();analytics.pageView();announceView();restoreProductReturnScroll();restoreQuickBasket();
   stopHomeBannerPreview=mountDeals(app.querySelector('.home-deals'));
 }
-function setParam(key,value){analytics.track?.(key==='shown'?'more':'filter',{detail:key});const {params}=route();params.delete('shown');if(key==='category'||key==='pet'){['foodType','brand','group','feature','maxPrice'].forEach(name=>params.delete(name));}value?params.set(key,value):params.delete(key);location.hash=`/catalog${params.size?'?'+params.toString():''}`;}
+function setParam(key,value){
+  if (key === 'pet') rememberBrowsingPet(value);
+  analytics.track?.(key==='shown'?'more':'filter',{detail:key});const {params}=route();params.delete('shown');
+  if (key === 'pet' && value && params.has('category') &&
+      !catalogCategories(catalogProducts, categories, value).includes(params.get('category'))) params.delete('category');
+  if(key==='category'||key==='pet'){['foodType','brand','group','feature','maxPrice'].forEach(name=>params.delete(name));}value?params.set(key,value):params.delete(key);location.hash=`/catalog${params.size?'?'+params.toString():''}`;}
 function add(id,size,qty=1,config,variantId){
   const p=products.find(p=>p.id===id);if(!p)return;
   if(hasVariants(p)&&!variantId){if(p.variants.length>1){location.assign(productHref(id));return;}variantId=resolveVariant(p).id;}
