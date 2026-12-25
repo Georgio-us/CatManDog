@@ -50,28 +50,25 @@ export function mountDeals(root) {
   const win=root.ownerDocument.defaultView;
   const motion=win.matchMedia?.('(prefers-reduced-motion: reduce)');
   const events=new win.AbortController();
-  const options={signal:events.signal};
-  let touch, suppressUntil=0;
-  track.addEventListener('pointerdown',e=>{
-    suppressUntil=0;
-    touch=e.pointerType==='touch' && e.isPrimary!==false && track.scrollWidth>track.clientWidth
-      ? {id:e.pointerId,x:e.clientX,y:e.clientY} : null;
+  // The browser owns scrolling and tap cancellation. Only assist a swipe that
+  // would otherwise stop at the outside edge of the two-banner track.
+  const options={signal:events.signal,passive:true};
+  let start;
+  track.addEventListener('touchstart',e=>{
+    const point=e.touches[0],end=track.scrollWidth-track.clientWidth;
+    start=e.touches.length===1 && end>0
+      ? {x:point.clientX,y:point.clientY,second:track.scrollLeft>end/2} : null;
   },options);
-  track.addEventListener('pointercancel',()=>{touch=null;},options);
-  track.addEventListener('pointerup',e=>{
-    if(!touch || touch.id!==e.pointerId) return;
-    const dx=Math.abs(e.clientX-touch.x),dy=Math.abs(e.clientY-touch.y);
-    touch=null;
-    if(dx<22 || dx<=dy*1.15) return;
-    suppressUntil=Date.now()+400;
-    const end=track.scrollWidth-track.clientWidth;
-    track.scrollTo({left:track.scrollLeft>end/2?0:end,behavior:motion?.matches?'instant':'smooth'});
+  track.addEventListener('touchcancel',()=>{start=null;},options);
+  track.addEventListener('touchend',e=>{
+    const origin=start;
+    start=null;
+    if(!origin || e.touches.length || !e.changedTouches.length) return;
+    const point=e.changedTouches[0],dx=point.clientX-origin.x,dy=point.clientY-origin.y;
+    if(Math.abs(dx)<24 || Math.abs(dx)<=Math.abs(dy)*1.15) return;
+    if(origin.second ? dx>0 : dx<0) return;
+    track.scrollTo({left:origin.second?0:track.scrollWidth-track.clientWidth,
+      behavior:motion?.matches?'instant':'smooth'});
   },options);
-  track.addEventListener('click',e=>{
-    if(e.detail && Date.now()<suppressUntil) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  },{...options,capture:true});
   return ()=>events.abort();
 }

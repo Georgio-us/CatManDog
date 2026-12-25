@@ -5955,6 +5955,9 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
 }
 
 @media (max-width:760px) {
-  .editorial-promos.home-shortcuts:has(.home-deals) {touch-action:pan-y pinch-zoom}
+  .editorial-promos.home-shortcuts {overscroll-behavior-x:none}
+  .home-shortcuts .gift-switcher .editorial-promo {scroll-snap-align:none}
+  .home-shortcuts .deal-bar {pointer-events:none}
+  .home-shortcuts .deal-bar a {pointer-events:auto}
   .deal-slide::before {content:"";position:absolute;inset:0}
 }

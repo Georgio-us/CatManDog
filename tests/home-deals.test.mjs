@@ -69,35 +69,37 @@ test('all five localized banners use exact variants, live prices and matching ar
   assert.equal(render(rows.slice(1)),null);
 });
 
-test('all horizontal swipes switch banners and preserve the fountain',()=>{
+test('native horizontal pan survives pointer cancellation and only outward swipes need assistance',()=>{
   const {window:win}=new JSDOM(homePromotions(()=>'', 'ru',[food,fountain]),{pretendToBeVisual:true});
   const track=win.document.querySelector('.home-shortcuts');
-  assert.equal(win.document.querySelector('.banner-nav'),null);
   const root=track.querySelector('.home-deals');
-  win.matchMedia=q=>({matches:q.includes('max-width')});
   Object.defineProperty(track,'scrollWidth',{value:680});
   Object.defineProperty(track,'clientWidth',{value:360});
-  track.scrollTo=({left})=>{track.scrollLeft=left;};
+  const calls=[];
+  track.scrollTo=({left})=>calls.push(left);
   const dispose=mountDeals(root);
-  const current=()=>root.querySelector('[data-deal]:not([hidden])');
-  function swipe(start,dx){
-    for(const [type,el,x] of [['pointerdown',start,150],['pointerup',track,150+dx]]){
-      el.dispatchEvent(Object.assign(new win.Event(type,{bubbles:true}),
-        {pointerType:'touch',pointerId:2,clientX:x,clientY:100}));
+  function swipe(el,dx,dy=0,cancel=false){
+    for(const type of ['touchstart','pointercancel',cancel?'touchcancel':'touchend']){
+      const e=Object.assign(new win.Event(type,{bubbles:true,cancelable:true}),{
+        touches:type==='touchstart'?[{clientX:150,clientY:100}]:[],
+        changedTouches:[{clientX:150+dx,clientY:100+dy}]
+      });
+      assert.equal(el.dispatchEvent(e),true);
     }
   }
-  for(const dx of [65,-65]){
-    for(const start of [current().querySelector('img'),current(),root.querySelector('.deal-bar a')]){
-      swipe(start,dx);
-      assert.equal(track.scrollLeft,320);
-      swipe(track.querySelector('.gift-switcher'),-dx);
-      assert.equal(track.scrollLeft,0);
-      assert.equal(current().dataset.deal,fountain.variant_id);
-    }
-  }
-  swipe(current(),4);
-  assert.equal(track.scrollLeft,0);
+  const image=root.querySelector('img');
+  swipe(image,-90);
+  swipe(image,8);
+  swipe(image,90,150);
+  swipe(image,90,0,true);
+  assert.deepEqual(calls,[]);
+  swipe(image,90);
+  track.scrollLeft=320;
+  const gift=track.querySelector('.gift-switcher');
+  swipe(gift,90);
+  swipe(gift,-90);
+  assert.deepEqual(calls,[320,0]);
   dispose();
-  swipe(current(),65);
-  assert.equal(track.scrollLeft,0);
+  swipe(gift,-90);
+  assert.equal(calls.length,2);
 });
