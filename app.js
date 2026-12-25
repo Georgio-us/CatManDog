@@ -1986,7 +1986,8 @@ app.addEventListener('change', event => {
 function captureCheckoutEdit(target) {
   const form = target.form;
   if (form?.matches('[data-weight-form]')) checkout.updateDestination(form);
-  if (form?.matches('[data-checkout-form]')) checkout.capture(form);
+  // A region radio fires input before change, while the old address is still displayed.
+  if (form?.matches('[data-checkout-form]') && target.name !== 'deliveryRegion') checkout.capture(form);
   if (form?.id === 'pickup-checkout-form') rememberPickup(form);
 }
 app.addEventListener('input', event => {
