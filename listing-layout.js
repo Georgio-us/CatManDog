@@ -35,10 +35,13 @@ export function activateListing(root, html) {
   const layout = page.querySelector('.catalog-layout');
   const nextLayout = next.querySelector('.catalog-layout');
   if (layout && nextLayout) {
+    page.classList.add('catalog-page');
     const toolbar = page.querySelector('.catalog-toolbar');
     const controls = next.querySelector('.catalog-toolbar');
     if (toolbar?.querySelector('#catalog-search')) {
       toolbar.querySelector('#sort').disabled = false;
+      const toggle = controls.querySelector('[data-toggle-filters]');
+      if (toggle && !toolbar.querySelector('[data-toggle-filters]')) toolbar.append(toggle);
       const tabs = toolbar.querySelector('.pet-tabs');
       if (tabs) tabs.replaceWith(controls.querySelector('.pet-tabs'));
     } else if (toolbar) toolbar.replaceWith(controls);

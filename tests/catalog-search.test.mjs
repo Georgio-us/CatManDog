@@ -49,3 +49,22 @@ test('generic food searches resolve to the corresponding catalog category', () =
   assert.equal(matchesFoodCategory({ category: 'Корм', foodType: 'wet' }, 'dry'), false);
   assert.equal(matchesFoodCategory({ category: 'Аксессуары' }, 'all'), false);
 });
+
+test('localized queries respect species and category for results and suggestions', () => {
+  const cat = { ...royalCanin, product: { pet:'cat', category:'Корм', foodType:'dry' } };
+  const dog = { ...cat, product: { ...cat.product, pet:'dog' } };
+  const litter = { ...cat, title:'Uniko tofu', product: { pet:'cat', category:'Наполнитель' } };
+  const entries = [dog, litter, cat];
+  for (const q of ['корм для стерилизованного кота','корм для стерилизованной кошки',
+    'корм для стерилизованных котов','корм для стерилізованих кішок',
+    'корм для стерилізованого кота','pienso para gata esterilizada','pienso para gatos esterilizados']) {
+    assert.deepEqual(searchCatalog(entries, q).map(hit => hit.entry), [cat], q);
+  }
+  for (const q of ['наполнитель для кота','наповнювач для котів','arena para gatos']) {
+    assert.deepEqual(searchCatalog(entries, q).map(hit => hit.entry), [litter]);
+  }
+  assert.deepEqual(searchCatalog(entries,'наполнитель для собак', {alternatives:true}), []);
+  assert.deepEqual(searchCatalog(entries,'корм для кота роял канин 5 кг',{alternatives:true}).map(hit=>hit.entry), [cat]);
+  assert.equal(searchCatalog(entries, 'роял канін для кота 2 кг')[0].variant.label,'2 кг');
+  assert.equal(searchCatalog([churu], 'чуру')[0].entry,churu);
+});
