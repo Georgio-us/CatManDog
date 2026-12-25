@@ -1,3 +1,4 @@
+import { giftCopy, giftSection } from './gift-collection.js';
 import { collectionForProduct } from './catalog-collections.js';
 import { accessoryPage, accessoryPathForProduct } from './accessory-storefronts.js';
 import { foodDeliveryCopy, catFoodPage, catFoodPath } from './cat-food-storefront.js';
@@ -25,9 +26,9 @@ export function productTrail(entry, product, language, name) {
   const add = (path, label) => items.push({ href: storefrontHref(path, language), label });
   add('/', home);
   if (product?.giftBoxType) {
-    const dog = product.pet === 'dog';
-    const labels = {es:['Regalos para gatos','Regalos para perros'],ru:['Подарки для кошек','Подарки для собак'],uk:['Подарунки для котів','Подарунки для собак']};
-    add(dog ? '/regalos/perros' : '/regalos/gatos', (labels[language] || labels.es)[Number(dog)]);
+    const copy=giftCopy[language] || giftCopy.es;
+    add('/regalos',copy.title);
+    add('/regalos#'+giftSection(product.pet),copy[product.pet]);
     return [...items, {label:name}];
   }
   add('/catalogo', catalog);

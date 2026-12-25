@@ -1,5 +1,5 @@
 import { mountDeals } from './home-deals.js';
-import { mountGiftSlider } from './gift-slider.js';
+import { giftSection } from './gift-collection.js';
 import { createBasketController } from './basket-controller.js';
 import { catalogHeading } from './catalog-heading.js';
 import { deliveryBadge, deliveryDetail, refreshDelivery, afterLocalCutoff } from './delivery-display.js';
@@ -375,7 +375,7 @@ function hasRouteHash(hash = location.hash) {
 function route(){
   if (!hasRouteHash() && (catFoodPage(pathname, locale()) || commercialFoodPage(pathname, locale()) || accessoryPage(pathname, locale())))
     return { path: '/commercial-storefront', params: new URLSearchParams(location.search) };
-  const journal=journalRoute(location.pathname);const category=seoCategoryForPath(pathname);const product=seoProductForPath(pathname);const pick=seoPickForPath(pathname);const cleanPath=product?`/product/${product.id}`:pick?`/picks/${pick.pet}`:(category||pathname==='/catalogo')?'/catalog':pathname==='/pet'?'/pet':pathname==='/regalos/gatos'?'/gift-boxes':pathname==='/regalos/perros'?'/gift-boxes-dog':pathname==='/ofertas'?'/ofertas':pathname==='/recogida'?'/pickup':journal?(journal.id?`/journal/${journal.id}`:'/journal'):'/';const raw=hasRouteHash()?location.hash.slice(1):`${cleanPath}${location.search}`;const [path,query]=raw.split('?');const params=new URLSearchParams(query);if(category&&!hasRouteHash()){params.set('pet',category.pet);params.set('group',category.group);}return {path,params:normalizeCatalogParams(params)};}
+  const journal=journalRoute(location.pathname);const category=seoCategoryForPath(pathname);const product=seoProductForPath(pathname);const pick=seoPickForPath(pathname);const cleanPath=product?`/product/${product.id}`:pick?`/picks/${pick.pet}`:(category||pathname==='/catalogo')?'/catalog':pathname==='/pet'?'/pet':pathname==='/regalos'?'/gifts':pathname==='/regalos/gatos'?'/gift-boxes':pathname==='/regalos/perros'?'/gift-boxes-dog':pathname==='/ofertas'?'/ofertas':pathname==='/recogida'?'/pickup':journal?(journal.id?`/journal/${journal.id}`:'/journal'):'/';const raw=hasRouteHash()?location.hash.slice(1):`${cleanPath}${location.search}`;const [path,query]=raw.split('?');const params=new URLSearchParams(query);if(category&&!hasRouteHash()){params.set('pet',category.pet);params.set('group',category.group);}return {path,params:normalizeCatalogParams(params)};}
 document.addEventListener('click', event => {
   if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const returnLink = event.target.closest('[data-product-return]');
@@ -396,10 +396,10 @@ document.addEventListener('click', event => {
   const sourcePath = route().path;
   const id = target.dataset.configure || seoProductForPath(destPath)?.id ||
     (href.startsWith('#/product/') ? href.slice('#/product/'.length).split('?')[0] : null);
-  const collection = ['/regalos/perros','/regalos/gatos','/ofertas','/recogida','/catalogo','/selecciones/gatos','/selecciones/perros'].includes(destPath)
+  const collection = ['/regalos','/regalos/perros','/regalos/gatos','/ofertas','/recogida','/catalogo','/selecciones/gatos','/selecciones/perros'].includes(destPath)
     && destination.pathname !== location.pathname && !destination.hash;
   if ((!id && !collection) || sourcePath === '/product/'+id) return;
-  if (!['/', '/catalog', '/commercial-storefront', '/ofertas', '/pickup', '/favorites', '/picks/cat', '/picks/dog', '/gift-boxes-dog', '/gift-boxes'].includes(sourcePath) &&
+  if (!['/', '/catalog', '/commercial-storefront', '/ofertas', '/pickup', '/favorites', '/picks/cat', '/picks/dog', '/gifts', '/gift-boxes-dog', '/gift-boxes'].includes(sourcePath) &&
       !sourcePath.startsWith('/product/') && !sourcePath.startsWith('/journal')) return;
   const key = href || target.dataset.configure;
   const matches = [...app.querySelectorAll('a[href],button[data-configure]')]
@@ -412,8 +412,7 @@ document.addEventListener('click', event => {
   const source = {url:pageUrl(), path:sourcePath, label, anchor, priceLimit, scrollY:window.scrollY,
     parents: repeated < 0 ? parents : parents.slice(0,repeated),
     home: sourcePath === '/' ? { pet:homePet, group:homeGroup, brand:homeBrand,
-      offers:homeOffers, price:homePrice, feature:homeFeature, visible:homeVisible,
-      gift:target.dataset.giftSlide } : null };
+      offers:homeOffers, price:homePrice, feature:homeFeature, visible:homeVisible } : null };
   rememberProductOrigin(id || destPath, source);
   history.replaceState({...history.state, storefrontPosition:source}, '');
 }, true);
@@ -475,10 +474,10 @@ function crumbs(title){
   const product = products.find(item => item.id === id || item.variants?.some(variant => variant.id === id));
   const origin = incoming?.productId === product?.id ? incoming : null;
   const giftBox = Boolean(product?.giftBoxType);
-  const destination = origin?.url || (giftBox ? localizedHref(product.pet==='dog' ? '/regalos/perros' : '/regalos/gatos') : `/#/catalog?pet=${product?.pet === 'dog' ? 'dog' : 'cat'}`);
+  const destination = origin?.url || (giftBox ? localizedHref('/regalos#'+giftSection(product.pet)) : `/#/catalog?pet=${product?.pet === 'dog' ? 'dog' : 'cat'}`);
   const previousProduct = origin?.path?.startsWith('/product/')
     ? products.find(item => item.id === origin.path.split('/')[2]) : null;
-  const source = ['/gift-boxes','/gift-boxes-dog'].includes(origin?.path) || (giftBox && !origin) ? 'Подарочные наборы' :
+  const source = ['/gifts','/gift-boxes','/gift-boxes-dog'].includes(origin?.path) || (giftBox && !origin) ? 'Подарочные наборы' :
     origin?.path === '/picks/cat' ? 'Подборка для кошек' :
     origin?.path === '/picks/dog' ? 'Подборка для собак' :
       origin?.path === '/favorites' ? 'Избранное' : origin?.path === '/' ? 'Главная' :
@@ -493,7 +492,7 @@ function crumbs(title){
         `Назад ${source === 'Главная' ? 'на главную' : source === 'Каталог' ? 'в каталог' : source === 'Избранное' ? 'в избранное' : previousProduct ? 'к товару' : 'к подборке'}`;
   const entry = seoProductForId(product?.id);
   const trail = entry ? productTrail(entry, product, locale(), (!hasRouteHash() && initialTitle && initialHeading) || product.localized?.[locale()]?.name || translate(title)) : null;
-  const visibleTrail = origin && trail ? sourceTrail(origin,trail[0],trail.at(-1)) : trail;
+  const visibleTrail = origin && trail && !giftBox ? sourceTrail(origin,trail[0],trail.at(-1)) : trail;
   const breadcrumbs = visibleTrail ? productBreadcrumbs(visibleTrail, escape)
     : `<div class="breadcrumbs"><a href="/">Главная</a><span>/</span><span>${escape(title)}</span></div>`;
   const navigationLabel = { ru: 'Путь по каталогу', es: 'Ruta del catálogo', uk: 'Шлях каталогом' }[locale()] || 'Путь по каталогу';
@@ -1374,7 +1373,6 @@ function restoreProductReturnScroll(){
   if (target !== null && target !== undefined)
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (snapshot?.url && pageUrl() !== snapshot.url) return;
-      if (snapshot?.home?.gift === 'dog') app.querySelector('[data-gift-switch="dog"]')?.click();
       window.scrollTo(0, anchorScroll(snapshot,app,window.scrollY) ?? target);
     }));
 }
@@ -1405,7 +1403,7 @@ function render(){
     html = catalogUnavailable
       ? '<div class="page"><p class="food-catalog-note">Каталог временно недоступен. Обновите страницу позже.</p></div>'
       : offersPage(cards, locale(), localizedHref('/catalogo'));
-  }else if(path==='/catalog')html=catalog();else if(path==='/commercial-storefront')html=commercialStorefront();else if(path==='/pickup')html=pickupPage();else if(path==='/pickup-cart')html=pickupBasketPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),cancelled:route().params.has('payment')});else if(path==='/pickup-checkout')html=pickupCheckoutPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),contact:pickupContact,error:pickupError,busy:pickupBusy});else if(path==='/pickup-confirmation')html=pickupConfirmationPage({language:locale(),state:pickupPayment,icon});else if(path==='/gifts'||path==='/gift-boxes'||path==='/gift-boxes-dog')html=giftBoxLanding(products,{pet:path==='/gift-boxes-dog'?'dog':'cat',escape,money,language:locale(),productHref});else if(path==='/active-home')html=activeHomeLanding(giftHelpers);else if(path.startsWith('/picks/'))html=homeShortcutLanding(catalogProducts,path.split('/')[2],{...giftHelpers,language:locale()})||notFound();else if(path.startsWith('/product/'))html=detail(path.split('/')[2]);else if(path==='/availability-request')html=availabilityPage();else if(path==='/cart')html=cartPage();else if(path==='/checkout')html=checkout.page();else if(path==='/checkout/preview')html=checkout.previewPage();else if(path==='/checkout/confirmation')html=checkout.resultPage('accepted',route().params);else if(path==='/checkout/payment-error')html=checkout.resultPage('failed',route().params);else if(path==='/checkout/status')html=checkout.resultPage('status',route().params);else if(path==='/support')html=checkout.servicePage('support',route().params);else if(path==='/returns')html=checkout.servicePage('return',route().params);else if(path==='/favorites')html=favoritePage();else if(path==='/journal')html=journal();else if(path.startsWith('/journal/'))html=article(path.split('/')[2]);else if(path==='/about')html=about();else if(path.startsWith('/info/'))html=info(path.split('/')[2]);else html=notFound();
+  }else if(path==='/catalog')html=catalog();else if(path==='/commercial-storefront')html=commercialStorefront();else if(path==='/pickup')html=pickupPage();else if(path==='/pickup-cart')html=pickupBasketPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),cancelled:route().params.has('payment')});else if(path==='/pickup-checkout')html=pickupCheckoutPage({cart:pickupCart,products,language:locale(),money,escape,icon,imageBlock,promo:checkoutPromo(),contact:pickupContact,error:pickupError,busy:pickupBusy});else if(path==='/pickup-confirmation')html=pickupConfirmationPage({language:locale(),state:pickupPayment,icon});else if(path==='/gifts'||path==='/gift-boxes'||path==='/gift-boxes-dog')html=giftBoxLanding(products,{pet:path==='/gifts'?'all':path==='/gift-boxes-dog'?'dog':'cat',escape,money,language:locale(),productHref});else if(path==='/active-home')html=activeHomeLanding(giftHelpers);else if(path.startsWith('/picks/'))html=homeShortcutLanding(catalogProducts,path.split('/')[2],{...giftHelpers,language:locale()})||notFound();else if(path.startsWith('/product/'))html=detail(path.split('/')[2]);else if(path==='/availability-request')html=availabilityPage();else if(path==='/cart')html=cartPage();else if(path==='/checkout')html=checkout.page();else if(path==='/checkout/preview')html=checkout.previewPage();else if(path==='/checkout/confirmation')html=checkout.resultPage('accepted',route().params);else if(path==='/checkout/payment-error')html=checkout.resultPage('failed',route().params);else if(path==='/checkout/status')html=checkout.resultPage('status',route().params);else if(path==='/support')html=checkout.servicePage('support',route().params);else if(path==='/returns')html=checkout.servicePage('return',route().params);else if(path==='/favorites')html=favoritePage();else if(path==='/journal')html=journal();else if(path.startsWith('/journal/'))html=article(path.split('/')[2]);else if(path==='/about')html=about();else if(path.startsWith('/info/'))html=info(path.split('/')[2]);else html=notFound();
   const journalEntry = !hasRouteHash() && initialTitle &&
     (path === '/journal' || path.startsWith('/journal/'));
   const reuseJournal = journalEntry && (app.hasAttribute('data-server-content') ||
@@ -1425,7 +1423,7 @@ function render(){
   if (journalEntry) app.dataset.journalFilter = journalCategory;
   else delete app.dataset.journalFilter;
   app.removeAttribute('data-server-content');
-  if (path === '/commercial-storefront' && location.hash.startsWith('#cat-food-'))
+  if ((path === '/gifts' && ['#gatos','#perros'].includes(location.hash)) || (path === '/commercial-storefront' && location.hash.startsWith('#cat-food-')))
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
   const journalArticle = app.querySelector('[data-journal-article]');
   if (journalArticle && !journalArticle.hasAttribute('data-tools-ready')) {
@@ -1472,9 +1470,9 @@ function render(){
   if(localizedProductTitle)document.title=`${localizedProductTitle} | CatManDog`;
   if(productPage?.title && locale()==="es")document.title=`${productPage.title} · CatManDog`;const pickPage=!hasRouteHash()?seoPickForPath(pathname):null;if(pickPage&&locale()==='es')document.title=`${pickPage.title} · CatManDog`;
   }
-  document.querySelector('nav').classList.remove('open');document.querySelector('#mobile-toggle').setAttribute('aria-expanded','false');const currentNavHrefs={'/catalog':['/catalogo','/#/catalog','#/catalog'],'/pickup':['/recogida','#/pickup'],'/picks/cat':['/selecciones/gatos','#/picks/cat'],'/picks/dog':['/selecciones/perros','#/picks/dog'],'/journal':[journalHref()]}[path]||[location.hash];document.querySelectorAll('.header nav a').forEach(a=>a.setAttribute('aria-current',currentNavHrefs.some(href=>localizedHref(href)===a.getAttribute('href'))?'page':'false'));updateHeader();account.afterRender();analytics.pageView();announceView();restoreProductReturnScroll();restoreQuickBasket();const stopGifts=mountGiftSlider(app.querySelector('.gift-switcher'));
-  const stopDeals=mountDeals(app.querySelector('.home-deals'));
-  stopHomeBannerPreview=()=>{stopGifts();stopDeals();};}
+  document.querySelector('nav').classList.remove('open');document.querySelector('#mobile-toggle').setAttribute('aria-expanded','false');const currentNavHrefs={'/catalog':['/catalogo','/#/catalog','#/catalog'],'/pickup':['/recogida','#/pickup'],'/picks/cat':['/selecciones/gatos','#/picks/cat'],'/picks/dog':['/selecciones/perros','#/picks/dog'],'/journal':[journalHref()]}[path]||[location.hash];document.querySelectorAll('.header nav a').forEach(a=>a.setAttribute('aria-current',currentNavHrefs.some(href=>localizedHref(href)===a.getAttribute('href'))?'page':'false'));updateHeader();account.afterRender();analytics.pageView();announceView();restoreProductReturnScroll();restoreQuickBasket();
+  stopHomeBannerPreview=mountDeals(app.querySelector('.home-deals'));
+}
 function setParam(key,value){analytics.track?.(key==='shown'?'more':'filter',{detail:key});const {params}=route();params.delete('shown');if(key==='category'||key==='pet'){['foodType','brand','group','feature','maxPrice'].forEach(name=>params.delete(name));}value?params.set(key,value):params.delete(key);location.hash=`/catalog${params.size?'?'+params.toString():''}`;}
 function add(id,size,qty=1,config,variantId){
   const p=products.find(p=>p.id===id);if(!p)return;
