@@ -13,6 +13,17 @@ export function normalizeRecurringDraft(value, cart) {
     items: Array.isArray(value?.items) ? value.items.filter(key => keys.has(key)) : [] };
 }
 
+// Starting a quick basket can opt in. Subsequent additions must respect cart choices.
+export function draftAfterQuickAdd(previous, cart, key, alreadyInCart) {
+  const draft = normalizeRecurringDraft(previous, cart);
+  if (!cart.some(item => recurringKey(item) === key)) return draft;
+  if (previous == null) draft.enabled = true;
+  if (draft.enabled && (!alreadyInCart || previous == null) && !draft.items.includes(key)) {
+    draft.items.push(key);
+  }
+  return draft;
+}
+
 export function recurringChoiceFromCart(value, cart) {
   const draft = normalizeRecurringDraft(value, cart);
   if (!draft.enabled) return null;

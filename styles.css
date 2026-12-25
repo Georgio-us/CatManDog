@@ -1829,6 +1829,10 @@ html:not([data-app-deep-link]) #app:has(> [data-home-initial]),
   letter-spacing: .4px;
 }
 
+.home-categories .categories[data-count="6"] { grid-template-columns: repeat(6,minmax(0,1fr)); }
+@media (max-width:760px) {
+  .home-categories .categories[data-count="6"] { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
 .categories {
   display: grid;
   grid-template-columns: repeat(8,1fr);
@@ -5999,3 +6003,4 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
   .catalog-filter-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
   .catalog-toolbar:has([data-toggle-filters][aria-expanded=false]) + .catalog-layout > .filters { display: none; }
 }
+.home-categories .section-head > .text-link { flex-shrink: 0; white-space: nowrap; }

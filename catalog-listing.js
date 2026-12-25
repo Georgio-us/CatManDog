@@ -1,25 +1,15 @@
+import { catalogGroup, categoryKey } from './catalog-taxonomy.js';
+export { catalogGroup, categoryKey };
 import { queryIntent } from './search-query.js';
 import { catalogHeading } from './catalog-heading.js';
 import { hasOffer } from './sku-offers.js';
 import { catalogCollection } from './catalog-collections.js';
 import { catalogPrice, canBuy, resolveVariant, snapshots } from './variants.js';
 import { foodCategoryForQuery, matchesFoodCategory, searchCatalog } from './catalog-search.js';
-import { homeGroupForProduct, matchesPet, matchesHomeFeature, matchesHomePrice, homePriceVariant, withinBudget, prioritizeCatalogCategory, prioritizePetCatalog } from './home-catalog.js';
+import { matchesPet, matchesHomeFeature, matchesHomePrice, homePriceVariant, withinBudget, prioritizeCatalogCategory, prioritizePetCatalog } from './home-catalog.js';
 import { keepUnavailableLast } from './catalog-stock-sort.js';
 
 export const catalogBatchSize = 24;
-// These trays, scoops and litter mat are supplied under the broad care category.
-const trayAccessories = new Set(['cmd-market-014', 'cmd-market-015', 'cmd-market-016', 'cmd-market-023', 'cmd-market-048']);
-const dentalSnack = 'tc-2b64c192f5';
-export function catalogGroup(product) {
-  if (product.id === dentalSnack) return 'treats';
-  return trayAccessories.has(product.id) ? 'trays' : homeGroupForProduct(product);
-}
-export function categoryKey(product) {
-  if (product.id === dentalSnack) return 'Лакомства';
-  if (trayAccessories.has(product.id) || ['Лотки', 'Лотки и гигиена'].includes(product.category)) return 'Наполнитель';
-  return product.category;
-}
 export const categoryLabel = name => name === 'Наполнитель' ? 'Наполнители и лотки' : name;
 
 export function catalogCategories(items, categories, pet) {

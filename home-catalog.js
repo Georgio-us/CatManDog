@@ -1,3 +1,5 @@
+import { catalogGroup as homeGroupForProduct } from './catalog-taxonomy.js';
+export { homeGroupForProduct };
 import { canBuy, confirmedPrice, snapshots } from './variants.js?v=delivery-status-3';
 
 // Manual order for the unfiltered cat shelf on the homepage.
@@ -195,28 +197,6 @@ const groupLabels = new Map(definitions);
 const catOnly = new Set(['litter', 'trays', 'windows']);
 
 export const matchesPet = (product, pet) => product.pet === pet || product.pet === 'both';
-
-export function homeGroupForProduct(product) {
-  const name = product.name || '';
-  switch (product.category) {
-    case 'Корм': return product.foodType === 'dry' ? 'dry-food' : product.foodType === 'wet' ? 'wet-food' : 'other-food';
-    case 'Лакомства': return 'treats';
-    case 'Наполнитель': return /лопатк|лоток|совок/i.test(name) ? 'trays' : 'litter';
-    case 'Лотки': return 'trays';
-    case 'Лотки и гигиена': return 'trays';
-    case 'Игрушки и аксессуары': return 'toys';
-    case 'Миски и поилки':
-      if (/автокормуш|кормушк|\bfeeder\b/i.test(name)) return 'feeders';
-      if (/приготовлени[яе] корма/i.test(name)) return 'food-prep';
-      if (/миска|тарелк|\bbowl\b|comedero|sensibowl/i.test(name)) return 'bowls';
-      return 'drinkers';
-    case 'Переноски': return 'carriers';
-    case 'Окна и балконы': return 'windows';
-    case 'Уход': return 'care';
-    case 'Подарочные наборы': return 'gifts';
-    default: return `category:${product.category}`;
-  }
-}
 
 export function interleaveHomeGroups(pet, products) {
   const groups = homeGroupsForPet(pet, products).map(group =>
