@@ -5313,7 +5313,22 @@ details .text-link {
 .home-shortcuts .promo-holiday .promo-copy { width: 51%; padding-right: 12px; box-sizing: border-box; justify-content: center; }
 
 .home-shortcuts .promo-holiday .promo-link { color: var(--ink); }
-.home-shortcuts .promo-holiday > .giftbox-banner-image { width: 49%; height: auto; inset: auto 0 4px auto; object-fit: contain; object-position: right bottom; border-radius: 0; }
+.home-shortcuts .promo-holiday > .giftbox-banner-image { position:absolute; width:49%; aspect-ratio:1364/755; right:8px; bottom:12px; pointer-events:none; transition:transform var(--motion-duration,.5s) }
+/* Keep the original cat set intact. Layer the dog treat pack and rope from the product photos. */
+.giftbox-banner-image img {position:absolute;height:auto;max-width:none}
+.giftbox-banner-image img:first-child {width:92%;left:0;top:0;clip-path:inset(0 44% 0 0)}
+.giftbox-banner-image .gift-mice {width:92%;right:0;top:0;clip-path:inset(0 0 0 67%)}
+.giftbox-banner-image .gift-training {
+  width:36%;left:42.6%;bottom:14%;
+  clip-path:polygon(21% 7%,23% 6%,77% 6%,79% 7%,79% 21%,78.5% 22%,79% 23%,74% 91%,73% 93%,70% 94%,51% 95%,29% 94%,26% 93%,25% 91%,21% 23%,21.6% 22%,21% 21%);
+}
+.giftbox-banner-image .gift-rope {
+  width:86%;left:14%;bottom:0;
+  clip-path:polygon(29% 87%,31% 84%,34% 81%,36% 79%,38% 80%,40% 76%,42% 76%,45% 78%,47% 81.6%,58% 81.6%,62% 76.8%,65% 76.5%,67% 79%,68% 81.7%,72% 79.5%,74% 78.9%,77% 81.8%,80% 84%,83% 87%,82% 100%,29% 100%);
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .promo-holiday:hover .giftbox-banner-image {transform:scale(1.025)}
+}
 .giftbox-landing { width: 100%; max-width: 1210px; margin: 0 auto; box-sizing: border-box; }
 .giftbox-landing-intro { margin: 16px 0 25px; }
 .giftbox-landing-intro h1 { font-size: clamp(30px, 3vw, 44px); line-height: 1.12; margin: 8px 0 9px; text-wrap: balance; }
@@ -5915,7 +5930,7 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
   .home-shortcuts .promo-holiday .promo-copy {display:contents}
   .home-shortcuts .promo-holiday .promo-copy p {max-width:none;margin:10px 0 0}
   .home-shortcuts .promo-holiday > .giftbox-banner-image {
-    width:calc(100% + 16px);aspect-ratio:1681/936;margin:auto -8px;align-self:center;flex:none;
+    width:calc(100% + 16px);margin:auto -8px;align-self:center;flex:none;
   }
   .home-shortcuts .promo-holiday .promo-link {order:1;margin:8px 0 0;align-self:stretch}
 }

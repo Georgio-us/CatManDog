@@ -1,4 +1,4 @@
-export const giftArtwork = '/media/gift-box-2026-11-28/holiday-pets.webp';
+export const giftArtwork = '/media/gift-box-2026-11-28/banner-mixed-cutout-v1.webp';
 export const giftCopy = {
   ru: { title:'Подарочные наборы', cat:'Для кошек', dog:'Для собак', home:'Главная',
     banner:'Новогодний домик для вашего любимца', caption:'Наборы для кошек и собак с лакомствами и игрушками',

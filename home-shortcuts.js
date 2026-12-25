@@ -111,7 +111,12 @@ export function homePromotions(icon, language, rows=[]) {
         <p>${copy.caption}</p>
         <span class="promo-link">${action} ${icon('arrow')}</span>
       </div>
-      <img class="giftbox-banner-image" src="${giftArtwork}" alt="" loading="lazy">
+      <span class="giftbox-banner-image" aria-hidden="true">
+        <img src="${giftArtwork}" alt="" loading="lazy">
+        <img class="gift-mice" src="${giftArtwork}" alt="" loading="lazy">
+        <img class="gift-training" src="/media/dog/royal-canin-training-treats-110g-studio-v1.webp" alt="" loading="lazy">
+        <img class="gift-rope" src="/media/dog-gift/set.webp" alt="" loading="lazy">
+      </span>
     </a>
     ${deals}
   </section>`;
