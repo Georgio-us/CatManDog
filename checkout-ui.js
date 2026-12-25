@@ -4,7 +4,7 @@ import { estimatedNote, weightDestination, weightGate } from './mainland-limit.j
 import { shippingCouponApplies, couponNote } from './sku-offers.js';
 import { checkoutPhoneError, checkoutRequiredLabel, checkoutRequiredMark } from './checkout-field-validation.js?v=classic-checkout-20261201';
 import { isCheckoutPhone } from './checkout-phone.js';
-import { readCheckoutSession, writeCheckoutSession } from './checkout-draft.js';
+import { readCheckoutSession, writeCheckoutSession, changeDeliveryRegion } from './checkout-draft.js';
 import { showCheckoutReview } from './google-customer-reviews.js';
 import { checkoutTotals, FREE_DELIVERY_FROM, DELIVERY_FEE, validateCheckout } from './checkout-model.js?v=classic-checkout-20261201';
 import { locale, intlLocale, translate } from './locale.js?v=all-spain-final-20261128';
@@ -32,6 +32,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
   onPaymentStart = () => {}, getCartActivityId = () => null, getVisitId = () => null,
   getRecurringChoice = () => null, recurringAccountEmail = () => '', isSignedIn = () => false }) {
   let formValues = { deliveryRegion: 'local' };
+  let alternateAddress;
   let profileAccountId;
   let draftTouched = false;
   let promoError = '';
@@ -130,7 +131,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
       } finally { if (id===addressCheckId) button.disabled=false; }
     }
     const changed = formValues.postcode !== address.postcode;
-    formValues = {...formValues,...(changed ? {city:'',street:'',building:'',apartment:''} : {}),
+    formValues = {...formValues,...(changed ? {city:'',street:'',building:'',apartment:'',note:''} : {}),
       ...address,deliveryRegion,deliveryMode:deliveryRegion};
     checkedDestination = destinationKey(getItems(),formValues);
     preview = null;
@@ -186,6 +187,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
     if (accountId !== profileAccountId) {
       const transferGuestDraft = profileAccountId === null && accountId && draftTouched;
       const draft = readCheckoutSession(draftKey(accountId));
+      if (!transferGuestDraft) alternateAddress = undefined;
       profileAccountId = accountId;
       const { accountId: ignored, ...saved } = profile || {};
       formValues = transferGuestDraft
@@ -342,10 +344,19 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
         <div class="service-form-footer"><p>${formNote}</p><button class="button" type="submit">Проверить обращение ${icon('arrow')}</button></div>
       </form><aside class="checkout-summary"><h2>Что будет дальше</h2><p>${supportEnabled ? 'После отправки обращение попадёт к команде. Для ответа используем указанный email.' : 'После подключения поддержки обращения будут привязаны к заказу. Мы покажем статус и способ связи с командой.'}</p><a class="text-link" href="${back}">${linkedOrder ? 'Вернуться к заказу' : 'Доставка и возврат'}</a></aside></div>${draft}</div>`;
   }
-  function remember(form) {
+  function remember(form, switchRegion = false) {
     syncProfile();
     const formData = new FormData(form);
-    const values = Object.fromEntries(formData.entries());
+    let values = Object.fromEntries(formData.entries());
+    if (switchRegion && values.deliveryRegion !== formValues.deliveryRegion) {
+      const next = changeDeliveryRegion(values, formValues.deliveryRegion, alternateAddress);
+      values = next.values;
+      alternateAddress = next.alternate;
+      preview = null;
+      shippingQuote = null;
+      checkedDestination = null;
+      addressCheckId++;
+    }
     values.whatsapp = formData.has('whatsapp');
     values.saveDetails = formData.has('saveDetails');
     if (['city', 'postcode', 'street', 'building', 'deliveryRegion'].some(name => values[name] !== formValues[name])) {
@@ -439,6 +450,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
         preview = null;
         promoSkipped = false;
         shippingQuote = null;
+        alternateAddress = undefined;
         profileAccountId = undefined;
       }
       writeCheckoutSession('catmandog-payment-attempt', null);
@@ -531,10 +543,7 @@ export function createCheckoutUI({ escape: e, icon, money, imageBlock, getItems,
       return;
     }
     if (target.name === 'deliveryRegion') {
-      remember(target.form);
-      formValues.city = target.value === 'national' ? '' : 'València';
-      shippingQuote = null;
-      saveDraft();
+      remember(target.form, true);
       render();
       return;
     }
