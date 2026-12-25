@@ -1,7 +1,7 @@
 import { shippingCouponApplies } from './sku-offers.js';
 import { estimatedNote, weightMessage } from './mainland-limit.js';
 import { afterLocalCutoff } from './delivery-display.js';
-import { deliveryTiming } from './delivery-timing.js';
+import { deliveryTiming, deliveryLinkLabel } from './delivery-timing.js';
 import { mainlandRate } from './mainland-rate.js';
 import { shopAvailability } from './storefront-availability.js';
 import { variantHref } from './variant-url.js';
@@ -49,14 +49,17 @@ export function deliveryFacts(entries, promo, language, escape, readyIds, now = 
 
 export function basketDelivery(entries, combined, promo, language, escape, money, readyIds, now) {
   const t = (ru, uk, es) => ({ru, uk, es})[language];
-  const {local,national,note,query,late,rate,states,stocked} =
+  const {local,national,note,query,late,rate,states,stocked,special} =
     deliveryFacts(entries,promo,language,escape,readyIds,now);
   const zone = (title, timing, fee) => `<div class="basket-zone"><strong>${title}</strong><b>${fee == null ? '' : fee ? money(fee) : t('Бесплатно','Безплатно','Gratis')}</b><small>${timing}</small></div>`;
   const limit = rate.available ? null : weightMessage(rate,language);
+  const nationalTiming = special ? national : t('Материк и Балеары · 2–5 рабочих дней<br>Канары, Сеута и Мелилья · 4–10 рабочих дней',
+    'Материк і Балеари · 2–5 робочих днів<br>Канари, Сеута й Мелілья · 4–10 робочих днів',
+    'Península y Baleares · 2–5 días laborables<br>Canarias, Ceuta y Melilla · 4–10 días laborables');
   const html = `<section class="basket-delivery" data-no-translate data-cutoff="${late}" data-check="${query}" aria-live="polite">
     ${note}${zone(t('Валенсия','Валенсія','València'),local,combined.delivery)}
-    ${zone(t('Материковая Испания','Материкова Іспанія','España peninsular'),rate.available ? [national,estimatedNote(rate,language)].filter(Boolean).join('<br>') : [limit.message,limit.note].filter(Boolean).join(' '),rate.available ? rate.deliveryCents/100 : null)}
-    <a href="#/info/delivery">${t('Острова, Сеута и Мелилья','Острови, Сеута й Мелілья','Islas, Ceuta y Melilla')}</a></section>`;
+    ${zone(t('Доставка по Испании','Доставка по Іспанії','Envío a toda España'),rate.available ? [nationalTiming,estimatedNote(rate,language)].filter(Boolean).join('<br>') : [limit.message,limit.note].filter(Boolean).join(' '),rate.available ? rate.deliveryCents/100 : null)}
+    <a href="#/info/delivery">${deliveryLinkLabel(language)}</a></section>`;
   function row(entry) {
     const kind = states[entry.index];
     if (kind === 'stock') return '<small data-no-translate>'+stocked+'</small>';

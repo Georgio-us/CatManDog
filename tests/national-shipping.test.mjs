@@ -3,16 +3,9 @@ import assert from 'node:assert/strict';
 import { cartParcel, nationalShippingQuote, pricedShippingOptions, skuWeightKg } from '../server/national-shipping.js';
 import { validateCheckout } from '../checkout-model.js';
 import { validateAddress, validateDelivery, priceQuote } from '../server/pricing.js';
-import { isMainlandPostcode, isOutsideSpanishIvaTerritory, isSupportedSpanishPostcode,
-  nonMainlandDeliveryFeeCents } from '../shipping-policy.js';
+import { isMainlandPostcode, isOutsideSpanishIvaTerritory, isSupportedSpanishPostcode } from '../shipping-policy.js';
 
-test('non-mainland delivery uses fixed customer bands after discounts', () => {
-  assert.equal(nonMainlandDeliveryFeeCents(2399), 999);
-  assert.equal(nonMainlandDeliveryFeeCents(4899), 999);
-  assert.equal(nonMainlandDeliveryFeeCents(4900), 399);
-  assert.equal(nonMainlandDeliveryFeeCents(9899), 399);
-  assert.equal(nonMainlandDeliveryFeeCents(9900), 0);
-  assert.equal(nonMainlandDeliveryFeeCents(1000, true), 0);
+test('national zones keep distinct geographic and customs classifications', () => {
   assert.equal(isMainlandPostcode('28001'), true);
   for (const postcode of ['07001', '35001', '38001', '51001', '52001'])
     assert.equal(isMainlandPostcode(postcode), false);
@@ -126,7 +119,7 @@ test('islands and autonomous cities use the same national customer tariff', asyn
   for (const postalCode of ['07001', '35001', '38001', '51001', '52001']) {
     const quote = await nationalShippingQuote({ postalCode, productsCents:4900, lines, variants });
     assert.equal(quote.available, true);
-    assert.equal(quote.deliveryCents, 399);
+    assert.equal(quote.deliveryCents, 999);
   }
 });
 
@@ -150,4 +143,20 @@ test('national address and customer price stay distinct from Valencia rules', ()
     source_price_cents:2909, price_confirmed:true, sale_status:'available', name:'Royal Canin' }];
   assert.equal(priceQuote(lines, variants, null, 999).totalCents, 3908);
   assert.equal(priceQuote(lines, variants).deliveryCents, 499);
+});
+
+test('every shipping zone uses the same weight boundaries even above €99', async () => {
+  for (const postalCode of ['41001','07001','35001','38001','51001','52001']) {
+    const quote = (kg, freeDelivery=false) => nationalShippingQuote({
+      postalCode, freeDelivery, productsCents:12000,
+      lines:[{productId:'box',variantId:'a',qty:1}],
+      variants:[{product_id:'box',variant_id:'a',package_weight_kg:kg}],
+      quoteOptions:async()=>[]
+    });
+    assert.equal((await quote(20)).deliveryCents,999);
+    assert.equal((await quote(20.001)).deliveryCents,1499);
+    assert.equal((await quote(32)).deliveryCents,1499);
+    assert.equal((await quote(32,true)).deliveryCents,0);
+    assert.equal((await quote(32.001,true)).available,false);
+  }
 });

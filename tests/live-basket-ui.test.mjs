@@ -34,9 +34,9 @@ test('real basket uses server availability and previews both zones before the ad
   const one = renderLiveBasket({ ...helpers, cart, grouping: 'together' });
   assert.doesNotMatch(one, /Один заказ - одна доставка|Два заказа/);
   assert.match(one, /Валенсия.*2–3 рабочих дня/);
-  assert.match(one, /Материковая Испания.*2–5 рабочих дней/);
+  assert.match(one, /Доставка по Испании.*2–5 рабочих дней/);
   assert.match(one, /После выбора адреса/);
-  assert.match(one, /Материковая Испания.*9\.99 €/);
+  assert.match(one, /Доставка по Испании.*9\.99 €/);
   assert.doesNotMatch(one, /45\.39 €/);
   const separate = renderLiveBasket({ ...helpers, cart, grouping: 'separate', allowSplit: true });
   assert.match(separate, /data-live-checkout-group="stock"/);
@@ -120,7 +120,7 @@ test('weight bands, mixed shipment, discount threshold and free shipping', () =>
   assert.match(view(9,{freeShipping:true}),/До 32 кг/);
   assert.match(view(3),/Валенсия.*Бесплатно/);
   assert.match(view(3,{percent:10}),/Валенсия.*4\.99 €/);
-  assert.match(view(1,{freeShipping:true}),/Материковая Испания.*Бесплатно/);
+  assert.match(view(1,{freeShipping:true}),/Доставка по Испании.*Бесплатно/);
   assert.match(renderLiveBasket({...helpers,cart}),/Отправим всё вместе.*4 кг/);
 });
 

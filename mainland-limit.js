@@ -1,10 +1,9 @@
-import { isMainlandPostcode, isSupportedSpanishPostcode } from './shipping-policy.js';
+import { isSupportedSpanishPostcode } from './shipping-policy.js';
 import { MAINLAND_MAX_GRAMS, UNKNOWN_UNIT_GRAMS } from './mainland-rate.js';
 
 export function weightDestination(postcode) {
   const code = String(postcode || '').trim();
   if (!isSupportedSpanishPostcode(code)) return 'invalid';
-  if (!isMainlandPostcode(code)) return 'national';
   // A 46 prefix only allows an address check. It never grants local delivery.
   return code.startsWith('46') ? 'check-local' : 'blocked';
 }
@@ -26,9 +25,9 @@ export function weightMessage(rate, language) {
   const excess = kg(rate.excessGrams);
   const note = estimatedNote(rate,language);
   const message = ({
-    ru:`До ${limit}. Расчётный вес ${total}. Уберите не менее ${excess} для доставки по материку.`,
-    uk:`До ${limit}. Розрахункова вага ${total}. Зменште вагу щонайменше на ${excess} для доставки материком.`,
-    es:`Máximo ${limit}. Peso calculado de ${total}. Reduce el peso al menos ${excess} para el envío peninsular.`
+    ru:`До ${limit}. Расчётный вес ${total}. Уберите не менее ${excess} для отправки.`,
+    uk:`До ${limit}. Розрахункова вага ${total}. Зменште вагу щонайменше на ${excess} для відправлення.`,
+    es:`Máximo ${limit}. Peso calculado de ${total}. Reduce el peso al menos ${excess} para el envío.`
   })[language];
   return {message,note};
 }
@@ -39,13 +38,13 @@ export function weightGate(rate, language, escape, values) {
   const field = key => escape(values[key] || '');
   return `<section class="weight-gate" data-no-translate>
     <h1>${t('Куда доставить заказ?','Куди доставити замовлення?','¿Dónde quieres recibir tu pedido?')}</h1>
-    <div class="basket-note"><strong>${t('Материковая Испания','Материкова Іспанія','España peninsular')}</strong>
+    <div class="basket-note"><strong>${t('Доставка по Испании','Доставка по Іспанії','Envío a toda España')}</strong>
       <p>${message}</p>${note ? '<small>'+note+'</small>' : ''}
       <a class="text-link" href="#/cart">${t('Изменить корзину','Змінити кошик','Modificar cesta')}</a>
     </div>
-    <p>${t('Для города Валенсии, островов, Сеуты и Мелильи лимит 32 кг не действует. Укажите индекс, чтобы проверить доставку.',
-      'Для міста Валенсії, островів, Сеути й Мелільї ліміт 32 кг не діє. Вкажіть індекс, щоб перевірити доставку.',
-      'El límite de 32 kg no se aplica a la ciudad de València, las islas, Ceuta ni Melilla. Introduce el código postal para comprobar la entrega.')}</p>
+    <p>${t('В зоне местной доставки по Валенсии нет ограничения по весу. Укажите индекс, чтобы проверить доставку.',
+      'У зоні місцевої доставки у Валенсії немає обмеження за вагою. Вкажіть індекс, щоб перевірити доставку.',
+      'La entrega local en València no tiene límite de peso. Introduce el código postal para comprobar la entrega.')}</p>
     <form data-weight-form class="checkout-form">
       <label>${t('Почтовый индекс','Поштовий індекс','Código postal')}<input name="postcode" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" value="${field('postcode')}"></label>
       <fieldset data-weight-address hidden disabled>

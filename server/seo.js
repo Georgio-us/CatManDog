@@ -793,7 +793,7 @@ export async function serveMerchantFeed(req, res, pathname, db) {
     (variantCountByProduct.get(row.product_id) || 0) + 1);
   const rows = snapshot.filter(merchantVariant).map(offerRow);
   const items = rows.map(row => {
-    // ES has no postcode targeting for shipping. Quote one unit at the mainland
+    // ES has no postcode targeting for shipping. Quote one unit at the national
     // checkout rate, with the nationwide 2-10 business day window including islands.
     const shipping = merchantShipping(row);
     if (!shipping.available) return '';

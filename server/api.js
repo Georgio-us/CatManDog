@@ -290,7 +290,6 @@ async function createOrder(db, payload, customer, manual = null) {
       bad('Подарочные домики закончились. Уменьшите количество', 409);
     const shipping = delivery.mode === 'national'
       ? await nationalShippingQuote({ postalCode: address.postcode, lines, variants: variants.rows,
-        productsCents: productsQuote.subtotalCents - productsQuote.discountCents,
         freeDelivery: Boolean(productsQuote.promoCode && promo?.free_delivery) }) : null;
     if (shipping && !shipping.available) bad('Для этой корзины доставка по Испании пока недоступна');
     const quote = priceQuote(lines, variants.rows, promo,
@@ -2855,7 +2854,6 @@ export async function handleApi(db, req, res, pathname) {
       const shipping = body.delivery?.mode === 'national'
         ? await nationalShippingQuote({ postalCode: body.address?.postcode,
           lines: body.items, variants,
-          productsCents: productsQuote.subtotalCents - productsQuote.discountCents,
           freeDelivery: Boolean(productsQuote.promoCode && promo?.free_delivery) }) : null;
       const quote = priceQuote(body.items, variants, promo,
         body.delivery?.mode === 'pickup' ? 0 : shipping?.available ? shipping.deliveryCents : null,
@@ -2886,7 +2884,6 @@ export async function handleApi(db, req, res, pathname) {
       const productsQuote = priceQuote(body.items, variants, promo);
       const shipping = await nationalShippingQuote({ postalCode: body.postcode,
         lines: body.items, variants,
-        productsCents: productsQuote.subtotalCents - productsQuote.discountCents,
         freeDelivery: Boolean(productsQuote.promoCode && promo?.free_delivery) });
       return json(res, 200, { ...publicNationalShipping(shipping),
         nationalCheckoutEnabled: true });
