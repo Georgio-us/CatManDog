@@ -1,3 +1,4 @@
+import { queryIntent } from './search-query.js';
 import { catalogHeading } from './catalog-heading.js';
 import { hasOffer } from './sku-offers.js';
 import { catalogCollection } from './catalog-collections.js';
@@ -64,7 +65,7 @@ export function filterCatalog(items, params, { translate, language, priceLimit =
   const collection = catalogCollection(group, feature);
   const popular = !sort || sort === 'popular';
   const offersOnly = params.get('offers') === '1';
-  const budget = maxPrice ? Number(maxPrice) : priceLimit;
+  const budget = Math.min(maxPrice ? Number(maxPrice) : priceLimit, q ? queryIntent(q).maxPrice : Infinity);
   const limited = budget !== Infinity;
   let list = (offersOnly ? offerProducts(items) : items).filter(product =>
     (!pet || matchesPet(product, pet)) &&
@@ -109,12 +110,11 @@ export function filterCatalog(items, params, { translate, language, priceLimit =
   return keepUnavailableLast(list);
 }
 
-export function findStoreProducts(list, query, translate, alternatives = false, language, budget = Infinity){
-  language = language?.split("-")[0];
-  if(!query.trim())return [];
-  const foodType=foodCategoryForQuery(query);
-  const entries=(foodType?list.filter(product=>matchesFoodCategory(product,foodType)):list).map(product=>({
-    product,
+// Build the localized entries once per keystroke for products and phrase suggestions.
+export function storeSearch(list, translate, language, budget = Infinity) {
+  language = language?.split('-')[0];
+  const entries = list.map(product=>({
+    product, group: catalogGroup(product),
     title: catalogHeading(product.id,language,translate(product.name)),
     brand: product.brand,
     details: [product.name, language === 'es' || language === 'uk' ? translate(product.name) : '', translate(product.category), translate(product.tag||''), translate(product.description||''), ...(product.details||[]).map(translate)].join(' '),
@@ -124,9 +124,17 @@ export function findStoreProducts(list, query, translate, alternatives = false, 
       available: canBuy(sku)
     }))
   }));
-  if(foodType)return entries.flatMap(entry=>{
-    const variant=entry.variants.find(item=>item.available)||entry.variants[0];
-    return variant?[{entry,variant}]:[];
-  }).sort((a,b)=>Number(b.variant.available)-Number(a.variant.available));
-  return searchCatalog(entries,query,{alternatives});
+  return (query, alternatives = false) => {
+    const foodType = foodCategoryForQuery(query);
+    if (!foodType) return searchCatalog(entries, query, {alternatives});
+    return entries.flatMap(entry => {
+      if (!matchesFoodCategory(entry.product, foodType)) return [];
+      const variant = entry.variants.find(item=>item.available) || entry.variants[0];
+      return variant ? [{entry,variant}] : [];
+    }).sort((a,b)=>Number(b.variant.available)-Number(a.variant.available));
+  };
+}
+
+export function findStoreProducts(list, query, translate, alternatives = false, language, budget = Infinity) {
+  return query.trim() ? storeSearch(list, translate, language, budget)(query, alternatives) : [];
 }

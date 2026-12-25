@@ -61,8 +61,9 @@ import { storefrontPageCopy } from './storefront-language-copy.js';
 import { analyticsItem, announceCommerce } from './analytics-events.js?v=delivery-status-3';
 import { installAnalytics } from './analytics-consent.js?v=sessions-1';
 import { createCartActivity } from './cart-activity.js?v=internal-browser-20261117';
+import { completions, giftSearch } from './search-completions.js';
 import { foodCategoryForQuery } from './catalog-search.js?v=brand-alias-20261127';
-import { catalogBatchSize, catalogBrandFilterValue, catalogCategories, catalogShownCount, categoryKey, categoryLabel, filterCatalog, offerProducts, findStoreProducts as findCatalogProducts, normalizeCatalogParams } from './catalog-listing.js';
+import { catalogBatchSize, catalogBrandFilterValue, catalogCategories, catalogShownCount, categoryKey, categoryLabel, filterCatalog, offerProducts, storeSearch, findStoreProducts as findCatalogProducts, normalizeCatalogParams } from './catalog-listing.js';
 import { keepUnavailableLast } from './catalog-stock-sort.js?v=heybo-stock-order3-20261125';
 import { rememberProductOrigin, claimOrigin, sourceTrail, anchorScroll, browserProductReturn, requestProductReturn,
   takeProductReturnScroll } from './product-return.js';
@@ -1277,6 +1278,8 @@ function foodCategoryLabel(foodType){
   return (labels[locale()]||labels.ru)[foodType==='dry'?1:foodType==='wet'?2:0];
 }
 function allSearchResults(query){
+  const gift = giftSearch(query, locale());
+  if (gift) return gift.href;
   const foodType=foodCategoryForQuery(query);
   if(foodType)return foodCategoryHref(foodType);
   return `/catalogo?q=${encodeURIComponent(query.trim())}`;
@@ -1284,6 +1287,8 @@ function allSearchResults(query){
 function searchEmpty(params){
   const query=params.get('q');
   if (!query?.trim())return null;
+  const gift = giftSearch(query, locale());
+  if (gift) return `<div class="empty-state"><a class="button" href="${escape(localizedHref(gift.href))}">${escape(gift.title)} ${icon('arrow')}</a></div>`;
   const scoped=['pet','category','group','brand','feature','foodType','maxPrice','offers'].some(key=>params.has(key))||priceLimit<catalogPriceMax;
   if(scoped)return empty(translate('Пока ничего не нашлось'),translate('Попробуйте другую категорию или измените запрос'),translate('Искать по всему каталогу'),allSearchResults(query));
   const alternatives=findStoreProducts(catalogProducts,query,true).filter(hit=>hit.alternative).slice(0,4);
@@ -1301,16 +1306,33 @@ function searchSuggestions(form){
   const budget = params ? Number(filters.get('maxPrice')) || (priceLimit < catalogPriceMax ? priceLimit : Infinity) : Infinity;
   const scoped = filters.size || budget !== Infinity;
   const scope = scoped ? filteredProducts(filters) : catalogProducts;
-  const suggestions = query.length >= 2 ? findCatalogProducts(scope, query, translate, true, locale(), budget).slice(0,6) : [];
-  const alternative=suggestions[0]?.alternative;
-  const foodType=scoped?null:foodCategoryForQuery(query);
-  const resultParams=new URLSearchParams(params);
-  resultParams.delete('shown');
-  resultParams.set('q',query);
-  const resultsHref=scoped?`#/catalog?${resultParams}`:allSearchResults(query);
-  const category=foodType?`<a class="search-suggestion search-all search-category" href="${foodCategoryHref(foodType)}"><span>${escape(({ru:'Категория',es:'Categoría',uk:'Категорія'})[locale()]||'Категория')} · ${escape(foodCategoryLabel(foodType))}</span>${icon('arrow')}</a>`:'';
-
-  panel.innerHTML=query.length>=2?`${alternative||!suggestions.length?`<p class="search-panel-note" role="status">${escape(translate(alternative?'Похожие товары':'Пока ничего не нашлось'))}</p>`:''}${category}${suggestions.map(searchResultLink).join('')}<a class="search-suggestion search-all" href="${escape(resultsHref)}">${escape(translate('Все результаты'))} ${icon('arrow')}</a>`:'';
+  if(query.length < 2) {
+    panel.innerHTML = '';
+    closeSearchSuggestions(form);
+    return;
+  }
+  const link = (label, href, kind = 'search-category') => `<a class="search-suggestion search-all ${kind}" href="${escape(href)}"><span>${escape(label)}</span>${icon('arrow')}</a>`;
+  const gift = giftSearch(query, locale());
+  if (gift) {
+    panel.innerHTML = link(gift.title, localizedHref(gift.href));
+  } else {
+    const lookup = storeSearch(scope, translate, locale(), budget);
+    const suggestions = lookup(query,true).slice(0,6);
+    const resultHref = text => {
+      if (!scoped) return localizedHref(allSearchResults(text));
+      const target = new URLSearchParams(filters);
+      target.set('q',text);
+      if (budget !== Infinity) target.set('maxPrice', String(budget));
+      return '#/catalog?' + target;
+    };
+    const choices = completions(query, locale(), text => lookup(text,false).some(hit=>hit.variant.available));
+    const foodType = scoped ? null : foodCategoryForQuery(query);
+    const category = foodType ? link(({ru:'Категория',es:'Categoría',uk:'Категорія'})[locale()]+' · '+foodCategoryLabel(foodType), localizedHref(foodCategoryHref(foodType))) : '';
+    const note = suggestions[0]?.alternative ? 'Похожие товары' : !suggestions.length && !choices.length && !category ? 'Пока ничего не нашлось' : '';
+    panel.innerHTML = category + choices.map(text=>link(text,resultHref(text))).join('') +
+      (note ? `<p class="search-panel-note" role="status">${escape(translate(note))}</p>` : '') +
+      suggestions.map(searchResultLink).join('') + link(translate('Все результаты'),resultHref(query),'search-results-link');
+  }
   panel.hidden=!panel.innerHTML;
   input.setAttribute('aria-expanded',String(!panel.hidden));
 }
@@ -1319,13 +1341,22 @@ function closeSearchSuggestions(form){
   if(panel)panel.hidden=true;
   form?.querySelector('[data-search-input]')?.setAttribute('aria-expanded','false');
 }
-let searchTimer;
+let searchTimer, catalogTypingTimer;
+function scheduleCatalogSearch(input) {
+  clearTimeout(catalogTypingTimer);
+  const source = location.href;
+  catalogTypingTimer = setTimeout(() => {
+    if (input.isConnected && location.href === source) updateCatalogSearch(input.value);
+  }, 180);
+}
 function updateCatalogSearch(query){
+  clearTimeout(catalogTypingTimer);
   const params=route().params;
   const value=query.trim();
   params.delete('shown');
   if(value)params.set('q',value);else params.delete('q');
-  history.replaceState(null,'',`${location.pathname}${location.search}#/catalog${params.size?'?'+params.toString():''}`);
+  const hash = '#/catalog' + (params.size ? '?' + params : '');
+  if (location.hash !== hash) history.replaceState(null, '', hash);
   const result = catalogResults(params);
   clearTimeout(searchTimer);
   if(value && analytics.track) searchTimer=setTimeout(()=>analytics.track('search',{qty:result.total}),800);
@@ -1616,11 +1647,11 @@ document.querySelector('#account-link').innerHTML=icon('paw');document.querySele
 document.querySelector('#toast').addEventListener('click',event=>{if(event.target.closest('.toast-undo')){undoCartAddition();return;}if(event.target.closest('.toast-close, .toast-link'))hideToast();});
 document.querySelector('#search-toggle').addEventListener('click',()=>{const panel=document.querySelector('#search-form');panel.hidden=!panel.hidden;if(!panel.hidden){document.querySelector('#site-search').focus();searchSuggestions(panel);}else closeSearchSuggestions(panel);});
 document.querySelector('#search-close').addEventListener('click',()=>{const panel=document.querySelector('#search-form');panel.hidden=true;closeSearchSuggestions(panel);document.querySelector('#search-toggle').focus();});
-document.addEventListener('input',event=>{const input=event.target.closest('[data-search-input]');if(!input)return;const form=input.closest('[data-search-form]');searchSuggestions(form);if(form.dataset.searchForm==='catalog')updateCatalogSearch(input.value);});
-document.addEventListener('submit',event=>{const form=event.target.closest('[data-search-form]');if(!form)return;event.preventDefault();const q=form.querySelector('[data-search-input]').value.trim();closeSearchSuggestions(form);if(form.dataset.searchForm==='site'){priceLimit=catalogPriceMax;form.hidden=true;location.assign(localizedHref(q?allSearchResults(q):'/catalogo'));}else if(form.dataset.searchForm==='hero'){location.assign(localizedHref(q?allSearchResults(q):'/catalogo'));}else updateCatalogSearch(q);});
+document.addEventListener('input',event=>{const input=event.target.closest('[data-search-input]');if(!input)return;const form=input.closest('[data-search-form]');searchSuggestions(form);if(form.dataset.searchForm==='catalog')scheduleCatalogSearch(input);});
+document.addEventListener('submit',event=>{const form=event.target.closest('[data-search-form]');if(!form)return;event.preventDefault();const q=form.querySelector('[data-search-input]').value.trim();closeSearchSuggestions(form);clearTimeout(catalogTypingTimer);const gift=giftSearch(q,locale());if(gift){location.assign(localizedHref(gift.href));return;}if(form.dataset.searchForm==='site'){priceLimit=catalogPriceMax;form.hidden=true;location.assign(localizedHref(q?allSearchResults(q):'/catalogo'));}else if(form.dataset.searchForm==='hero'){location.assign(localizedHref(q?allSearchResults(q):'/catalogo'));}else updateCatalogSearch(q);});
 document.addEventListener('keydown',event=>{const input=event.target.closest('[data-search-input]');if(input&&event.key==='ArrowDown'){const first=input.closest('[data-search-form]').querySelector('.search-suggestion');if(first){event.preventDefault();first.focus();}}const choice=event.target.closest('.search-suggestion');if(choice&&['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();const options=[...choice.closest('.search-suggestions').querySelectorAll('.search-suggestion')];options[(options.indexOf(choice)+(event.key==='ArrowDown'?1:-1)+options.length)%options.length]?.focus();}});
 document.addEventListener('click',event=>{const link=event.target.closest('.hero-catalog-cta');if(!link)return;const destination=document.getElementById(link.hash.slice(1));if(!destination)return;event.preventDefault();destination.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
-document.addEventListener('click',event=>{const choice=event.target.closest('.search-suggestion');if(choice){closeSearchSuggestions(choice.closest('[data-search-form]'));document.querySelector('#search-form').hidden=true;}else if(!event.target.closest('[data-search-form], #search-toggle'))document.querySelectorAll('[data-search-form]').forEach(closeSearchSuggestions);});
+document.addEventListener('click',event=>{const choice=event.target.closest('.search-suggestion');if(choice){clearTimeout(catalogTypingTimer);closeSearchSuggestions(choice.closest('[data-search-form]'));document.querySelector('#search-form').hidden=true;}else if(!event.target.closest('[data-search-form], #search-toggle'))document.querySelectorAll('[data-search-form]').forEach(closeSearchSuggestions);});
 document.querySelector('#mobile-toggle').addEventListener('click',()=>{const open=document.querySelector('nav').classList.toggle('open');document.querySelector('#mobile-toggle').setAttribute('aria-expanded',String(open));});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(route().path==='/availability-request'){const variantId=route().params.get('variant');const product=products.find(item=>snapshots(item).some(variant=>variant.id===variantId));if(product){location.assign(`${productHref(product.id)}?variant=${encodeURIComponent(variantId)}`);return;}}account.escapeChoices();document.querySelector('#search-form').hidden=true;document.querySelectorAll('[data-search-form]').forEach(closeSearchSuggestions);document.querySelector('nav').classList.remove('open');document.querySelector('#mobile-toggle').setAttribute('aria-expanded','false');}});
 window.addEventListener('hashchange', event => {
