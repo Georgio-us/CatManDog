@@ -1,47 +1,83 @@
-// Inputs are already lowercased and stripped of combining accents.
-const aliases = new Map();
-for (const group of [
-  'leonardo леонардо', 'royal роял рояль', 'canin канин канін',
-  'acana акана', 'orijen ориджен орижен оріджен оріжен', 'churu чуру',
-  'hills хиллс хіллс', 'purina пурина пуріна', 'uniko унико уніко',
-  'кошек кот кота коту коты котов кошка кошки кошке кіт котів кішка кішки кішок коти gato gata gatos gatas',
-  'собак собака собаки собаке пес пса псов песик псів perro perra perros perras',
-  'котят котенок котенка котята кошеня кошенят кошеняти gatito gatitos gatita gatitas kitten kittens',
-  'щенков щенок щенка щенки цуценя цуценят cachorro cachorros puppy puppies',
-  'корм корма корму alimento alimentos comida', 'сухои сухии seco seca',
-  'влажныи мокрыи вологии humedo humeda',
-  'наполнитель наполнителя наполнители наповнювач наповнювача наповнювачі arena arenas',
-  'лакомства лакомство лакомств ласощі premios premio',
-  'стерилизованных sterilised sterilized sterilisation стерилаизд стерилаизед стерілаизд стерілаизед стерилизед',
-]) {
-  const words = group.split(' ');
-  for (const word of words) aliases.set(word, words[0]);
+export function normalizeSearch(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
+// Normalize the dictionary just like user input (й, ї, accented Spanish).
+const aliases = new Map();
+const prefixes = new Map();
+function group(words, complete = false) {
+  const values = normalizeSearch(words).split(' ');
+  for (const word of values) {
+    aliases.set(word, values[0]);
+    if (complete) for (let n = 2; n < word.length; n++) {
+      const prefix = word.slice(0,n);
+      prefixes.set(prefix, prefixes.has(prefix) && prefixes.get(prefix) !== values[0] ? null : values[0]);
+    }
+  }
+}
+
+for (const words of [
+  'leonardo леонардо', 'royal роял рояль', 'canin канин канін каннин конин',
+  'acana акана', 'orijen ориджен ориджин орижен оріджен оріжен', 'churu чуру',
+  'hills хиллс хіллс хилс', 'purina пурина пуріна', 'uniko унико уніко юнико юніко',
+  'heybopet хейбопет хейбопэт', 'sanicat саникэт саникат саникет санікет',
+  'ownat оунат овнат', 'sterilised sterilized стерилайзд стерилайзед стерілайзд стерілайзед стерилизед',
+  'котят котенок котенка котята кошеня кошенят кошеняти gatito gatitos gatita gatitas kitten kittens киттен',
+  'щенков щенок щенка щенки цуценя цуценят цуценяти cachorro cachorros puppy puppies',
+]) group(words,true);
+
+for (const words of [
+  'кошек кот кота коту коты котов кошка кошки кошке кіт котів кішка кішки кішок коти gato gata gatos gatas кошачий кошачья кошачьи кошачьего котячий котяча котячі',
+  'собак собака собаки собаке пес пса псов песик псів perro perra perros perras собачий собачьи собача собачья',
+  'корм корма корму alimento alimentos comida', 'сухой сухий seco seca сушка pienso',
+  'влажный мокрый вологий humedo humeda консервы консерви latas',
+  'наполнитель наполнителя наполнители наповнювач наповнювача наповнювачі arena arenas песок',
+  'лакомства лакомство лакомств ласощі premios premio вкусняшки вкусняшка смаколики снеки снэки snacks snack',
+  'поилка поилки фонтан фонтаны фонтанчик автопоилка поїлка поїлки fuente fuentes bebedero bebederos',
+  'фильтр фильтры фільтр фільтри filtro filtros', 'кормушка кормушки автокормушка автокормушки годівниця автогодівниця',
+  'лоток лотка лотки туалет туалета arenero areneros', 'миска миски миску cuenco cuencos',
+  'переноска переноски переноску transportin transportines', 'лежанка лежанки лежак лежаки лежанку',
+  'когтеточка когтеточки rascador rascadores кігтеточка кігтеточки', 'игрушка игрушки іграшки іграшка juguete juguetes',
+  'пауч паучи паучей pouch', 'курица курицей курятина куркою курка chicken pollo',
+  'беспроводной беспроводная беспроводные бездротова бездротовий inalambrica inalambrico',
+  'тунец тунцом тунцем tuna atun', 'лосось лососем salmon', 'ягненок ягненком lamb cordero',
+  'тофу tofu', 'sterilised стерильных стерильного стерильной',
+]) group(words);
+
 export function searchWord(word) {
-  if (/^(стерилизован|стерилізован|кастрирован|кастрован|esterilizad)/u.test(word)) return 'стерилизованных';
+  if (/^(стерилизован|стерилізован|кастрирован|кастрован|esterilizad|castrad)/u.test(word)) return 'sterilised';
   return aliases.get(word) ?? word;
 }
 
-const ignored = new Set(['для', 'para', 'de', 'del']);
+export function completeWord(word) {
+  if (word === 'кор') return 'корм';
+  if (/^(поил|поіл|bebede|фонтан|автопоил)/u.test(word)) return 'поилка';
+  if (/^(наполн|наповн)/u.test(word)) return 'наполнитель';
+  if (/^(стерилиз|стериліз|esteriliz)/u.test(word)) return 'sterilised';
+  return aliases.has(word) ? searchWord(word) : prefixes.get(word) || searchWord(word);
+}
+
+const ignored = new Set(['для','para','de','del','mi','с','con','з','із','со']);
 const pets = new Map([['кошек','cat'], ['котят','cat'], ['собак','dog'], ['щенков','dog']]);
-const categories = new Map([['корм','Корм'], ['pienso','Корм'], ['наполнитель','Наполнитель'], ['лакомства','Лакомства']]);
+const categories = new Map([['корм','Корм'], ['наполнитель','Наполнитель'], ['лакомства','Лакомства']]);
+const groups = new Map([['поилка','drinkers'],['лоток','trays'],['миска','bowls'],['кормушка','feeders'],['переноска','carriers']]);
 
 export function searchIntent(tokens) {
   const species = new Set(tokens.map(word => pets.get(word)).filter(Boolean));
   const category = categories.get(tokens.find(word => categories.has(word)));
-  const food = category === 'Корм';
-  const type = food && (tokens.includes('pienso') || tokens.includes('сухои')) ? 'dry'
-    : food && tokens.includes('влажныи') ? 'wet' : null;
+  const type = tokens.includes('влажныи') ? 'wet' : tokens.includes('сухои') ? 'dry' : null;
+  const group = groups.get(tokens.find(word => groups.has(word)));
   const terms = tokens.filter(word => !ignored.has(word));
-  // Species and category come from the SKU, even if the localized heading omits them.
-  const keywords = terms.filter(word => !['кошек','собак'].includes(word) &&
-    !categories.has(word) && !(type && ['сухои','влажныи'].includes(word)));
+  const keywords = terms.filter(word => !['кошек','собак','влажныи','сухои'].includes(word) &&
+    !categories.has(word) && !groups.has(word));
   return {
     terms, keywords,
-    accepts: product => !product || (
+    accepts: (product, productGroup) => !product || (
       (!species.size || product.pet === 'both' || species.has(product.pet)) &&
-      (!category || category === product.category) && (!type || product.foodType === type)
+      (!category || category === product.category) && (!type || product.foodType === type) &&
+      (!group || group === productGroup) &&
+      (group !== 'drinkers' || tokens.includes('фильтр') || !/фильтр|filter|filtro/i.test(product.name)) &&
+      (group !== 'trays' || !/лопатк|коврик|совок/i.test(product.name) || keywords.length)
     )
   };
 }
