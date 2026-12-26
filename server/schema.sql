@@ -375,6 +375,8 @@ CREATE INDEX IF NOT EXISTS order_items_order_id_idx ON order_items(order_id);
 ALTER TABLE catalog_variants ADD COLUMN IF NOT EXISTS offer_percent smallint NOT NULL DEFAULT 0
   CHECK (offer_percent BETWEEN 0 AND 99);
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS coupon_cents integer CHECK (coupon_cents >= 0);
+ALTER TABLE catalog_variants ADD COLUMN IF NOT EXISTS offer_start timestamptz;
+ALTER TABLE catalog_variants ADD COLUMN IF NOT EXISTS offer_end timestamptz;
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS offer_percent smallint NOT NULL DEFAULT 0;
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS regular_price_cents integer;
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS configuration jsonb;
@@ -961,3 +963,17 @@ CREATE TABLE IF NOT EXISTS visit_daily (
   carts integer NOT NULL, checkouts integer NOT NULL, payments integer NOT NULL, paid integer NOT NULL,
   PRIMARY KEY(day,source)
 );
+
+-- Reservations can expire. Only physical depletion permanently ends the offer.
+CREATE OR REPLACE FUNCTION end_depleted_offer() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.offer_percent := 0;
+  NEW.offer_start := NULL;
+  NEW.offer_end := NULL;
+  RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS end_depleted_offer ON catalog_variants;
+CREATE TRIGGER end_depleted_offer BEFORE UPDATE OF stock_quantity ON catalog_variants
+  FOR EACH ROW WHEN (OLD.stock_quantity > 0 AND COALESCE(NEW.stock_quantity,0) = 0 AND NEW.offer_percent > 0)
+  EXECUTE FUNCTION end_depleted_offer();

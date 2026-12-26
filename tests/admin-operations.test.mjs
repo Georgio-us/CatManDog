@@ -818,7 +818,7 @@ test('manual offer endpoint checks previous values and records exact owner actio
   const history = [];
   const db = { connect:async()=>db, release(){}, async query(sql,args) {
     if(sql.includes('FROM staff_sessions')) return {rows:[{id:'owner-1',role:'owner'}]};
-    if(sql.includes('FOR UPDATE')) return {rows:[{variant_id:'item',price_confirmed:true,source_price_cents:5000,offer_percent:percent}]};
+    if(sql.includes('FOR UPDATE')) return {rows:[{variant_id:'item',availability:'on_hand',sale_status:'available',stock_quantity:1,reserved_quantity:0,price_confirmed:true,source_price_cents:5000,offer_percent:percent}]};
     if(sql.startsWith('UPDATE catalog_variants')) {
       assert.doesNotMatch(sql,/price_override|source_price|purchase_price/);
       percent=args[0];

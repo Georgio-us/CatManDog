@@ -1,4 +1,4 @@
-import { offerPrice, couponBase, allocateCoupon } from '../sku-offers.js';
+import { offerUnits, offerPrice, couponBase, allocateCoupon } from '../sku-offers.js';
 import { heyboConfirmationFamilies, heyboPublished } from '../heybopet-merchandising.js';
 import { deliveryTiming } from '../checkout-model.js';
 import { LOCAL_DELIVERY_FEE_CENTS, LOCAL_FREE_DELIVERY_FROM_CENTS,
@@ -63,7 +63,9 @@ export function priceQuote(lines, variants, promo = null, shippingCents = null, 
     const decision = typeof variant.price_accepted === 'boolean'
       ? { priceCents: variant.sale_price_cents, accepted: variant.price_accepted }
       : salePriceDecision(variant);
-    const price = offerPrice(decision.priceCents, variant.offer_percent);
+    const limit = offerUnits(variant);
+    if (limit && line.qty > limit) throw invalidQuote('Доступно по акции: ' + limit);
+    const price = offerPrice(decision.priceCents, limit ? variant.offer_percent : 0);
     if (!Number.isInteger(price) || price <= 0) throw invalidQuote('Цена товара уточняется');
     const saleStatus = variant.sale_status;
     const sourceMode = saleStatus === 'preorder' ? 'source_on_demand' :

@@ -5,12 +5,25 @@ export function offerPrice(base, percent) {
   return Math.max(1, Math.round(base * (100 - percent) / 100));
 }
 
+// A reservation pauses a promotion. Only free physical units can receive it.
+export function offerUnits(row, now = Date.now()) {
+  if (!row.offer_percent || row.availability !== 'on_hand' || row.sale_status !== 'available' ||
+      (row.offer_start && now < Date.parse(row.offer_start)) ||
+      (row.offer_end && now >= Date.parse(row.offer_end))) return 0;
+  return Math.max(0, (row.stock_quantity || 0) - (row.reserved_quantity || 0) - (row.committed_quantity || 0));
+}
+
+export function offerLimitText(limit, lang) {
+  return ({ru:'Доступно по акции',uk:'Доступно за акцією',en:'Available at this price'}[lang] || 'Unidades en oferta') + ': ' + limit;
+}
+
 export function offerRow(row) {
   if (row.offerPercent) return row;
   const base = row.sale_price_cents;
-  const price = row.price_accepted ? offerPrice(base, row.offer_percent) : base;
+  const offerLimit = offerUnits(row);
+  const price = row.price_accepted && offerLimit ? offerPrice(base, row.offer_percent) : base;
   if (price === base) return row;
-  return { ...row, regularPriceCents: base, offerPercent: row.offer_percent, sale_price_cents: price };
+  return { ...row, offerLimit, regularPriceCents: base, offerPercent: row.offer_percent, sale_price_cents: price };
 }
 
 // Basket entries wrap the variant in sku, checkout lines carry the offer directly.
