@@ -101,7 +101,7 @@ test('localized offers, sitemap, orderable preorder markup and removal stay in s
   const { serveSeo } = await import('../server/seo.js');
   const row = {...rows[0], product_id:'acana-wet-salmon',variant_id:'acana-wet-salmon-85g',
     name:'ACANA Salmon', label:'85 г', image_path:'/assets/food/editorial/acana-wet-salmon-v1.webp',
-    sale_status:'preorder', availability:'source_on_demand',stock_quantity:0,brand:'Acana'};
+    brand:'Acana'};
   const db = {query:async sql=>({rows:sql.includes('SELECT v.id AS variant_id,v.product_id,p.name')?[row]:[]})};
   const sitemap = {writeHead(){}, end(body){this.body=body}};
   await serveSeo({method:'GET'},sitemap,'/sitemap.xml',db);
@@ -114,11 +114,11 @@ test('localized offers, sitemap, orderable preorder markup and removal stay in s
     const detail=prefix+'/producto/acana-premium-pate-salmon-chicken';
     assert.ok(html.includes(detail+'?variant='+row.variant_id));
     const product=await seoDocument(detail,db,row.variant_id);
-    assert.ok(product.includes('https://schema.org/PreOrder'));
+    assert.ok(product.includes('https://schema.org/InStock'));
     assert.match(product, /class="detail-price">45,00\s*€ <del class="offer-regular">50,00\s*€<\/del> <span class="offer-badge">-10%/);
     assert.ok(product.includes('rel="canonical" href="https://catmandog.es'+detail+'"'));
   }
-  row.offer_percent=0;
+  Object.assign(row,{sale_status:'preorder', availability:'source_on_demand',stock_quantity:0});
   // Ending a discount must not hide a purchasable preorder from its product page.
   const regular = await seoDocument('/producto/acana-premium-pate-salmon-chicken',db,row.variant_id);
   assert.match(regular, /"availability":"https:\/\/schema.org\/PreOrder"/);
@@ -179,4 +179,20 @@ test('free shipping coupon applies only with a regular line below the local thre
     assert.equal(checkoutTotals(items, { ...promo, freeShipping:false }).delivery, 4.99);
   }
   assert.equal(checkoutTotals([{ ...sale, qty:10 }], null).delivery, 0);
+});
+
+test('campaign respects reservations, open commitments and the end date at checkout and on storefront', () => {
+  const last = {...rows[0],stock_quantity:3,reserved_quantity:1,committed_quantity:1,
+    offer_start:'2020-01-01T00:00Z',offer_end:'2099-01-01T00:00Z'};
+  const [sku] = storefrontCatalogRows([last]);
+  assert.equal(sku.offerLimit,1);
+  assert.equal(sku.priceCents,4500);
+  assert.equal(priceQuote([lines[0]],[last],null,0).totalCents,4500);
+  assert.throws(()=>priceQuote([{...lines[0],qty:2}],[last],null,0),/Доступно по акции: 1/);
+  for (const change of [{stock_quantity:0},{reserved_quantity:2},{committed_quantity:2},
+    {offer_end:'2021-01-01T00:00Z'},{offer_start:'2098-01-01T00:00Z'}]) {
+    const row={...last,...change};
+    assert.equal(storefrontCatalogRows([row])[0].priceCents,5000);
+    assert.equal(priceQuote([lines[0]],[row],null,0).totalCents,5000);
+  }
 });

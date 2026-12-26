@@ -440,3 +440,12 @@ test('stock-only Merchant offers require free inventory in every language', asyn
     }
   }
 });
+
+test('scheduled stock offers include the exact Merchant UTC range',async()=>{
+  for (const suffix of ['', '-ru','-uk']) {
+    const response=feedResponse();
+    await serveMerchantFeed({method:'GET'},response,'/google-products'+suffix+'.xml',
+      dbWith([{...stocked,offer_percent:7,offer_start:'2020-01-01T01:00+01:00',offer_end:'2099-01-01T00:00Z'}]));
+    assert.ok(itemsById(response.body).get(stocked.variant_id).includes('<g:sale_price_effective_date>2020-01-01T00:00Z/2099-01-01T00:00Z</g:sale_price_effective_date>'));
+  }
+});

@@ -841,6 +841,8 @@ export async function serveMerchantFeed(req, res, pathname, db) {
       `<g:availability>${row.merchant_availability}</g:availability>`,
       `<g:price>${price(row.regularPriceCents ?? row.sale_price_cents)} EUR</g:price>`,
       row.offerPercent && `<g:sale_price>${price(row.sale_price_cents)} EUR</g:sale_price>`,
+      row.offerPercent && row.offer_start && row.offer_end &&
+        `<g:sale_price_effective_date>${new Date(row.offer_start).toISOString().slice(0,16)}Z/${new Date(row.offer_end).toISOString().slice(0,16)}Z</g:sale_price_effective_date>`,
       `<g:shipping><g:country>ES</g:country><g:price>${price(shipping.deliveryCents)} EUR</g:price>`,
       '<g:min_handling_time>1</g:min_handling_time><g:max_handling_time>2</g:max_handling_time>',
       '<g:min_transit_time>1</g:min_transit_time><g:max_transit_time>8</g:max_transit_time>',

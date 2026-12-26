@@ -268,7 +268,7 @@ async function createOrder(db, payload, customer, manual = null) {
     const variants = await client.query(`SELECT v.id AS variant_id,v.product_id,v.label,v.source->>'weight' AS declared_weight,
       v.source->>'packageWeightKg' AS package_weight_kg,v.source AS price_source,
       p.category,v.source_price_cents,
-      v.offer_percent,v.price_override_cents,v.price_confirmed,v.source_orderable,v.availability,v.sale_status,v.tax_rate_bps,
+      v.offer_start,v.offer_end,v.offer_percent,v.price_override_cents,v.price_confirmed,v.source_orderable,v.availability,v.sale_status,v.tax_rate_bps,
       v.stock_quantity,v.reserved_quantity,p.name,
       (SELECT coalesce(sum(i.quantity),0)::integer FROM order_items i
         JOIN orders o ON o.id=i.order_id WHERE i.variant_id=v.id
@@ -1603,7 +1603,7 @@ async function adminRoute(db, req, res, path) {
     const [{ rows }, snapshot] = await Promise.all([db.query(`SELECT v.id AS variant_id,v.product_id,p.name,p.brand,p.category,p.pet,
       v.label,v.source AS price_source,v.source->'purchaseQuote' AS purchase_quote,
       v.source->'supplier'->>'name' AS documented_supplier_name,
-      v.offer_percent,v.source_price_cents,v.price_override_cents,v.purchase_price_cents,
+      CASE WHEN v.offer_end <= now() THEN 0 ELSE v.offer_percent END AS offer_percent,v.source_price_cents,v.price_override_cents,v.purchase_price_cents,
       v.price_confirmed,v.source_orderable,v.availability,v.stock_quantity,v.reserved_quantity,v.tax_rate_bps,
       v.display_priority,v.review_note,v.reviewed_at,
       so.cost_cents AS supplier_cost_cents,so.vat_included AS supplier_vat_included,
@@ -2367,17 +2367,20 @@ async function adminRoute(db, req, res, path) {
     try {
       await client.query('BEGIN');
       const { rows: [row] } = await client.query(`SELECT id AS variant_id,source_price_cents,
-        price_override_cents,price_confirmed,source AS price_source,offer_percent
+        price_override_cents,price_confirmed,source AS price_source,stock_quantity,reserved_quantity,availability,sale_status,
+        CASE WHEN offer_end <= now() THEN 0 ELSE offer_percent END AS offer_percent
         FROM catalog_variants WHERE id=$1 FOR UPDATE`, [id]);
       if (!row) bad('Вариант не найден', 404);
       const base = salePriceDecision(row);
       if (row.offer_percent !== previousPercent || (percent && expectedPriceCents !== base.priceCents))
         bad('Цена или скидка изменилась. Обновите карточку', 409);
       const priceCents = offerPrice(base.priceCents, percent);
+      if (percent && !(row.availability === 'on_hand' && row.sale_status === 'available' && row.stock_quantity > row.reserved_quantity))
+        bad('Для акции нужен свободный остаток на складе');
       if (percent && (!base.accepted || priceCents >= base.priceCents))
         bad('Установите цену продажи и выберите скидку не меньше одного цента');
       if (percent !== row.offer_percent) {
-        await client.query('UPDATE catalog_variants SET offer_percent=$1,updated_at=now() WHERE id=$2', [percent, id]);
+        await client.query('UPDATE catalog_variants SET offer_percent=$1,offer_start=NULL,offer_end=NULL,updated_at=now() WHERE id=$2', [percent, id]);
         await client.query(`INSERT INTO admin_audit_events(id,staff_id,action,target_id,details)
           VALUES($1,$2,'variant_offer_updated',$3,$4)`, [randomUUID(), operator.id, id,
           { previousPercent, percent, regularPriceCents: base.priceCents, priceCents }]);
