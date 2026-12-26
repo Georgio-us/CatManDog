@@ -32,6 +32,32 @@ const copy = {
       ['walk', 'Для прогулок'], ['home', 'Игры и отдых']
     ], more: 'Показать ещё'
   },
+  en: {
+    title: "Selection for dogs", intro: "I think, treats and objects for walking, playing and resting",
+    foodLead: "I food with lamb for dogs of all breeds. Here we show the sack of 11.4 kg",
+    bedLead: "Bed with grey edge and beige",
+    foodLink: "See 11.4 kg food", bedLink: "See the bed",
+    start: "Where to start", startIntro: "Choose food and treats according to your dog's habits",
+    adult: "For adult dogs", adultCopy: "A big sack for every day",
+    puppy: "For puppies", puppyCopy: "Age-specific feeding",
+    wet: "Wet food", wetCopy: "To combine with food",
+    treats: "Treats", treatsCopy: "Chewing",
+    showChoice: "View Options",
+    pairs: "They're a good match.", pairsIntro: "Useful combinations for eating, playing and walking",
+    bowlPair: "Feeding and feeding", bowlPairCopy: "A large sack and a slow feeding feeder",
+    matPair: "Churu and mat", matPairCopy: "Deal the creamy prize on the relief surface",
+    walkPair: "Harness and strap", walkPairCopy: "Two accessories of the same series for walking",
+    foodName: "Dry food", bowlName: "Fan", churuName: 'Churu', matName: "Carpinterphis", harnessName: "Arnese", leadName: 'Correa',
+    home: "To play and rest", homeIntro: "A bed and toys to enjoy at home",
+    bed: "Bed with border in two discreet colours", rabbit: "Pouch to play together", bull: "Easy to carry fabric toy in the mouth",
+    viewProduct: "View product",
+    all: "All selection", allIntro: "All products chosen for dogs in one place",
+    filters: [
+      ['all', "All"], ['dry', "Dry food"], ['wet', "Wet food"],
+      ["attacks", "Treats"], ['feeding', "To eat"],
+      ['walk', "To walk"], ['home', "Game and rest"]
+    ], more: "Show more"
+  },
   es: {
     title: 'Selección para perros', intro: 'Pienso, premios y objetos para pasear, jugar y descansar',
     foodLead: 'Pienso con cordero para perros de todas las razas. Aquí mostramos el saco de 11,4 kg',
@@ -137,14 +163,14 @@ export function dogPickLanding(list, { crumbs, card, icon, escape, hrefFor }, la
     <header class="cat-picks-intro">
       <h1>${escape(t.title)}</h1><p>${escape(t.intro)}</p>
       <nav class="shortcut-tabs" aria-label="${escape(t.title)}">
-        <a href="${catHref}">${language === 'es' ? 'Gatos' : language === 'uk' ? 'Для котів' : 'Для кошек'}</a>
-        <a href="${dogHref}" aria-current="page">${language === 'es' ? 'Perros' : 'Для собак'}</a>
+        <a href="${catHref}">${language === 'en' ? "Cats" : language === 'es' ? 'Gatos' : language === 'uk' ? 'Для котів' : 'Для кошек'}</a>
+        <a href="${dogHref}" aria-current="page">${language === 'en' ? "Dogs" : language === 'es' ? 'Perros' : 'Для собак'}</a>
       </nav>
     </header>
     <section class="cat-picks-featured" aria-label="${escape(t.title)}">
       ${mainFood ? `<article class="cat-pick-lead cat-pick-lead-food">
         <div class="cat-pick-lead-copy"><h2>${escape(mainFood.name)}</h2><p>${escape(t.foodLead)}</p><a href="${escape(mainHref)}">${escape(t.foodLink)} ${icon('arrow')}</a></div>
-        ${mainVariant ? img({ name: `${mainFood.name} 11,4 ${language === 'es' ? 'kg' : 'кг'}`, image: mainVariant.image }, 'cat-pick-lead-image') : img(mainFood, 'cat-pick-lead-image')}
+        ${mainVariant ? img({ name: `${mainFood.name} 11,4 ${language === 'en' ? 'kg' : language === 'es' ? 'kg' : 'кг'}`, image: mainVariant.image }, 'cat-pick-lead-image') : img(mainFood, 'cat-pick-lead-image')}
       </article>` : ''}
       ${bed ? `<article class="cat-pick-lead cat-pick-lead-water">
         <div class="cat-pick-lead-copy"><h2>${escape(bed.name)}</h2><p>${escape(t.bedLead)}</p>${link(bed, t.bedLink)}</div>

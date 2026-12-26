@@ -4,6 +4,8 @@ export function recurringProductCard({ item, sku, product, imageBlock, escape, m
   const copy = {
     ru: { article: 'Артикул', barcode: 'Штрихкод', code: 'Код товара',
       quantity: 'Количество', price: 'Цена на витрине', pending: 'Цена уточняется', variant: 'Вариант товара' },
+    en: { article: "Reference", barcode: "Barcode", code: "Product code",
+      quantity: "Quantity", price: "Price in the shop", pending: "Price to be confirmed", variant: "Pack size" },
     es: { article: 'Referencia', barcode: 'Código de barras', code: 'Código de producto',
       quantity: 'Cantidad', price: 'Precio en la tienda', pending: 'Precio por confirmar', variant: 'Formato' },
     uk: { article: 'Артикул', barcode: 'Штрихкод', code: 'Код товару',

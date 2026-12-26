@@ -34,14 +34,18 @@ export function queryIntent(value) {
     const latin = [...text].map(c => keyboard['ицукенгшщзхъфывапролджэячсмитьбю'.indexOf(c)] ?? c).join('');
     if (/^(royal canin|acana|orijen|churu|leonardo|uniko|sanicat|heybopet)$/.test(latin)) text = latin;
   }
-  const cap = /(?:^|\s)(?:до|hasta|menos de)\s*(\d+(?:[.,]\d+)?)\s*(?:€|евро|євро|euros?)?$/u.exec(text);
+  const cap = /(?:^|\s)(?:до|hasta|menos de|under|up to)\s*€?\s*(\d+(?:[.,]\d+)?)\s*(?:€|евро|євро|euros?)?$/u.exec(text);
   if (cap) text = text.slice(0,cap.index);
-  text = text.replace(/(наполнитель|наповнювач) для (кошачьего |котячого )?туалета/u,'$1')
+  text = text.replace(/\blitter (?:box(?:es)?|trays?)\b/gu, 'tray')
+    .replace(/\bwater (fountains?|bowls?)\b/gu, '$1')
+    .replace(/\bautomatic feeders?\b/gu, 'feeder')
+    .replace(/\bscratching posts?\b/gu, 'scratcher')
+    .replace(/(наполнитель|наповнювач) для (кошачьего |котячого )?туалета/u,'$1')
     .replace(/(фильтр[ы]?|фільтри?) для (фонтана|поилки|поїлки)/u,'$1 поилка')
     .replace(/маленького (котенка|щенка)/u,'$1')
     .replace(/чувствительного пищеварения/u,'digestive')
     .replace(/питьевои (фонтанчик|фонтан)/u,'$1');
   const parts = words(text).map(completeWord);
   if (parts[0] === 'royal' && ['к','c'].includes(parts[1])) parts[1] = 'canin';
-  return {...searchIntent(parts), automatic: /автокормуш/u.test(text), maxPrice:cap ? Number(cap[1].replace(',','.')) : Infinity};
+  return {...searchIntent(parts), automatic: /автокормуш/u.test(text) || /automatic feeders?/iu.test(value), maxPrice:cap ? Number(cap[1].replace(',','.')) : Infinity};
 }

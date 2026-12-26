@@ -3,14 +3,14 @@ import { atelierOptionData } from './atelier-option-data.js';
 export const atelierShelfId = 'cats-atelier-sh-w-f75-g';
 
 const labels = {
-  fabric: { ru:'Цвет тканевого чехла', es:'Color de la funda', uk:'Колір тканинного чохла' },
-  baseFabric: { ru:'Цвет нижней части полки', es:'Color de la parte inferior del estante', uk:'Колір нижньої частини полиці' },
-  wood: { ru:'Отделка дерева', es:'Acabado de la madera', uk:'Оздоблення дерева' },
-  felt: { ru:'Цвет верхнего покрытия', es:'Color del revestimiento superior', uk:'Колір верхнього покриття' },
-  platform: { ru:'Цвет платформы', es:'Color de la plataforma', uk:'Колір платформи' },
-  bracket: { ru:'Цвет кронштейна', es:'Color del soporte', uk:'Колір кронштейна' }
+  fabric: { ru:'Цвет тканевого чехла', en: "Sheath colour", es:'Color de la funda', uk:'Колір тканинного чохла' },
+  baseFabric: { ru:'Цвет нижней части полки', en: "Color of the bottom shelf", es:'Color de la parte inferior del estante', uk:'Колір нижньої частини полиці' },
+  wood: { ru:'Отделка дерева', en: "Finishing of wood", es:'Acabado de la madera', uk:'Оздоблення дерева' },
+  felt: { ru:'Цвет верхнего покрытия', en: "Color of the upper lining", es:'Color del revestimiento superior', uk:'Колір верхнього покриття' },
+  platform: { ru:'Цвет платформы', en: "Platform colour", es:'Color de la plataforma', uk:'Колір платформи' },
+  bracket: { ru:'Цвет кронштейна', en: "Support colour", es:'Color del soporte', uk:'Колір кронштейна' }
 };
-const summaryLabels = { ru:'Выбранное исполнение', es:'Acabado elegido', uk:'Обране виконання' };
+const summaryLabels = { ru:'Выбранное исполнение', en: "Finished chosen", es:'Acabado elegido', uk:'Обране виконання' };
 const swatchColors = {
   'DOT Beige':'#c9b9ab','DOT Black':'#292728','DOT Blue-Gray':'#87919a',
   'DOT Bottle Green':'#193f38','DOT Brick Brown':'#9e4e30','DOT Cream':'#e6ddd1',

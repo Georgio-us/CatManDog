@@ -11,7 +11,7 @@ export async function journalFeedbackSummary(db, articleId) {
 export async function saveJournalFeedback(db, articleId, payload) {
   const { reader, language, vote, note } = payload ?? {};
   if (typeof reader !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(reader)
-      || !['es', 'ru', 'uk'].includes(language) || ![null, 'yes', 'no'].includes(vote)
+      || !['es', 'ru', 'uk', 'en'].includes(language) || ![null, 'yes', 'no'].includes(vote)
       || typeof note !== 'string' || note.length > 500 || (vote === null && !note.trim())) return null;
   const normalizedReader = reader.toLowerCase();
   // Keep the existing sterilization votes editable by the browsers that left them.

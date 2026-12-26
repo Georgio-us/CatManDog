@@ -4,6 +4,30 @@ import { cartSku, storefrontPrice } from './variants.js';
 import { productHref } from './seo-products.js?v=litter-routes-20261121';
 
 export const pickupCopy = {
+  en: {
+    cart:"Your basket", checkout:"Checkout", back:"Keep shopping", backCart:"Back to the basket",
+    empty:"You haven't added any products yet to collect", shop:"See products to collect",
+    cartIntro:"Check products, formats and quantities before continuing",
+    checkoutIntro:"Pick up without delivery address. We'll agree with you the time after payment",
+    stepCart:"Basket", stepDetails:"Contact details", stepPay:"Payment", stepDone:"Confirmation",
+    order:"Your order", stock:"Available for collection", remove:"Remove", quantity:"Quantity",
+    pickup:"Collection", pickupNote:"We will contact you to agree when to collect the order",
+    contact:"Your contact details", contactNote:"We will use the phone and email to arrange the collection and confirm the order",
+    name:"Name (optional)", phone:"Phone", email:'Email', discountPayment:"Discount and payment",
+    discountPaymentNote:"After checking the data, you will go to the secure payment page",
+    promo:"Promo code", apply:"Apply", couponHelp:"Doesn't the code work?",
+    paymentNote:"Payment by card on a secure page. We will then agree to the collection",
+    continue:"Continue order", pay:"Go to Payment", add:"Adding Products",
+    unavailable:"One of the products is no longer available to collect. Check the basket",
+    subtotal:"Items", discount:"discount", free:"Free", total:"Total including VAT",
+    taxNote:"Prices include VAT. Pick-up is free",
+    terms:"Before paying, check the terms of purchase and returns",
+    cancelled:"Payment was not completed. The products are still in your basket",
+    waiting:"Checking payment", paid:"Order paid", paidNote:"We'll contact you to agree when to pick it up.",
+    pending:"The payment is not yet confirmed. You can check it again", retry:"Check payment",
+    error:"We haven't been able to start the payment.", changed:"The price has changed. Check the total and pay again",
+    number:"Order number", count:n=>`${n} ${n===1?"product":"products"}`
+  },
   es: {
     cart:'Tu cesta', checkout:'Finalizar pedido', back:'Seguir comprando', backCart:'Volver a la cesta',
     empty:'Todavía no has añadido productos para recoger', shop:'Ver productos para recoger',
@@ -118,7 +142,7 @@ export function pickupCheckoutPage({cart,products,language,money,escape,icon,ima
   const copy=pickupCopy[language]||pickupCopy.es;
   const model=basketModel(cart,products,promo);
   if (!model.lines.length) return pickupBasketPage({cart,products,language,money,escape,icon,imageBlock,promo});
-  const terms=language==='es'?'/purchase-terms-es.html':language==='uk'?'/purchase-terms-uk.html':'/purchase-terms.html';
+  const terms=language==='en' ? '/purchase-terms-en.html' : language==='es'?'/purchase-terms-es.html':language==='uk'?'/purchase-terms-uk.html':'/purchase-terms.html';
   return `<div class="page checkout-page rc-flow-page live-order-page pickup-checkout-page"><div class="checkout-head"><a class="text-link" href="#/pickup-cart">${icon('arrow')} ${copy.backCart}</a><span>${copy.pickup}</span></div>${progress(copy,1)}<div class="rc-flow-heading"><h1>${copy.checkout}</h1><p>${copy.checkoutIntro}</p></div><div class="checkout-layout rc-flow-layout"><form id="pickup-checkout-form" class="checkout-form" novalidate><section class="checkout-section"><div class="checkout-section-head"><span>01</span><div><h2>${copy.contact}</h2><p>${copy.contactNote}</p></div></div><div class="checkout-fields"><label>${copy.name}<input name="name" autocomplete="name" maxlength="100" value="${escape(contact.name||'')}"></label><label>${checkoutRequiredLabel(copy.email)}<input name="email" type="email" autocomplete="email" maxlength="160" required value="${escape(contact.email||'')}"></label><label>${checkoutRequiredLabel(copy.phone)}<input name="phone" type="tel" autocomplete="tel" minlength="6" maxlength="24" required value="${escape(contact.phone||'')}"></label></div></section><section class="checkout-section"><div class="checkout-section-head"><span>02</span><div><h2>${copy.pickup}</h2><p>${copy.pickupNote}</p></div></div><p class="rc-flow-notice">${icon('bag')}${copy.checkoutIntro}</p></section><section class="checkout-section"><div class="checkout-section-head"><span>03</span><div><h2>${copy.discountPayment}</h2><p>${copy.discountPaymentNote}</p></div></div><div class="checkout-promo"><label>${copy.promo}<input name="promoCode" maxlength="40" value="${escape(contact.promoCode ?? promo?.code ?? '')}"></label><button class="button outline" type="button" data-pickup-promo>${copy.apply}</button></div><a class="checkout-coupon-help" href="#/coupon">${copy.couponHelp}</a><div class="checkout-payment">${icon('shield')}<span>${copy.paymentNote}</span></div></section><p class="checkout-terms"><a href="${terms}">${copy.terms}</a></p>${!model.valid?`<p class="checkout-error" role="alert">${copy.unavailable}</p>`:''}${error?`<p class="checkout-error" role="alert">${escape(error)}</p>`:''}<button class="button checkout-next" type="submit" ${!model.valid||busy?'disabled':''}>${copy.pay} ${icon('arrow')}</button></form>${orderSummary(model,{copy,promo,money,escape,imageBlock,language})}</div></div>`;
 }
 

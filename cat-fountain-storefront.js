@@ -17,6 +17,18 @@ const filters = ['heybopet-pwf-filters-3', 'yagu-7815320'];
 export const isFountainFamily = id => fountains.includes(id) || filters.includes(id);
 
 export const catFountainCopy = {
+  en: {
+    heading: "Cat water fountains", title: "Buy water fountains for cats online in Spain",
+    description: "Compare cat water fountains and replacement filters. Check prices, availability and delivery options.",
+    intro: "Compare cordless and plug-in models. See which fountains are in stock, available to order or subject to confirmation.",
+    inStock: "Fountains in stock",
+    byOrder: "Fountains available to order",
+    requests: "Check availability before paying",
+    filters: "Replacement filters",
+    supplierTiming: "Delivery time to be confirmed",
+    requestNote: "Send a request from the product page. We will confirm availability and delivery times before you pay.",
+    filterNote: "The EBI 7815320 filter fits Mango and Cascade fountains. For HeyboPet PWF, check compatibility with your model before buying."
+  },
   es: {
     heading: 'Fuentes de agua para gatos', title: 'Comprar fuentes de agua para gatos online en España',
     description: 'Compara fuentes de agua disponibles para gatos, modelos por encargo y filtros de recambio. Consulta el precio y las condiciones de entrega.',

@@ -131,3 +131,16 @@ test('a paid order is recorded only after a matching signed Stripe event', () =>
   assert.equal(sql.filter(statement => statement.includes("payment_status='paid'")).length, 1);
   assert.equal(sql.at(-1), 'COMMIT');
 }));
+
+test('English checkout returns to English and sends translated product labels to Stripe', () => withStripeEnv(async () => {
+  const order = { id:'test', number:'CMD-test', email:'test@example.com', subtotal_cents:2036, discount_cents:0,
+    delivery_cents:499, delivery_mode:'local', total_cents:2535,
+    items:[{productId:'acana-first-feast', name:'Корм', variantLabel:'1,8 кг', qty:1, lineCents:2036}] };
+  await createStripeCheckout(order,'en',async (_,options) => {
+    const params = new URLSearchParams(options.body);
+    assert.equal(params.get('locale'),'en');
+    for (const field of ['success_url','cancel_url']) assert.equal(new URL(params.get(field)).pathname,'/en/');
+    assert.match(params.get('line_items[0][price_data][product_data][name]'),/ACANA First Feast.*1\.8 kg/u);
+    return {ok:true,async json(){return {id:'cs_test_en',url:'https://checkout.stripe.com/c/pay/cs_test_en',amount_total:2535,currency:'eur',expires_at:1780000000};}};
+  });
+}));

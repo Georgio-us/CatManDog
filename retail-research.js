@@ -76,7 +76,7 @@ export function retailResearchBlock(sku, { escape, money }) {
   const title = recommended ? localized('PVP del fabricante', 'PVP производителя', 'Рекомендована ціна виробника')
     : localized('Precios observados en otras tiendas', 'Цены в изученных магазинах', 'Ціни в інших магазинах');
   const note = recommended
-    ? (spanish
+    ? (locale() === 'en' ? `${sku.retailPrice.taxIncluded === true ? "Manufacturer’s RRP including VAT" : "Manufacturer PVP, VAT to be confirmed"} · We have yet to check prices from other stores` : spanish
       ? `${sku.retailPrice.taxIncluded === true ? 'PVP del fabricante con IVA' : 'PVP del fabricante, IVA pendiente de confirmar'} · Todavía no hemos consultado los precios de otras tiendas`
       : locale() === 'uk'
         ? `${sku.retailPrice.taxIncluded === true ? 'Рекомендована ціна виробника з IVA' : 'Рекомендована ціна виробника, ставку IVA уточнюємо'} · Ціни інших магазинів ще не перевірено`
@@ -88,7 +88,7 @@ export function retailResearchBlock(sku, { escape, money }) {
     : `<a class="text-link" href="${escape(offer.url)}" target="_blank" rel="noopener noreferrer">${escape(translate(offer.retailer))}</a>`;
   return `<section class="retail-research" aria-label="${title}"><h2>${title}</h2><p class="retail-research-range">${retailRangeText(research, money)}</p><p class="retail-research-note">${note}</p><ul>${research.offers.map(offer => {
     const checked = offer.checkedAt?.slice(0, 10);
-    const checkedLabel = checked ? spanish
+    const checkedLabel = checked ? locale() === 'en' ? `Consultation ${Number(checked.slice(8, 10))}/${Number(checked.slice(5, 7))}/${checked.slice(0, 4)}` : spanish
       ? `Consultado el ${Number(checked.slice(8, 10))}/${Number(checked.slice(5, 7))}/${checked.slice(0, 4)}`
       : locale() === 'uk' ? `Перевірено ${checked}` : `Проверено ${checked}` : '';
     return `<li>${sourceLink(offer)}<span>${money(offer.amount)}</span>${offer.availability === 'out_of_stock' ? `<small>${localized('Agotado cuando se consultó', 'Нет в наличии на момент проверки', 'Не було в наявності під час перевірки')}</small>` : ''}${checkedLabel ? `<small>${checkedLabel}</small>` : ''}</li>`;
@@ -116,32 +116,32 @@ export function provisionalPriceBlock(sku, { escape, money }) {
       const note = `Ціна постачальника: ${money(basis.quoteUnitEUR)} за штуку, мінімальне замовлення - ${basis.minimumOrderUnits} шт. × ${basis.multiplier}. Розрахункова ціна для покупця з IVA`;
       return `<section class="retail-research" aria-label="Розрахунок ціни"><h2>Розрахунок ціни</h2><p class="retail-research-range">${money(basis.amount)}</p><p class="retail-research-note">${note}</p><p>Порівнянні роздрібні ціни ще не знайдено</p><p>${escape(translate(basis.note))} - ${escape(basis.supplierModel)} / ${escape(basis.catalogModel)}</p><p>${source}</p></section>`;
     }
-    const sourceText = spanish ? 'Presupuesto de Heybo Pet del 14 de octubre de 2026' : 'Котировка Heybo Pet от 14 октября 2026';
+    const sourceText = locale() === 'en' ? "Heybo Pet's budget of October 14, 2026" : spanish ? 'Presupuesto de Heybo Pet del 14 de octubre de 2026' : 'Котировка Heybo Pet от 14 октября 2026';
     const source = local ? `<a class="text-link" href="${escape(encodeURI(basis.sourceFile))}" target="_blank" rel="noopener noreferrer">${sourceText}</a>` : sourceText;
-    const quoteNote = spanish
+    const quoteNote = locale() === 'en' ? `Provider 's budget: ${money(basis.quoteUnitEUR)} per unit, minimum order of ${basis.minimumOrderUnits} dd. × ${basis.multiplier} - price calculated for the VAT client` : spanish
       ? `Presupuesto del proveedor: ${money(basis.quoteUnitEUR)} por unidad, pedido mínimo de ${basis.minimumOrderUnits} uds. × ${basis.multiplier} - precio calculado para el cliente con IVA`
       : `Котировка поставщика ${money(basis.quoteUnitEUR)} за штуку при заказе от ${basis.minimumOrderUnits} шт × ${basis.multiplier} - цена для покупателя с IVA`;
-    const heading = spanish ? 'Cálculo del precio' : 'Расчёт цены';
-    return `<section class="retail-research" aria-label="${heading}"><h2>${heading}</h2><p class="retail-research-range">${money(basis.amount)}</p><p class="retail-research-note">${quoteNote}</p><p>${spanish ? 'Todavía no hemos encontrado precios de venta comparables' : 'Розничная цена конкурентов пока не найдена'}</p><p>${escape(translate(basis.note))} - ${escape(basis.supplierModel)} / ${escape(basis.catalogModel)}</p><p>${source}</p></section>`;
+    const heading = locale() === 'en' ? "Calculation of the price" : spanish ? 'Cálculo del precio' : 'Расчёт цены';
+    return `<section class="retail-research" aria-label="${heading}"><h2>${heading}</h2><p class="retail-research-range">${money(basis.amount)}</p><p class="retail-research-note">${quoteNote}</p><p>${locale() === 'en' ? "We have not yet found comparable sales prices" : spanish ? 'Todavía no hemos encontrado precios de venta comparables' : 'Розничная цена конкурентов пока не найдена'}</p><p>${escape(translate(basis.note))} - ${escape(basis.supplierModel)} / ${escape(basis.catalogModel)}</p><p>${source}</p></section>`;
   }
   if (basis.kind === 'scaled_pack') {
     if (locale() === 'uk') {
       const note = `Ціна ${basis.sourcePackGrams} г - ${money(basis.sourceAmountEUR)}, розрахунок для ${basis.catalogPackGrams} г з коефіцієнтом ${String(basis.multiplier).replace('.', ',')} та IVA`;
       return `<section class="retail-research" aria-label="Розрахунок орієнтовної ціни"><h2>Розрахунковий ціновий орієнтир</h2><p class="retail-research-range">${money(basis.amount)}</p><p class="retail-research-note">${note}</p><p>${escape(translate(basis.note))}</p><p><a class="text-link" href="${escape(basis.sourceUrl)}" target="_blank" rel="noopener noreferrer">Джерело - ${escape(basis.sourceRetailer)}</a></p></section>`;
     }
-    const heading = spanish ? 'Cálculo del precio orientativo de venta' : 'Расчёт розничного ориентира';
-    const note = spanish
+    const heading = locale() === 'en' ? "Calculation of the guide selling price" : spanish ? 'Cálculo del precio orientativo de venta' : 'Расчёт розничного ориентира';
+    const note = locale() === 'en' ? 'Estimated retail price, subject to confirmation' : spanish
       ? `Precio de ${basis.sourcePackGrams} g: ${money(basis.sourceAmountEUR)}; cálculo para ${basis.catalogPackGrams} g con un coeficiente de ${String(basis.multiplier).replace('.', ',')} e IVA incluido`
       : `Цена ${basis.sourcePackGrams} г - ${money(basis.sourceAmountEUR)}, расчёт для ${basis.catalogPackGrams} г с коэффициентом ${String(basis.multiplier).replace('.', ',')} - с IVA`;
-    return `<section class="retail-research" aria-label="${heading}"><h2>${spanish ? 'Precio orientativo de venta calculado' : 'Расчётный розничный ориентир'}</h2><p class="retail-research-range">${money(basis.amount)}</p><p class="retail-research-note">${note}</p><p>${escape(translate(basis.note))}</p><p><a class="text-link" href="${escape(basis.sourceUrl)}" target="_blank" rel="noopener noreferrer">${spanish ? 'Fuente' : 'Источник'} - ${escape(basis.sourceRetailer)}</a></p></section>`;
+    return `<section class="retail-research" aria-label="${heading}"><h2>${locale() === 'en' ? "Proof sales price calculated" : spanish ? 'Precio orientativo de venta calculado' : 'Расчётный розничный ориентир'}</h2><p class="retail-research-range">${money(basis.amount)}</p><p class="retail-research-note">${note}</p><p>${escape(translate(basis.note))}</p><p><a class="text-link" href="${escape(basis.sourceUrl)}" target="_blank" rel="noopener noreferrer">${locale() === 'en' ? "Source" : spanish ? 'Fuente' : 'Источник'} - ${escape(basis.sourceRetailer)}</a></p></section>`;
   }
   if (locale() === 'uk') {
     const note = `${basis.sampleSize > 1 ? `Медіана ${basis.sampleSize} порівнянних пропозицій` : 'Ціна порівнянного товару'} - орієнтир з IVA для розрахунку. Ціну продажу цього варіанта ще не підтверджено`;
     return `<section class="retail-research" aria-label="Ціновий орієнтир за аналогами"><h2>Орієнтир за аналогами</h2><p class="retail-research-range">${money(basis.amount)}</p><p class="retail-research-note">${note}</p>${basis.analogueMinEUR != null ? `<p>Діапазон цін аналогів - ${money(basis.analogueMinEUR)} - ${money(basis.analogueMaxEUR)}</p>` : ''}<p>${escape(translate(basis.group))} - ${escape(translate(basis.note))}</p><p><a class="text-link" href="${escape(basis.exampleUrl)}" target="_blank" rel="noopener noreferrer">Приклад - ${escape(basis.exampleRetailer || 'Магазин')}, ${money(basis.examplePriceEUR ?? basis.amount)}</a></p></section>`;
   }
-  const heading = spanish ? 'Precio orientativo de productos similares' : 'Розничный ориентир по аналогам';
-  const note = spanish
+  const heading = locale() === 'en' ? "Guide price of similar products" : spanish ? 'Precio orientativo de productos similares' : 'Розничный ориентир по аналогам';
+  const note = locale() === 'en' ? `${basis.sampleSize > 1 ? `Medium ${basis.sampleSize} comparable offers` : "Price of a comparable product"} - VAT reference for calculation and the sales price of this format remains to be confirmed` : spanish
     ? `${basis.sampleSize > 1 ? `Mediana de ${basis.sampleSize} ofertas comparables` : 'Precio de un producto comparable'} - referencia con IVA para el cálculo; el precio de venta de este formato todavía no está confirmado`
     : `${basis.sampleSize > 1 ? `Медиана ${basis.sampleSize} сопоставимых предложений` : 'Цена сопоставимого товара'} - ориентир с IVA для расчёта, розничная цена этого варианта пока не подтверждена`;
-  return `<section class="retail-research" aria-label="${heading}"><h2>${spanish ? 'Referencia de productos similares' : 'Ориентир по аналогам'}</h2><p class="retail-research-range">${money(basis.amount)}</p><p class="retail-research-note">${note}</p>${basis.analogueMinEUR != null ? `<p>${spanish ? 'Rango de precios comparables' : 'Диапазон аналогов'} - ${money(basis.analogueMinEUR)} - ${money(basis.analogueMaxEUR)}</p>` : ''}<p>${escape(translate(basis.group))} - ${escape(translate(basis.note))}</p><p><a class="text-link" href="${escape(basis.exampleUrl)}" target="_blank" rel="noopener noreferrer">${spanish ? 'Ejemplo' : 'Пример'} - ${escape(basis.exampleRetailer || (spanish ? 'Tienda' : 'Магазин'))}, ${money(basis.examplePriceEUR ?? basis.amount)}</a></p></section>`;
+  return `<section class="retail-research" aria-label="${heading}"><h2>${locale() === 'en' ? "Reference for similar products" : spanish ? 'Referencia de productos similares' : 'Ориентир по аналогам'}</h2><p class="retail-research-range">${money(basis.amount)}</p><p class="retail-research-note">${note}</p>${basis.analogueMinEUR != null ? `<p>${locale() === 'en' ? "Comparable price range" : spanish ? 'Rango de precios comparables' : 'Диапазон аналогов'} - ${money(basis.analogueMinEUR)} - ${money(basis.analogueMaxEUR)}</p>` : ''}<p>${escape(translate(basis.group))} - ${escape(translate(basis.note))}</p><p><a class="text-link" href="${escape(basis.exampleUrl)}" target="_blank" rel="noopener noreferrer">${locale() === 'en' ? "Example" : spanish ? 'Ejemplo' : 'Пример'} - ${escape(basis.exampleRetailer || (locale() === 'en' ? "Shop" : spanish ? 'Tienda' : 'Магазин'))}, ${money(basis.examplePriceEUR ?? basis.amount)}</a></p></section>`;
 }

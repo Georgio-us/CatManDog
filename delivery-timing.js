@@ -30,6 +30,15 @@ const copy = {
     supplier: 'Под заказ · Срок уточним',
     mixed: 'Срок доставки всего заказа уточним'
   },
+  en: {
+    standard: 'Valencia · In stock, delivery today for orders before 17:00 and tomorrow from 17:00. Restocking takes 2–3 working days. Mainland Spain · 2–5 working days',
+    local: 'Valencia · In stock, delivery today for orders before 17:00 and tomorrow from 17:00. Restocking takes 2–3 working days.',
+    national: 'Mainland Spain and Balearic Islands · 2–5 working days. Canary Islands, Ceuta and Melilla · 4–10 working days',
+    atelier: 'Special order · Timing to be confirmed',
+    heybo: 'Special order · Timing to be confirmed',
+    supplier: 'Special order · Timing to be confirmed',
+    mixed: 'We’ll confirm when the complete order can be delivered'
+  },
   es: {
     standard: 'València · en stock, entrega hoy si pides antes de las 17:00 o mañana a partir de las 17:00. Con reposición, 2-3 días laborables · Península · 2-5 días laborables',
     local: 'València · en stock, entrega hoy si pides antes de las 17:00 o mañana a partir de las 17:00. Con reposición, 2-3 días laborables',
@@ -60,6 +69,7 @@ export function deliveryTiming(kind, language = 'ru', region = 'all') {
 export function importChargesNotice(language = 'ru') {
   return ({
     ru: 'Для Канарских островов, Сеуты и Мелильи при вручении возможны местные налоги и таможенные сборы. Их оплачивает получатель отдельно',
+    en: "For the Canary Islands, the local taxes and customs charges may be applied to delivery.",
     es: 'Para Canarias, Ceuta y Melilla pueden aplicarse impuestos locales y gastos de aduana a la entrega. Los paga el destinatario por separado',
     uk: 'Для Канарських островів, Сеути й Мелільї під час вручення можливі місцеві податки та митні збори. Їх окремо сплачує одержувач'
   })[language] || 'Для Канарских островов, Сеуты и Мелильи при вручении возможны местные налоги и таможенные сборы. Их оплачивает получатель отдельно';
@@ -67,5 +77,6 @@ export function importChargesNotice(language = 'ru') {
 
 export function deliveryLinkLabel(language) {
   return { ru: 'Условия доставки и возврата', uk: 'Умови доставки та повернення',
+    en: "Delivery and returns",
     es: 'Envíos y devoluciones' }[language] || 'Envíos y devoluciones';
 }

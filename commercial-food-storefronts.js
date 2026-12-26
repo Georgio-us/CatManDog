@@ -16,6 +16,22 @@ const kittenFamilies = new Set([
 ]);
 
 const copy = {
+  en: {
+    cat: "Cat food", litter: "Cat litter",
+    dog: {
+      heading: "Dog food", title: "Buy dog food online in Spain",
+      description: "Buy dry food and wet food for dogs. Compare prices and formats with shipping in Spain and delivery in Valencia.",
+      intro: "Choose from a selection of dry food and wet food. Open the dry food category to see all products and formats.",
+      dry: "Dry food for dogs", wet: "Wet dog food", allDry: "See all dry food",
+      local: "Delivery in Valencia"
+    },
+    kitten: {
+      heading: "Royal Canin for kittens", title: "Buy Royal Canin Kitten for kittens in Spain",
+      description: "Compare Royal Canin Kitten, Kitten Sterilised and Persian Kitten. Choose dry or wet food with delivery across Spain.",
+      intro: "Compare Kitten, Kitten Sterilised for neutered kittens and Persian Kitten. Wet food options include chunks in gravy, chunks in jelly and pâté.",
+      dry: "Royal Canin food for kittens", wet: "Royal Canin wet food for kittens"
+    }
+  },
   es: {
     cat: 'Comida para gatos', litter: 'Arena para gatos',
     dog: {

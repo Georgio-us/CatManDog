@@ -83,7 +83,7 @@ export async function reviewInvitation(db, token, proof) {
     const image = [variant_image, product_image].map(value => merchantImageUrl(value)
       ?.replace(/^https:\/\/catmandog\.es(?=\/)/u, ''))
       .find(value => /^(?:\/(?:assets|media)\/|https:\/\/img\.catmandog\.es\/)/u.test(value || ''));
-    const lang = ['ru','uk'].includes(locale) ? locale : 'es';
+    const lang = ['ru','uk', 'en'].includes(locale) ? locale : 'es';
     return { ...item, name:translateFor(item.name,lang,true), label:translateFor(item.label,lang,true), image: image || '' };
   });
   return { items, storeSubmitted: rows[0].store_submitted };

@@ -3,6 +3,7 @@ import { queryIntent, tokens } from './search-query.js';
 export { normalizeSearch };
 
 const foodQueries = new Map([
+  ['food', 'all'], ['pet food', 'all'], ['dry food', 'dry'], ['kibble', 'dry'], ['wet food', 'wet'],
   ['корм', 'all'], ['корма', 'all'], ['alimentacion', 'all'], ['comida', 'all'],
   ['сухой корм', 'dry'], ['сухий корм', 'dry'], ['сухий корм для тварин', 'dry'], ['pienso seco', 'dry'], ['comida seca', 'dry'], ['alimento seco', 'dry'], ['pienso', 'dry'],
   ['влажный корм', 'wet'], ['мокрый корм', 'wet'], ['вологий корм', 'wet'], ['comida humeda', 'wet'], ['alimento humedo', 'wet'],

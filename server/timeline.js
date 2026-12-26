@@ -18,7 +18,7 @@ export async function registerTimeline(db, body) {
     SELECT visit_id,$3,$4,$5,$6 FROM site_visit_events
     WHERE visit_id=$1 AND cart_id=$2 AND created_at>now()-interval '30 days'
     ON CONFLICT(visit_id) DO UPDATE SET visit_id=excluded.visit_id RETURNING id`,
-    [body.visitId,body.cartId,page(body.page),pick(['es','ru','uk'],body.language),
+    [body.visitId,body.cartId,page(body.page),pick(['es','ru','uk', 'en'],body.language),
       pick(['mobile','desktop','tablet'],body.device),pick(['Safari','Chrome','Edge','Firefox','Telegram','Instagram'],body.browser)]);
   return rows[0]?.id;
 }

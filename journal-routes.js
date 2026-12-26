@@ -1,6 +1,6 @@
-export const journalLanguages = ['es', 'ru', 'uk'];
+export const journalLanguages = ['es', 'ru', 'uk', 'en'];
 
-const roots = { es: '/revista', ru: '/ru/zhurnal', uk: '/uk/zhurnal' };
+const roots = { es: '/revista', ru: '/ru/zhurnal', uk: '/uk/zhurnal', en: '/en/journal' };
 const slugs = {
   home: ['home', 'dom-dlya-pitomtsa', 'dim-dlia-ulublentsia'],
   play: ['play', 'igry-s-pitomtsem', 'ihry-z-ulublentsem'],
@@ -19,7 +19,7 @@ export const journalIds = Object.keys(slugs);
 export function journalPath(language, id) {
   const root = roots[language];
   if (!root || (id && !Object.hasOwn(slugs, id))) return null;
-  return id ? `${root}/${slugs[id][journalLanguages.indexOf(language)]}` : root;
+  return id ? `${root}/${language === 'en' ? id : slugs[id][journalLanguages.indexOf(language)]}` : root;
 }
 
 const routes = new Map(journalLanguages.flatMap(language => [

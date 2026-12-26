@@ -45,6 +45,48 @@ const text = {
       'Одна ступенька может служить переходом к полке; несколько позволяют собрать маршрут по стене. В комплект входят крепёж и инструкция производителя. Расстояние между ступенями подбирайте под размеры и подвижность кошки.'
     ]
   },
+  en: {
+    more: 'More about this product', less: 'Show less',
+    metal: 'metal', wood: 'wooden',
+    sl: ', symmetrical left version', sr: ', symmetrical right version',
+    ul: ', asymmetrical left version', ur: ', asymmetrical right version',
+    wall: [
+      'The {shape}{length} cm wall shelf with a {material} base{side} gives your cat a high spot to rest and watch the room.',
+      'A padded mattress sits on the base. Choose the fabric and finish from the options for this model. Spare mattresses and covers are sold separately.',
+      'Combine the shelf with other Cat’s Atelier shelves and steps to create a climbing route. Check the wall material and follow the mounting instructions. Steps are sold separately.'
+    ],
+    window: [
+      'The {shape}{length} cm window shelf with a {material} base gives your cat a comfortable window seat.',
+      'The padded mattress is removable. Choose the cover fabric and base finish from the available options.',
+      'The shelf attaches to the window frame. Check that the frame profile suits the mounting system in the manufacturer’s instructions before ordering. Fittings vary by model.'
+    ],
+    windowChecked: 'Cords and metal brackets suspend the shelf from the window frame, which bears the weight. The suction cups stabilise the shelf and protect the glass. No drilling into the glass is needed. Check your window frame profile before ordering.',
+    cover: [
+      'Replacement fabric mattress cover for the {shape}{length} cm shelf with a {material} base.',
+      'The cover has a zip and sewn-in Velcro strips to secure it to the shelf. Choose the fabric colour when ordering.',
+      'Cover only. The mattress, shelf and fittings are sold separately. Check the size and base material, and for wooden shelves, the shape as well.'
+    ],
+    mattress: [
+      'Separate padded mattress for a {length} cm shelf with a {material} base.',
+      'The mattress has a polyurethane foam filling, an inner layer and a removable zipped fabric cover. Sewn-in Velcro strips help secure it to the shelf.',
+      'Shelf sold separately. Choose the cover fabric and check that the length and base material match your Cat’s Atelier shelf.'
+    ],
+    stepMetal: [
+      'This flat MDF wall step helps your cat reach higher shelves.',
+      'Soft felt on the 10 × 21 cm platform provides grip. A decorative cover conceals the metal bracket. Choose the platform and felt colours when ordering.',
+      'Fix the step to a solid surface. On plasterboard walls, fasten it to the supporting frame behind the board. Combine several steps to create a route to a shelf.'
+    ],
+    stepWood: [
+      'This flat birch plywood wall step helps your cat reach higher shelves.',
+      'Soft felt on the 10 × 21 cm platform provides grip. A decorative cover conceals the metal bracket. Choose the platform, felt and bracket colours when ordering.',
+      'Fix the step to a solid surface. On plasterboard walls, fasten it to the supporting frame behind the board. Combine several steps to create a route to a shelf.'
+    ],
+    stepRound: [
+      'This round wall step wrapped in sisal helps your cat climb up to shelves and beds.',
+      'The rope provides grip and metal caps cover the ends. The fixings are hidden once the step is in place.',
+      'Use one step to reach a shelf or several to create a climbing route. Fittings and instructions are included. Space the steps to suit your cat’s size and mobility.'
+    ]
+  },
   es: {
     more: 'Más sobre el producto', less: 'Ocultar detalles',
     metal: 'metal', wood: 'madera',

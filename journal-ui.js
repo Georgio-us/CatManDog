@@ -3,6 +3,7 @@ import { renderJournalFeedback } from './journal-feedback-ui.js';
 import { storefrontHref } from './storefront-language-routes.js';
 import { articles as articlesRu } from './journal-content.js';
 import { articlesEs } from './journal-content-es.js';
+import { articlesEn } from './journal-content-en.js';
 import { articlesUk } from './journal-content-uk.js';
 import { journalCatalogLinks } from './journal-catalog-links.js';
 import { withJournalPhotos } from './journal-photos.js';
@@ -17,6 +18,13 @@ const icon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const arrow = icon('M4 12h16m-6-6 6 6-6 6');
 const copyIcon = icon('M8 8h13v13H8zM5 16H3V3h13v2');
 const shell = {
+  en: {
+    title: "Pet journal", start: "Home", journal: 'Journal',
+    description: "Tips on food, health, care and walks for those living with cats and dogs",
+    all: "All articles", themes: "Journal topics", read: "Read article", contents: "In this article",
+    sources: 'Sources', share: "Share article", copy: "Copy Link", related: "Keep reading",
+    languages: "Article languages", foodChecklist: "What to check before placing the order"
+  },
   es: {
     title: 'Revista de mascotas', start: 'Inicio', journal: 'Revista',
     description: 'Consejos sobre alimentación, salud, cuidados y paseos para quienes viven con gatos y perros',
@@ -40,7 +48,7 @@ const shell = {
   }
 };
 
-const original = { es: articlesEs, ru: articlesRu, uk: articlesUk };
+const original = { en: articlesEn, es: articlesEs, ru: articlesRu, uk: articlesUk };
 const articles = Object.fromEntries(journalLanguages.map(language => [
   language,
   [...newJournalArticles(language), ...original[language].map(article => withJournalPhotos(article, language))]
@@ -61,7 +69,7 @@ export const journalCopy = language => shell[language];
 export const journalArticles = language => articles[language];
 
 const paragraphs = text => (text ?? []).map(value => `<p>${escape(value)}</p>`).join('');
-const languageNames = { es: 'Español', ru: 'Русский', uk: 'Українська' };
+const languageNames = { en: "English", es: 'Español', ru: 'Русский', uk: 'Українська' };
 const languages = (language, id) => `<nav class="journal-language-links" aria-label="${shell[language].languages}">${journalLanguages.map(lang =>
   `<a class="text-link" href="${journalPath(lang, id)}" lang="${lang}" hreflang="${lang}" data-storefront-language="${lang}"${lang === language ? ' aria-current="page"' : ''}>${languageNames[lang]}</a>`).join('')}</nav>`;
 const crumbs = (language, article = false) => `<div class="crumbs"><a href="${storefrontHref('/', language)}">${shell[language].start}</a><span aria-hidden="true"> / </span>${article ? `<a href="${journalPath(language)}">${shell[language].journal}</a>` : shell[language].journal}</div>`;
@@ -95,7 +103,7 @@ function journalReadingMinutes(article, language) {
     ]),
     article.profile, article.takeaway?.title, ...(article.takeaway?.items ?? []),
     ...(article.id === 'cat-neutering' && !hasEditorialBlocks ? [
-      language === 'es' ? '' : copy.phrase, copy.photo,
+      language === 'en' ? '' : language === 'es' ? '' : copy.phrase, copy.photo,
       copy.compare, ...copy.table.flat(), copy.discharge, ...copy.checklist,
       copy.supplies, copy.product, copy.homePhoto, copy.profileTitle, copy.profileText
     ] : [])
@@ -107,7 +115,7 @@ function journalReadingMinutes(article, language) {
 
 function journalReadingTime(article, language) {
   const minutes = journalReadingMinutes(article, language);
-  const minuteLabel = { es: 'min de lectura', ru: 'мин чтения', uk: 'хв читання' }[language];
+  const minuteLabel = { en: "min read", es: 'min de lectura', ru: 'мин чтения', uk: 'хв читання' }[language];
   return '≈ ' + minutes + ' ' + minuteLabel;
 }
 
@@ -140,6 +148,7 @@ function renderLinks(links, language) {
 }
 
 const foodArticleLinks = {
+  en: ["Choosing food for a Sphynx cat", "Why cats drink so little water", "What to watch for after neutering", "CatManDog pet profile"],
   es: ['Cómo elegir alimento para un gato esfinge', 'Por qué mi gato bebe poca agua', 'Qué vigilar en las primeras horas tras la esterilización', 'perfil de tu mascota en CatManDog'],
   ru: ['Как подобрать корм сфинксу', 'Почему кошка мало пьёт', 'Что важно в первые часы после стерилизации', 'Кабинете питомца CatManDog'],
   uk: ['Як обрати корм для сфінкса', 'Чому кішка мало п’є', 'Що важливо в перші години після стерилізації', 'Кабінеті улюбленця CatManDog']

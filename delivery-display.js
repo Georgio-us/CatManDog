@@ -8,6 +8,12 @@ const copy = {
     city:'Валенсия', normal:'Валенсия · 2–3 рабочих дня', national:'Материковая Испания · 2–5 рабочих дней',
     more:'Доставка со склада действует в пределах свободного остатка. Срок для всего количества уточним.'
   },
+  en: {
+    badge: 'Delivery today',
+    stock: ['In stock. Order before 17:00 for delivery today in Valencia.', 'In stock. Orders placed from 17:00 will arrive tomorrow in Valencia.'],
+    city: 'Valencia', normal: 'Valencia · 2–3 working days', national: 'Mainland Spain · 2–5 working days',
+    more: 'Fast delivery applies to available stock. We’ll confirm the delivery time for the full quantity.'
+  },
   es: {
     badge:'Entrega hoy',
     stock:['En stock. Entrega hoy en la ciudad de València si haces tu pedido antes de las 17:00.','En stock. A partir de las 17:00, entrega mañana en la ciudad de València.'],
@@ -25,7 +31,7 @@ const copy = {
 export function deliveryText(language, kind, now = new Date(), quantity = 1) {
   const t = copy[language] || copy.ru;
   if (kind === 'badge') return (afterLocalCutoff(now)
-    ? ({ru:'Доставка завтра',es:'Entrega mañana',uk:'Доставка завтра'})[language] : t.badge) + ' · ' + t.city;
+    ? ({ru:'Доставка завтра',en: "Delivery tomorrow", es:'Entrega mañana',uk:'Доставка завтра'})[language] : t.badge) + ' · ' + t.city;
   const day = afterLocalCutoff(now) ? 1 : 0;
   if (kind === 'stock' && quantity > 1) return t.more;
   return (kind === 'stock' ? t.stock[day] + ' ' : t.normal + ' · ') + t.national;

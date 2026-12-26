@@ -31,6 +31,32 @@ const assortment = {
   [catGroomingPath]: catGrooming
 };
 const copy = {
+  en: {
+    products: "Products",
+    standardTiming: "Valencia · In stock? Order before 17:00 for delivery today or from 17:00 for delivery tomorrow. Allow 2-3 working days if we need to restock. Mainland Spain · 2-5 working days",
+    [catGroomingPath]: {
+      heading: "Cat grooming and claw care",
+      title: "Buy products for cats' hair and nails in Spain",
+      description: "Buy gentle shampoo for cats Menforsan and Duvo+ Beauty nail scissors. Check sizes, prices and delivery conditions in Spain.",
+      intro: "Choose a gentle shampoo or claw clippers for your cat. Check sizes on the product page."
+    },
+    [dogToysPath]: {
+      heading: "Dog toys", title: "Buy toys for dogs online in Spain",
+      description: "Buy balls, rope toys, plush toys and treat dispensers for dogs. Compare prices and order with shipping in Spain.",
+      intro: "Choose a ball for fetch, a rope for tug or a soft toy. Check the measurements on the product page to find the right size for your dog.",
+    },
+    [catToysPath]: {
+      heading: "Toys for cats", title: "Buy toys for cats online in Spain",
+      description: "Buy teaser wands, toy mice, balls, tunnels and interactive games for cats. Compare prices and order with shipping in Spain.",
+      intro: "Choose a wand for interactive play or browse toy mice, balls and tunnels for independent play.",
+    },
+    [catWindowShelvesPath]: {
+      heading: "Window shelves for cats", title: "Buy window shelves for cats in Spain",
+      description: "Compare the Cat’s Atelier 60 and 75 cm window shelves. Choose the model for your window and see the price and shipping.",
+      intro: "Compare Cat’s Atelier straight and curved models. Before choosing, check the width and shape of your window frame.",
+      timing: "Cat’s Atelier manufactures these shelves on request. We will confirm the delivery time for your order."
+    }
+  },
   es: {
     products: 'Productos',
     standardTiming: 'València · en stock, entrega hoy si pides antes de las 17:00 o mañana a partir de las 17:00. Con reposición, 2-3 días laborables · Península · 2-5 días laborables',

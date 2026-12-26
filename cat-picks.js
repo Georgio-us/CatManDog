@@ -44,6 +44,40 @@ const copy = {
     ],
     more: 'Показать ещё'
   },
+  en: {
+    title: "Selection for cats",
+    intro: "We have chosen food, treats and accessories to start easily",
+    foodLead: "food for sterilized adult cats. Starts with 1.8 kg format",
+    fountainLead: "Wireless 3 l source with motion sensor. Place where your cat prefers to drink",
+    foodLink: "See the food", fountainLink: "See the source",
+    filterCompanion: "Replacement filters",
+    start: "Where to start",
+    startIntro: "Choose what your cat needs",
+    sterilised: "For sterilised cats", sterilisedCopy: "Dry food for every day",
+    kitten: "For kittens", kittenCopy: "Age-specific feeding",
+    wet: "Wet food", wetCopy: "For each day",
+    treats: "Treats", treatsCopy: "A little whim",
+    showChoice: "View Options",
+    pairs: "They're a good match.",
+    pairsIntro: "Products that it is practical to choose together",
+    waterPair: "Source and filters", waterPairCopy: "Fresh water and replacement filters",
+    treatPair: "Churu and mat", treatPairCopy: "Deal the prize on the relief surface",
+    litterPair: "Barn and sand", litterPairCopy: "Two basics for daily hygiene",
+    fountainName: "Source", filtersName: "Filters", churuName: 'Churu', matName: "Carpinterphis", litterBoxName: "ArJanuary", litterName: "Cat litter",
+    home: "For home life",
+    homeIntro: "Rest spaces and play objects",
+    catConcept: "Barn, bed and scratching posts in one product",
+    tunnel: "A tunnel to play and scratch",
+    toys: "Small toys for every day",
+    viewProduct: "View product",
+    all: "All selection", allIntro: "All products chosen in one place",
+    filters: [
+      ['all', "All"], ['dry', "Dry food"], ['wet', "Wet food"],
+      ["attacks", "Treats"], ['water', "Sources and filters"],
+      ['hygiene', "Bars and sand"], ['home', "Games and home"]
+    ],
+    more: "Show more"
+  },
   es: {
     title: 'Selección para gatos',
     intro: 'Hemos elegido alimentos, premios y accesorios para empezar con facilidad',
@@ -164,8 +198,8 @@ export function catPickLanding(list, { crumbs, card, icon, escape, hrefFor }, la
     <header class="cat-picks-intro">
       <h1>${escape(t.title)}</h1><p>${escape(t.intro)}</p>
       <nav class="shortcut-tabs" aria-label="${escape(t.title)}">
-        <a href="${catHref}" aria-current="page">${language === 'es' ? 'Gatos' : language === 'uk' ? 'Для котів' : 'Для кошек'}</a>
-        <a href="${dogHref}">${language === 'es' ? 'Perros' : language === 'uk' ? 'Для собак' : 'Для собак'}</a>
+        <a href="${catHref}" aria-current="page">${language === 'en' ? "Cats" : language === 'es' ? 'Gatos' : language === 'uk' ? 'Для котів' : 'Для кошек'}</a>
+        <a href="${dogHref}">${language === 'en' ? "Dogs" : language === 'es' ? 'Perros' : language === 'uk' ? 'Для собак' : 'Для собак'}</a>
       </nav>
     </header>
     <section class="cat-picks-featured" aria-label="${escape(t.title)}">

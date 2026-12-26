@@ -51,33 +51,33 @@ export function packPlans(entries,promo,readyIds,language,now) {
 }
 
 export function packPanel(entries,promo,readyIds,language,now,escape,money,undo) {
-  const t = (ru,uk,es)=>({ru,uk,es})[language];
-  if (undo) return `<div class="pack-done" data-no-translate role="status">${t('Фасовка заменена','Фасовку змінено','Formato cambiado')}<button type="button" data-pack-undo>${t('Отменить','Скасувати','Deshacer')}</button></div>`;
+  const t = (ru, uk, es, en)=>({ru,uk,en: en, es})[language];
+  if (undo) return `<div class="pack-done" data-no-translate role="status">${t('Фасовка заменена','Фасовку змінено','Formato cambiado', "Format changed")}<button type="button" data-pack-undo>${t('Отменить','Скасувати','Deshacer', "Undo")}</button></div>`;
   const {plans,check} = packPlans(entries,promo,readyIds,language,now);
   if (!plans.length) return check.length ? `<div data-pack-check="${check.length ? escape(JSON.stringify(check)) : ''}"></div>` : '';
   const mainland = plans[0].zone==='mainland';
-  const heading = mainland ? t('Как уложиться в 32 кг','Як вкластися у 32 кг','Cómo no superar los 32 kg')
-    : plans[0].late ? t('Получить весь заказ завтра в Валенсии?','Отримати все замовлення завтра у Валенсії?','¿Quieres recibir todo mañana en València?')
-    : t('Получить весь заказ сегодня в Валенсии?','Отримати все замовлення сьогодні у Валенсії?','¿Quieres recibir todo hoy en València?');
+  const heading = mainland ? t('Как уложиться в 32 кг','Як вкластися у 32 кг','Cómo no superar los 32 kg', "How not to exceed 32 kg")
+    : plans[0].late ? t('Получить весь заказ завтра в Валенсии?','Отримати все замовлення завтра у Валенсії?','¿Quieres recibir todo mañana en València?', "Do you want to receive everything tomorrow in Valencia?")
+    : t('Получить весь заказ сегодня в Валенсии?','Отримати все замовлення сьогодні у Валенсії?','¿Quieres recibir todo hoy en València?', "Do you want to receive everything today in Valencia?");
   const description = mainland
     ? t('Выберите меньшую фасовку того же корма. В итог включена доставка по Испании.',
         'Виберіть меншу фасовку того самого корму. У суму включено доставку Іспанією.',
-        'Elige un formato más pequeño del mismo alimento. El total incluye el envío nacional.')
-    : t('Выберите другую фасовку того же корма со склада','Виберіть іншу фасовку того самого корму зі складу','Elige otro formato del mismo alimento en stock') +
-      (plans[0].late ? '' : t(' и оформите заказ до 17:00',' та оформіть замовлення до 17:00',' y haz tu pedido antes de las 17:00'));
+        'Elige un formato más pequeño del mismo alimento. El total incluye el envío nacional.', "Choose a smaller format of the same food. Total includes national shipping.")
+    : t('Выберите другую фасовку того же корма со склада','Виберіть іншу фасовку того самого корму зі складу','Elige otro formato del mismo alimento en stock', "Choose another format of the same food in stock") +
+      (plans[0].late ? '' : t(' и оформите заказ до 17:00',' та оформіть замовлення до 17:00',' y haz tu pedido antes de las 17:00', " and order by 17: 00"));
   const label = v=>escape(translateFor(v.label,language,true));
   const rows = plans.map(({index,updated,target,totals,before},i)=>{
     const {sku,product,item} = entries[index];
     const units = item.qty>1 ? item.qty+' × ' : '';
-    const ship = totals.delivery ? money(totals.delivery) : t('бесплатно','безплатно','gratis');
+    const ship = totals.delivery ? money(totals.delivery) : t('бесплатно','безплатно','gratis', "free");
     return `<div class="pack-choice">
       <div><a href="${escape(basketLink(product,target,language))}">${escape(translateFor(product.name,language,true))}</a>
       <div class="pack-price">${units}${label(sku)} → ${units}${label(target)} · ${money(Math.round(target.price*100)*updated.qty/100)}</div>
-      <div>${t('Доставка','Доставка','Envío')} ${ship} · ${t('Весь заказ','Усе замовлення','Total del pedido')} ${before==null?'':money(before)+' → '}<b>${money(totals.total)}</b></div></div>
-      <button type="button" data-pack-swap="${i}" data-pack-id="${escape(target.id)}" aria-label="${t('Заменить на','Замінити на','Cambiar a')} ${units}${label(target)}">${t('Заменить','Замінити','Cambiar')}</button></div>`;
+      <div>${t('Доставка','Доставка','Envío', "Delivery")} ${ship} · ${t('Весь заказ','Усе замовлення','Total del pedido', "Total order")} ${before==null?'':money(before)+' → '}<b>${money(totals.total)}</b></div></div>
+      <button type="button" data-pack-swap="${i}" data-pack-id="${escape(target.id)}" aria-label="${t('Заменить на','Замінити на','Cambiar a', "Switch to")} ${units}${label(target)}">${t('Заменить','Замінити','Cambiar', "Change")}</button></div>`;
   }).join('');
   return `<section class="pack-panel" data-no-translate data-pack-check="${check.length ? escape(JSON.stringify(check)) : ''}">
     <h3>${heading}</h3><div>${description}</div>
-    ${rows}<button type="button" data-pack-dismiss>${t('Оставить как есть','Залишити як є','Mantener mi selección')}</button>
+    ${rows}<button type="button" data-pack-dismiss>${t('Оставить как есть','Залишити як є','Mantener mi selección', "Keep my selection")}</button>
     <div role="status" data-pack-message></div></section>`;
 }

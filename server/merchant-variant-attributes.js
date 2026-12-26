@@ -1,12 +1,12 @@
 // Feed-only metadata for verified variants whose catalogue label mixes semantics.
 const colors = {
-  'yagu-7515987-studio': ['Gris', 'Серый', 'Сірий'],
-  'yagu-7517033-toy': ['Azul', 'Синий', 'Синій'],
-  'yagu-7516254-studio': ['Azul', 'Голубой', 'Блакитний'],
-  'yagu-7516245-studio': ['Marrón', 'Коричневый', 'Коричневий'],
-  'heybopet-hb-pwfs-s30s-white': ['Blanco', 'Белый', 'Білий'],
-  'yagu-1127352': ['Antracita', 'Антрацит', 'Антрацит'],
-  'yagu-1128036': ['Beige', 'Бежевый', 'Бежевий']
+  'yagu-7515987-studio': ['Gris', 'Серый', 'Сірий', 'Grey'],
+  'yagu-7517033-toy': ['Azul', 'Синий', 'Синій', 'Blue'],
+  'yagu-7516254-studio': ['Azul', 'Голубой', 'Блакитний', 'Light blue'],
+  'yagu-7516245-studio': ['Marrón', 'Коричневый', 'Коричневий', 'Brown'],
+  'heybopet-hb-pwfs-s30s-white': ['Blanco', 'Белый', 'Білий', 'White'],
+  'yagu-1127352': ['Antracita', 'Антрацит', 'Антрацит', 'Anthracite'],
+  'yagu-1128036': ['Beige', 'Бежевый', 'Бежевий', 'Beige']
 };
 
 const colorOnly = new Set([
@@ -15,7 +15,7 @@ const colorOnly = new Set([
 const scentedLitter = new Set(['cat-litter-yommy-tofu-verde-6l-pack', 'cat-litter-yommy-tofu-lavanda-6l-pack']);
 
 export function merchantVariantAttributes(variantId, language, label) {
-  const locale = { es: 0, ru: 1, uk: 2 }[language];
+  const locale = { es: 0, ru: 1, uk: 2, en: 3 }[language];
   const color = colors[variantId]?.[locale] || '';
   if (colorOnly.has(variantId)) return { color, size: '' };
   if (variantId === 'yagu-7517033-toy') return { color, size: label.replace(/^[^,]+,\s*/u, ''), explicit: true };

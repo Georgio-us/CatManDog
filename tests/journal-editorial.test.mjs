@@ -24,7 +24,7 @@ test('sterilization pages link to the real carrier and keep one discharge checkl
     const html = renderJournalArticle(article, language);
     assert.deepEqual([...html.matchAll(/data-journal-sku="([^"]+)"/gu)].map(match => match[1]), ['cmd-market-008']);
     assert.match(html, /angelpet-transportin-blando-gris-y-rosa-008\?variant=cmd-market-008/u);
-    assert.match(html, /230 €/u);
+    assert.match(html, language === 'en' ? /€230/u : /230 €/u);
     assert.equal([...html.matchAll(/data-journal-check="/gu)].length, 5);
     assert.doesNotMatch(html, /Gulliver|Yommy|Leonardo Adult|data-journal-print/u);
     assert.equal(html.includes('<blockquote lang="es">'), language === 'uk');
@@ -74,6 +74,7 @@ test('all hydration localizations render the full article and its interactive bl
   const sectionIds = ['daily-water', 'observe', 'bowls', 'food-water', 'mistakes'];
   const skuIds = ['heybopet-hb-pwfs-s30s-white', 'leonardo-wet-pure-chicken-85g', 'rc-kitten-jelly-85g', 'rc-wet-85g'];
   const representativeCopy = {
+    en: ['A quick check for signs of dehydration', 'I’ve added complete wet food'],
     es: ['Cómo comprobar en 10 segundos', 'He añadido comida húmeda completa'],
     ru: ['Как за 10 секунд проверить', 'Добавил(а) в рацион полнорационный влажный корм'],
     uk: ['Як за 10 секунд перевірити', 'Додав(-ла) до раціону повнораціонний вологий корм']
@@ -88,7 +89,7 @@ test('all hydration localizations render the full article and its interactive bl
     assert.match(html, /data-journal-list="water-at-home"/u);
     assert.equal([...html.matchAll(/data-journal-check="/gu)].length, 5);
     assert.ok(html.includes('data-journal-next="article" href="' + journalPath(language, 'choosing-cat-food') + '"'));
-    assert.match(html, /data-journal-profile href="(?:\/ru|\/uk)?\/#\/account"/u);
+    assert.match(html, /data-journal-profile href="(?:\/ru|\/uk|\/en)?\/#\/account"/u);
     assert.match(html, /data-journal-feedback="cat-water-intake"/u);
     for (const text of representativeCopy[language]) assert.ok(html.includes(text));
     assert.doesNotMatch(html, /\[БЛОК:|data-journal-print/u);
@@ -101,11 +102,13 @@ test('all cat food translations preserve the full article structure and localize
     section.blocks.map(([kind, value]) => [kind, Array.isArray(value) ? value.length : 1])
   ]);
   const titles = {
+    en: 'Choosing cat food and knowing when to switch',
     es: 'Cómo elegir el alimento de tu gato y cuándo hace falta cambiarlo',
     ru: 'Как выбрать корм для кошки и когда его действительно нужно менять',
     uk: 'Як обрати корм для кішки й коли його справді варто змінити'
   };
   const labels = {
+    en: ['What to check before placing the order', 'Sources'],
     es: ['Qué comprobar antes de hacer el pedido', 'Fuentes'],
     ru: ['Что проверить перед заказом', 'Источники'],
     uk: ['Що перевірити перед замовленням', 'Джерела']
@@ -142,6 +145,7 @@ test('all cat food translations preserve the full article structure and localize
 test('the recovery guide keeps the full content, exact catalogue variants and checklist in all three languages', () => {
   const productIds = ['rc-kitten-400g', 'royalcanin-04439e9c-85g', 'leonardo-light-1800g', 'leonardo-wet-pure-chicken-85g'];
   const emergencyCopy = {
+    en: 'go to an emergency vet immediately',
     ru: 'сразу езжайте в дежурную клинику',
     es: 'acude de inmediato a urgencias veterinarias',
     uk: 'негайно їдьте в чергову клініку'
@@ -161,7 +165,7 @@ test('the recovery guide keeps the full content, exact catalogue variants and ch
     assert.match(html, /churu-kitten-kuritsa\?variant=tc-713f42fb9a-stick/u);
     assert.match(html, /data-journal-list="recovery-at-home"/u);
     assert.equal([...html.matchAll(/data-journal-check="/gu)].length, 5);
-    assert.match(html, /data-journal-profile href="(?:\/ru|\/uk)?\/#\/account"/u);
+    assert.match(html, /data-journal-profile href="(?:\/ru|\/uk|\/en)?\/#\/account"/u);
     assert.match(html, /data-journal-feedback="cat-neutering-recovery"/u);
     assert.ok(html.includes('data-journal-next="article" href="' + journalPath(language, 'cat-neutering') + '"'));
     const neutering = journalArticles(language).find(({ id }) => id === 'cat-neutering');
@@ -182,7 +186,7 @@ test('the established parasite guide has a full local checklist and treatment ca
     assert.match(html, /data-calendar-file="catmandog-parasite-treatment\.ics"/u);
     assert.match(html, /data-calendar-event="parasite-treatment"/u);
     assert.equal([...html.matchAll(/data-journal-check="/gu)].length, 5);
-    assert.match(html, /data-journal-profile href="(?:\/ru|\/uk)?\/#\/account"/u);
+    assert.match(html, /data-journal-profile href="(?:\/ru|\/uk|\/en)?\/#\/account"/u);
     assert.match(html, /data-journal-feedback="flea-tick-valencia"/u);
     assert.ok(html.includes('data-journal-next="article" href="' + journalPath(language, 'cat-neutering') + '"'));
     assert.ok(html.includes('data-journal-next="article" href="' + journalPath(language, 'choosing-dog-harness') + '"'));
@@ -206,5 +210,20 @@ test('all harness guide translations link to the right Yagu models and have a si
     assert.ok(html.includes('data-journal-next="article" href="' + journalPath(language, 'flea-tick-valencia') + '"'));
     assert.match(html, /measuring-dog-chest\.webp/u);
     assert.doesNotMatch(html, /data-journal-print|data-add-variant/u);
+  }
+});
+
+test('English article links, product labels and checklist placeholders survive localisation', () => {
+  const articles = journalArticles('en');
+  const render = id => renderJournalArticle(articles.find(article => article.id === id), 'en');
+  const harness = render('choosing-dog-harness');
+  assert.match(harness, /of (?:6|\{total\}) steps completed/u);
+  assert.match(render('cat-neutering-recovery'), /ACANA First Feast/u);
+  const sphynx = render('sphynx-food-label');
+  assert.match(sphynx, /ACANA Indoor Entrée/u);
+  assert.match(sphynx, /LEONARDO Finest Selection Pure Chicken/u);
+  for (const article of articles) {
+    const html = renderJournalArticle(article, 'en');
+    assert.doesNotMatch(html, /\{ \}|\){4,}|First Invoicing|Jell-O|\bundefined\b|\[object Object\]/u, article.id);
   }
 });

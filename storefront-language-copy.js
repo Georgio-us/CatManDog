@@ -34,4 +34,20 @@ const es = {
   '/catalogo': ['Catálogo para gatos y perros', 'Compara comida, arena y accesorios para gatos y perros. Envíos a València y toda España']
 };
 
-export const storefrontPageCopy = (path, language) => ({ es, ru, uk })[language]?.[path];
+export const storefrontPageCopy = (path, language) => ({ es, ru, uk, en })[language]?.[path];
+
+const en = {
+  '/catalogo': ['Cat and dog supplies', 'Compare food, treats, litter and accessories for cats and dogs. Delivery in Valencia and across Spain.'],
+  '/catalogo/perros/cuidado': ['Dog grooming', 'Shampoos, detangling sprays and paw care for puppies and adult dogs.'],
+  '/catalogo/gatos/pienso-seco': ['Dry cat food', 'Choose dry food for kittens, adults and sterilised cats. Compare ingredients and pack sizes.'],
+  '/catalogo/gatos/comida-humeda': ['Wet cat food', 'Compare pâtés, chunks in gravy and jelly for kittens and adult cats.'],
+  '/catalogo/gatos/premios': ['Cat treats', 'Choose from creamy treats, crunchy bites and freeze-dried snacks.'],
+  '/catalogo/gatos/arena': ['Cat litter', 'Compare clumping, plant-based and absorbent cat litter by material and pack size.'],
+  '/catalogo/gatos/areneros': ['Litter trays', 'Compare open, covered and top-entry litter trays for your cat.'],
+  '/catalogo/perros/pienso-seco': ['Dry dog food', 'Compare dry food for puppies, adults and senior dogs by breed size, recipe and bag size.'],
+  '/catalogo/perros/premios': ['Dog treats', 'Find rewards for training, natural chews and creamy treats for dogs.'],
+  '/selecciones/gatos': ['Cat essentials', 'Shop our selection of food, litter, toys and accessories for cats.'],
+  '/selecciones/perros': ['Dog essentials', 'Shop our selection of food, treats, toys and accessories for dogs.'],
+  '/recogida': ['Collection in Valencia', 'Shop products available for local collection in Valencia.'],
+  '/revista': ['Pet journal', 'Practical guides to feeding, caring for and travelling with cats and dogs.']
+};

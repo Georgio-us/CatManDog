@@ -6,7 +6,7 @@ import { seoDocument } from '../server/seo.js';
 import { seoProductForPath } from '../seo-products.js';
 import { products } from '../data.js';
 
-const {outputFiles} = await build({ entryPoints:['app.js'], format:'iife', bundle:true,
+const {outputFiles} = await build({ entryPoints:['app.js'], format:'esm', bundle:true,
   write:false, logLevel:'silent', minify:true });
 const bundle = outputFiles[0].text;
 const productPath = '/producto/churu-losos-i-kuritsa';
@@ -39,7 +39,7 @@ async function visit(path, response, check, {beforeLoad, duringLoad, db, suffix=
   const before = d.querySelector('main').innerHTML;
   try {
     beforeLoad?.(w);
-    w.eval(bundle);
+    await w.eval(`(async () => {${bundle}})()`);
     assert.equal(d.querySelector('main h1'),heading,'keep first paint during a slow response');
     duringLoad?.(d);
     release();

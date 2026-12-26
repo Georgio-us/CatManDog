@@ -34,7 +34,7 @@ function withReadingTime(article, language) {
   return {
     ...article,
     wordCount,
-    time: language === 'es'
+    time: language === 'en' ? `${minutes} min reading` : language === 'es'
       ? `${minutes} min de lectura`
       : `${minutes} ${minuteForms[new Intl.PluralRules(language).select(minutes)]}`
   };

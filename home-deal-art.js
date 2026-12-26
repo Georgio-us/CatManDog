@@ -7,12 +7,12 @@ export const slots = [
       "Свежая вода<br>без проводов",
       "Agua fresca<br>sin cables",
       "Свіжа вода<br>без дротів"
-    ],
+    , "Fresh water<br>without wires"],
     "caption": [
       "Фонтан-поилка для кошек · 3 л",
       "Fuente para gatos · 3 L",
       "Фонтан-поїлка для котів · 3 л"
-    ],
+    , "Cordless cat fountain · 3 L"],
     "image": "/storefront-media/heybopet-banner-v1.webp"
   },
   {
@@ -22,12 +22,12 @@ export const slots = [
       "Для маленьких<br>исследователей",
       "Para pequeños<br>exploradores",
       "Для маленьких<br>дослідників"
-    ],
+    , "For small and small scouting machines"],
     "caption": [
       "Kitten · Корм для котят · 340 г",
       "Kitten · Pienso para gatitos · 340 g",
       "Kitten · Корм для кошенят · 340 г"
-    ],
+    , "Kitten · food for kittens · 340 g"],
     "image": "https://img.catmandog.es/assets/orijen-studio-2026-11-28/editorial/orijen-kitten-340g-studio-v2.webp",
     "wash": "#f6f2ff",
     "tint": "#ded1f6",
@@ -42,12 +42,12 @@ export const slots = [
       "Первое меню<br>для котёнка",
       "El primer menú<br>de tu gatito",
       "Перше меню<br>для кошеняти"
-    ],
+    , "The first menu of your kitten"],
     "caption": [
       "First Feast · Курица и сельдь · 1,8 кг",
       "First Feast · Pollo y arenque · 1,8 kg",
       "First Feast · Курка й оселедець · 1,8 кг"
-    ],
+    , "First Involves · Chicken and ash · 1.8 kg"],
     "image": "https://img.catmandog.es/assets/acana/editorial/acana-first-feast-1800g-studio-v1.webp",
     "wash": "#fff4f3",
     "tint": "#f8ced9",
@@ -62,12 +62,12 @@ export const slots = [
       "Лосось без<br>злаков",
       "Salmón sin<br>cereales",
       "Лосось без<br>злаків"
-    ],
+    , "Salmon without cereals"],
     "caption": [
       "Adult GF Salmon · Для кошек · 300 г",
       "Adult GF Salmon · Para gatos · 300 g",
       "Adult GF Salmon · Для котів · 300 г"
-    ],
+    , "Adult GF Salmon · For cats · 300 g"],
     "image": "https://img.catmandog.es/assets/food/editorial/leonardo-variants-2026-11-28/leonardo-salmon-300g-studio-20261128.webp",
     "wash": "#fff6eb",
     "tint": "#fbcda9",
@@ -82,12 +82,12 @@ export const slots = [
       "После долгой<br>прогулки",
       "Tras un largo<br>paseo",
       "Після довгої<br>прогулянки"
-    ],
+    , "After a long walk"],
     "caption": [
       "Original · Корм для собак · 2 кг",
       "Original · Pienso para perros · 2 kg",
       "Original · Корм для собак · 2 кг"
-    ],
+    , "Original · Dog food · 2 kg"],
     "image": "https://img.catmandog.es/assets/orijen-studio-2026-11-28/editorial/dog-orijen-original-2-studio-v2.webp",
     "wash": "#eff8fc",
     "tint": "#bcdcea",

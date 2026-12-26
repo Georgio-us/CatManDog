@@ -117,7 +117,7 @@ export const es = {
   'После нажатия кнопки оплаты проверим корзину и откроем Stripe. Заказ начнём выполнять после подтверждения платежа.': 'Al pulsar el botón, revisaremos la cesta y abriremos Stripe. Prepararemos el pedido cuando se confirme el pago.',
   'Вы вернулись с оплаты': 'Has vuelto del pago',
   'Платёж не подтверждён. Товары остались в корзине. Вы можете вернуться к оформлению': 'El pago aún no se ha confirmado. Los productos siguen en la cesta. Puedes volver al proceso de compra.',
-  'Вернуться к оформлению': 'Volver al proceso de compra',
+
   'Статус оплаты': 'Estado del pago',
   'Не удалось определить платёж': 'No hemos podido identificar el pago',
   'Проверяем оплату': 'Estamos comprobando el pago',
@@ -317,7 +317,7 @@ export const es = {
   'Выбрать товары': 'Elegir productos',
   'Проверьте варианты в корзине': 'Revisa los formatos de tu cesta',
   'Для оформления каждому товару нужна конкретная фасовка и цена': 'Para continuar, cada producto necesita un formato y un precio definidos',
-  'Вернуться в корзину': 'Volver a la cesta',
+
   'Доставка по городу Валенсия': 'Entrega en la ciudad de València',
   'Укажите, куда привезти покупки. Перед отправкой заказа мы покажем все данные ещё раз': 'Indícanos dónde quieres recibir tu compra. Podrás revisar todos los datos antes de enviarla',
   'Как с вами связаться': 'Tus datos de contacto',
@@ -345,7 +345,7 @@ export const es = {
   'Желаемое время': 'Hora preferida',
   'Скидка и оплата': 'Descuentos y pago',
   'Промокод': 'Código promocional',
-  'Введите код': 'Introduce el código',
+
   'Применить': 'Aplicar',
   'Проверить данные': 'Revisar datos',
   'Нужна помощь с заказом': '¿Necesitas ayuda con tu pedido?',
@@ -466,7 +466,7 @@ export const es = {
   'Кто живёт с вами': '¿Quién vive contigo?',
   'Кошка или кот': 'Gato o gata',
   'Собака': 'Perro o perra',
-  'День рождения': 'Fecha de nacimiento',
+
   'Если знаете': 'Si la sabes',
   'Примерный возраст': 'Edad aproximada',
   'Если дата неизвестна': 'Si no sabes la fecha',
@@ -566,7 +566,7 @@ export const es = {
   'Услуги клиники': 'Servicios de la clínica',
   'На карте': 'Ver en el mapa',
   'Сохранена': 'Guardada',
-  'Ветклиники Валенсии': 'Clínicas veterinarias de València',
+
   'Контакты, которые стоит иметь под рукой': 'Contactos que conviene tener a mano',
   'Выбирай по нужной помощи и расположению - сохраняй в кабинет питомца': 'Filtra por atención y zona, y guarda tu clínica en el espacio de tu mascota',
   'Нужна срочная помощь? Выбери экстренный приём и позвони перед выездом': '¿Necesitas ayuda urgente? Elige una clínica de urgencias y llama antes de salir',
@@ -1084,7 +1084,7 @@ export const es = {
   'Код с карточки и QR работают одинаково. Можно купить как гость или войти в аккаунт, чтобы сохранить купон.': 'El código de la tarjeta y el QR funcionan igual. Puedes comprar como invitado o iniciar sesión para guardar el cupón.',
   'Применить купон': 'Aplicar cupón',
   'Продолжить как гость': 'Continuar como invitado',
-  'Войти или зарегистрироваться': 'Iniciar sesión o registrarse',
+
   'У вас есть промокод?': '¿Tienes un código promocional?',
   'Введите код': 'Introduce el código',
   'Сохранить промокод': 'Guardar código',

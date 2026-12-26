@@ -2,6 +2,19 @@ import { storefrontHref } from './storefront-language-routes.js';
 import { renderJournalCalendar, renderJournalChecklist, renderJournalProducts } from './journal-article-tools.js';
 
 export const sterilizationCopy = {
+  en: {
+    discharge: "Before leaving the clinic",
+    checklist: ["When to Offer Water and Your First Food", "Name, dose and schedule of next medicine", "How to protect the incision and when to withdraw protection", "Date of revision", "E.R."],
+    supplies: "A transporter for the trip", product: "Angelpet soft carrier",
+    homePhoto: "A bowl on the ground remains within reach without have to leap",
+    city: "Valencia, Spain", byline: "Editor of CatManDog",
+    open: "Open list for clinic",
+    compare: "How recovery differs in cats and cats",
+    table: [["What changes", "Cat", "Cat"], ["Where the incision usually is", "In the abdomen or on the side", "On the scrotum in a regular castration"], ["Protection", "A body or a necklace depending on the location of the incision", "An abdominal body may leave the exposed area"], ["Back to the game", "According to the date indicated on discharge", "According to the date indicated on discharge"]],
+    photo: "Postoperative body to protect abdominal incision",
+    profileTitle: "Keep your cat profile", profileText: "In the profile you can save your date of birth and the data you use to choose your food.",
+    profile: "Open my pet profile", reminder: "Save the revision to my calendar", date: "Date of revision",
+  },
   es: {
     discharge: 'Antes de salir de la clínica',
     checklist: ['Cuándo ofrecer agua y su primera comida', 'Nombre, dosis y horario del próximo medicamento', 'Cómo proteger la incisión y cuándo retirar la protección', 'Fecha de revisión', 'Teléfono de urgencias'],
@@ -53,7 +66,7 @@ export function renderSterilizationTools(placement, language, escape, checklist,
 
   if (placement === 'hero') return '<div class="journal-actions"><button type="button" class="journal-action" data-article-jump="journal-prep">' +
     c.open + '</button></div>';
-  if (placement === 'cost') return (language === 'es' ? '' : '<blockquote lang="es">' + c.phrase + '</blockquote>') +
+  if (placement === 'cost') return (language === 'en' ? '' : language === 'es' ? '' : '<blockquote lang="es">' + c.phrase + '</blockquote>') +
     '<div class="journal-actions">' +
     external('https://www.clinicaveterinariawaksman.com/campana-de-esterilizacion', 'Doctor Waksman') +
     external('https://veterinarioausiasmarch.es/servicios/esterilizacion-y-castracion-de-perros-y-gatos-en-valencia/', 'Ausiàs March') +

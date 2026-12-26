@@ -60,11 +60,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -75,11 +77,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -90,11 +94,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -105,11 +111,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -120,11 +128,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -194,11 +204,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -209,11 +221,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         },
         "caption": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         }
@@ -224,11 +238,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -296,11 +312,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Варианты цвета кронштейна",
+          en: "Support Color Options",
           "es": "Opciones de color del soporte",
           "uk": "Варіанти кольору кронштейна"
         },
         "caption": {
           "ru": "Варианты цвета кронштейна",
+          en: "Support Color Options",
           "es": "Opciones de color del soporte",
           "uk": "Варіанти кольору кронштейна"
         }
@@ -311,11 +329,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Варианты ткани",
+          en: "Fabric Options",
           "es": "Opciones de tejido",
           "uk": "Варіанти тканини"
         },
         "caption": {
           "ru": "Варианты ткани",
+          en: "Fabric Options",
           "es": "Opciones de tejido",
           "uk": "Варіанти тканини"
         }
@@ -326,11 +346,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Ступенька и её крепление",
+          en: "Fling and fixing",
           "es": "Peldaño y su fijación",
           "uk": "Сходинка та її кріплення"
         },
         "caption": {
           "ru": "Ступенька и её крепление",
+          en: "Fling and fixing",
           "es": "Peldaño y su fijación",
           "uk": "Сходинка та її кріплення"
         }
@@ -341,11 +363,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -414,11 +438,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         },
         "caption": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         }
@@ -429,11 +455,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -503,11 +531,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -518,11 +548,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -533,11 +565,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -548,11 +582,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -622,11 +658,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -637,11 +675,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -652,11 +692,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -667,11 +709,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -741,11 +785,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -756,11 +802,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -771,11 +819,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -786,11 +836,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -860,11 +912,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -875,11 +929,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -890,11 +946,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -905,11 +963,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -979,11 +1039,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -994,11 +1056,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         },
         "caption": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         }
@@ -1009,11 +1073,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1024,11 +1090,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1039,11 +1107,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1054,11 +1124,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1069,11 +1141,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -1143,11 +1217,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -1158,11 +1234,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         },
         "caption": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         }
@@ -1173,11 +1251,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1188,11 +1268,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1203,11 +1285,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1218,11 +1302,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1233,11 +1319,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -1301,13 +1389,13 @@ export const catsAtelierProducts = [
       "originalSrc": "https://catsatelier.com/282/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg"
     },
     "gallery": [
-      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-557-v1.webp","originalSrc":"https://catsatelier.com/557-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Четыре варианта отделки дерева","es":"Cuatro acabados de madera","uk":"Чотири варіанти оздоблення дерева"},"caption":{"ru":"Четыре варианта отделки дерева","es":"Cuatro acabados de madera","uk":"Чотири варіанти оздоблення дерева"}},
-      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-286-v1.webp","originalSrc":"https://catsatelier.com/286-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Съёмный коврик и деревянная основа","es":"Colchoneta extraíble y base de madera","uk":"Знімний килимок і дерев’яна основа"},"caption":{"ru":"Съёмный коврик и деревянная основа","es":"Colchoneta extraíble y base de madera","uk":"Знімний килимок і дерев’яна основа"}},
-      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-287-v1.webp","originalSrc":"https://catsatelier.com/287-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Крючок на оконной раме","es":"Gancho en el marco de la ventana","uk":"Гачок на віконній рамі"},"caption":{"ru":"Крючок на оконной раме","es":"Gancho en el marco de la ventana","uk":"Гачок на віконній рамі"}},
-      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-288-v1.webp","originalSrc":"https://catsatelier.com/288-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Присоска полки крупным планом","es":"Primer plano de la ventosa del estante","uk":"Присоска полиці зблизька"},"caption":{"ru":"Присоска полки крупным планом","es":"Primer plano de la ventosa del estante","uk":"Присоска полиці зблизька"}},
-      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-290-v1.webp","originalSrc":"https://catsatelier.com/290-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Обратная сторона коврика","es":"Reverso de la colchoneta","uk":"Зворотний бік килимка"},"caption":{"ru":"Обратная сторона коврика","es":"Reverso de la colchoneta","uk":"Зворотний бік килимка"}},
-      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-291-v1.webp","originalSrc":"https://catsatelier.com/291-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Молния съёмного чехла","es":"Cremallera de la funda extraíble","uk":"Блискавка знімного чохла"},"caption":{"ru":"Молния съёмного чехла","es":"Cremallera de la funda extraíble","uk":"Блискавка знімного чохла"}},
-      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-645-v1.webp","originalSrc":"https://catsatelier.com/645-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Палитра ткани DOT","es":"Paleta del tejido DOT","uk":"Палітра тканини DOT"},"caption":{"ru":"Палитра ткани DOT","es":"Paleta del tejido DOT","uk":"Палітра тканини DOT"}}
+      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-557-v1.webp","originalSrc":"https://catsatelier.com/557-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Четыре варианта отделки дерева",en: "Four wood finishes", "es":"Cuatro acabados de madera","uk":"Чотири варіанти оздоблення дерева"},"caption":{"ru":"Четыре варианта отделки дерева",en: "Four wood finishes", "es":"Cuatro acabados de madera","uk":"Чотири варіанти оздоблення дерева"}},
+      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-286-v1.webp","originalSrc":"https://catsatelier.com/286-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Съёмный коврик и деревянная основа",en: "Removable mattress and wooden base", "es":"Colchoneta extraíble y base de madera","uk":"Знімний килимок і дерев’яна основа"},"caption":{"ru":"Съёмный коврик и деревянная основа",en: "Removable mattress and wooden base", "es":"Colchoneta extraíble y base de madera","uk":"Знімний килимок і дерев’яна основа"}},
+      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-287-v1.webp","originalSrc":"https://catsatelier.com/287-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Крючок на оконной раме",en: "Hook in window frame", "es":"Gancho en el marco de la ventana","uk":"Гачок на віконній рамі"},"caption":{"ru":"Крючок на оконной раме",en: "Hook in window frame", "es":"Gancho en el marco de la ventana","uk":"Гачок на віконній рамі"}},
+      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-288-v1.webp","originalSrc":"https://catsatelier.com/288-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Присоска полки крупным планом",en: "Close-up of the suction cup of the shelf", "es":"Primer plano de la ventosa del estante","uk":"Присоска полиці зблизька"},"caption":{"ru":"Присоска полки крупным планом",en: "Close-up of the suction cup of the shelf", "es":"Primer plano de la ventosa del estante","uk":"Присоска полиці зблизька"}},
+      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-290-v1.webp","originalSrc":"https://catsatelier.com/290-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Обратная сторона коврика",en: "Back of the mat", "es":"Reverso de la colchoneta","uk":"Зворотний бік килимка"},"caption":{"ru":"Обратная сторона коврика",en: "Back of the mat", "es":"Reverso de la colchoneta","uk":"Зворотний бік килимка"}},
+      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-291-v1.webp","originalSrc":"https://catsatelier.com/291-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Молния съёмного чехла",en: "Removable case zip", "es":"Cremallera de la funda extraíble","uk":"Блискавка знімного чохла"},"caption":{"ru":"Молния съёмного чехла",en: "Removable case zip", "es":"Cremallera de la funda extraíble","uk":"Блискавка знімного чохла"}},
+      {"src":"https://img.catmandog.es/assets/cats-atelier/supplier-sh-w-f75-g/SH-W-F75-G-supplier-645-v1.webp","originalSrc":"https://catsatelier.com/645-thickbox_default/cat-window-shelf-the-sunny-spot-75-cm-sh-w-f75-g.jpg","reference":true,"alt":{"ru":"Палитра ткани DOT",en: "DOT fabric pallet", "es":"Paleta del tejido DOT","uk":"Палітра тканини DOT"},"caption":{"ru":"Палитра ткани DOT",en: "DOT fabric pallet", "es":"Paleta del tejido DOT","uk":"Палітра тканини DOT"}}
     ],
     "configurationType": "atelier-window-shelf-f75-g",
     "manufacturerSku": "SH-W-F75-G",
@@ -1374,11 +1462,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         },
         "caption": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         }
@@ -1389,11 +1479,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1404,11 +1496,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1419,11 +1513,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -1493,11 +1589,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -1508,11 +1606,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1523,11 +1623,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1538,11 +1640,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -1612,11 +1716,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -1627,11 +1733,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1642,11 +1750,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1657,11 +1767,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -1731,11 +1843,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -1746,11 +1860,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1761,11 +1877,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1776,11 +1894,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1791,11 +1911,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Полка у окна",
+          en: "Wallpaper by the window",
           "es": "Estante junto a la ventana",
           "uk": "Полиця біля вікна"
         },
         "caption": {
           "ru": "Полка у окна",
+          en: "Wallpaper by the window",
           "es": "Estante junto a la ventana",
           "uk": "Полиця біля вікна"
         }
@@ -1806,11 +1928,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1821,11 +1945,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -1895,11 +2021,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1910,11 +2038,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -1925,11 +2055,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -1940,11 +2072,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -2014,11 +2148,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -2029,11 +2165,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -2044,11 +2182,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -2059,11 +2199,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Варианты ткани",
+          en: "Fabric Options",
           "es": "Opciones de tejido",
           "uk": "Варіанти тканини"
         },
         "caption": {
           "ru": "Варианты ткани",
+          en: "Fabric Options",
           "es": "Opciones de tejido",
           "uk": "Варіанти тканини"
         }
@@ -2074,11 +2216,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -2148,11 +2292,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -2163,11 +2309,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -2178,11 +2326,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -2193,11 +2343,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -2266,11 +2418,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         },
         "caption": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         }
@@ -2281,11 +2435,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -2354,11 +2510,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         },
         "caption": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         }
@@ -2369,11 +2527,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -2442,11 +2602,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         },
         "caption": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         }
@@ -2457,11 +2619,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -2530,11 +2694,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         },
         "caption": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         }
@@ -2545,11 +2711,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -2618,11 +2786,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         },
         "caption": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         }
@@ -2633,11 +2803,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -2706,11 +2878,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь матраса",
+          en: "Detail of mattress",
           "es": "Detalle del colchón",
           "uk": "Деталь матраца"
         },
         "caption": {
           "ru": "Деталь матраса",
+          en: "Detail of mattress",
           "es": "Detalle del colchón",
           "uk": "Деталь матраца"
         }
@@ -2721,11 +2895,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -2794,11 +2970,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь матраса",
+          en: "Detail of mattress",
           "es": "Detalle del colchón",
           "uk": "Деталь матраца"
         },
         "caption": {
           "ru": "Деталь матраса",
+          en: "Detail of mattress",
           "es": "Detalle del colchón",
           "uk": "Деталь матраца"
         }
@@ -2809,11 +2987,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -2882,11 +3062,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь матраса",
+          en: "Detail of mattress",
           "es": "Detalle del colchón",
           "uk": "Деталь матраца"
         },
         "caption": {
           "ru": "Деталь матраса",
+          en: "Detail of mattress",
           "es": "Detalle del colchón",
           "uk": "Деталь матраца"
         }
@@ -2897,11 +3079,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -2970,11 +3154,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь матраса",
+          en: "Detail of mattress",
           "es": "Detalle del colchón",
           "uk": "Деталь матраца"
         },
         "caption": {
           "ru": "Деталь матраса",
+          en: "Detail of mattress",
           "es": "Detalle del colchón",
           "uk": "Деталь матраца"
         }
@@ -2985,11 +3171,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -3058,11 +3246,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь матраса",
+          en: "Detail of mattress",
           "es": "Detalle del colchón",
           "uk": "Деталь матраца"
         },
         "caption": {
           "ru": "Деталь матраса",
+          en: "Detail of mattress",
           "es": "Detalle del colchón",
           "uk": "Деталь матраца"
         }
@@ -3073,11 +3263,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -3146,11 +3338,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь матраса",
+          en: "Detail of mattress",
           "es": "Detalle del colchón",
           "uk": "Деталь матраца"
         },
         "caption": {
           "ru": "Деталь матраса",
+          en: "Detail of mattress",
           "es": "Detalle del colchón",
           "uk": "Деталь матраца"
         }
@@ -3161,11 +3355,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -3235,11 +3431,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -3250,11 +3448,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         },
         "caption": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         }
@@ -3265,11 +3465,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -3339,11 +3541,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -3354,11 +3558,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         },
         "caption": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         }
@@ -3369,11 +3575,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -3443,11 +3651,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -3458,11 +3668,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         },
         "caption": {
           "ru": "Варианты отделки дерева",
+          en: "Wood finishes",
           "es": "Acabados de madera",
           "uk": "Варіанти оздоблення дерева"
         }
@@ -3473,11 +3685,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -3488,11 +3702,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -3562,11 +3778,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -3577,11 +3795,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -3592,11 +3812,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -3607,11 +3829,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -3622,11 +3846,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Полка у окна",
+          en: "Wallpaper by the window",
           "es": "Estante junto a la ventana",
           "uk": "Полиця біля вікна"
         },
         "caption": {
           "ru": "Полка у окна",
+          en: "Wallpaper by the window",
           "es": "Estante junto a la ventana",
           "uk": "Полиця біля вікна"
         }
@@ -3637,11 +3863,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -3711,11 +3939,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -3726,11 +3956,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -3798,11 +4030,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Ступенька и её крепление",
+          en: "Fling and fixing",
           "es": "Peldaño y su fijación",
           "uk": "Сходинка та її кріплення"
         },
         "caption": {
           "ru": "Ступенька и её крепление",
+          en: "Fling and fixing",
           "es": "Peldaño y su fijación",
           "uk": "Сходинка та її кріплення"
         }
@@ -3813,11 +4047,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Варианты цвета кронштейна",
+          en: "Support Color Options",
           "es": "Opciones de color del soporte",
           "uk": "Варіанти кольору кронштейна"
         },
         "caption": {
           "ru": "Варианты цвета кронштейна",
+          en: "Support Color Options",
           "es": "Opciones de color del soporte",
           "uk": "Варіанти кольору кронштейна"
         }
@@ -3828,11 +4064,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Варианты ткани",
+          en: "Fabric Options",
           "es": "Opciones de tejido",
           "uk": "Варіанти тканини"
         },
         "caption": {
           "ru": "Варианты ткани",
+          en: "Fabric Options",
           "es": "Opciones de tejido",
           "uk": "Варіанти тканини"
         }
@@ -3843,11 +4081,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -3915,11 +4155,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Ступенька и её крепление",
+          en: "Fling and fixing",
           "es": "Peldaño y su fijación",
           "uk": "Сходинка та її кріплення"
         },
         "caption": {
           "ru": "Ступенька и её крепление",
+          en: "Fling and fixing",
           "es": "Peldaño y su fijación",
           "uk": "Сходинка та її кріплення"
         }
@@ -3988,11 +4230,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         },
         "caption": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         }
@@ -4003,11 +4247,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -4076,11 +4322,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         },
         "caption": {
           "ru": "Деталь съёмного чехла",
+          en: "Detail of the removable cover",
           "es": "Detalle de la funda extraíble",
           "uk": "Деталь знімного чохла"
         }
@@ -4091,11 +4339,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         },
         "caption": {
           "ru": "Палитра ткани DOT",
+          en: "DOT fabric pallet",
           "es": "Paleta del tejido DOT",
           "uk": "Палітра тканини DOT"
         }
@@ -4165,11 +4415,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         },
         "caption": {
           "ru": "Деталь конструкции",
+          en: "Construction detail",
           "es": "Detalle de construcción",
           "uk": "Деталь конструкції"
         }
@@ -4180,11 +4432,13 @@ export const catsAtelierProducts = [
         "reference": true,
         "alt": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         },
         "caption": {
           "ru": "Детали крепления",
+          en: "Fixing details",
           "es": "Detalles de fijación",
           "uk": "Деталі кріплення"
         }
@@ -4236,7 +4490,8 @@ export const catsAtelierProducts = [
     },
     gallery: [
       { ...product.image, alt: name, presentation: 'editorial', hiddenFromGallery: true, caption: {
-        ru: 'Студийное фото CatManDog', es: 'Foto de estudio CatManDog', uk: 'Студійне фото CatManDog'
+        ru: 'Студийное фото CatManDog', en: "Study Photo CatManDog",
+        es: 'Foto de estudio CatManDog', uk: 'Студійне фото CatManDog'
       } },
       ...(product.gallery || [])
     ],

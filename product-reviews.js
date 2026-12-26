@@ -1,4 +1,24 @@
 export const reviewCopy = {
+  en: {
+    storeTitle: 'CatManDog reviews', storeQuestion: 'How was your experience with CatManDog?',
+    storeHint: 'Tell us about your order, delivery or collection.',
+    productQuestion: 'What did you think?', productHint: 'Select one or more products you’ve tried.',
+    productComment: 'Your product review', prompt: 'What did you like or what would you improve?',
+    missingText: 'Write a few words about the product you rated.', optionalProducts: 'Review products too (optional)',
+    storePrompt: 'How was the service or delivery?', missingStore: 'Choose a rating for the shop.',
+    anonymous: 'Anonymous', storeSubmitted: 'You’ve already reviewed your CatManDog order', chooseRating: 'Choose at least one rating',
+    missingProductRating: 'Choose a rating for the product you commented on.',
+    title: 'Product reviews', verified: 'Verified purchase', rate: 'Review your purchase',
+    confirm: 'Confirm your email', sendLink: 'Send link', retryLink: 'Send another link',
+    emailIntro: 'We’ll send a link to the email address you used for your order.',
+    emailSent: 'Open the link we sent to your email address.',
+    checkEmail: 'Check your email', emailMissing: 'Can’t find the email?', closeNotice: 'Got it',
+    emailHelp: 'Check your spam folder. You can request another link in two minutes.',
+    rating: 'Rating', name: 'Public name or nickname', comment: 'Comment (optional)', submit: 'Submit review',
+    sent: 'We’ll publish your review after moderation.', existing: 'You’ve already reviewed this product',
+    invalid: 'This review link is unavailable or has expired.', error: 'We couldn’t complete your request.',
+    loading: 'Loading products from your order', home: 'Back to CatManDog', hint: 'We’ll publish your review without your name.'
+  },
   es: {
     storeTitle: 'Opiniones sobre CatManDog', storeQuestion: '¿Qué tal tu compra en CatManDog?',
     storeHint: 'Cuéntanos cómo fue el pedido, la entrega o la recogida.',

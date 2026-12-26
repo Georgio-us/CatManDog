@@ -19,6 +19,17 @@ const items = [
         "Флакон с крышкой"
       ]
     },
+    en: {
+      "name": "Bephaar Extra Soft - shampoo for puppies",
+      "short": "With camimile and aloe vera",
+      "label": "250 ml",
+      "description": "Soft shampoo for the usual bath of puppies. Its neutral pH formula with camimil and aloe vera cleanses the hair and leaves a fresh and light aroma.",
+      "details": [
+        "Neutral pH",
+        "Not with parabens or silicones",
+        "Bottle with stopper"
+      ]
+    },
     "es": {
       "name": "Beaphar Extra Soft - champú para cachorros",
       "short": "Con camomila y aloe vera",
@@ -59,6 +70,17 @@ const items = [
         "С алоэ вера и провитамином B5",
         "Без сульфатов и парабенов",
         "Флакон с помпой"
+      ]
+    },
+    en: {
+      "name": "Buddy Care - Shampoo and Conditioner 2 in 1 for dogs",
+      "short": "With coconut aroma",
+      "label": "500 ml",
+      "description": "Cleans and softens the dog's hair in a single wash. Contains aloe vera and provitamin B5. The dispenser allows you to remove the shampoo with one hand while holding the dog with the other.",
+      "details": [
+        "With aloe vera and provitamin B5",
+        "Without sulphates or parabens",
+        "Bottle with dosing"
       ]
     },
     "es": {
@@ -103,6 +125,17 @@ const items = [
         "Флакон с распылителем и колпачком"
       ]
     },
+    en: {
+      "name": "Buddy Care - Detangled Spray for Dogs",
+      "short": "Watering spray without rinsing",
+      "label": "200 ml",
+      "description": "It helps to separate the entangled locks before passing the brush. Aloe vera and provitamin B5 soften the hair. It does not need to be clarified after applying it.",
+      "details": [
+        "Unclarified",
+        "For dogs of all breeds",
+        "Bottle with sprayer and cap"
+      ]
+    },
     "es": {
       "name": "BuddyCare - spray desenredante para perros",
       "short": "Spray hidratante sin aclarado",
@@ -143,6 +176,17 @@ const items = [
         "Для очищения лап после прогулки",
         "Для ежедневного ухода",
         "Флакон со щёточкой"
+      ]
+    },
+    en: {
+      "name": "Buddy Care Oatmeal - cleaning foam for dog legs",
+      "short": "With a hake aroma",
+      "label": "200 ml",
+      "description": "The foam helps remove dirt from the legs when returning from the walk. The integrated brush allows to distribute it through the pads. It contains aloe vera and provitamin B5.",
+      "details": [
+        "To clean the legs after the walk",
+        "For daily use",
+        "Bottle with integrated brush"
       ]
     },
     "es": {

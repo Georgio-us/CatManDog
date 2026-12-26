@@ -10,6 +10,24 @@ export const catFoodCategoryPaths = {
 };
 
 const copy = {
+  en: {
+    home: "Home", catalog: "Shop", national: "Cat food",
+    local: "Cat food with delivery in Valencia",
+    nationalTitle: "Buy cat food online in Spain",
+    localTitle: "Buy cat food with home delivery in Valencia",
+    nationalDescription: "Compare dry and wet cat food by brand, pack size and price. Delivery throughout Spain, including the islands, Ceuta and Melilla.",
+    localDescription: "Shop dry and wet cat food with home delivery in Valencia. In stock? Order before 17:00 for delivery today or from 17:00 for delivery tomorrow. Allow 2-3 working days if we need to restock.",
+    intro: "Compare brands, pack sizes and prices. Open a category to see the full range.",
+    shipping: "We deliver to mainland Spain, the Balearic and Canary Islands, Ceuta and Melilla. Enter your address at checkout to see delivery options, prices and estimated times.",
+    timing: "Valencia · In stock? Order before 17:00 for delivery today or from 17:00 for delivery tomorrow. Allow 2-3 working days if we need to restock.",
+    localShipping: "Delivery in Valencia costs €4.99 and is free on orders of €99 or more after discounts, regardless of weight.",
+    details: "Delivery conditions",
+    toLocal: "Cat food delivery in Valencia",
+    seeProducts: "View products",
+    dry: "Dry food for cats", wet: "Wet cat food",
+    allDry: "See all dry food", allWet: "See all wet food",
+    empty: "We cannot show products available in this section right now."
+  },
   es: {
     home: 'Inicio', catalog: 'Catálogo', national: 'Comida para gatos',
     local: 'Comida para gatos con entrega en Valencia',

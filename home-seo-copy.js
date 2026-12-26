@@ -1,4 +1,11 @@
 export const homeSeoCopy = {
+  en: {
+    headline: ["A good life", "with pets"],
+    title: "CatManDog - Pet shop in Valencia",
+    description: "Food, treats, cat litter and accessories for dogs and cats. Online purchase with delivery in Valencia and throughout Spain.",
+    summary: "Food and accessories for cats and dogs, delivered in Valencia and across Spain",
+    imageAlt: "Dogs and cats in a bright home"
+  },
   es: {
     headline: ['Una buena vida', 'con mascotas'],
     title: 'CatManDog - Tienda de mascotas en Valencia',

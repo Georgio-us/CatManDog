@@ -52,10 +52,12 @@ export function couponNote(items, promo, lang) {
   const mixed = items.some(item => !item.offerPercent);
   const text = mixed ? {
     ru: 'Промокод действует только на товары без акции',
+    en: "Promo codes only apply to full-price items",
     es: 'El código solo se aplica a los productos sin oferta',
     uk: 'Промокод діє лише на товари без акції'
   } : {
     ru: 'Все товары по акции. Промокод не применён и не израсходован.',
+    en: "Every item is already on offer. Your code has not been applied and is still available to use.",
     es: 'Todos los productos están en oferta. El código no se aplica y no se consume.',
     uk: 'Усі товари за акцією. Промокод не застосовано й не використано.'
   };
@@ -63,12 +65,14 @@ export function couponNote(items, promo, lang) {
 }
 
 export const offerCopy = {
+  en: ["Offers", "No offers right now.", "Browse products"],
   es: ['Ofertas', 'Ahora mismo no hay ofertas', 'Ver catálogo'],
   ru: ['Акции', 'Сейчас нет товаров по акции', 'Перейти в каталог'],
   uk: ['Акції', 'Зараз немає акційних товарів', 'Перейти до каталогу']
 };
 
 export const offerSeo = {
+  en: ["Special offers for dogs and cats", "Compare regular and sale prices for each pack size. Promo codes only apply to full-price items."],
   es: ['Ofertas en productos para perros y gatos', 'Consulta el precio anterior y el precio con descuento de cada formato. Los códigos promocionales solo se aplican a productos sin oferta.'],
   ru: ['Скидки на товары для кошек и собак', 'Сравните обычную цену и цену со скидкой для каждой фасовки. Промокоды действуют только на товары без скидки.'],
   uk: ['Знижки на товари для котів і собак', 'Порівняйте звичайну ціну й ціну зі знижкою для кожного фасування. Промокоди діють лише на товари без знижки.']

@@ -347,7 +347,7 @@ async function createOrder(db, payload, customer, manual = null) {
     [orderId, number, customer?.id || null, name, email, normalizeBuyerPhone(phone), phone, !!payload.whatsapp,
       cleanAddress, cleanDelivery, quote.subtotalCents, quote.discountCents,
       quote.deliveryCents, deliveryTaxRate, quote.totalCents, quote.promoCode, idempotency,
-      ['ru','es','uk'].includes(payload.locale) ? payload.locale : 'ru', linkedCartId,
+      ['ru','es','uk', 'en'].includes(payload.locale) ? payload.locale : 'ru', linkedCartId,
       stripeMode() === 'test', recurring ? JSON.stringify(recurring) : null]);
     if (!inserted.rows.length) {
       const duplicate = await client.query(`SELECT id,number,email,stripe_checkout_url,payment_expires_at
@@ -446,7 +446,7 @@ async function deliverOrderConfirmation(client, orderId) {
       payment_status,confirmation_sent_at FROM orders WHERE id=$1 FOR UPDATE`, [orderId]);
     const order = rows[0];
     if (order?.payment_status === 'paid' && !order.confirmation_sent_at) {
-      const items = await client.query(`SELECT name,variant_label,quantity,unit_price_cents
+      const items = await client.query(`SELECT name,variant_label,quantity,unit_price_cents,product_id
         FROM order_items WHERE order_id=$1 ORDER BY id`, [orderId]);
       try {
         await sendOrderConfirmation(order, items.rows);
@@ -551,7 +551,7 @@ async function authRoute(db, req, res, path) {
       if (error.code === '23505') bad('Этот email уже используется', 409);
       throw error;
     }
-    await issueAccountLink(db, id, 'verify', email, ['es', 'ru', 'uk'].includes(body.locale) ? body.locale : 'ru',
+    await issueAccountLink(db, id, 'verify', email, ['es', 'ru', 'uk', 'en'].includes(body.locale) ? body.locale : 'ru',
       body.promoCode, body.returnTo);
     return json(res, 201, { pending: true, email });
   }
@@ -632,7 +632,7 @@ async function authRoute(db, req, res, path) {
     const customer = rows[0];
     const kind = path.endsWith('recover') ? 'reset' : 'verify';
     if (customer && (kind === 'reset' ? !!customer.email_verified_at : !customer.email_verified_at)) {
-      try { await issueAccountLink(db, customer.id, kind, email, ['es', 'ru', 'uk'].includes(body.locale) ? body.locale : 'ru',
+      try { await issueAccountLink(db, customer.id, kind, email, ['es', 'ru', 'uk', 'en'].includes(body.locale) ? body.locale : 'ru',
         '', body.returnTo); }
       catch (error) { console.error('Account email failed:', error.message); }
     }
@@ -2826,7 +2826,7 @@ export async function handleApi(db, req, res, pathname) {
         bad('Укажите промокод и корректный телефон или email');
       const reason = cap(body.reason, 240) || 'Промокод не применился';
       const requestId = randomUUID();
-      const requestLocale = ['es','ru','uk'].includes(body.locale) ? body.locale : 'ru';
+      const requestLocale = ['es','ru','uk', 'en'].includes(body.locale) ? body.locale : 'ru';
       const message = `Промокод: ${code}\nПричина: ${reason}`;
       await db.query(`INSERT INTO service_requests
         (id,kind,email,contact_phone,message,locale,payload)
@@ -3040,7 +3040,7 @@ export async function handleApi(db, req, res, pathname) {
       const size = cap(body.size, 30);
       if (sizeOptions && !sizeOptions.includes(size)) bad('Выберите размер товара');
       const id = randomUUID();
-      const locale = ['ru','es','uk'].includes(body.locale) ? body.locale : 'ru';
+      const locale = ['ru','es','uk', 'en'].includes(body.locale) ? body.locale : 'ru';
       const requestLabel = heyboConfirmationFamilies.has(rows[0].product_id) ? 'Заказ на согласование' : 'Запрос на поступление';
       const message = `${requestLabel}: ${rows[0].name} · ${rows[0].label}${sizeOptions ? ` · размер ${size}` : ''}`;
       await db.query(`INSERT INTO service_requests
@@ -3072,7 +3072,7 @@ export async function handleApi(db, req, res, pathname) {
             body.quantity > item.rows[0].quantity) bad('Укажите товар и количество из заказа');
       }
       const requestId = randomUUID();
-      const requestLocale = ['es', 'ru', 'uk'].includes(body.locale) ? body.locale : 'ru';
+      const requestLocale = ['es', 'ru', 'uk', 'en'].includes(body.locale) ? body.locale : 'ru';
       await db.query(`INSERT INTO service_requests(id,order_id,kind,email,product_id,variant_id,quantity,message,order_number_input,locale)
         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, [requestId, found.rows[0]?.id || null,
         body.kind, email, cap(body.productId, 180) || null, cap(body.variantId, 180) || null,

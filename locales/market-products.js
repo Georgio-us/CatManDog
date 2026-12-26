@@ -1,7 +1,7 @@
 import { decemberCopy } from '../market-december-products.js';
 // Owner-reviewed local-market copy, 2026-12-01.
 export const marketApproximateSizeNote = {
-  es: 'Medidas aproximadas', ru: 'Размеры приблизительные', uk: 'Розміри приблизні'
+  en: 'Approximate dimensions', es: 'Medidas aproximadas', ru: 'Размеры приблизительные', uk: 'Розміри приблизні'
 };
 export const marketEs = {
   ...decemberCopy.es,

@@ -342,7 +342,7 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS stripe_fee_checked_at timestamptz;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_expires_at timestamptz;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS buyer_phone text;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS locale text NOT NULL DEFAULT 'ru'
-  CHECK (locale IN ('ru','es','uk'));
+  CHECK (locale IN ('ru','es','uk','en'));
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS confirmation_sent_at timestamptz;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS confirmation_error text;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS telegram_alert_pending boolean NOT NULL DEFAULT false;
@@ -751,10 +751,10 @@ ALTER TABLE service_requests DROP CONSTRAINT IF EXISTS service_requests_kind_che
 ALTER TABLE service_requests ADD CONSTRAINT service_requests_kind_check
   CHECK (kind IN ('support','return','availability','urgent','coupon'));
 ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS locale text NOT NULL DEFAULT 'ru'
-  CHECK (locale IN ('ru','es','uk'));
+  CHECK (locale IN ('ru','es','uk','en'));
 
 ALTER TABLE service_requests DROP CONSTRAINT IF EXISTS service_requests_locale_check;
-ALTER TABLE service_requests ADD CONSTRAINT service_requests_locale_check CHECK (locale IN ('ru','es','uk'));
+ALTER TABLE service_requests ADD CONSTRAINT service_requests_locale_check CHECK (locale IN ('ru','es','uk','en'));
 CREATE INDEX IF NOT EXISTS service_requests_order_id_idx ON service_requests(order_id);
 CREATE UNIQUE INDEX IF NOT EXISTS service_requests_external_sale_idx
   ON service_requests(external_sale_id) WHERE external_sale_id IS NOT NULL;
@@ -877,7 +877,7 @@ CREATE INDEX IF NOT EXISTS orders_cart_session_idx ON orders(cart_session_id);
 
 CREATE TABLE IF NOT EXISTS journal_feedback (
   reader_key text PRIMARY KEY,
-  language text NOT NULL CHECK (language IN ('es','ru','uk')),
+  language text NOT NULL CHECK (language IN ('es','ru','uk','en')),
   vote boolean,
   note text NOT NULL DEFAULT '' CHECK (length(note) <= 500),
   updated_at timestamptz NOT NULL DEFAULT now()
@@ -977,3 +977,17 @@ DROP TRIGGER IF EXISTS end_depleted_offer ON catalog_variants;
 CREATE TRIGGER end_depleted_offer BEFORE UPDATE OF stock_quantity ON catalog_variants
   FOR EACH ROW WHEN (OLD.stock_quantity > 0 AND COALESCE(NEW.stock_quantity,0) = 0 AND NEW.offer_percent > 0)
   EXECUTE FUNCTION end_depleted_offer();
+
+-- Existing installations also need the fourth storefront locale.
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='orders'::regclass
+    AND conname='orders_locale_check' AND pg_get_constraintdef(oid) NOT LIKE '%''en''%') THEN
+    ALTER TABLE orders DROP CONSTRAINT orders_locale_check;
+    ALTER TABLE orders ADD CONSTRAINT orders_locale_check CHECK (locale IN ('ru','es','uk','en'));
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='journal_feedback'::regclass
+    AND conname='journal_feedback_language_check' AND pg_get_constraintdef(oid) NOT LIKE '%''en''%') THEN
+    ALTER TABLE journal_feedback DROP CONSTRAINT journal_feedback_language_check;
+    ALTER TABLE journal_feedback ADD CONSTRAINT journal_feedback_language_check CHECK (language IN ('es','ru','uk','en'));
+  END IF;
+END $$;

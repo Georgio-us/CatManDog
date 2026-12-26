@@ -107,7 +107,7 @@ export function storeSearch(list, translate, language, budget = Infinity) {
     product, group: catalogGroup(product),
     title: catalogHeading(product.id,language,translate(product.name)),
     brand: product.brand,
-    details: [product.name, language === 'es' || language === 'uk' ? translate(product.name) : '', translate(product.category), translate(product.tag||''), translate(product.description||''), ...(product.details||[]).map(translate)].join(' '),
+    details: [product.name, language === 'es' || language === 'uk' || language === 'en' ? translate(product.name) : '', translate(product.category), translate(product.tag||''), translate(product.description||''), ...(product.details||[]).map(translate)].join(' '),
     variants: snapshots(product).filter(sku=>!sku.storefrontRetired && (budget === Infinity || withinBudget(sku,budget))).toSorted((a,b)=>Number(hasOffer(b))-Number(hasOffer(a))||Number(b.id===product.defaultVariantId)-Number(a.id===product.defaultVariantId)).map(sku=>({
       sku,
       label: [sku.label, sku.weight, ...(sku.sizes||[]), sku.manufacturerSku, sku.model].filter(Boolean).join(' '),
