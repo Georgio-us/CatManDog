@@ -29,11 +29,13 @@ const petYears = birthdayValue => {
   return { months, years: Math.floor(months / 12) };
 };
 const yearsLabel = years => {
+  if (locale() === 'en') return `${years} ${years === 1 ? 'year' : 'years'}`;
   if (locale() === 'es') return `${years} ${years === 1 ? 'año' : 'años'}`;
   const ending = new Intl.PluralRules('ru').select(years);
   return `${years} ${ending === 'one' ? 'год' : ending === 'few' ? 'года' : 'лет'}`;
 };
 const catYearsLabel = years => {
+  if (locale() === 'en') return `${years} ${years === 1 ? 'cat year' : 'cat years'}`;
   if (locale() === 'es') return `${years} ${years === 1 ? 'año felino' : 'años felinos'}`;
   const ending = new Intl.PluralRules('ru').select(years);
   return `${years} ${ending === 'one' ? 'кошачий год' : ending === 'few' ? 'кошачьих года' : 'кошачьих лет'}`;
@@ -42,15 +44,15 @@ const catYearsLabel = years => {
 const catHumanYears = years => years === 1 ? 15 : 24 + (years - 2) * 4;
 const catAgePreview = birthday => {
   const age = petYears(birthday);
-  return age?.years >= 1 ? locale() === 'es' ? `${catYearsLabel(age.years)} - unos ${catHumanYears(age.years)} años humanos` : `${catYearsLabel(age.years)} - примерно ${catHumanYears(age.years)} по человеческим меркам` : '';
+  return age?.years >= 1 ? locale() === 'en' ? `${catYearsLabel(age.years)} - about ${catHumanYears(age.years)} human years` : locale() === 'es' ? `${catYearsLabel(age.years)} - unos ${catHumanYears(age.years)} años humanos` : `${catYearsLabel(age.years)} - примерно ${catHumanYears(age.years)} по человеческим меркам` : '';
 };
 const ageLabel = pet => {
-  if (!pet.birthday) return pet.age || (locale() === 'es' ? 'Edad no indicada' : 'Возраст пока не указан');
+  if (!pet.birthday) return pet.age || (locale() === 'en' ? "Age not indicated" : locale() === 'es' ? 'Edad no indicada' : 'Возраст пока не указан');
   const age = petYears(pet.birthday);
-  if (!age) return pet.age || (locale() === 'es' ? 'Edad no indicada' : 'Возраст пока не указан');
+  if (!age) return pet.age || (locale() === 'en' ? "Age not indicated" : locale() === 'es' ? 'Edad no indicada' : 'Возраст пока не указан');
   const { months, years } = age;
-  if (months < 12) return locale() === 'es' ? `${months} ${months === 1 ? 'mes' : 'meses'}` : `${months} мес`;
-  return pet.species === 'cat' ? locale() === 'es' ? `${catYearsLabel(years)} · unos ${catHumanYears(years)} años humanos` : `${catYearsLabel(years)} · примерно ${catHumanYears(years)} по человеческим меркам` : yearsLabel(years);
+  if (months < 12) return locale() === 'en' ? `${months} ${months === 1 ? "month" : "months"}` : locale() === 'es' ? `${months} ${months === 1 ? 'mes' : 'meses'}` : `${months} мес`;
+  return pet.species === 'cat' ? locale() === 'en' ? `${catYearsLabel(years)} • about ${catHumanYears(years)} human years` : locale() === 'es' ? `${catYearsLabel(years)} · unos ${catHumanYears(years)} años humanos` : `${catYearsLabel(years)} · примерно ${catHumanYears(years)} по человеческим меркам` : yearsLabel(years);
 };
 export function createAccountUI(helpers) {
   const { escape: e, icon, money, products, imageBlock, render, notify, getCart, repeatOrder, startRecurringBasket } = helpers;
@@ -466,7 +468,7 @@ export function createAccountUI(helpers) {
   }
   function recurringPage() {
     const head = '<div class="pet-page-head"><h1>Регулярные заказы</h1><p>Планируйте повторные покупки. Каждый раз мы сначала уточним наличие, цену и доставку. Автоматических списаний нет</p></div>';
-    const action={ru:['Новая регулярная корзина','Выберите товары и период. План сохранится после оплаты этой покупки','Собрать корзину'],es:['Nueva cesta periódica','Elige productos y frecuencia. Guardaremos el plan después de pagar esta compra','Preparar la cesta'],uk:['Новий регулярний кошик','Оберіть товари та період. План збережеться після оплати цієї покупки','Зібрати кошик']}[locale()];
+    const action={ru:['Новая регулярная корзина','Выберите товары и период. План сохранится после оплаты этой покупки','Собрать корзину'],en: ["New regular order","Choose products and frequency. We will save the plan after paying for this purchase","Build your basket"], es:['Nueva cesta periódica','Elige productos y frecuencia. Guardaremos el plan después de pagar esta compra','Preparar la cesta'],uk:['Новий регулярний кошик','Оберіть товари та період. План збережеться після оплати цієї покупки','Зібрати кошик']}[locale()];
     const build = `<section class="pet-panel recurring-builder-entry"><h2>${action[0]}</h2><p>${action[1]}</p><a class="button" href="#/account/recurring/build">${action[2]} ${icon('arrow')}</a></section>`;
     if (recurringOrdersError) return `${head}${build}<section class="pet-panel"><p role="alert">${e(recurringOrdersError)}</p><button class="button outline" type="button" data-account-refresh-recurring>Повторить загрузку</button></section>`;
     if (!Array.isArray(recurringOrders)) return `${head}${build}<p class="pet-muted" role="status">Загружаем планы</p>`;
@@ -481,6 +483,7 @@ export function createAccountUI(helpers) {
   }
   const builderCopy = () => ({
     ru: { title:'Собрать регулярную корзину', intro:'Выберите товары и период. После оплаты этой покупки мы сохраним план. Следующие заказы и их цену согласуем с вами отдельно', search:'Найти товар', placeholder:'Название или артикул', results:'Товары', selected:'Выбрано для повторения', empty:'Пока ничего не выбрано', none:'Товары не найдены', add:'Добавить', remove:'Убрать', quantity:'Количество', nextDate:'Когда нужен следующий заказ', frequency:'Как часто', continue:'Перейти в корзину', back:'Регулярные заказы', existing:'Товары из обычной корзины сохранятся', useCart:'Взять товары из моей корзины', weeks:n=>`Каждые ${n} ${n===6?'недель':'недели'}` },
+    en: { title:"Build a regular order", intro:"Choose your products and how often you need them. We’ll save your plan after payment and confirm each future order and its price with you.", search:"Find a product", placeholder:"Name or SKU", results:"Products", selected:"Items to reorder", empty:"No items selected yet", none:"No products found", add:"Add", remove:"Remove", quantity:"Quantity", nextDate:"Next order date", frequency:"How often", continue:"Go to basket", back:"Regular orders", existing:"Your current basket items will stay in your basket", useCart:"Use items from my basket", weeks:n=>`Every ${n} weeks` },
     es: { title:'Preparar una cesta periódica', intro:'Elige productos y frecuencia. Guardaremos el plan después de pagar esta compra. Confirmaremos contigo cada próximo pedido y su precio', search:'Buscar un producto', placeholder:'Nombre o referencia', results:'Productos', selected:'Productos para repetir', empty:'Todavía no has elegido productos', none:'No encontramos productos', add:'Añadir', remove:'Quitar', quantity:'Cantidad', nextDate:'Cuándo necesitas el próximo pedido', frequency:'Frecuencia', continue:'Ir a la cesta', back:'Compras periódicas', existing:'Se conservarán los productos de tu cesta actual', useCart:'Usar los productos de mi cesta', weeks:n=>`Cada ${n} semanas` },
     uk: { title:'Зібрати регулярний кошик', intro:'Оберіть товари та період. Після оплати цієї покупки ми збережемо план. Наступні замовлення та їхню ціну узгодимо з вами окремо', search:'Знайти товар', placeholder:'Назва або артикул', results:'Товари', selected:'Обрано для повторення', empty:'Поки нічого не обрано', none:'Товарів не знайдено', add:'Додати', remove:'Прибрати', quantity:'Кількість', nextDate:'Коли потрібне наступне замовлення', frequency:'Як часто', continue:'Перейти до кошика', back:'Регулярні замовлення', existing:'Товари у звичайному кошику збережуться', useCart:'Взяти товари з мого кошика', weeks:n=>`Кожні ${n} ${n===6?'тижнів':'тижні'}` }
   }[locale()] || null);
@@ -541,7 +544,7 @@ export function createAccountUI(helpers) {
     if (button.hasAttribute('data-builder-qty')) { const key=button.dataset.builderQty; const qty=Math.min(99,(builderItems.get(key)||0)+Number(button.dataset.delta)); if(qty<1) builderItems.delete(key); else builderItems.set(key,qty); render(); return; }
     if (button.hasAttribute('data-builder-continue')) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(builderNextDate) || builderNextDate < nextRecurringDate()) {
-        notify(({ru:'Выберите будущую дату следующего заказа',es:'Elige una fecha futura para el próximo pedido',uk:'Оберіть майбутню дату наступного замовлення'})[locale()]);
+        notify(({ru:'Выберите будущую дату следующего заказа',en: "Choose a future date for the next order", es:'Elige una fecha futura para el próximo pedido',uk:'Оберіть майбутню дату наступного замовлення'})[locale()]);
         return;
       }
       const options=builderOptions();
@@ -556,6 +559,7 @@ export function createAccountUI(helpers) {
     if (button.hasAttribute('data-recurring-status')) {
       if (button.dataset.recurringStatus === 'cancelled' &&
           !window.confirm(({ ru: 'Отменить регулярный заказ? Этот план нельзя будет возобновить',
+            en: "Cancel this regular order? You won't be able to reactivate this plan",
             es: '¿Cancelar la compra periódica? No podrás reactivar este plan',
             uk: 'Скасувати регулярне замовлення? Цей план не можна буде відновити' })[locale()])) return;
       try { await api.updateRecurringOrder(button.dataset.planId, { status: button.dataset.recurringStatus });

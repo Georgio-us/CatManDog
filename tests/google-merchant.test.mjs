@@ -449,3 +449,22 @@ test('scheduled stock offers include the exact Merchant UTC range',async()=>{
     assert.ok(itemsById(response.body).get(stocked.variant_id).includes('<g:sale_price_effective_date>2020-01-01T00:00Z/2099-01-01T00:00Z</g:sale_price_effective_date>'));
   }
 });
+
+test('English Merchant feed preserves the Spanish SKU, price, shipping and variant link', async () => {
+  const feeds = [];
+  for (const path of ['/google-products.xml','/google-products-en.xml']) {
+    const response = feedResponse();
+    await serveMerchantFeed({method:'GET'},response,path,dbWith([stocked]));
+    const item = itemsById(response.body).get(stocked.variant_id);
+    assert.ok(item);
+    feeds.push(item);
+  }
+  for (const tag of ['price','shipping','availability','gtin']) {
+    const extract = xml => xml.match(new RegExp('<g:' + tag + '>.*?</g:' + tag + '>','u'))?.[0];
+    assert.ok(extract(feeds[0]), tag);
+    assert.equal(extract(feeds[0]), extract(feeds[1]));
+  }
+  assert.match(feeds[1],/catmandog\.es\/en\/producto\/.*\?variant=tc-4e50c58957-reference-pack/u);
+  assert.match(feeds[1],/tuna.*56 g/u);
+  assert.doesNotMatch(feeds[1],/[а-яіїє]|undefined/iu);
+});

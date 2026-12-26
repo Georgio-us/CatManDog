@@ -1,18 +1,29 @@
 import { dogHarnessSpanish } from './journal-dog-harness-es.js';
+import { dogHarnessEnglish } from './journal-dog-harness-en.js';
 import { dogHarnessRussian } from './journal-dog-harness-ru.js';
 import { dogHarnessUkrainian } from './journal-dog-harness-uk.js';
 
 const sources = [
-  ['https://www.dogstrust.org.uk/dog-advice/training/outdoors/harness-training', 'Dogs Trust', 'Выбор шлейки и приучение', 'Cómo elegir y presentar el arnés', 'Вибір шлеї та привчання'],
-  ['https://vcahospitals.com/know-your-pet/collar-and-harness-options-for-dogs', 'VCA', 'Типы шлеек и посадка', 'Tipos de arnés y ajuste', 'Види шлей і посадка'],
-  ['https://vcahospitals.com/know-your-pet/controlling-pulling-on-walks', 'VCA', 'Крепление поводка и ходьба без натяжения', 'Anclajes y paseos con correa floja', 'Кріплення повідця й ходьба без натягу'],
-  ['https://doi.org/10.1080/10888705.2023.2259796', 'Williams et al.', 'Влияние конструкции шлейки на шаг', 'Efecto del diseño del arnés sobre la marcha', 'Вплив конструкції шлеї на ходу'],
-  ['https://ruffwear.com/blogs/explored/the-size-is-right-how-to-measure-for-your-dogs-gear', 'Ruffwear', 'Как измерить обхват груди', 'Cómo medir el contorno del pecho', 'Як виміряти обхват грудей'],
-  ['https://heyzine.com/flip-book/2fca30a7bd.html#page/47', 'Grupo Yagu', 'Размеры Confort Acolchado', 'Tallas de Confort Acolchado', 'Розміри Confort Acolchado']
+  ['https://www.dogstrust.org.uk/dog-advice/training/outdoors/harness-training', 'Dogs Trust', 'Выбор шлейки и приучение', 'Cómo elegir y presentar el arnés', 'Вибір шлеї та привчання', "How to choose and introduce a harness"],
+  ['https://vcahospitals.com/know-your-pet/collar-and-harness-options-for-dogs', 'VCA', 'Типы шлеек и посадка', 'Tipos de arnés y ajuste', 'Види шлей і посадка', "Types of harness and adjustment"],
+  ['https://vcahospitals.com/know-your-pet/controlling-pulling-on-walks', 'VCA', 'Крепление поводка и ходьба без натяжения', 'Anclajes y paseos con correa floja', 'Кріплення повідця й ходьба без натягу', "Attachment points and loose-lead walking"],
+  ['https://doi.org/10.1080/10888705.2023.2259796', 'Williams et al.', 'Влияние конструкции шлейки на шаг', 'Efecto del diseño del arnés sobre la marcha', 'Вплив конструкції шлеї на ходу', "Effect of harness design on gait"],
+  ['https://ruffwear.com/blogs/explored/the-size-is-right-how-to-measure-for-your-dogs-gear', 'Ruffwear', 'Как измерить обхват груди', 'Cómo medir el contorno del pecho', 'Як виміряти обхват грудей', "How to measure the contour of the chest"],
+  ['https://heyzine.com/flip-book/2fca30a7bd.html#page/47', 'Grupo Yagu', 'Размеры Confort Acolchado', 'Tallas de Confort Acolchado', 'Розміри Confort Acolchado', "Confort Acolchado sizes"]
 ];
 
-const copy = { es: dogHarnessSpanish, ru: dogHarnessRussian, uk: dogHarnessUkrainian };
+const copy = { en: dogHarnessEnglish, es: dogHarnessSpanish, ru: dogHarnessRussian, uk: dogHarnessUkrainian };
 const details = {
+  en: {
+    section: "Walks and travel",
+    cover: "Dog walking on a lead in a harness",
+    photo: "A flexible tape measures the contour of a standing dog’s chest",
+    caption: "Measure the chest contour with the standing dog",
+    confort: "View sizes of the blue Yagu Confort harness",
+    reflectante: "View Yagu Petral Reflectante Aqua T1",
+    travel: "How to prepare a trip with your pet",
+    progress: { label: "{checked} of {total} steps completed", reset: "Reset" }
+  },
   es: {
     section: 'Paseos y viajes',
     cover: 'Un perro pasea con arnés y la correa floja',
@@ -53,7 +64,7 @@ export function dogHarnessPreview(language) {
     reflectante: { productId: 'yagu-1126841-studio', variantId: 'yagu-1126841-studio', label: localized.reflectante },
     travel: { articleId: 'travel', label: localized.travel }
   };
-  const localeIndex = ['ru', 'es', 'uk'].indexOf(language);
+  const localeIndex = ['ru', 'es', 'uk', 'en'].indexOf(language);
   return {
     ...article,
     id: 'choosing-dog-harness',

@@ -26,6 +26,7 @@ const lineup = [
     reference: yagu + '/web/image/product.template/30029/image?unique=98b0db4',
     copy: {
       ru: ['Нескользящая стальная миска Duvo+', 'Миска из нержавеющей стали подходит для корма и воды. Широкое основание с резиновым ободком помогает удерживать её на гладком полу.', ['Нержавеющая сталь', 'Резиновый ободок по основанию', 'Для корма и воды']],
+      en: ["Duvo+ stainless steel non-slip feeder", "Stainless steel bowl for food or water. The broad base with rubber edge helps keep it in place on smooth floors.", ["Stainless steel", "Rubber border at the base", "For food and water"]],
       es: ['Comedero antideslizante Duvo+ de acero inoxidable', 'Cuenco de acero inoxidable para comida o agua. La base ancha con borde de goma ayuda a mantenerlo en su sitio sobre suelos lisos.', ['Acero inoxidable', 'Borde de goma en la base', 'Para comida y agua']],
       uk: ['Нековзна сталева миска Duvo+', 'Миска з нержавіючої сталі підходить для корму й води. Широка основа з гумовим обідком допомагає втримувати її на гладкій підлозі.', ['Нержавіюча сталь', 'Гумовий обідок на основі', 'Для корму й води']]
     },
@@ -42,6 +43,7 @@ const lineup = [
     reference: yagu + '/web/image/product.template/30033/image?unique=f999d59',
     copy: {
       ru: ['Одинарная стальная миска Duvo+', 'Одинарная миска из нержавеющей стали с широким загнутым краем. Её можно использовать отдельно для сухого или влажного корма и воды.', ['Одна миска', 'Нержавеющая сталь', 'Широкий край']],
+      en: ["Single bowl Duvo+ stainless steel", "Individual stainless steel bowl with wide and rounded edge. Can be used separately for food, wet food or water.", ["One piece", "Stainless steel", "Wide border"]],
       es: ['Cuenco individual Duvo+ de acero inoxidable', 'Cuenco individual de acero inoxidable con borde ancho y redondeado. Se puede usar por separado para pienso, comida húmeda o agua.', ['Una pieza', 'Acero inoxidable', 'Borde ancho']],
       uk: ['Окрема сталева миска Duvo+', 'Одинарна миска з нержавіючої сталі з широким заокругленим краєм. Її можна використовувати окремо для сухого чи вологого корму та води.', ['Одна миска', 'Нержавіюча сталь', 'Широкий край']]
     },
@@ -58,6 +60,7 @@ const lineup = [
     reference: yagu + '/web/image/product.template/30097/image?unique=2fa57d8',
     copy: {
       ru: ['Подставка Duvo+ с двумя стальными мисками', 'Две миски из нержавеющей стали по 1 890 мл стоят рядом на металлической подставке. Миски вынимаются по отдельности, поэтому воду можно менять независимо от корма.', ['Две съёмные миски и подставка', 'Нержавеющая сталь', 'Противоскользящие наконечники']],
+      en: ["Duvo+ holder with two stainless steel bowls", "Two 1 890 ml stainless steel bowls each on a metal stand. They are extracted separately to change the water without moving the food.", ["Two removable bowls and a stand", "Stainless steel", "Non-slip tips"]],
       es: ['Soporte Duvo+ con dos cuencos de acero inoxidable', 'Dos cuencos de acero inoxidable de 1 890 ml cada uno en un soporte metálico. Se extraen por separado para cambiar el agua sin mover la comida.', ['Dos cuencos extraíbles y un soporte', 'Acero inoxidable', 'Puntas antideslizantes']],
       uk: ['Підставка Duvo+ з двома сталевими мисками', 'Дві миски з нержавіючої сталі по 1 890 мл стоять поруч на металевій підставці. Миски виймаються окремо, тому воду можна міняти незалежно від корму.', ['Дві знімні миски та підставка', 'Нержавіюча сталь', 'Нековзні наконечники']]
     },
@@ -74,6 +77,7 @@ const lineup = [
     manufacturerOnly: true,
     copy: {
       ru: ['Керамическая миска Duvo+ Stone Happy Dog', 'Тяжёлая миска из глазурованной керамики антрацитового цвета подходит для сухого и влажного корма, а также для воды. Производитель допускает мытьё в посудомоечной машине.', ['Глазурованная керамика', 'Цвет антрацит', 'Для корма и воды']],
+      en: ["Duvo+ Stone Happy Dog ceramic bowl", "Stable ceramic bowl enamelled in anthracite color. It serves for food, wet food and water, and the manufacturer indicates that it can be washed in the dishwasher.", ["Glazed ceramics", "Attractive colour", "For food and water"]],
       es: ['Cuenco cerámico Duvo+ Stone Happy Dog', 'Cuenco estable de cerámica esmaltada en color antracita. Sirve para pienso, comida húmeda y agua, y el fabricante indica que se puede lavar en el lavavajillas.', ['Cerámica esmaltada', 'Color antracita', 'Para comida y agua']],
       uk: ['Керамічна миска Duvo+ Stone Happy Dog', 'Важка миска з глазурованої кераміки кольору антрацит підходить для сухого й вологого корму та води. Виробник дозволяє мити її в посудомийній машині.', ['Глазурована кераміка', 'Колір антрацит', 'Для корму й води']]
     },

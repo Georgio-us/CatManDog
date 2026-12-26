@@ -14,7 +14,7 @@
       try {
         const preferred = localStorage.getItem('catmandog-language');
         const sameSite = document.referrer && new URL(document.referrer).origin === location.origin;
-        if (!sameSite && (preferred === 'ru' || preferred === 'uk')) {
+        if (!sameSite && (preferred === 'ru' || preferred === 'uk' || preferred === 'en')) {
           location.replace('/' + preferred + '/' + location.search + location.hash);
         }
       } catch { /* Storage may be disabled */ }
@@ -87,6 +87,7 @@
         <div class="language-options" id="language-options" role="group" aria-label="Idioma del sitio" hidden>
           <button type="button" data-locale="es" lang="es">Español <span>ES</span></button>
           <button type="button" data-locale="ru" lang="ru">Русский <span>RU</span></button>
+          <button type="button" data-locale="en" lang="en">English <span>EN</span></button>
           <button type="button" data-locale="uk" lang="uk">Українська <span>УКР</span></button>
         </div>
       </div>

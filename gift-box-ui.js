@@ -38,6 +38,27 @@ const text = {
     countError: 'Для этого набора нужно выбрать ровно 12 стиков',
     specifications: 'Подробнее о наборе', more: 'Другие фотографии'
   },
+  en: {
+    intro: 'Your set includes Churu, two pouches and a toy.',
+    churuIntro: 'Your gift house includes 12 Churu sticks. Choose your own mix of flavours.',
+    draft: 'Available', unavailable: 'Sold out', buy: 'Add to basket',
+    gallery: 'Gift set photos', image: 'Photo', price: 'Set price including VAT',
+    mixedTitle: 'Choose the contents', churuTitle: 'Choose flavours for all 12 sticks',
+    churuFlavor: 'Churu flavour', wetOne: 'First pouch', wetTwo: 'Second pouch', toy: 'Toy',
+    tuna: 'Tuna', chicken: 'Chicken', cheese: 'Chicken with cheese', scallop: 'Tuna with scallop', royal: 'Royal Canin Sterilised 85 g',
+    leonardo: 'Leonardo Pollo 85 g', mice: 'Duvo+ - two mice',
+    'leonardo-wet-pure-chicken': 'Leonardo Finest Selection Pure Chicken 85 g',
+    kittenJelly: 'Royal Canin Kitten in Jelly 85 g', kittenGravy: 'Royal Canin Kitten in Gravy 85 g', persianPate: 'Royal Canin Persian Loaf 85 g',
+    fish: 'Duvo+ - small fish', mouse: 'Duvo+ - mouse with tail',
+    selected: 'Your gift house', sticks: 'sticks',
+    format: 'Choose your set', mixFormat: '4 Churu sticks + 2 pouches + toy', churuFormat: '12 Churu sticks',
+    start: 'Contents', churuHelp: 'One pack of 4 sticks', wetHelp: 'Choose each pouch separately', toyHelp: 'One small toy',
+    stickHelp: 'Mix and match flavours for a total of 12 sticks',
+    stickCount: 'Selected', stickCountOf: 'of 12',
+    changeFlavor: 'Change flavour', changeCounts: 'Change quantity', changePouch: 'Change pouch', changeToy: 'Change toy', close: 'Close',
+    includedMouse: '1 Duvo+ mouse', otherSet: 'View the other set', oneFlavor: '12 of one flavour',
+    countError: 'Choose exactly 12 sticks', specifications: 'About the set', more: 'More photos'
+  },
   es: {
     intro: 'Churu, dos sobres y un juguete ya están en tu set. Puedes cambiar la combinación',
     churuIntro: 'Tu casita lleva 12 sticks Churu. Puedes cambiar la mezcla de sabores',
@@ -105,6 +126,7 @@ const wetIds = ['royal', 'kittenJelly', 'kittenGravy', 'persianPate', ...leonard
 
 const landingCopy = {
   ru: { eyebrow: 'CatManDog · Gift Box', title: 'Подарочный домик для кота', intro: 'Два варианта наполнения по 14,99 €', mixed: 'С паучами и игрушкой', mixedContents: '4 стика Churu · 2 пауча · игрушка', churu: 'Ассортимент Churu', churuContents: '12 стиков · 4 вкуса на выбор · игрушка', mixedPreview: 'Внутри набора', churuPreview: 'Вкусы и игрушка', mixedLabels: ['Churu', 'Пауч 1', 'Пауч 2', 'Игрушка'], churuLabels: ['Тунец', 'Курица', 'С сыром', 'С гребешком'], action: 'Выбрать наполнение' },
+  en: { eyebrow: 'CatManDog · Gift Box', title: 'A gift house for your cat', intro: 'Two sets to choose from, €14.99 each', mixed: 'Pouches and a toy', mixedContents: '4 Churu sticks · 2 pouches · toy', churu: 'Churu selection', churuContents: '12 sticks · 4 flavours to choose from · toy', mixedPreview: 'Inside the set', churuPreview: 'Flavours and toy', mixedLabels: ['Churu', 'Pouch 1', 'Pouch 2', 'Toy'], churuLabels: ['Tuna', 'Chicken', 'Cheese', 'Scallop'], action: 'Choose contents' },
   es: { eyebrow: 'CatManDog · Gift Box', title: 'Casita regalo para tu gato', intro: 'Dos opciones de contenido por 14,99 €', mixed: 'Con sobres y juguete', mixedContents: '4 sticks Churu · 2 sobres · juguete', churu: 'Surtido Churu', churuContents: '12 sticks · 4 sabores a elegir · juguete', mixedPreview: 'Dentro del set', churuPreview: 'Sabores y juguete', mixedLabels: ['Churu', 'Sobre 1', 'Sobre 2', 'Juguete'], churuLabels: ['Atún', 'Pollo', 'Queso', 'Vieira'], action: 'Elegir el contenido' },
   uk: { eyebrow: 'CatManDog · Gift Box', title: 'Подарунковий будиночок для кота', intro: 'Два варіанти наповнення по 14,99 €', mixed: 'Із паучами та іграшкою', mixedContents: '4 стіки Churu · 2 паучі · іграшка', churu: 'Асортимент Churu', churuContents: '12 стіків · 4 смаки на вибір · іграшка', mixedPreview: 'У наборі', churuPreview: 'Смаки та іграшка', mixedLabels: ['Churu', 'Пауч 1', 'Пауч 2', 'Іграшка'], churuLabels: ['Тунець', 'Курка', 'Із сиром', 'Із гребінцем'], action: 'Обрати наповнення' }
 };
@@ -151,6 +173,7 @@ function giftGroup(products, helpers) {
     const previewLabels = dog ? ['Training Treats','True Origins Wild',...({
       ru:[['Mini Adult','Косточка Duvo+'],['Курица и тыква','Канат Trixie']],
       uk:[['Mini Adult','Кісточка Duvo+'],['Курка й гарбуз','Канат Trixie']],
+      en: [['Mini Adult',"Duvo+ bone"],["Chicken and pumpkin","Trixie String"]],
       es:[['Mini Adult','Hueso Duvo+'],['Pollo y calabaza','Cuerda Trixie']]
     }[language] || [dc.slice(5,7),dc.slice(5,7)])[index]] : index ? [...copy.churuLabels, copy.mixedLabels[3]] : copy.mixedLabels;
     const previews = previewIds.map((item, itemIndex) => {

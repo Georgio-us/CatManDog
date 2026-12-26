@@ -17,6 +17,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-001.webp",
     "marketReference": "IMG_3828.HEIC",
     "localized": {
+      en: {
+        "name": "Cat scratching post with paw-shaped base, 35 × 35 × 50 cm",
+        "description": "A compact scratching post with a paw-shaped base and a vertical rope-wrapped post.",
+        "details": [
+          "Measurements: 35 × 35 × 50 cm"
+        ]
+      },
       "es": {
         "name": "Rascador con base en forma de pata",
         "description": "Rascador con base en forma de pata y poste vertical revestido de cuerda. Una opción compacta para el rascado diario.",
@@ -58,6 +65,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-003.webp",
     "marketReference": "IMG_3844.HEIC",
     "localized": {
+      en: {
+        "name": "Green cat tree with hideaway and platforms, 74 × 52 × 100 cm",
+        "description": "This green cat tree has several levels, a raised hideaway and platforms for climbing and resting.",
+        "details": [
+          "Measurements: 74 × 52 × 100 cm"
+        ]
+      },
       "es": {
         "name": "Árbol verde para gatos con casita y plataformas",
         "description": "Árbol verde de varios niveles con una casita superior, plataformas redondas y un elemento inclinado. Ofrece zonas para trepar, jugar y descansar.",
@@ -98,6 +112,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-004.webp",
     "marketReference": "IMG_3845.HEIC",
     "localized": {
+      en: {
+        "name": "Green cat tree with hideaway and scratching ramp, 66 × 47 × 73 cm",
+        "description": "A cat tree with an elevated hideaway and a sloping scratching surface.",
+        "details": [
+          "Measurements: 66 × 47 × 73 cm"
+        ]
+      },
       "es": {
         "name": "Árbol verde con casita y rampa rascadora",
         "description": "Árbol para gatos con una casita elevada y una rampa rascadora inclinada. La base une el poste y la rampa.",
@@ -138,6 +159,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-005.webp",
     "marketReference": "IMG_3846.HEIC",
     "localized": {
+      en: {
+        "name": "Orange openwork rubber dog ball, Ø 8 cm",
+        "description": "An orange dog ball with openings for an easy grip during play.",
+        "details": [
+          "Measurements: diameter 8 cm"
+        ]
+      },
       "es": {
         "name": "Pelota de goma calada naranja",
         "description": "Pelota hueca de color naranja con aberturas para jugar con perros. Su estructura abierta permite verla bien durante el juego.",
@@ -179,6 +207,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-006.webp",
     "marketReference": "IMG_3848.HEIC",
     "localized": {
+      en: {
+        "name": "Blue openwork rubber dog ball, Ø 7 cm",
+        "description": "A blue ball with openings and raised details inside for interactive play.",
+        "details": [
+          "Measurements: diameter 7 cm"
+        ]
+      },
       "es": {
         "name": "Pelota de goma calada azul",
         "description": "Pelota hueca azul con aberturas y relieves interiores. Juguete para jugar con perros.",
@@ -220,6 +255,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-007.webp",
     "marketReference": "IMG_3849.HEIC",
     "localized": {
+      en: {
+        "name": "Fabric bull toy, 21 × 21 cm",
+        "description": "A flat fabric dog toy shaped like a bull’s head with ears and horns.",
+        "details": [
+          "Measurements: 21 × 21 cm"
+        ]
+      },
       "es": {
         "name": "Juguete textil con forma de toro",
         "description": "Juguete textil plano con forma de cabeza de toro, cuernos y orejas. Pensado para jugar con perros.",
@@ -261,6 +303,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-008.webp",
     "marketReference": "IMG_3856.HEIC",
     "localized": {
+      en: {
+        "name": "Grey and pink soft carrier, 45 × 28 × 28 cm",
+        "description": "A soft grey and pink carrier with mesh panels at the front and sides.",
+        "details": [
+          "Size: 45 × 28 × 28 cm"
+        ]
+      },
       "es": {
         "name": "Transportín blando gris y rosa",
         "description": "Transportín blando gris y rosa con lateral de malla y bolsillo delantero. Para transportar a una mascota pequeña.",
@@ -302,6 +351,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-009.webp",
     "marketReference": "IMG_3858.HEIC",
     "localized": {
+      en: {
+        "name": "Pet hair roller, width 16 cm",
+        "description": "A handheld lint roller with a light green body for removing pet hair from fabric.",
+        "details": [
+          "Size: roller width 16 cm"
+        ]
+      },
       "es": {
         "name": "Rodillo para recoger pelo",
         "description": "Rodillo manual con cuerpo verde claro para recoger pelo de los tejidos. Útil para la ropa y los textiles del hogar.",
@@ -343,6 +399,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-010.webp",
     "marketReference": "IMG_3862.HEIC",
     "localized": {
+      en: {
+        "name": "Rope cat toy, 15 × 8 cm",
+        "description": "A small braided rope toy in the shape of a cat with two eyes.",
+        "details": [
+          "Measurements: 15 × 8 cm"
+        ]
+      },
       "es": {
         "name": "Juguete de cuerda con forma de gato",
         "description": "Juguete trenzado de cuerda con forma de gato y dos ojos. Figura pequeña para jugar con perros.",
@@ -384,6 +447,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-011.webp",
     "marketReference": "IMG_3863.HEIC",
     "localized": {
+      en: {
+        "name": "Rope elephant toy, 17 × 10 cm",
+        "description": "A yellow rope elephant with a trunk and tail.",
+        "details": [
+          "Measurements: 17 × 10 cm"
+        ]
+      },
       "es": {
         "name": "Juguete de cuerda con forma de elefante",
         "description": "Juguete amarillo de cuerda con forma de elefante, trompa y cola. Su textura trenzada está pensada para jugar con perros.",
@@ -425,6 +495,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-012.webp",
     "marketReference": "IMG_3864.HEIC",
     "localized": {
+      en: {
+        "name": "Rope octopus toy, 16 × 12 cm",
+        "description": "An orange rope octopus with a round head, two eyes and braided legs.",
+        "details": [
+          "Measurements: 16 × 12 cm"
+        ]
+      },
       "es": {
         "name": "Juguete de cuerda con forma de pulpo",
         "description": "Pulpo de cuerda naranja con cabeza redonda, dos ojos y seis tentáculos. Sus partes trenzadas se pueden agarrar durante el juego.",
@@ -466,6 +543,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-013.webp",
     "marketReference": "IMG_3866.HEIC",
     "localized": {
+      en: {
+        "name": "Brown checked bed, 60 × 50 × 18 cm",
+        "description": "A rectangular pet bed with soft raised sides and brown upholstery.",
+        "details": [
+          "Measurements: 60 × 50 × 18 cm"
+        ]
+      },
       "es": {
         "name": "Cama marrón de cuadros",
         "description": "Cama rectangular con bordes blandos y tapizado marrón de cuadros. Los bordes rodean la zona interior acolchada.",
@@ -507,6 +591,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-014.webp",
     "marketReference": "IMG_3872.HEIC",
     "localized": {
+      en: {
+        "name": "Stefanplast Queen open litter tray, 71 × 55 × 24.5 cm",
+        "description": "The Stefanplast Queen is a large open litter tray with a dark grey rim.",
+        "details": [
+          "Measurements: 71 × 55 × 24.5 cm"
+        ]
+      },
       "es": {
         "name": "Bandeja abierta Stefanplast Queen",
         "description": "Bandeja abierta grande Stefanplast Queen con cubeta gris oscuro y borde alto blanco. Su forma amplia ofrece espacio al gato.",
@@ -547,6 +638,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-015.webp",
     "marketReference": "IMG_3874.HEIC",
     "localized": {
+      en: {
+        "name": "PETMAX open litter tray, 59 × 39 × 23 cm",
+        "description": "An open oval PETMAX litter tray with a low rim.",
+        "details": [
+          "Measurements: 59 × 39 × 23 cm"
+        ]
+      },
       "es": {
         "name": "Bandeja abierta PETMAX",
         "description": "Bandeja abierta ovalada PETMAX con un borde claro y bajo. Su forma amplia deja el lecho accesible sin tapa.",
@@ -587,6 +685,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-016.webp",
     "marketReference": "IMG_3878.HEIC",
     "localized": {
+      en: {
+        "name": "Blue cat litter scoop, 26 × 10.5 cm",
+        "description": "A blue plastic scoop with holes to sift clean litter back into the tray.",
+        "details": [
+          "Measurements: 26 × 10.5 cm"
+        ]
+      },
       "es": {
         "name": "Pala azul para arena de gato",
         "description": "Pala azul de plástico con perforaciones para cribar la arena de gato. Para la limpieza diaria de la bandeja.",
@@ -628,6 +733,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-017.webp",
     "marketReference": "IMG_3884.HEIC",
     "localized": {
+      en: {
+        "name": "Round dog waste bag dispenser, 8 cm",
+        "description": "A round black waste bag dispenser with a central opening to pull bags through.",
+        "details": [
+          "Measurements: diameter 8 cm"
+        ]
+      },
       "es": {
         "name": "Dispensador redondo de bolsas",
         "description": "Dispensador redondo negro con abertura central para extraer bolsas. Un estuche compacto para los paseos con perro.",
@@ -669,6 +781,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-019.webp",
     "marketReference": "IMG_3896.HEIC",
     "localized": {
+      en: {
+        "name": "Nobleza paw cleaner, Ø 9.5 × altura 11 cm",
+        "description": "The Nobleza paw cleaner has a soft textured lining for cleaning your dog’s paws after walks.",
+        "details": [
+          "Measurements: diameter 9.5 × height 11 cm"
+        ]
+      },
       "es": {
         "name": "Limpiador de patas Nobleza",
         "description": "Limpiador de patas Nobleza azul con relieves blandos en el interior. La medida indicada en el producto es D 9,5 × H 11 cm.",
@@ -709,6 +828,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-020.webp",
     "marketReference": "IMG_3899.HEIC",
     "localized": {
+      en: {
+        "name": "Red checked bed, 75 × 50 cm",
+        "description": "A red checked bed with soft sides and a separate cushion.",
+        "details": [
+          "Measurements: 75 × 50 cm"
+        ]
+      },
       "es": {
         "name": "Cama roja de cuadros",
         "description": "Cama roja de cuadros con bordes blandos y cojín independiente. El borde trasero es recto y la entrada delantera es más baja.",
@@ -749,6 +875,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-021.webp",
     "marketReference": "IMG_3901.HEIC",
     "localized": {
+      en: {
+        "name": "Grey padded bed, 65 × 51 × 19 cm",
+        "description": "A soft grey bed with rounded sides and a quilted cushion.",
+        "details": [
+          "Measurements: 65 × 51 × 19 cm"
+        ]
+      },
       "es": {
         "name": "Cama acolchada gris",
         "description": "Cama gris de bordes redondeados con un cojín acolchado. Para preparar una zona de descanso para la mascota.",
@@ -790,6 +923,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-022.webp",
     "marketReference": "IMG_3909.HEIC",
     "localized": {
+      en: {
+        "name": "Mascow sofa corner scratching protector, 45 × 60 cm",
+        "description": "A Mascow sisal scratching mat for the outside corner of a sofa.",
+        "details": [
+          "Measurements: 45 × 60 cm"
+        ]
+      },
       "es": {
         "name": "Protector rascador de esquina de sofá Mascow",
         "description": "Protector rascador de sisal Mascow para la esquina exterior del sofá. La superficie de rascado se coloca sobre el lateral del mueble.",
@@ -831,6 +971,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-023.webp",
     "marketReference": "IMG_3910.HEIC",
     "localized": {
+      en: {
+        "name": "Mascow double-layer litter mat, 45 × 60 cm",
+        "description": "Place this blue double-layer Mascow mat under the litter tray to catch loose litter.",
+        "details": [
+          "Measurements: 45 × 60 cm"
+        ]
+      },
       "es": {
         "name": "Alfombrilla de doble capa Mascow para arenero",
         "description": "Alfombrilla azul Mascow de doble capa para arenero, con superficie superior de celdas. Mide 45 × 60 cm.",
@@ -871,6 +1018,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/hoppyd-bed.webp",
     "marketReference": "IMG_3821.HEIC",
     "localized": {
+      en: {
+        "name": "HoppyD - oval bed for cats and dogs",
+        "description": "The HoppyD oval bed has a light green exterior and a textured grey cushion. Choose from three sizes.",
+        "details": [
+          "Measurements: 54 × 44 × 17 cm, 65 × 51 × 19 cm, 78 × 59 × 21 cm"
+        ]
+      },
       "es": {
         "name": "Cama ovalada HoppyD",
         "description": "Cama ovalada HoppyD con exterior verde claro y cojín interior gris de textura marcada. Disponible en tres tamaños.",
@@ -925,6 +1079,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-027.webp",
     "marketReference": "IMG_3823.HEIC",
     "localized": {
+      en: {
+        "name": "Light gingham bed, 80 × 60 cm",
+        "description": "A light-coloured pet bed with a fine check pattern.",
+        "details": [
+          "Measurements: 80 × 60 cm"
+        ]
+      },
       "es": {
         "name": "Cama clara de cuadros pequeños",
         "description": "Cama clara de cuadros pequeños con bordes laterales altos y blandos. Un espacio para el descanso de la mascota.",
@@ -967,6 +1128,14 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/yommy-pads.webp",
     "marketReference": "IMG_3827.HEIC",
     "localized": {
+      en: {
+        "name": "Yommy Pack Savings 12 + 3",
+        "description": "Yommy pack for pets. Each pack contains 15 units, 12 + 3, and there are three sizes available.",
+        "details": [
+          "Measurements: 40 × 50 cm, 60 × 60 cm, 60 × 90 cm",
+          "Packaging: 15 units (12 + 3)"
+        ]
+      },
       "es": {
         "name": "Empapadores Yommy Pack Ahorro 12 + 3",
         "description": "Empapadores Yommy para mascotas. Cada paquete contiene 15 unidades, 12 + 3, y hay tres tamaños disponibles.",
@@ -1023,6 +1192,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-032.webp",
     "marketReference": "IMG_3834.HEIC",
     "localized": {
+      en: {
+        "name": "Rotating cat scratching ball on a wooden stand, 30 × 30 × 25 cm",
+        "description": "A scratching ball mounted on a wooden stand.",
+        "details": [
+          "Measurements: 30 × 30 × 25 cm"
+        ]
+      },
       "es": {
         "name": "Bola rascadora giratoria con soporte de madera",
         "description": "Bola rascadora giratoria de sisal en un soporte bajo de madera. El gato puede rascar la bola y hacerla rodar en su base.",
@@ -1064,6 +1240,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-033.webp",
     "marketReference": "IMG_3835.HEIC",
     "localized": {
+      en: {
+        "name": "Grey cat scratcher with side post, 40 × 30 × 40 cm",
+        "description": "A grey cat scratcher with a post at the side.",
+        "details": [
+          "Measurements: 40 × 30 × 40 cm"
+        ]
+      },
       "es": {
         "name": "Rascador gris con poste lateral",
         "description": "Rascador bajo de color gris con plataforma blanda y poste lateral corto revestido de cuerda. Reúne superficies horizontales y verticales para rascar.",
@@ -1105,6 +1288,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-034.webp",
     "marketReference": "IMG_3836.HEIC",
     "localized": {
+      en: {
+        "name": "Brown cat tree with lower hideaway, 103 × 41 × 45 cm",
+        "description": "A brown cat tower with a hideaway near the base.",
+        "details": [
+          "Measurements: 103 × 41 × 45 cm"
+        ]
+      },
       "es": {
         "name": "Árbol marrón con casita inferior",
         "description": "Árbol marrón para gatos con casita inferior, plataforma intermedia y cama redonda arriba. Tiene varios niveles para trepar y descansar.",
@@ -1145,6 +1335,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-035.webp",
     "marketReference": "IMG_3837.HEIC, IMG_4008.HEIC",
     "localized": {
+      en: {
+        "name": "Beige and brown cat tree with hanging rope, 50 × 50 × 135 cm",
+        "description": "A beige and brown cat tower with a rope for play.",
+        "details": [
+          "Measurements: 50 × 50 × 135 cm"
+        ]
+      },
       "es": {
         "name": "Árbol beige y marrón con cuerda colgante",
         "description": "Árbol beige y marrón con casita lateral, tres niveles a la izquierda y cuerda colgante. La cuerda cae libremente desde la parte superior.",
@@ -1186,6 +1383,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-036.webp",
     "marketReference": "IMG_3838.HEIC",
     "localized": {
+      en: {
+        "name": "Brown cat tree with ladder, 137 × 77 × 47 cm",
+        "description": "A brown cat tree with a hideaway, a sloping ladder and platforms at different heights. The posts are wrapped in rope.",
+        "details": [
+          "Measurements: 137 × 77 × 47 cm"
+        ]
+      },
       "es": {
         "name": "Árbol marrón con escalera",
         "description": "Árbol marrón para gatos con casita, escalera inclinada y plataformas a distintas alturas. Los postes están revestidos de cuerda.",
@@ -1226,6 +1430,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-037.webp",
     "marketReference": "IMG_3838.HEIC",
     "localized": {
+      en: {
+        "name": "Tall grey cat tree with ladder, 120 × 50 × 140 cm",
+        "description": "A tall grey cat tower with an enclosed hideaway, a ladder and several platforms.",
+        "details": [
+          "Measurements: 120 × 50 × 140 cm"
+        ]
+      },
       "es": {
         "name": "Árbol gris alto con escalera",
         "description": "Árbol gris alto con casita cerrada, escalera y varias plataformas. La estructura crea un recorrido para trepar.",
@@ -1267,6 +1478,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-038.webp",
     "marketReference": "IMG_3839.HEIC",
     "localized": {
+      en: {
+        "name": "Tall grey cat tree with hideaway, 60 × 40 × 145 cm",
+        "description": "A tall grey tower with a hideaway, staggered platforms and a bed at the top.",
+        "details": [
+          "Measurements: 60 × 40 × 145 cm"
+        ]
+      },
       "es": {
         "name": "Árbol gris alto con casita",
         "description": "Árbol gris alto con casita, plataformas y cama superior. Sus plataformas se distribuyen a varias alturas.",
@@ -1308,6 +1526,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-039.webp",
     "marketReference": "IMG_3841.HEIC",
     "localized": {
+      en: {
+        "name": "Grey cat stand with oval tunnel, 50 × 35 × 60 cm",
+        "description": "A grey cat tower with a soft oval tunnel above the base and two rope-wrapped posts.",
+        "details": [
+          "Measurements: 50 × 35 × 60 cm"
+        ]
+      },
       "es": {
         "name": "Soporte gris para gatos con túnel ovalado",
         "description": "Soporte para gatos con túnel ovalado blando, dos postes revestidos de cuerda y base inferior. El túnel forma un refugio sobre la base.",
@@ -1349,6 +1574,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-040.webp",
     "marketReference": "IMG_3842.HEIC",
     "localized": {
+      en: {
+        "name": "Wide beige cat tree with two hideaways, 160 × 60 × 180 cm",
+        "description": "A wide beige cat tree with two enclosed hideaways.",
+        "details": [
+          "Measurements: 160 × 60 × 180 cm"
+        ]
+      },
       "es": {
         "name": "Árbol beige ancho con dos casitas",
         "description": "Árbol beige ancho para gatos con dos casitas cerradas, una pasarela y camas superiores. Ofrece varios recorridos y niveles.",
@@ -1390,6 +1622,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-041.webp",
     "marketReference": "IMG_3843.HEIC",
     "localized": {
+      en: {
+        "name": "Compact brown and beige cat tree, 56 × 41 × 80 cm",
+        "description": "A compact brown and beige cat tree with a hideaway at the base and raised platforms.",
+        "details": [
+          "Measurements: 56 × 41 × 80 cm"
+        ]
+      },
       "es": {
         "name": "Árbol compacto marrón y beige",
         "description": "Árbol compacto marrón y beige con casita inferior, plataforma y cama superior redonda. Postes y plataformas forman una estructura pequeña.",
@@ -1430,6 +1669,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-042.webp",
     "marketReference": "IMG_3847.HEIC",
     "localized": {
+      en: {
+        "name": "Small orange openwork dog ball, Ø 6 cm",
+        "description": "A compact orange dog ball with a hollow centre.",
+        "details": [
+          "Measurements: diameter 6 cm"
+        ]
+      },
       "es": {
         "name": "Pelota calada naranja pequeña",
         "description": "Pelota naranja compacta para jugar con perros. Tiene un cuerpo hueco con aberturas anchas y alargadas.",
@@ -1471,6 +1717,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-043.webp",
     "marketReference": "IMG_3850.HEIC",
     "localized": {
+      en: {
+        "name": "Three-bone fabric toy, 22 × 14 cm",
+        "description": "A flat fabric toy with three bone-shaped ends for dogs.",
+        "details": [
+          "Measurements: 22 × 14 cm"
+        ]
+      },
       "es": {
         "name": "Juguete textil de tres huesos",
         "description": "Juguete textil plano con tres salientes en forma de hueso. Para jugar con perros.",
@@ -1512,6 +1765,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-044.webp",
     "marketReference": "IMG_3852.HEIC",
     "localized": {
+      en: {
+        "name": "Fabric fish toy, 29 × 10 × 5 cm",
+        "description": "A flat fish-shaped fabric toy for dogs.",
+        "details": [
+          "Measurements: 29 × 10 × 5 cm"
+        ]
+      },
       "es": {
         "name": "Juguete textil con forma de pez",
         "description": "Juguete textil plano con forma de pez. Para jugar con perros.",
@@ -1553,6 +1813,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-045.webp",
     "marketReference": "IMG_3853.HEIC",
     "localized": {
+      en: {
+        "name": "Striped fabric toy with rope, 34 × 14 × 12 cm",
+        "description": "A long striped fabric toy with rope ends.",
+        "details": [
+          "Size: 34 × 14 × 12 cm"
+        ]
+      },
       "es": {
         "name": "Juguete textil de rayas con cuerda",
         "description": "Juguete textil alargado de rayas con extremos de cuerda. Combina una parte blanda y elementos trenzados para jugar.",
@@ -1594,6 +1861,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-046.webp",
     "marketReference": "IMG_3865.HEIC",
     "localized": {
+      en: {
+        "name": "Red and white rope dog ball, Ø 8 cm",
+        "description": "A compact ball made from braided red and white rope.",
+        "details": [
+          "Measurements: diameter 8 cm"
+        ]
+      },
       "es": {
         "name": "Pelota de cuerda roja y blanca",
         "description": "Pelota de cuerda roja y blanca con trenzado compacto para jugar con perros. Diámetro aproximado de 8 cm.",
@@ -1635,6 +1909,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-047.webp",
     "marketReference": "IMG_3870.HEIC",
     "localized": {
+      en: {
+        "name": "Square red and white cushion, 60 × 60 cm",
+        "description": "A soft square cushion with wide red and white stripes.",
+        "details": [
+          "Measurements: 60 × 60 cm"
+        ]
+      },
       "es": {
         "name": "Cojín cuadrado rojo y blanco",
         "description": "Cojín cuadrado y blando con rayas anchas rojas y blancas. Puede servir como zona de descanso independiente para la mascota.",
@@ -1676,6 +1957,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-048.webp",
     "marketReference": "IMG_3875.HEIC",
     "localized": {
+      en: {
+        "name": "Mint green cat-face litter scoop, length 41 cm",
+        "description": "A mint-green litter scoop with a cat face cut-out and holes to sift the litter.",
+        "details": [
+          "Measurements: length 41 cm"
+        ]
+      },
       "es": {
         "name": "Pala verde menta con cara de gato",
         "description": "Pala de plástico verde menta para arena de gato, con perforaciones y recorte en forma de cara de gato. El mango alargado facilita la limpieza.",
@@ -1722,6 +2010,18 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-049.webp",
     "marketReference": "IMG_3880.HEIC",
     "localized": {
+      en: {
+        "name": "Angelpet - biodegradable dog waste bags, 16 rolls of 15 bags",
+        "description": "A box of 16 rolls of 15 dog waste bags, 240 bags in total.",
+        "details": [
+          "Mark: Angelpet",
+          "Number of rolls: 16",
+          "Bags per roll: 15",
+          "Total bags: 240",
+          "Type of container: carton",
+          "EAN: 8435335646883"
+        ]
+      },
       "es": {
         "name": "Angelpet - Bolsas biodegradables para excrementos de perro, 16 rollos",
         "description": "La caja de cartón contiene 16 rollos de 15 bolsas, 240 en total",
@@ -1778,6 +2078,18 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/angelpet-2026-12-13/3-rolls-studio-v1.webp",
     "marketReference": "IMG_4930.HEIC",
     "localized": {
+      en: {
+        "name": "Angelpet - biodegradable dog waste bags, 3 rolls of 15 bags",
+        "description": "Three rolls of green dog waste bags with a paw print pattern.",
+        "details": [
+          "Mark: Angelpet",
+          "Number of rolls: 3",
+          "Bags per roll: 15",
+          "Total bags: 45",
+          "Type of container: transparent plastic",
+          "EAN: 8435335646890"
+        ]
+      },
       "es": {
         "name": "Angelpet - Bolsas biodegradables para excrementos de perro, 3 rollos",
         "description": "Bolsas verdes con estampado de huellas. El envase de plástico transparente contiene 3 rollos de 15 bolsas, 45 en total.",
@@ -1834,6 +2146,18 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/angelpet-2026-12-13/8-rolls-studio-v1.webp",
     "marketReference": "IMG_4927.HEIC",
     "localized": {
+      en: {
+        "name": "Angelpet - biodegradable dog waste bags, 8 rolls of 15 bags",
+        "description": "A box of 8 rolls of 15 dog waste bags, 120 bags in total.",
+        "details": [
+          "Mark: Angelpet",
+          "Number of rolls: 8",
+          "Bags per roll: 15",
+          "Total bags: 120",
+          "Type of container: carton",
+          "EAN: 8435335646876"
+        ]
+      },
       "es": {
         "name": "Angelpet - Bolsas biodegradables para excrementos de perro, 8 rollos",
         "description": "La caja de cartón contiene 8 rollos de 15 bolsas, 120 en total",
@@ -1885,6 +2209,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-051.webp",
     "marketReference": "IMG_3885.HEIC",
     "localized": {
+      en: {
+        "name": "Bird teaser wand for cats, length 40 cm",
+        "description": "A wooden cat wand with a hanging fabric bird.",
+        "details": [
+          "Measurements: length 40 cm"
+        ]
+      },
       "es": {
         "name": "Caña para gatos con pájaro",
         "description": "Caña para gatos con varilla de madera y pájaro colgante de tela con plumas. Juguete para jugar junto a la mascota.",
@@ -1926,6 +2257,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-052.webp",
     "marketReference": "IMG_3888.HEIC",
     "localized": {
+      en: {
+        "name": "Grey cat tree with three round platforms, 120 × 40 × 40 cm",
+        "description": "A grey cat tree with a hideaway, steps and platforms.",
+        "details": [
+          "Measurements: 120 × 40 × 40 cm"
+        ]
+      },
       "es": {
         "name": "Árbol gris con tres plataformas redondas",
         "description": "Árbol gris para gatos con casita, escalera y tres plataformas superiores redondas. Varios niveles para trepar y descansar.",
@@ -1966,6 +2304,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-053.webp",
     "marketReference": "IMG_3890.HEIC",
     "localized": {
+      en: {
+        "name": "Tiered beige cat tree, 100 × 57 × 50 cm",
+        "description": "A beige cat tree with three platforms and a separate raised perch.",
+        "details": [
+          "Measurements: 100 × 57 × 50 cm"
+        ]
+      },
       "es": {
         "name": "Árbol beige escalonado",
         "description": "Árbol beige escalonado con tres plataformas y un poste alto independiente con cama redonda. Las plataformas forman un recorrido de subida.",
@@ -2006,6 +2351,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-056.webp",
     "marketReference": "IMG_3897.HEIC",
     "localized": {
+      en: {
+        "name": "Wooden scratching toy with spring for cats, 30 × 25 × 30 cm",
+        "description": "A wooden activity panel with a central scratching area and a grooved ball track.",
+        "details": [
+          "Measurements: 30 × 25 × 30 cm"
+        ]
+      },
       "es": {
         "name": "Juguete rascador de madera con muelle",
         "description": "Panel de madera con zona rascadora central, bolas en ranuras y juguete sobre un muelle. Reúne varios elementos de juego para gatos.",
@@ -2047,6 +2399,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-057.webp",
     "marketReference": "IMG_3905.HEIC",
     "localized": {
+      en: {
+        "name": "Houndstooth bed, 65 × 51 × 19 cm",
+        "description": "A soft rectangular bed with raised sides and a brown and white houndstooth pattern.",
+        "details": [
+          "Measurements: 65 × 51 × 19 cm"
+        ]
+      },
       "es": {
         "name": "Cama con estampado de pata de gallo",
         "description": "Cama rectangular y blanda con bordes y estampado marrón y blanco de pata de gallo. Incluye un cojín interior para descansar.",
@@ -2088,6 +2447,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-058.webp",
     "marketReference": "IMG_3912.HEIC",
     "localized": {
+      en: {
+        "name": "Mascow interactive cat feeder, 23 × 23 × 8 cm",
+        "description": "The Mascow interactive feeder has openings for reaching food and a separate ball game.",
+        "details": [
+          "Measurements: 23 × 23 × 8 cm"
+        ]
+      },
       "es": {
         "name": "Comedero interactivo Mascow",
         "description": "Comedero interactivo Mascow con aberturas para acceder a la comida y una pelota de juego separada. La pelota complementa la parte interactiva.",
@@ -2129,6 +2495,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-059.webp",
     "marketReference": "IMG_3913.HEIC",
     "localized": {
+      en: {
+        "name": "Mascow cat water fountain, 20 × 20 × 15 cm",
+        "description": "A round white Mascow water fountain for cats.",
+        "details": [
+          "Measurements: 20 × 20 × 15 cm"
+        ]
+      },
       "es": {
         "name": "Fuente de agua Mascow",
         "description": "Fuente de agua Mascow blanca y redonda con salida de agua en la parte superior. La zona superior crea un chorro visible.",
@@ -2170,6 +2543,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-060.webp",
     "marketReference": "IMG_3914.HEIC",
     "localized": {
+      en: {
+        "name": "Mascow dog treat launcher, 20 × 8 × 15 cm",
+        "description": "A handheld Mascow treat launcher with a clear container on top.",
+        "details": [
+          "Measurements: 20 × 8 × 15 cm"
+        ]
+      },
       "es": {
         "name": "Lanzador de premios Mascow",
         "description": "Lanzador manual de premios Mascow con depósito superior transparente. Para jugar con perros usando premios adecuados.",
@@ -2211,6 +2591,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-061.webp",
     "marketReference": "IMG_3915.HEIC",
     "localized": {
+      en: {
+        "name": "Mascow timed cat feeder, 22 × 22 × 8 cm",
+        "description": "The round Mascow feeder has a food compartment and a built-in timer.",
+        "details": [
+          "Measurements: 22 × 22 × 8 cm"
+        ]
+      },
       "es": {
         "name": "Comedero con temporizador Mascow",
         "description": "Comedero redondo Mascow con compartimento para comida y módulo de control del temporizador. El control está situado en el cuerpo.",
@@ -2252,6 +2639,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-062.webp",
     "marketReference": "IMG_4004.HEIC",
     "localized": {
+      en: {
+        "name": "White cat tree with circular entrance, 130 × 50 × 130 cm",
+        "description": "A white multi-level cat tree with an enclosed hideaway.",
+        "details": [
+          "Measurements: 130 × 50 × 130 cm"
+        ]
+      },
       "es": {
         "name": "Árbol blanco con entrada redonda",
         "description": "Árbol blanco de varios niveles para gatos con casita cerrada y entrada redonda. Los postes y plataformas forman un recorrido de subida.",
@@ -2293,6 +2687,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-063.webp",
     "marketReference": "IMG_4005-4007.HEIC",
     "localized": {
+      en: {
+        "name": "Dark arched cat scratcher with red paw, 50 × 30 × 65 cm",
+        "description": "A dark curved scratcher with a support post.",
+        "details": [
+          "Measurements: 50 × 30 × 65 cm"
+        ]
+      },
       "es": {
         "name": "Rascador de arco oscuro con pata roja",
         "description": "Rascador oscuro y curvado con poste de apoyo y plataforma roja en forma de pata. El arco ofrece una superficie para rascar y jugar.",
@@ -2334,6 +2735,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-064.webp",
     "marketReference": "IMG_4009-4010.HEIC",
     "localized": {
+      en: {
+        "name": "Grey cat tree with cube hideaway and hanging tunnel, 45 × 35 × 70 cm",
+        "description": "A grey cat tree with a cube-shaped hideaway and a soft tunnel.",
+        "details": [
+          "Measurements: 45 × 35 × 70 cm"
+        ]
+      },
       "es": {
         "name": "Árbol gris con casita cúbica y túnel colgante",
         "description": "Árbol gris para gatos con casita cúbica y túnel blando colgante. Estructura compacta con refugio y elemento de juego.",
@@ -2375,6 +2783,13 @@ const items = [
     "image": "https://img.catmandog.es/assets/market/2026-12-01/test-065.webp",
     "marketReference": "IMG_4011-4013.HEIC",
     "localized": {
+      en: {
+        "name": "Grey and white cat tree with cube hideaway and round bed, 45 × 35 × 65 cm",
+        "description": "A grey and white cat tree with a cube-shaped hideaway and a round platform.",
+        "details": [
+          "Measurements: 45 × 35 × 65 cm"
+        ]
+      },
       "es": {
         "name": "Árbol gris y blanco con casita cúbica y cama redonda",
         "description": "Árbol gris y blanco para gatos con casita cúbica y cama superior redonda. La plataforma redonda está situada sobre la casita.",

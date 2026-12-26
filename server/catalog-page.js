@@ -1,3 +1,4 @@
+import { catalogHeading } from '../catalog-heading.js';
 import { catalogControls, priceFilter, discountFilter, selectedLabel } from '../catalog-controls.js';
 import { homeGroups } from '../home-catalog.js';
 import { homeShortcutLanding } from '../home-shortcuts.js';
@@ -54,11 +55,11 @@ export function renderCatalogFirstPage(entries, language, query, landing = null)
     const label = featured ? copy(sku.label || '') :
       hasVariants(product) && product.variants.length === 1 ? copy(sku.label || '') : product.brand;
     return renderCatFoodListingCard({
-      href: hrefFor(path, variantQuery), id: product.id, name: localizedProductCopy(product, language).name,
+      href: hrefFor(path, variantQuery), id: product.id, name: language === 'en' ? catalogHeading(product.id, language, product.name) : localizedProductCopy(product, language).name,
       image: (featured || stocked || product.brand === 'Royal Canin' ? sku?.image || product.image : product.image)?.src,
       offerPercent: sku?.offerPercent, regular: sku?.offerPercent ? money.format(sku.regularPriceCents / 100) : null,
       availability: entries ? listingAvailability(product, featured || stocked ? [sku] : snapshots(product), language) : null,
-      label: label || '', price, eager: index < 4
+      language, label: label || '', price, eager: index < 4
     });
   };
   if (pick) {

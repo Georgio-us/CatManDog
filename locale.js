@@ -1,3 +1,4 @@
+import { translateEnglish } from './locales/english.js';
 import { journalPath, journalRoute, legacyJournalId } from './journal-routes.js';
 import { duvoDogAccessoryText } from './duvo-dog-accessories.js';
 import { es, esPatterns } from './locales/es.js?v=all-spain-final-20261128';
@@ -73,7 +74,7 @@ function restoreSeoShell() {
 }
 
 export const locale = () => language;
-export const intlLocale = (locale = language) => ({ es: 'es-ES', ru: 'ru-RU', uk: 'uk-UA' })[locale];
+export const intlLocale = (locale = language) => ({ es: 'es-ES', ru: 'ru-RU', uk: 'uk-UA', en: 'en-GB' })[locale];
 function saveLanguage(value) {
   try { localStorage.setItem(storageKey, value); } catch { /* Private browsing */ }
   try { sessionStorage.setItem(activeLanguageKey, value); } catch { /* Private browsing */ }
@@ -114,6 +115,7 @@ export function setLocale(value) {
 export const translate = value => translateFor(value, language);
 
 export function translateFor(value, language, strict = false) {
+  if (language === 'en') return translateEnglish(value);
   if (language === 'ru' || typeof value !== 'string' ||
       (!/[А-Яа-яЁё]/.test(value) && !editorialEs[value] && !editorialUk[value] && !duvoDogAccessoryText[language]?.[value])) return value;
   const whitespace = value.match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -229,14 +231,15 @@ export function installLocale() {
   if (switcher) {
     const trigger = switcher.querySelector('.language-trigger');
     const options = switcher.querySelector('.language-options');
-    const names = { es: 'Español', ru: 'Русский', uk: 'Українська' };
-    const shortNames = { es: 'ES', ru: 'RU', uk: 'УКР' };
+    const names = { es: 'Español', ru: 'Русский', uk: 'Українська', en: 'English' };
+    const shortNames = { es: 'ES', ru: 'RU', uk: 'УКР', en: 'EN' };
     const accessibleLabels = {
+      en: 'Choose language. Current language: English',
       es: `Elegir idioma. Actual: ${names[language]}`,
       ru: `Выбрать язык. Сейчас: ${names[language]}`,
       uk: `Обрати мову. Зараз: ${names[language]}`
     };
-    const groupLabels = { es: 'Idioma del sitio', ru: 'Язык сайта', uk: 'Мова сайту' };
+    const groupLabels = { es: 'Idioma del sitio', ru: 'Язык сайта', uk: 'Мова сайту', en: 'Site language' };
     trigger.querySelector('[data-current-language]').textContent = shortNames[language];
     trigger.setAttribute('aria-label', accessibleLabels[language]);
     options.setAttribute('aria-label', groupLabels[language]);

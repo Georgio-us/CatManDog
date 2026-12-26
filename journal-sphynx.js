@@ -1,5 +1,6 @@
 import { sphynxRussian } from './journal-sphynx-ru.js';
 import { sphynxSpanish } from './journal-sphynx-es.js';
+import { sphynxEnglish } from './journal-sphynx-en.js';
 import { sphynxUkrainian } from './journal-sphynx-uk.js';
 
 const id = 'sphynx-food-label';
@@ -19,7 +20,15 @@ const sources = [
   ['LEONARDO - Finest Selection Pure Chicken', 'LEONARDO - Finest Selection Pure Chicken', 'https://es.leonardo-catfood.com/leonardo-finest-selection-puro-en-pollo-16-x-85-g-es']
 ];
 
-const copies = { ru: sphynxRussian, es: sphynxSpanish, uk: sphynxUkrainian };
+const copies = { ru: sphynxRussian, en: sphynxEnglish, es: sphynxSpanish, uk: sphynxUkrainian };
+const englishLabels = [
+  'WSAVA - choosing pet food', 'AAHA - nutrition, calories and body condition',
+  'Cornell Feline Health Center - feeding cats', 'EFSA - temperature regulation in cats',
+  'EUR-Lex - pet food labelling', 'FEDIAF - nutrient levels in complete pet food',
+  'VCA - choosing kitten food and switching gradually', 'WSAVA - risks of raw diets',
+  'Royal Canin - Sphynx Adult', 'ACANA - Indoor Entrée',
+  'Purina - Pro Plan Sterilised Adult with salmon', 'LEONARDO - Finest Selection Pure Chicken'
+];
 const ukrainianLabels = ['WSAVA - вибір корму', 'AAHA - харчування, калорійність і кондиція тіла', 'Cornell - годування котів', 'EFSA - терморегуляція котів', 'EUR-Lex - маркування кормів', 'FEDIAF - норми поживних речовин', 'VCA - вибір корму для кошеняти й перехід', 'WSAVA - ризики сирих раціонів', 'Royal Canin - Sphynx Adult', 'ACANA - Indoor Entrée', 'Purina - Pro Plan Sterilised Adult з лососем', 'LEONARDO - Finest Selection Pure Chicken'];
 const details = {
   ru: {
@@ -27,6 +36,12 @@ const details = {
     cover: 'Сфинкс ест из металлической миски на кухонном полу',
     photo: 'Рука ставит пакетик влажного корма рядом с металлической миской',
     caption: 'У влажного корма проверьте пометку completo или complementario'
+  },
+  en: {
+    section: "Nutrition",
+    cover: "Sphynx cat eating from a metal bowl on the kitchen floor",
+    photo: "A hand places a pouch of wet food beside a metal bowl",
+    caption: "Check if the wet food is complete or complementary"
   },
   es: {
     section: 'Nutrición',
@@ -59,7 +74,7 @@ export function sphynxArticle(language) {
       photo: { src: media + '/reading-the-pouch-v2.webp', alt: localized.photo, caption: localized.caption }
     } : section),
     sources: sources.map(([ru, es, url], index) => ({
-      url, label: { ru, es, uk: ukrainianLabels[index] }[language]
+      url, label: { ru, en: englishLabels[index], es, uk: ukrainianLabels[index] }[language]
     }))
   };
 }

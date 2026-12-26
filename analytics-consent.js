@@ -79,7 +79,11 @@ export function visitPlatform(search, referrer) {
 }
 
 export function consentCopy(language) {
-  return language === 'uk' ? {
+  return language === 'en' ? {
+    title: 'Website analytics',
+    description: 'With your permission, Microsoft Clarity creates heatmaps and session recordings. We use Google Analytics and save basket contents and checkout progress to understand where shoppers stop. The owner sees traffic sources, devices, pages, click maps, scroll depth, searches without the search terms, favourites and baskets. Visit history is linked to your order and kept for 30 days. The owner receives visit notifications via Telegram. Analytics only starts with your consent.',
+    accept: 'Accept', reject: 'Decline', settings: 'Analytics settings', privacy: 'Privacy'
+  } : language === 'uk' ? {
     title: 'Аналітика сайту',
     description: 'З вашого дозволу Microsoft Clarity створює теплові карти й записи сеансів на вітрині. Ми використовуємо Google Analytics і зберігаємо склад та етап кошика, щоб розуміти, де покупці зупиняються. Власник бачить джерело, пристрій, сторінки, теплову карту кліків і глибину прокручування, пошук без тексту запиту, обране й кошик. Історія пов’язана із замовленням і зберігається 30 днів. Сповіщення про візити надходять власнику в Telegram. До вашої згоди аналітика не завантажується.',
     accept: 'Прийняти', reject: 'Відхилити', settings: 'Налаштування аналітики',
@@ -166,7 +170,7 @@ export function installAnalytics(language) {
   panel.querySelector('[data-analytics-reject]').textContent = copy.reject;
   const privacy = panel.querySelector('a');
   privacy.textContent = copy.privacy;
-  privacy.href = language === 'ru' ? '/privacy.html' : language === 'uk' ? '/privacy-uk.html' : '/privacy-es.html';
+  privacy.href = language === 'en' ? '/privacy-en.html' : language === 'ru' ? '/privacy.html' : language === 'uk' ? '/privacy-uk.html' : '/privacy-es.html';
   settings.textContent = copy.settings;
   let choice;
   try { choice = localStorage.getItem(CONSENT_KEY); } catch { choice = null; }

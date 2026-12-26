@@ -38,6 +38,7 @@ export function renderRecurringCart({ cart, products, draft, signedIn, accountsA
   if (!accountsAvailable || !cart.length) return '';
   const current = normalizeRecurringDraft(draft, cart);
   const names = { ru: ['Покупать регулярно', 'Выберите товары и период. Перед каждым следующим заказом мы проверим наличие, цену и доставку. Оплата только после вашего подтверждения'],
+    en: ["Order regularly", "Choose products and frequency. Before each new order we will check availability, price and delivery. You will pay only after confirming"],
     es: ['Comprar periódicamente', 'Elige productos y frecuencia. Antes de cada nuevo pedido comprobaremos disponibilidad, precio y entrega. Pagarás solo después de confirmar'],
     uk: ['Купувати регулярно', 'Оберіть товари та період. Перед кожним наступним замовленням ми перевіримо наявність, ціну й доставку. Оплата лише після вашого підтвердження'] };
   const [heading, description] = names[language] || names.ru;
@@ -46,6 +47,10 @@ export function renderRecurringCart({ cart, products, draft, signedIn, accountsA
       login: 'Войти, чтобы настроить регулярный заказ', legend: 'Выберите товары для повтора',
       frequency: 'Как часто', nextDate:'Желаемая дата следующего заказа', selected: 'Вы выбираете товары сейчас, до оформления. План сохранится после оплаты этой покупки. Следующую покупку и её цену согласуем с вами отдельно',
       idle: 'Можно выбрать нужные товары сейчас или вернуться к ним после оплаты в кабинете' },
+    en: { enable: "Schedule purchases",
+      login: "Log in to schedule regular purchases", legend: "Choose the products you want to repeat",
+      frequency: "Frequency", nextDate:"Preferred date for your next order", selected: "Choose items before checkout. We’ll save your plan after payment and confirm your next order and its price with you",
+      idle: "Choose items now or in your account after payment" },
     es: { enable: 'Programar compras',
       login: 'Iniciar sesión para programar compras periódicas', legend: 'Elige los productos que quieres repetir',
       frequency: 'Frecuencia', nextDate:'Fecha deseada para el próximo pedido', selected: 'Elige los productos antes de finalizar la compra. Guardaremos el plan después del pago. Confirmaremos contigo la próxima compra y su precio',
@@ -57,7 +62,7 @@ export function renderRecurringCart({ cart, products, draft, signedIn, accountsA
   }[language] || null;
   const copy = labels || { enable: 'Включить повтор', login: 'Войти', legend: 'Выберите товары для повтора',
     frequency: 'Как часто', selected: '', idle: '' };
-  const cadenceLabel = weeks => language === 'es' ? `Cada ${weeks} semanas`
+  const cadenceLabel = weeks => language === 'en' ? `Each ${weeks} semanas` : language === 'es' ? `Cada ${weeks} semanas`
     : language === 'uk' ? `Кожні ${weeks} ${weeks === 6 ? 'тижнів' : 'тижні'}`
       : `Каждые ${weeks} ${weeks === 6 ? 'недель' : 'недели'}`;
   const panel = `<details class="recurring-cart-card" data-no-translate ${current.enabled ? 'open' : ''}>

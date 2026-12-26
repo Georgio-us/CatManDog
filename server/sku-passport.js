@@ -67,7 +67,7 @@ export function skuPassport(row, live, source) {
   if (!row.name?.trim() || !row.category?.trim()) issues.content = 'Проверьте название и категорию';
   if (!publication?.path) issues.page = 'Нет страницы SKU в каталоге SEO';
   if (publication) {
-    const missing = ['es','ru','uk'].filter(lang => !publication.languages.includes(lang));
+    const missing = ['es','ru','uk', 'en'].filter(lang => !publication.languages.includes(lang));
     if (missing.length) issues.copy = 'Проверить текст ' + missing.join(', ').toUpperCase();
     if (!publication.image) issues.image = 'Нет фото';
     if (publication.approved && !publication.feed && publication.delivery) issues.feed = 'Есть допуск, но SKU не войдёт в фид';

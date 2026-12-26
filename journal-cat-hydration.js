@@ -1,5 +1,6 @@
 import { catHydrationRussian } from './journal-cat-hydration-ru.js';
 import { catHydrationSpanish } from './journal-cat-hydration-es.js';
+import { catHydrationEnglish } from './journal-cat-hydration-en.js';
 import { catHydrationUkrainian } from './journal-cat-hydration-uk.js';
 
 const sources = [
@@ -14,8 +15,8 @@ const products = {
   water: [
     {
       productId: 'heybopet-hb-pwfs-s30s', variantId: 'heybopet-hb-pwfs-s30s-white',
-      names: { ru: 'Беспроводной фонтанчик HeyboPet', es: 'Fuente inalámbrica HeyboPet', uk: 'Бездротовий фонтанчик HeyboPet' },
-      sizes: { ru: 'Белый · 3 л', es: 'Blanca · 3 l', uk: 'Білий · 3 л' }
+      names: { ru: 'Беспроводной фонтанчик HeyboPet', en: "HeyboPet cordless water fountain", es: 'Fuente inalámbrica HeyboPet', uk: 'Бездротовий фонтанчик HeyboPet' },
+      sizes: { ru: 'Белый · 3 л', en: "White · 3 l", es: 'Blanca · 3 l', uk: 'Білий · 3 л' }
     }
   ],
   food: [
@@ -25,11 +26,11 @@ const products = {
     },
     {
       productId: 'rc-kitten-jelly', variantId: 'rc-kitten-jelly-85g',
-      names: { ru: 'Royal Canin Kitten в желе', es: 'Royal Canin Kitten en gelatina', uk: 'Royal Canin Kitten у желе' }
+      names: { ru: 'Royal Canin Kitten в желе', en: "Royal Canin Kitten in Jelly", es: 'Royal Canin Kitten en gelatina', uk: 'Royal Canin Kitten у желе' }
     },
     {
       productId: 'rc-wet', variantId: 'rc-wet-85g',
-      names: { ru: 'Royal Canin Sterilised в соусе', es: 'Royal Canin Sterilised en salsa', uk: 'Royal Canin Sterilised у соусі' }
+      names: { ru: 'Royal Canin Sterilised в соусе', en: "Royal Canin Sterilised in Gravy", es: 'Royal Canin Sterilised en salsa', uk: 'Royal Canin Sterilised у соусі' }
     }
   ]
 };
@@ -39,6 +40,11 @@ const copy = {
     ...catHydrationRussian,
     section: 'Здоровье',
     coverAlt: 'Полосатая кошка пьёт воду из неглубокой миски на кухонном полу'
+  },
+  en: {
+    ...catHydrationEnglish,
+    section: "Health",
+    coverAlt: "Tabby cat drinking water from a shallow bowl on the kitchen floor"
   },
   es: {
     ...catHydrationSpanish,
@@ -63,7 +69,7 @@ export function catHydrationArticle(language) {
       ...section,
       blocks: section.blocks.map(([kind, content]) => kind === 'products'
         ? [kind, products[content].map(({ productId, variantId, name, names, sizes }) => ({
-          productId, variantId, name: names?.[language] ?? name, size: sizes?.[language] ?? (language === 'es' ? '85 g' : '85 г')
+          productId, variantId, name: names?.[language] ?? name, size: sizes?.[language] ?? (language === 'en' ? '85 g' : language === 'es' ? '85 g' : '85 г')
         }))]
         : [kind, content])
     })),

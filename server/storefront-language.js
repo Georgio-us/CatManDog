@@ -14,9 +14,9 @@ export function localizedProductCopy(product, language) {
   return {
     name: localized?.name || localizedText(product.name, language),
     description: localized?.description || atelier?.summary ||
-      (language === 'ru' ? editorial?.description : editorial?.ukDescription) ||
+      (language === 'ru' ? editorial?.description : language === 'uk' ? editorial?.ukDescription : undefined) ||
       localizedText(product.description, language),
-    details: localized?.details || (language === 'ru' ? editorial?.details : editorial?.ukDetails) ||
+    details: localized?.details || (language === 'ru' ? editorial?.details : language === 'uk' ? editorial?.ukDetails : undefined) ||
       product.details?.map(detail => localizedText(detail, language))
   };
 }
@@ -34,7 +34,7 @@ const homeShellSources = {
 export function localizedShell(template, language, isHome) {
   if (language === 'es') return template;
   const shellEntries = Object.entries(shellTranslations).map(([ru, es]) => [es, localizedText(ru, language)]);
-  shellEntries.push(...Object.entries(homeShellSources).map(([key, values]) => [key, values[language === 'ru' ? 0 : 1]]));
+  shellEntries.push(...Object.entries(homeShellSources).map(([key, values]) => [key, language === 'en' ? localizedText(values[0],language) : values[language === 'ru' ? 0 : 1]]));
   if (isHome) {
     const { headline, summary, imageAlt } = homeSeoCopy[language];
     shellEntries.push([homeSeoCopy.es.headline[0], headline[0]], [homeSeoCopy.es.headline[1], headline[1]],
@@ -44,7 +44,7 @@ export function localizedShell(template, language, isHome) {
     html.replaceAll(from, to), template)
     .replace('<html lang="es">', `<html lang="${language}">`)
     .replace('<span data-current-language>ES</span>',
-      `<span data-current-language>${language === 'ru' ? 'RU' : 'УКР'}</span>`)
+      `<span data-current-language>${language === 'en' ? 'EN' : language === 'ru' ? 'RU' : 'УКР'}</span>`)
     .replace(/\b(href|action)="([^"]*)"/gu, (_, name, url) =>
       `${name}="${storefrontNavigationHref(url, language)}"`);
 }

@@ -1,4 +1,10 @@
 export const journalFeedbackCopy = {
+  en: {
+    feedback: "Was this article helpful?", yes: "Yes", no: "No", comment: "What was missing?",
+    ask: "Send a question to the editor", send: "Send", thanks: "Thank you, we saved your answer.",
+    failed: "Couldn't save it.", helped: "found it useful", votes: "Responses",
+    feedbackNote: "We use your feedback to improve the article. Please leave out any contact details."
+  },
   es: {
     feedback: '¿Te ha servido el artículo?', yes: 'Sí', no: 'Me faltó información', comment: '¿Qué te faltó?',
     ask: 'Enviar una pregunta a la redacción', send: 'Enviar', thanks: 'Gracias, guardamos tu respuesta',

@@ -1,7 +1,7 @@
 import { productHref } from './seo-products.js';
 import { storefrontHref } from './storefront-language-routes.js';
 
-const addLabel = { es: 'Añadir al carrito', ru: 'В корзину', uk: 'До кошика' };
+const addLabel = { en: "Add to basket", es: 'Añadir al carrito', ru: 'В корзину', uk: 'До кошика' };
 
 export function renderJournalProducts(products, language, escape) {
   return '<div class="journal-shop-grid">' + products.map(({ productId, variantId, name, size }) => {

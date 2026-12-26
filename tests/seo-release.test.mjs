@@ -578,9 +578,9 @@ test('editorial photo sets use responsive R2 images with localized alt text and 
       const row = sitemap.split('<url>').find(entry => entry.startsWith(`<loc>https://catmandog.es${journalPath(language, id)}</loc>`));
       for (const url of schema.image) assert.ok(row.includes(`<image:loc>${url}</image:loc>`), url);
     }
-    assert.equal(coverAlts.size, 3);
-    assert.equal(figureAlts.size, 3);
-    assert.equal(captions.size, 3);
+    assert.equal(coverAlts.size, journalLanguages.length);
+    assert.equal(figureAlts.size, journalLanguages.length);
+    assert.equal(captions.size, journalLanguages.length);
   }
 });
 

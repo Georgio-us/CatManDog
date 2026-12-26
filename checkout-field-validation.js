@@ -15,6 +15,14 @@ const messages = {
     invalidPostcode: 'Введите почтовый индекс из пяти цифр',
     localPostcode: 'Укажите индекс провинции Валенсия', nationalPostcode: 'Укажите действительный почтовый индекс Испании'
   },
+  en: {
+    name: 'Enter your full name', email: 'Enter your email address', phone: 'Enter your phone number',
+    city: 'Enter your town or city', postcode: 'Enter your postcode', street: 'Enter your street',
+    building: 'Enter the building number', deliverySlot: 'Select a delivery time',
+    deadline: 'Tell us when you need your order', invalidEmail: 'Enter a valid email address, e.g. name@example.com',
+    invalidPhone: 'Enter a valid phone number, e.g. +34 600 000 000', invalidPostcode: 'Enter a five-digit postcode',
+    localPostcode: 'Enter a postcode in the province of Valencia', nationalPostcode: 'Enter a valid Spanish postcode'
+  },
   es: {
     name: 'Indica tu nombre y apellidos', email: 'Indica tu correo electrónico', phone: 'Indica tu teléfono',
     city: 'Indica la localidad', postcode: 'Indica el código postal', street: 'Indica la calle',

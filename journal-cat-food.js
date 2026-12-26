@@ -5,21 +5,21 @@ const indoor = { productId: 'acana-indoor', variantId: 'acana-indoor-1800g', nam
 const light = { productId: 'leonardo-light', variantId: 'leonardo-light-1800g', name: 'LEONARDO Adult Light & Sterilised', grams: 1800 };
 const wet = { productId: 'leonardo-wet-pure-chicken', variantId: 'leonardo-wet-pure-chicken-85g', name: 'LEONARDO Finest Selection Pure Chicken', grams: 85 };
 const sources = [
-  ['https://wsava.org/global-guidelines/global-nutrition-guidelines/', 'WSAVA', 'Как оценить корм и этикетку', 'Cómo evaluar un alimento y su etiqueta', 'Як оцінити корм і прочитати етикетку'],
-  ['https://europeanpetfood.org/self-regulation/nutritional-guidelines/', 'FEDIAF', 'Нормы для полнорационных и дополнительных кормов', 'Guías para alimentos completos y complementarios', 'Норми для повнораціонних і додаткових кормів'],
-  ['https://vcahospitals.com/pediatric/kitten/nutrition/when-to-switch-kitten-to-adult-food', 'VCA', 'Переход с корма для котят на взрослый', 'Paso del alimento de gatito al de adulto', 'Перехід з корму для кошенят на дорослий'],
-  ['https://vcahospitals.com/pediatric/kitten/nutrition/how-to-choose-the-right-kitten-food', 'VCA', 'Поэтапная смена корма', 'Cambio gradual de alimento', 'Поступова зміна корму'],
-  ['https://www.aaha.org/resources/2021-aaha-nutrition-and-weight-management-guidelines/', 'AAHA', 'Оценка рациона и контроль веса', 'Evaluación de la dieta y control del peso', 'Оцінка раціону й контроль ваги'],
-  ['https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/anorexia', 'Cornell Feline Health Center', 'Потеря аппетита', 'Pérdida de apetito', 'Втрата апетиту'],
-  ['https://vcahospitals.com/charles-towne/know-your-pet/dental-pain-in-cats', 'VCA', 'Признаки боли во рту', 'Señales de dolor en la boca', 'Ознаки болю в роті'],
-  ['https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/feline-dental-disease', 'Cornell Feline Health Center', 'Болезни зубов у кошек', 'Enfermedad dental felina', 'Хвороби зубів у котів'],
-  ['https://vcahospitals.com/ballston-spa/know-your-pet/dry-canned-or-semi-moist-food-choices-for-cats', 'VCA', 'Сухой, влажный и полувлажный корм', 'Alimentos secos, húmedos y semihúmedos', 'Сухий, вологий і напіввологий корм'],
-  ['https://emea.acana.com/es-ES/para-gatos/eu-aca-first-feast-cat.html', 'ACANA', 'Этикетка First Feast', 'Ficha de First Feast', 'Етикетка First Feast'],
-  ['https://emea.orijenpetfoods.com/es-ES/cats/cat-food/eu-ori-ns-ori-kitten.html', 'ORIJEN', 'Этикетка Kitten', 'Ficha de Kitten', 'Етикетка Kitten'],
-  ['https://www.royalcanin.com/es/cats/products/retail-products/kitten--chunks-in-jelly-4150', 'Royal Canin', 'Этикетка Kitten в желе', 'Ficha de Kitten en gelatina', 'Етикетка Kitten у желе'],
-  ['https://emea.acana.com/es-ES/para-gatos/eu-aca-indoor-entree-cat.html', 'ACANA', 'Этикетка Indoor Entrée', 'Ficha de Indoor Entrée', 'Етикетка Indoor Entrée'],
-  ['https://es.leonardo-catfood.com/leonardo-adult-light-sterilised-1-8-kg', 'LEONARDO', 'Этикетка Adult Light & Sterilised', 'Ficha de Adult Light & Sterilised', 'Етикетка Adult Light & Sterilised'],
-  ['https://es.leonardo-catfood.com/leonardo-finest-selection-puro-en-pollo-16-x-85-g-es', 'LEONARDO', 'Этикетка Pure Chicken', 'Ficha de Puro en Pollo', 'Етикетка Pure Chicken']
+  ['https://wsava.org/global-guidelines/global-nutrition-guidelines/', 'WSAVA', 'Как оценить корм и этикетку', 'Cómo evaluar un alimento y su etiqueta', 'Як оцінити корм і прочитати етикетку', "How to evaluate a food and its label"],
+  ['https://europeanpetfood.org/self-regulation/nutritional-guidelines/', 'FEDIAF', 'Нормы для полнорационных и дополнительных кормов', 'Guías para alimentos completos y complementarios', 'Норми для повнораціонних і додаткових кормів', "Guides for complete and complementary foods"],
+  ['https://vcahospitals.com/pediatric/kitten/nutrition/when-to-switch-kitten-to-adult-food', 'VCA', 'Переход с корма для котят на взрослый', 'Paso del alimento de gatito al de adulto', 'Перехід з корму для кошенят на дорослий', "Switching from kitten to adult food"],
+  ['https://vcahospitals.com/pediatric/kitten/nutrition/how-to-choose-the-right-kitten-food', 'VCA', 'Поэтапная смена корма', 'Cambio gradual de alimento', 'Поступова зміна корму', "Gradual food change"],
+  ['https://www.aaha.org/resources/2021-aaha-nutrition-and-weight-management-guidelines/', 'AAHA', 'Оценка рациона и контроль веса', 'Evaluación de la dieta y control del peso', 'Оцінка раціону й контроль ваги', "Diet evaluation and weight control"],
+  ['https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/anorexia', 'Cornell Feline Health Center', 'Потеря аппетита', 'Pérdida de apetito', 'Втрата апетиту', "Loss of appetite"],
+  ['https://vcahospitals.com/charles-towne/know-your-pet/dental-pain-in-cats', 'VCA', 'Признаки боли во рту', 'Señales de dolor en la boca', 'Ознаки болю в роті', "Signs of pain in the mouth"],
+  ['https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/feline-dental-disease', 'Cornell Feline Health Center', 'Болезни зубов у кошек', 'Enfermedad dental felina', 'Хвороби зубів у котів', "Feline dental disease"],
+  ['https://vcahospitals.com/ballston-spa/know-your-pet/dry-canned-or-semi-moist-food-choices-for-cats', 'VCA', 'Сухой, влажный и полувлажный корм', 'Alimentos secos, húmedos y semihúmedos', 'Сухий, вологий і напіввологий корм', "Dry, wet and semi-wet food"],
+  ['https://emea.acana.com/es-ES/para-gatos/eu-aca-first-feast-cat.html', 'ACANA', 'Этикетка First Feast', 'Ficha de First Feast', 'Етикетка First Feast', "First Feast"],
+  ['https://emea.orijenpetfoods.com/es-ES/cats/cat-food/eu-ori-ns-ori-kitten.html', 'ORIJEN', 'Этикетка Kitten', 'Ficha de Kitten', 'Етикетка Kitten', "Kitten"],
+  ['https://www.royalcanin.com/es/cats/products/retail-products/kitten--chunks-in-jelly-4150', 'Royal Canin', 'Этикетка Kitten в желе', 'Ficha de Kitten en gelatina', 'Етикетка Kitten у желе', "Kitten in Jelly"],
+  ['https://emea.acana.com/es-ES/para-gatos/eu-aca-indoor-entree-cat.html', 'ACANA', 'Этикетка Indoor Entrée', 'Ficha de Indoor Entrée', 'Етикетка Indoor Entrée', "Indoor Entrée"],
+  ['https://es.leonardo-catfood.com/leonardo-adult-light-sterilised-1-8-kg', 'LEONARDO', 'Этикетка Adult Light & Sterilised', 'Ficha de Adult Light & Sterilised', 'Етикетка Adult Light & Sterilised', "Adult Light & Sterilised"],
+  ['https://es.leonardo-catfood.com/leonardo-finest-selection-puro-en-pollo-16-x-85-g-es', 'LEONARDO', 'Этикетка Pure Chicken', 'Ficha de Puro en Pollo', 'Етикетка Pure Chicken', "Finest Selection Pure Chicken"]
 ];
 
 const copy = {
@@ -140,6 +140,127 @@ const copy = {
             "Убедился(ась), что прежнего корма хватит на плавный переход за 7-10 дней",
           ]],
           ['quote', "**Чтобы не держать граммовку в голове:** сохраните вес, возраст и выбранный рацион кошки в **[Кабинете питомца CatManDog]** - так проще контролировать норму кормления и повторять заказы."],
+        ]
+      }
+    ]
+  },
+  en: {
+    section: "Food",
+    title: "Choosing cat food and knowing when to switch",
+    summary: "Read Spanish pet food labels, choose food for each life stage, combine wet and dry food and plan a gradual switch",
+    intro: "A few details on the label tell you whether a food can be your cat’s main diet, how much to serve and how long a pack will last.",
+    coverAlt: "Persian cat eating dry food from a small bowl in the kitchen",
+    sections: [
+      {
+        id: 'start',
+        title: "Reading cat food labels in Spain",
+        blocks: [
+          ['paragraph', "Faced with a shelf of bags or a long online catalogue, start with the feeding information on the pack."],
+          ['heading', "1. Complete food and life stage"],
+          ['paragraph', "Look for **complete food** (“alimento completo” or “pienso completo” in Spanish). It provides the nutrients your cat needs at the life stage shown."],
+          ['paragraph', "A tin or pouch marked **complementary food** (“alimento complementario”) is a treat or supplement to serve alongside a complete diet."],
+          ['paragraph', "Check which life stage the recipe is intended for."],
+          ['bullets', [
+            "**Kitten** - up to about 10–12 months. A neutered kitten still needs food suitable for growth.",
+            "**For adult cats (Adult)** - 1 to 7 years old.",
+            "**Senior / Mature** - typically from 7–8 years old. Pay particular attention to changing weight and health needs.",
+          ]],
+          ['heading', "2. Ingredients, protein and fat"],
+          ['paragraph', "Cats are obligate carnivores. When comparing recipes, look at the ingredient list alongside the nutritional analysis."],
+          ['bullets', [
+            "**Named meat or fish.** Look for specific ingredients such as fresh or dried chicken, turkey or fish.",
+            "**Protein and fat.** The guide uses 32–38% protein or more as a reference for dry food, with 14–20% fat for active or growing cats and 12–15% for indoor cats or those prone to weight gain. Individual needs vary.",
+            "**Grain-free foods** often replace wheat or other grains with ingredients such as peas or potatoes. Check the full recipe. The ingredient list tells you what went into the food. The analytical constituents tell you how much protein, fat, fibre and other nutrients the finished food contains. Compare products with similar moisture levels, since water makes up a much larger share of a pouch than of dry kibble.",
+          ]],
+          ['heading', "3. Calories and cost per day"],
+          ['paragraph', "Use the energy value in kilocalories per kilogram (kcal/kg) and the daily portion in grams to compare foods. Divide the price by the number of daily portions in the pack to estimate the cost per day. For example, a 1.8 kg bag contains 1,800 g. If you serve 60 g per day, the bag lasts 30 days. At 45 g per day it lasts 40 days. Compare what you would spend feeding your own cat for a month. Two bags with the same price per kilogram may last quite different lengths of time."],
+        ]
+      },
+      {
+        id: 'format',
+        title: "Dry food, wet food or a mix?",
+        blocks: [
+          ['paragraph', "Here’s how the two formats work on their own and together."],
+          ['table', [
+            ["Format", "Benefits", "What you should consider"],
+            ["**Dry food**", "Easy to weigh on a kitchen scale and convenient for puzzle feeders.", "Typically contains 8–10% moisture. Keep fresh water available at all times."],
+            ["**Wet food (pouches and pâtés)**", "Usually contains **75–82% water**, adding moisture to your cat’s meals.", "Can cost more as a sole diet. Refrigerate opened packs and follow the storage instructions."],
+            ["**Mixed diet**", "Serve measured portions of dry food during the day and a pouch in the evening, for example.", "Include calories from both foods in the daily total."],
+          ]],
+          ['paragraph', "**A mixed feeding example.** Suppose dry food provides 380 kcal per 100 g and a pouch provides 70 kcal. When you add that pouch, reduce the day’s dry food by about **18 g**. Remember to count treats too."],
+        ]
+      },
+      {
+        id: 'breed-recipes',
+        title: "Do Sphynx, Persian and Maine Coon cats need breed-specific food?",
+        blocks: [
+          ['paragraph', "Some brands have ranges for individual breeds. Compare the features of the recipe with your cat’s needs."],
+          ['bullets', [
+            "**Kibble shape can help.** Short-muzzled breeds such as Persians and British Shorthairs may find some shapes easier to pick up.",
+            "**For a Sphynx, check the energy value.** Calorie needs vary with activity, body condition and the temperature at home.",
+            "**Watch your cat at mealtimes.** If your cat eats comfortably and maintains a healthy weight on its usual complete food, a breed label alone is little reason to switch.",
+          ]],
+          ['quote', "For more detail, see [Choosing food for a Sphynx cat] and [Why cats drink so little water]."],
+        ]
+      },
+      {
+        id: 'examples',
+        title: "Four examples from the CatManDog catalogue",
+        blocks: [
+          ['paragraph', "Here are some complete foods grouped by life stage and feeding routine."],
+          ['heading', "1. Your kitten is still growing, even after neutering"],
+          ['paragraph', "**ACANA First Feast** and **ORIJEN Kitten** are formulated for growth. The smaller packs let you try the recipes."],
+          ['products', [firstFeast, orijenKitten]],
+          ['links', [
+            { productId: firstFeast.productId, variantId: 'acana-first-feast-340g', label: "Try ACANA First Feast in a 340 g pack" },
+            { productId: orijenKitten.productId, variantId: 'orijen-kitten-340g', label: "Try ORIJEN Kitten in a 340 g pack" }
+          ]],
+          ['heading', "2. You want wet food for a kitten"],
+          ['paragraph', "**Royal Canin Kitten in Jelly** is a complete wet food for kittens aged 4–12 months."],
+          ['products', [{ ...kittenJelly, name: "Royal Canin Kitten in Jelly" }]],
+          ['heading', "3. Your adult cat lives indoors or gains weight after neutering"],
+          ['paragraph', "**ACANA Indoor Entrée (1.8 kg)** is a moderate-energy option for adult indoor cats. Check the feeding guide and track your cat’s weight."],
+          ['products', [indoor, light]],
+          ['heading', "4. You want to add wet food to an adult cat's diet"],
+          ['paragraph', "**LEONARDO Finest Selection Pure Chicken** comes in individual 85 g pouches. Include the calories from each pouch when weighing out dry food."],
+          ['products', [wet]],
+        ]
+      },
+      {
+        id: 'when-to-change',
+        title: "When to change food and when to keep the current recipe",
+        blocks: [
+          ['paragraph', "A healthy cat can happily eat the same complete food for years. Consider a change in these situations."],
+          ['ordered', [
+            "**Your kitten has finished growing.** Around 10–12 months, start planning the transition to an adult recipe.",
+            "**Your cat gains weight after neutering.** Review the daily calories and portion size first. For the early stages of recovery, see [What to watch for after neutering].",
+            "**You notice changes in coat or stools.** If your cat has a dull coat, dandruff, vomiting or persistent digestive problems, speak to your vet.",
+            "**You move to Spain and cannot find the same brand.** Look for a similar recipe and allow time for a gradual switch.",
+            "**Your vet prescribes a therapeutic diet.** Follow their advice on feeding and changing foods.",
+          ]],
+          ['heading', "A sudden change in appetite deserves attention"],
+          ['paragraph', "If your cat abruptly stops eating its usual kibble, chews on one side or drops food, contact your vet. Pain can look like fussiness."],
+        ]
+      },
+      {
+        id: 'transition',
+        title: "Switching food over 7–10 days",
+        blocks: [
+          ['paragraph', "A sudden change can cause digestive upset or food refusal. Start while you still have enough of the old food left."],
+          ['bullets', [
+            "**Days 1–2.** Use 75% of the old daily portion and 25% of the new one.",
+            "**Days 3-4:** 50% of the usual ration + 50% of the new ration.",
+            "**Days 5-6:** 25% of the usual ration + 75% of the new ration.",
+            "**From day 7:** 100% of the new food.",
+          ]],
+          ['paragraph', "Calculate each percentage using that food’s own daily portion. Half of a 50 g portion plus half of a 60 g portion gives 25 g of the old food and 30 g of the new. Allow extra time if your cat needs it."],
+          ['food-checklist', [
+            "I’ve checked that the label says complete food for my cat’s life stage",
+            "I’ve calculated the daily portion in grams, including calories from pouches and treats",
+            "I’ve chosen a trial pack of 340 g or 85 g, or a regular 1.8 kg pack",
+            "I have enough of the old food for a 7–10 day transition",
+          ]],
+          ['quote', "**Keep portion details handy.** Save your cat’s weight, age and diet in your **[CatManDog pet profile]** to track portions and make repeat orders easier."],
         ]
       }
     ]
@@ -390,7 +511,7 @@ const copy = {
 
 export function catFoodPreview(language) {
   const article = copy[language];
-  const unit = language === 'es' ? ['kg', 'g'] : ['кг', 'г'];
+  const unit = language === 'en' ? ['kg', 'g'] : language === 'es' ? ['kg', 'g'] : ['кг', 'г'];
   const sizedProducts = products => products.map(({ grams, ...product }) => ({
     ...product,
     size: grams >= 1000 ? new Intl.NumberFormat(language).format(grams / 1000) + ' ' + unit[0] : grams + ' ' + unit[1]
@@ -406,7 +527,7 @@ export function catFoodPreview(language) {
       blocks: section.blocks.map(([kind, value]) => [kind, kind === 'products' ? sizedProducts(value) : value])
     })),
     sources: sources.map(([url, name, ...titles]) => ({
-      url, label: name + ' - ' + titles[['ru', 'es', 'uk'].indexOf(language)]
+      url, label: name + ' - ' + titles[['ru', 'es', 'uk', 'en'].indexOf(language)]
     }))
   };
 }

@@ -43,6 +43,14 @@ export const giftBoxProducts = [
         description: 'Подарочный домик для кота с упаковкой Churu из четырёх стиков, двумя паучами влажного корма и небольшой игрушкой. Каждый компонент можно выбрать.',
         details: ['Подарочная коробка-домик CatManDog', 'Четыре стика Churu, два пауча и одна небольшая игрушка', 'Выберите вкус Churu, каждый пауч и игрушку']
       },
+      en: {
+        name: "Gift house for cats - Churu, pouches and toy",
+        cartLabel: "Churu + 2 pouches + toy",
+        description: "A cat house with a pack of four Churu sticks, two wet food pouches and a small toy. You can change each component.",
+        details: ["Set prepared by CatManDog in a house-shaped gift box",
+          "Four Churu sticks, two pouches and a small toy",
+          "Choose the Churu flavour, each pouch and a toy"]
+      },
       es: {
         name: 'Casita regalo para gatos - Churu, sobres y juguete',
         cartLabel: 'Churu + 2 sobres + juguete',
@@ -83,6 +91,14 @@ export const giftBoxProducts = [
         description: 'Подарочный домик с двенадцатью отдельными стиками Churu и игрушкой Duvo+ на выбор. Можно сочетать четыре вкуса.',
         details: ['Подарочная коробка-домик CatManDog', 'Внутри 12 отдельных стиков Churu и одна игрушка Duvo+ на выбор', 'Четыре вкуса можно сочетать']
       },
+      en: {
+        name: "Gift house for cats - 12 Churu sticks",
+        cartLabel: "12 Churu sticks + toy",
+        description: "A small gift house with twelve individual Churu sticks and a Duvo+ toy to choose from. Combine four flavours to prepare it to your liking.",
+        details: ["Set prepared by CatManDog in a house-shaped gift box",
+          "Contains 12 individual Churu sticks and a Duvo+ toy to choose from",
+          "You can combine four flavours"]
+      },
       es: {
         name: 'Casita regalo para gatos - 12 sticks Churu',
         cartLabel: '12 sticks Churu + juguete',
@@ -107,6 +123,7 @@ for (const [index,id] of Object.keys(dogSets).entries()) {
   const localized = Object.fromEntries(Object.entries(dogCopy).map(([lang,c])=>[lang,{
     name: c[0]+' - '+(index?'Play':'Classic'), cartLabel:c[3],
     description:{
+      en: ["The set starts with lamb and salmon strips, a pouch of Mini Adult and a blue cotton bone.", "The house includes chicken and wild boar strips, chicken with pumpkin and a Trixie rope toy."],
       es:['La combinación inicial reúne tiras de cordero y salmón, un sobre Mini Adult y un hueso de algodón azul. ', 'La casita incluye de partida tiras de pollo y jabalí, pollo con calabaza y una cuerda Trixie. '],
       ru:['В стартовом наборе полоски с ягнёнком и лососем, пауч Mini Adult и голубая хлопковая косточка. ', 'В основе набора полоски с курицей и кабаном, пауч с курицей и тыквой и канат Trixie. '],
       uk:['У початковому наборі смужки з ягням і лососем, пауч Mini Adult та блакитна бавовняна кісточка. ', 'В основі набору смужки з куркою та кабаном, пауч із куркою та гарбузом і канат Trixie. ']

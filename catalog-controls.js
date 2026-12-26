@@ -1,4 +1,4 @@
-export const selectedLabel = { es:'Selección', ru:'Выбрано', uk:'Вибрано' };
+export const selectedLabel = { en: "Selection", es:'Selección', ru:'Выбрано', uk:'Вибрано' };
 
 export function catalogControls(params, translate, escape, action, pending = false) {
   const t = text => escape(translate(text));
@@ -20,6 +20,6 @@ export function priceFilter(limit, max, money, translate, pending = false) {
 }
 
 export function discountFilter(area, active, language, pending = false) {
-  const label = {es:'Solo ofertas',ru:'Только со скидкой',uk:'Тільки зі знижкою'}[language];
+  const label = {en: "On offer", es:'Solo ofertas',ru:'Только со скидкой',uk:'Тільки зі знижкою'}[language];
   return `<button type="button" class="offer-toggle" data-offer-filter="${area}" aria-pressed="${active}" data-no-translate${pending ? ' disabled' : ''}>${label}</button>`;
 }

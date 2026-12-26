@@ -2,6 +2,7 @@ import { productDeliveryKind } from './delivery-timing.js';
 
 const labels = {
   ru: { available: 'Доступно', preorder: 'Под заказ', unavailable: 'Недоступно', pickup: 'Возможен самовывоз' },
+  en: { available: "Available", preorder: "Special order", unavailable: "Unavailable", pickup: "Available for collection" },
   es: { available: 'Disponible', preorder: 'Por encargo', unavailable: 'No disponible', pickup: 'Recogida disponible' },
   uk: { available: 'Доступно', preorder: 'Під замовлення', unavailable: 'Недоступно', pickup: 'Можливий самовивіз' }
 };

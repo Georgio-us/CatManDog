@@ -50,20 +50,20 @@ export function createBasketController({ app, getCart, getRecurring, checkoutPro
     const message = slot.querySelector('[data-pack-message]');
     const buttons = slot.querySelectorAll('button');
     buttons.forEach(el=>el.disabled=true);
-    const t = (ru,uk,es)=>({ru,uk,es})[locale()];
-    message.textContent = t('Проверяем наличие…','Перевіряємо наявність…','Comprobando existencias…');
+    const t = (ru, uk, es, en)=>({ru,uk,en: en, es})[locale()];
+    message.textContent = t('Проверяем наличие…','Перевіряємо наявність…','Comprobando existencias…', "Checking stock…");
     try {
       const ready = await checkReady(plan.verify, AbortSignal.timeout(10000));
       if (!button.isConnected || cart !== getCart() || state !== cartState()) return;
       if (!plan.verify.every(([id])=>ready.includes(id))) {
         message.textContent = t('Цена или наличие изменились. Обновите страницу. Корзина сохранена.',
           'Ціна або наявність змінилися. Оновіть сторінку. Кошик збережено.',
-          'Ha cambiado el precio o la disponibilidad. Actualiza la página. Tu cesta sigue igual.');
+          'Ha cambiado el precio o la disponibilidad. Actualiza la página. Tu cesta sigue igual.', "The price or availability has changed. Update the page. Your basket hasn’t changed.");
         return;
       }
     } catch {
       message.textContent = t('Не удалось проверить наличие. Попробуйте ещё раз.',
-        'Не вдалося перевірити наявність. Спробуйте ще раз.','No pudimos comprobar las existencias. Inténtalo de nuevo.');
+        'Не вдалося перевірити наявність. Спробуйте ще раз.','No pudimos comprobar las existencias. Inténtalo de nuevo.', "We couldn't check the stock.");
       return;
     } finally { buttons.forEach(el=>el.disabled=false); }
     const original = cart[plan.index];

@@ -6,6 +6,7 @@ import { slots } from './home-deal-art.js';
 
 const copy={
   ru:['Смотреть все акционные предложения','Предложения','Смотреть каталог','Подробнее'],
+  en: ["View all offers","Featured offers","Browse products","View details"],
   es:['Ver todas las ofertas','Destacados','Ver catálogo','Ver detalles'],
   uk:['Переглянути всі акційні пропозиції','Пропозиції','До каталогу','Докладніше']
 };
@@ -14,9 +15,9 @@ const escapeAttr=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').r
 // Keep the other campaign artwork available without mounting hidden slides.
 const fountain=slots.find(slot=>slot.id==='heybopet-hb-pwfs-s30s-white');
 export function homeDeals(rows,lang,icon,featured=fountain) {
-  const idx=['ru','es','uk'].indexOf(lang);
+  const idx=['ru','es','uk', 'en'].indexOf(lang);
   const [all,label,catalog,details]=copy[lang]||copy.ru;
-  const money=cents=>(cents/100).toFixed(2).replace('.',',')+' €';
+  const money=cents=>lang==='en'?'€'+(cents/100).toFixed(2):(cents/100).toFixed(2).replace('.',',')+' €';
   const available=rows.filter(r=>r.deliveryAvailable && r.availableForCart && r.priceCents>0);
   const {id,brand,title,caption,image,box,outline,lines,wash,tint}=featured;
   const row=available.find(r=>r.variant_id===id);

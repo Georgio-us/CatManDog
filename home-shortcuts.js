@@ -102,7 +102,7 @@ export function homeShortcutProducts(products, pet) {
 
 export function homePromotions(icon, language, rows=[]) {
   const copy = giftCopy[language] || giftCopy.es;
-  const [label,action] = {ru:['Подарки и акции','Выбрать набор'],uk:['Подарунки та акції','Вибрати набір'],es:['Regalos y ofertas','Elegir un set']}[language] || ['Regalos y ofertas','Elegir un set'];
+  const [label,action] = {ru:['Подарки и акции','Выбрать набор'],uk:['Подарунки та акції','Вибрати набір'],en: ["Gifts and offers","Choose a set"], es:['Regalos y ofertas','Elegir un set']}[language] || ['Regalos y ofertas','Elegir un set'];
   const deals=homeDeals(rows,language,icon);
   return `<section class="editorial-promos home-shortcuts" aria-label="${label}">
     <a class="editorial-promo promo-holiday" data-no-translate href="${storefrontHref('/regalos', language)}">

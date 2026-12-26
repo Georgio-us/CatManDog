@@ -24,6 +24,11 @@ const availabilityCopy = {
     unavailable: ['Недоступно', 'Оставьте запрос, и мы сообщим, когда сможем предложить этот вариант.'],
     add: 'Добавить в корзину', order: 'Заказать с доставкой', request:'Сообщить о поступлении', pricePending:'Цена уточняется', delivery: 'Валенсия · со склада до 17:00 доставим сегодня, с 17:00 завтра. При обычной закупке 2-3 рабочих дня · Материк · 2-5 рабочих дней'
   },
+  en: {
+    pending: ["Outstanding availability", "We are checking the availability of this format. It is not yet possible to order."],
+    unavailable: ["Unavailable", "Leave us a request and we will let you know when we can offer this format."],
+    add: "Add to basket", order: "Order with delivery", request:"Notify me when available", pricePending:"Price to be confirmed", delivery: "Valencia · in stock, delivered today if you order before 17:00 or tomorrow from 17:00. With replacement, 3 working days · Peninsula · 2-5 working days"
+  },
   es: {
     pending: ['Disponibilidad pendiente', 'Estamos comprobando la disponibilidad de este formato. Todavía no se puede pedir.'],
     unavailable: ['No disponible', 'Déjanos una solicitud y te avisaremos cuando podamos ofrecer este formato.'],
@@ -57,6 +62,8 @@ export function accessoryDetail(product, helpers) {
   const specialAvailability = Boolean(p.saleStatus || p.serverSourcingAvailability);
   const t = availabilityCopy[language] || availabilityCopy.ru;
   const pickupText = {
+    en: {ready:"Available for collection",missing:"Not available for collection",add:"Add to basket",
+      note:"After the payment we will agree with you when to pick it up"},
     es:{ready:'Disponible para recoger',missing:'No disponible para recoger',add:'Añadir a la cesta',
       note:'Después del pago acordaremos contigo cuándo recogerlo'},
     ru:{ready:'Доступно к самовывозу',missing:'Недоступно к самовывозу',add:'Добавить в корзину',
@@ -93,8 +100,8 @@ export function accessoryDetail(product, helpers) {
       const kind = disabled ? 'disabled' : option.status === 'preorder' ? 'special' : option.pickup ? 'ready' : 'regular';
       const text = pickupMode && option.status !== 'unavailable'
         ? (option.pickup ? pickupText.ready : pickupText.missing)
-        : kind === 'ready' ? ({ru:'На складе', uk:'На складі', es:'En stock'})[language]
-        : kind === 'regular' ? ({ru:'Обычная доставка', uk:'Звичайна доставка', es:'Entrega estándar'})[language]
+        : kind === 'ready' ? ({ru:'На складе', uk:'На складі', en: "In stock", es:'En stock'})[language]
+        : kind === 'regular' ? ({ru:'Обычная доставка', uk:'Звичайна доставка', en: "Standard delivery", es:'Entrega estándar'})[language]
         : option.label;
       const body = `<strong>${escape(translate(v.label))}${offerBadge(v)}</strong><small data-no-translate>${escape(text)}</small>`;
       const classes = `size availability-option sku-${kind}${v.id===p.id?' active':''}`;
@@ -111,6 +118,7 @@ export function accessoryDetail(product, helpers) {
     : choices + (sizeNote ? `<p class="retail-note">${escape(sizeNote)}</p>` : '');
   const confirmationNote = {
     ru: 'Подтвердим наличие и сроки перед оплатой',
+    en: "We will confirm availability and time before payment",
     es: 'Confirmaremos la disponibilidad y el plazo antes del pago',
     uk: 'Підтвердимо наявність і терміни перед оплатою'
   };
@@ -123,11 +131,11 @@ export function accessoryDetail(product, helpers) {
       ? `<div class="availability-selected availability-selected-${displayState}" role="status"><strong>${escape(displayState === 'pending' ? t.pending[0] : display.label)}</strong>${note ? `<p>${escape(note)}</p>` : ''}</div>` : '';
   const buyable = pickupMode ? p.pickupAvailable === true && canBuy(p)
     : specialAvailability ? allowed : canBuy(p) && state !== 'unavailable';
-  const requestOrder = { ru: 'Запросить заказ', es: 'Solicitar pedido', uk: 'Запросити замовлення' };
+  const requestOrder = { ru: 'Запросить заказ', en: "Request", es: 'Solicitar pedido', uk: 'Запросити замовлення' };
   const action = pickupMode ? buyable ? pickupText.add : pickupText.missing
     : requestable ? (confirmOrder ? requestOrder[language] || requestOrder.ru : t.request) : !buyable && p.serverPriceConfirmed === false
     ? t.pricePending : specialAvailability ? (['on_hand','available'].includes(state) ? t.add : state === 'source_on_demand' ? t.order : t[state][0]) : (buyable ? 'Добавить в корзину' : 'Вариант недоступен');
-  const weightUnit = language === 'es' ? 'kg' : 'кг';
+  const weightUnit = language === 'en' ? 'kg' : language === 'es' ? 'kg' : 'кг';
   const priceNote = price === null || (!p.packageWeightKg && (specialAvailability || pickupMode)) ? '' : `<p class="retail-note">Цена товара${p.packageWeightKg ? ` · ${money(price / p.packageWeightKg)} / ${weightUnit}` : ''}${specialAvailability || pickupMode ? '' : `<br>${escape(buyable ? display.label : t[state][0])}`}</p>`;
   return productLayout(crumbs(product.name), productGallery(p, imageBlock, escape, language), `<span class="eyebrow">${escape(p.line || p.brand || '')}</span><h1>${escape(helpers.detailHeading || p.name || product.name)}</h1>${variants?`<p class="variant-current">${escape(label)}: ${escape(translate(p.label))}</p>`:''}<span class="detail-price-label">${variants?'Цена выбранного варианта':'Цена товара'}</span><div class="detail-price">${displayPrice}${oldPrice(p,money)}${offerBadge(p)}</div>${priceNote}${atelierDescriptionMarkup(product, language, escape) || `<p>${escape(translate(displayDescription || ''))}</p>`}${options}${selectedAvailability}<div class="buy-row">${buyable?`<div class="quantity"><button data-detail-qty="-1" aria-label="Уменьшить количество">${icon('minus')}</button><span id="detail-qty">${quantity}</span><button data-detail-qty="1" aria-label="Увеличить количество">${icon('plus')}</button></div>`:''}<button class="button" ${buyable?`data-buy="${escape(product.id)}"`:requestable?`data-request-availability="${escape(p.id)}"`:'disabled'}>${escape(action)} ${buyable?icon(state === 'source_on_demand' && specialAvailability ? 'arrow' : 'bag'):requestable?icon('arrow'):''}</button><button class="icon-button favorite-detail ${favorites.includes(product.id)?'selected':''}" data-favorite="${escape(product.id)}" aria-label="В избранное" aria-pressed="${favorites.includes(product.id)}">${icon('heart')}</button></div>${buyable?`<div class="detail-service">${icon('check')} ${pickupMode ? escape(pickupText.note) : `${timing ? escape(timing) + " · " : ""}<a class="text-link" href="#/info/delivery">${deliveryLinkLabel(language)}</a>`}</div>`:''}<p class="detail-import-note">${escape(importChargesNotice(language))}</p>${customerDetails(displayDetails, translate, escape, p.category)}`) + goodTogether(product);
 

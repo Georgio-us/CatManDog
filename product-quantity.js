@@ -40,6 +40,7 @@ export function quantityLimitMessage(count, language) {
   return ({
     ru: `В корзине уже ${count} шт. Максимум — 99 шт. одного варианта.`,
     uk: `У кошику вже ${count} шт. Максимум — 99 шт. одного варіанта.`,
+    en: `You already have ${count} in your basket. The limit is 99 per option.`,
     es: `Ya hay ${count} uds. en la cesta. El máximo es de 99 por variante.`
   })[language];
 }

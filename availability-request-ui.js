@@ -5,6 +5,10 @@ const copy = {
     name:'Имя', size:'Размер', chooseSize:'Выберите размер', phone:'Телефон / WhatsApp', contact:'Укажите email или телефон, чтобы мы могли ответить', consent:'Согласен на обработку контактов для ответа на этот запрос',
     send:'Отправить запрос', sent:'Запрос получен', thanks:'Мы свяжемся с вами, когда товар станет доступен',
     back:'К товару', error:'Не удалось отправить запрос. Попробуйте ещё раз' },
+  en: { title:"Notify me when available", intro:"Leave us your details and we will let you know when we can offer this product",
+    name:"Name", size:"Size", chooseSize:"Choose a size", phone:"Phone / WhatsApp", contact:"Please indicate your email or phone so we can answer you", consent:"I accept the processing of my data to respond to this request",
+    send:"Send Request", sent:"Request received", thanks:"We will let you know when the product is available",
+    back:"Back to product", error:"Could not close temporary folder:%s" },
   es: { title:'Avísame cuando esté disponible', intro:'Déjanos tus datos y te avisaremos cuando podamos ofrecer este producto',
     name:'Nombre', size:'Talla', chooseSize:'Elige una talla', phone:'Teléfono / WhatsApp', contact:'Indica tu email o teléfono para que podamos responderte', consent:'Acepto el tratamiento de mis datos para responder a esta solicitud',
     send:'Enviar solicitud', sent:'Solicitud recibida', thanks:'Te avisaremos cuando el producto esté disponible',
@@ -18,6 +22,8 @@ const copy = {
 const orderCopy = {
   ru: { title: 'Запросить заказ', intro: 'Оставьте контакты. Сначала подтвердим наличие и сроки, затем согласуем оплату.',
     thanks: 'Свяжемся с вами, чтобы подтвердить наличие и сроки заказа' },
+  en: { title: "Request", intro: "Leave us your details. We will confirm availability and deadline before agreeing to payment.",
+    thanks: "We will contact you to confirm the availability and the time of the order" },
   es: { title: 'Solicitar pedido', intro: 'Déjanos tus datos. Confirmaremos la disponibilidad y el plazo antes de acordar el pago.',
     thanks: 'Te contactaremos para confirmar la disponibilidad y el plazo del pedido' },
   uk: { title: 'Запросити замовлення', intro: 'Залиште контакти. Спочатку підтвердимо наявність і терміни, потім узгодимо оплату.',
@@ -26,7 +32,7 @@ const orderCopy = {
 
 export function availabilityRequestPage(product, variant, { language = 'ru', escape, icon, defaults = {}, sent = false, error = '' }) {
   const t = { ...(copy[language] || copy.ru), ...(variant.orderConfirmationRequired ? (orderCopy[language] || orderCopy.ru) : {}) };
-  const privacy = language === 'es' ? '/privacy-es.html' : language === 'uk' ? '/privacy-uk.html' : '/privacy.html';
+  const privacy = language === 'en' ? '/privacy-en.html' : language === 'es' ? '/privacy-es.html' : language === 'uk' ? '/privacy-uk.html' : '/privacy.html';
   const productUrl = `${productHref(product.id)}?variant=${encodeURIComponent(variant.id)}`;
   const image = variant.image?.src || variant.image || product.image?.src || product.image;
   const sizes = !variant.orderConfirmationRequired && Array.isArray(product.sizes) && product.sizes.length > 1 ? product.sizes : [];
@@ -41,6 +47,6 @@ export function availabilityRequestPage(product, variant, { language = 'ru', esc
       <label>Email<input name="email" type="email" maxlength="160" autocomplete="email" value="${escape(defaults.email || '')}"></label>
       <label>${t.phone}<input name="phone" type="tel" minlength="6" maxlength="24" autocomplete="tel" value="${escape(defaults.phone || '')}"></label>
       <p class="checkout-wide">${t.contact}</p>
-      <label class="checkout-check checkout-wide"><input name="consent" type="checkbox" required><span>${t.consent} · <a href="${privacy}" target="_blank" rel="noopener noreferrer">${language === 'es' ? 'Privacidad' : language === 'uk' ? 'Конфіденційність' : 'Конфиденциальность'}</a></span></label>
+      <label class="checkout-check checkout-wide"><input name="consent" type="checkbox" required><span>${t.consent} · <a href="${privacy}" target="_blank" rel="noopener noreferrer">${language === 'en' ? "Privacy" : language === 'es' ? 'Privacidad' : language === 'uk' ? 'Конфіденційність' : 'Конфиденциальность'}</a></span></label>
     </div><p class="checkout-error" role="alert">${escape(error)}</p><button class="button" type="submit">${t.send} ${icon('arrow')}</button></form>`}</div></div></div>`;
 }

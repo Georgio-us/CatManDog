@@ -1,9 +1,9 @@
 import { journalPath, journalRoute, legacyJournalRoute } from './journal-routes.js';
 
-export const storefrontLanguages = ['es', 'ru', 'uk'];
+export const storefrontLanguages = ['es', 'ru', 'uk', 'en'];
 
 export function storefrontRoute(pathname) {
-  const match = pathname.match(/^\/(ru|uk)(\/.*)?$/u);
+  const match = pathname.match(/^\/(ru|uk|en)(\/.*)?$/u);
   return match
     ? { language: match[1], pathname: match[2] || '/' }
     : { language: 'es', pathname };
@@ -27,7 +27,7 @@ export function storefrontHref(href, language) {
 }
 
 export function storefrontNavigationHref(href, language) {
-  const legal = /^\/(legal|purchase-terms|privacy)(?:-es|-uk)?\.html([?#].*)?$/u.exec(href);
+  const legal = /^\/(legal|purchase-terms|privacy)(?:-es|-uk|-en)?\.html([?#].*)?$/u.exec(href);
   if (legal) return `/${legal[1]}${language === 'ru' ? '' : '-' + language}.html${legal[2] || ''}`;
   return storefrontHref(language !== 'es' && href.startsWith('#/') ? '/' + href : href, language);
 }

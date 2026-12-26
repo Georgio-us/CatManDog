@@ -2,19 +2,19 @@ import { neuteringRussian } from './journal-neutering-ru.js';
 
 const references = [
   ['AVMA', 'https://avma.org/resources-tools/pet-owners/petcare/spaying-and-neutering',
-    ['Возраст плановой операции', 'Edad para la esterilización', 'Вік планової операції']],
+    ['Возраст плановой операции', 'Edad para la esterilización', 'Вік планової операції', "Age for sterilization"]],
   ['BOE', 'https://www.boe.es/buscar/act.php?id=BOE-A-2023-7936#a26',
-    ['Закон Испании 7/2023, статья 26', 'Ley española 7/2023, artículo 26', 'Закон Іспанії 7/2023, стаття 26']],
+    ['Закон Испании 7/2023, статья 26', 'Ley española 7/2023, artículo 26', 'Закон Іспанії 7/2023, стаття 26', "Spanish law 7/2023, article 26"]],
   ['AAHA', 'https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/phase-2-day-of-anesthesia/step-1-anesthesia-begins-at-home/',
-    ['Подготовка к анестезии', 'Preparación para la anestesia', 'Підготовка до анестезії']],
+    ['Подготовка к анестезии', 'Preparación para la anestesia', 'Підготовка до анестезії', "Preparation for anesthesia"]],
   ['VCA', 'https://vcahospitals.com/lakeline/know-your-pet/spaying-in-cats',
-    ['Стерилизация кошек', 'Esterilización de gatas', 'Стерилізація кішок']],
+    ['Стерилизация кошек', 'Esterilización de gatas', 'Стерилізація кішок', "Sterilization of cats"]],
   ['VCA', 'https://vcahospitals.com/know-your-pet/neutering-in-cats',
-    ['Кастрация котов', 'Castración de gatos', 'Кастрація котів']],
+    ['Кастрация котов', 'Castración de gatos', 'Кастрація котів', "Cat punishment"]],
   ['VCA', 'https://vcahospitals.com/great-lakes/know-your-pet/instrucciones-postoperatorias-en-gatos',
-    ['Как устроить первые часы дома', 'Cuidados al volver a casa', 'Як провести перші години вдома']],
+    ['Как устроить первые часы дома', 'Cuidados al volver a casa', 'Як провести перші години вдома', "Care when returning home"]],
   ['VCA', 'https://vcahospitals.com/know-your-pet/nutrition-feeding-guidelines-for-cats',
-    ['Рацион по возрасту', 'Alimentación según la edad', 'Харчування за віком']]
+    ['Рацион по возрасту', 'Alimentación según la edad', 'Харчування за віком', "Age-specific feeding"]]
 ];
 
 const copy = {
@@ -24,6 +24,66 @@ const copy = {
     title: 'Стерилизация кошек и кастрация котов',
     summary: 'Когда записываться, чем отличаются операции, сколько закладывать на визит и что уточнить перед выпиской',
     coverAlt: 'Полосатая кошка отдыхает дома в послеоперационной попоне'
+  },
+  en: {
+    section: "Health",
+    title: "Spaying and neutering cats in Valencia",
+    summary: "When to book, what the procedures involve, how to compare quotes and what to ask before going home",
+    intro: "Your kitten is five months old. One clinic quotes a price, and the next quotes almost twice as much. What does each fee cover? Here’s how to compare the two and prepare for the appointment.",
+    coverAlt: "Cat resting at home in a recovery suit",
+    sections: [
+      {
+        id: 'timing', title: "When to make an appointment",
+        subsections: [
+          { title: "For kittens", paragraphs: [
+            "Discuss the procedure during an early visit so you have time to pick a date. The American Veterinary Medical Association supports neutering cats by about five months of age if they will not be bred. In Spain, Article 26 of Law 7/2023 requires surgical sterilisation before six months, except for cats registered for breeding in the name of a registered breeder. Your vet will assess whether your kitten is ready for surgery.",
+            "When booking, tell the clinic your kitten’s age, any recent illness and current medication. If you don’t know the exact date of birth, say so. Bring the health booklet and any vaccination or treatment records."
+          ] },
+          { title: "If your cat is already in heat or is an adult", paragraphs: [
+            "If your cat starts calling at night, rubbing against furniture or holding her tail to one side before the appointment, call the clinic. Tell them when the signs began and whether she may have been with an unneutered male. The clinic will advise on timing. In the meantime, keep her indoors and away from unneutered males.",
+            "You can also book a consultation for an adult cat. Bring any previous anaesthetic records. If you don’t know your cat’s history, an examination will help the team decide which tests are needed."
+          ] }
+        ]
+      },
+      {
+        id: 'procedure', title: "How do the procedures differ for female and male cats?",
+        paragraphs: [
+          "In female cats, the surgeon removes the ovaries or both the ovaries and uterus, usually through the abdominal wall. In a routine male castration, the surgeon removes the testicles through small incisions in the scrotum. An undescended testicle can change the surgical approach and the extent of the procedure. The clinic can adjust the quote after examining your cat.",
+          "Ask where the incision will be, what protection your cat will need at home and whether you’ll need to return to have external stitches removed."
+        ]
+      },
+      {
+        id: 'cost', title: "How much it costs in Valencia",
+        paragraphs: [
+          "Two clinics advertised promotional rates of €89 to €95 for male cats and €145 to €155 for female cats. Our team paid €230 to have our female cat spayed at Clínica Veterinaria Pérez-Muchkin. Check the current fee when you book. Your final bill may exceed €230.",
+          "Spaying is usually more extensive and tends to cost more. Ask whether the fee includes the consultation, preoperative tests, anaesthesia and monitoring, medication for home and a follow-up visit. Additional tests or more complex surgery may increase the price. If you see a promotion, ask for a final quote for your cat.",
+          "Compare the quotes line by line. If one clinic bills blood tests separately, add that fee before comparing totals. Ask whether stitch removal is included if needed. Promotions may have a weight limit. Ausiàs March specifies that its published prices apply to animals weighing up to 5 kg."
+        ],
+        links: [{ label: "Veterinary clinics in Valencia", href: '/#/useful/clinics' }]
+      },
+      {
+        id: 'preparation', title: "What to bring and what to write down",
+        subsections: [
+          { title: "The night before and the journey to the clinic", paragraphs: [
+            "Ask for written instructions about when your cat must stop eating and drinking and what to do about regular medication. Leave them where the person feeding your cat in the morning will see them. Tell the team before surgery if your cat ate outside the permitted hours or has already taken medication.",
+            "Bring the health booklet and a carrier large enough for your cat to lie down and turn around comfortably. Check the door or zips in advance. Add a clean absorbent liner and secure the carrier in the car. Before leaving home, prepare a quiet resting place at floor level."
+          ] },
+          { title: "When you collect your cat", paragraphs: [
+            "Ask for written instructions for that afternoon. Send a photo of the discharge notes to anyone else looking after your cat. Save the number to call when the clinic is closed."
+          ] }
+        ]
+      },
+      {
+        id: 'recovery', title: "The first afternoon at home",
+        paragraphs: [
+          "Set the carrier on the floor in a quiet room and let your cat come out when ready. Your cat may be sleepy and unsteady for the first few hours. Keep water and a litter tray nearby. Offer a small portion of food at the time specified by the clinic.",
+          "The next day, check whether your cat is more alert, walks more steadily and is starting to eat. Contact the clinic if recovery does not follow the discharge instructions.",
+          "If your cat has trouble breathing, becomes unresponsive or bleeds heavily, seek emergency veterinary care. Call the clinic immediately if the wound opens, swelling increases or your cat vomits repeatedly.",
+          "Stick with your cat’s usual food on the day of surgery. Neutered kittens are still growing and need food suited to their age. Once an adult cat has recovered, monitor weight and adjust portions if needed. Decisions about longer-term changes can wait."
+        ],
+        links: [{ label: "How to choose your cat's food and when to change it", articleId: 'choosing-cat-food' }]
+      }
+    ]
   },
   es: {
     section: 'Salud',
@@ -149,6 +209,8 @@ const copy = {
 
 export const neuteringSeo = {
   ru: { title: copy.ru.title, description: copy.ru.summary },
+  en: { title: "Sterilization of cats in Valencia: age, prices and preparation",
+    description: "When to make an appointment, how to compare budgets in Valencia and what to aim for before discharge." },
   es: { title: 'Esterilización de gatos en València: edad, precios y preparación',
     description: 'Cuándo pedir cita, cómo comparar presupuestos en València y qué apuntar antes del alta.' },
   uk: { title: 'Стерилізація кішок у Валенсії: вік, ціни й підготовка',
@@ -157,6 +219,7 @@ export const neuteringSeo = {
 
 const recoveryLabels = {
   ru: 'Уход и питание после стерилизации: первые 14 дней дома',
+  en: "Care and feeding after sterilization: the first 14 days",
   es: 'Cuidados y alimentación tras la esterilización: los primeros 14 días',
   uk: 'Догляд і харчування після стерилізації: перші 14 днів удома'
 };
@@ -175,7 +238,7 @@ export function neuteringPreview(language) {
       links: [{ articleId: 'cat-neutering-recovery', label: recoveryLabels[language] }, ...(section.links ?? [])]
     } : section),
     sources: language === 'ru' ? neuteringRussian.sources : references.map(([organization, url, labels]) => ({
-      url, label: organization + ' - ' + labels[['ru', 'es', 'uk'].indexOf(language)]
+      url, label: organization + ' - ' + labels[['ru', 'es', 'uk', 'en'].indexOf(language)]
     }))
   };
 }

@@ -126,6 +126,8 @@ const copyByLanguage = {
     listed: 'Товары', available: 'В наличии' },
   uk: { details: 'Про товар', formats: 'Доступні формати', catalog: 'Увесь каталог',
     listed: 'Товари', available: 'У наявності' },
+  en: { details: "Product details", formats: "Available options", catalog: "All products",
+    listed: "Products available", available: "Available" },
   es: { details: 'Sobre el producto', formats: 'Formatos disponibles', catalog: 'Todo el catálogo',
     listed: 'Productos disponibles', available: 'Disponible' }
 };
@@ -183,10 +185,12 @@ import { giftBoxLanding } from '../gift-box-ui.js';
 const giftPages = new Map([
   ['/regalos', {pet:'all', ...Object.fromEntries(Object.entries(giftCopy).map(([lang,c])=>[lang,[c.seo,c.description]]))}],
   ['/regalos/gatos', {pet:'cat',
+    en: ["Gift boxes for cats","Choose two pouches and Churu or a selection of 12 Churu sticks. Pick flavours and a toy."],
     es:['Casitas regalo para gatos','Elige entre una casita con dos sobres y Churu o un surtido de 12 sticks. Personaliza los sabores y el juguete.'],
     ru:['Подарочные домики для кошек','Выберите домик с двумя паучами и Churu или ассорти из 12 стиков. Подберите вкусы и игрушку.'],
     uk:['Подарункові будиночки для котів','Виберіть будиночок із двома паучами та Churu або асорті з 12 стіків. Доберіть смаки й іграшку.']}],
   ['/regalos/perros', {pet:'dog',
+    en: ["Gift boxes for dogs","Compare Classic and Play. Choose the treats, wet food and toy for your dog."],
     es:['Casitas regalo para perros','Compara Classic y Play. Elige los premios, la comida húmeda y el juguete para tu perro.'],
     ru:['Подарочные домики для собак','Сравните наборы Classic и Play. Выберите лакомство, влажный корм и игрушку для собаки.'],
     uk:['Подарункові будиночки для собак','Порівняйте набори Classic і Play. Виберіть ласощі, вологий корм та іграшку для собаки.']}]
@@ -270,7 +274,7 @@ async function pageData(pathname, rows, selectedVariantId, language) {
         const label = escapeHtml(labelFor(variant.label)) + (variant.offerPercent ? ` (-${variant.offerPercent}%)` : '');
         if (formatVariants.length === 1) return label;
         if (variant.saleStatus === 'unavailable')
-          return `<span aria-disabled="true">${label} · ${({es:'No disponible',ru:'Недоступно',uk:'Недоступно'})[language]}</span>`;
+          return `<span aria-disabled="true">${label} · ${({en: "Unavailable", es:'No disponible',ru:'Недоступно',uk:'Недоступно'})[language]}</span>`;
         return `<a href="${escapeHtml(productPath)}?variant=${encodeURIComponent(variant.id)}">${label}</a>`;
       })
       : (product.sizes || []).map(label => escapeHtml(labelFor(label)));
@@ -289,22 +293,24 @@ async function pageData(pathname, rows, selectedVariantId, language) {
         (!/[А-Яа-яЁё]/u.test(detail) ? detail : null)).filter(Boolean)
       : customerFacts(copy.details);
     const confirmation = heyboConfirmationFamilies.has(publishedProduct.id)
-      ? { es: 'Por encargo. Confirmaremos la disponibilidad y el plazo antes del pago.',
+      ? { en: "On request. We will confirm availability and time before payment.",
+      es: 'Por encargo. Confirmaremos la disponibilidad y el plazo antes del pago.',
           ru: 'Под заказ. Подтвердим наличие и сроки перед оплатой.',
           uk: 'Під замовлення. Підтвердимо наявність і терміни перед оплатою.' }[language]
       : publishedProduct.searchListingWithoutPurchase && rows.length &&
         !(selectedVariantId ? searchSaleVariant(selected) : rows.some(searchSaleVariant))
-        ? { es: 'Consulta la disponibilidad antes de comprar.',
+        ? { en: "Check availability before purchasing.",
+        es: 'Consulta la disponibilidad antes de comprar.',
             ru: 'Наличие можно уточнить по запросу.',
             uk: 'Наявність можна уточнити за запитом.' }[language] : '';
     const sizeNote = product.approximateSize ? marketApproximateSizeNote[language] : null;
-    const originalName = publishedProduct.localizedTitles?.[language] || copy.name;
+    const originalName = language === 'en' ? catalogHeading(product.id, language, copy.name) : publishedProduct.localizedTitles?.[language] || copy.name;
     const name = catalogHeading(product.id, language, originalName);
     const trail = productTrail(publishedProduct, product, language, name);
     const navigation = productBreadcrumbs(trail, escapeHtml);
     const backPath = product.giftBoxType ? trail[1].href : storefrontHref('/catalogo', language);
-    const backText = product.giftBoxType ? {es:'Volver a los sets',ru:'Назад к наборам',uk:'Назад до наборів'} :
-      {es:'Volver al catálogo',ru:'Назад в каталог',uk:'Назад до каталогу'};
+    const backText = product.giftBoxType ? {en: "Back to gift sets", es:'Volver a los sets',ru:'Назад к наборам',uk:'Назад до наборів'} :
+      {en: "Back to shop", es:'Volver al catálogo',ru:'Назад в каталог',uk:'Назад до каталогу'};
     const seoTitle = language === 'es' ? publishedProduct.title : publishedProduct.localizedTitles?.[language];
     return {
       title: `${seoTitle || originalName} | CatManDog`, name, description,
@@ -553,8 +559,8 @@ export async function serveSeo(req, res, pathname, db = null) {
     }
     const variants = [...sitemap.matchAll(/<loc>https:\/\/catmandog\.es(\/[^<]*)<\/loc>/gu)]
       .filter(([, path]) => !journalRoute(path))
-      .flatMap(([, path]) => ['ru', 'uk'].map(language => {
-        const localPath = path.endsWith('-es.html') ? path.replace('-es.html', language === 'ru' ? '.html' : '-uk.html')
+      .flatMap(([, path]) => ['ru', 'uk', 'en'].map(language => {
+        const localPath = path.endsWith('-es.html') ? path.replace('-es.html', language === 'ru' ? '.html' : '-'+language+'.html')
           : storefrontHref(path, language);
         return `  <url><loc>${origin}${localPath}</loc></url>\n`;
       }));
@@ -566,9 +572,10 @@ export async function serveSeo(req, res, pathname, db = null) {
   }
   const { pathname: basePath, language } = storefrontRoute(pathname);
   function unavailablePage(status) {
-    const message = { es: 'Este producto ya no está disponible', ru: 'Товар снят с продажи',
+    const message = { en: "This product is no longer available",
+    es: 'Este producto ya no está disponible', ru: 'Товар снят с продажи',
       uk: 'Товар знято з продажу' }[language];
-    const catalogLabel = { es: 'Ver catálogo', ru: 'В каталог', uk: 'До каталогу' }[language];
+    const catalogLabel = { en: "Browse products", es: 'Ver catálogo', ru: 'В каталог', uk: 'До каталогу' }[language];
     const body = `<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${message} · CatManDog</title><main><h1>${message}</h1><a href="${storefrontHref('/catalogo', language)}">${catalogLabel}</a></main></html>`;
     res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex',
       'Cache-Control': 'no-cache' });
@@ -578,7 +585,7 @@ export async function serveSeo(req, res, pathname, db = null) {
   if (isRetiredProductPath(basePath)) return unavailablePage(410);
   const query = new URL(req.url || pathname, origin).search;
   const legacyJournal = legacyJournalRoute(pathname);
-  if (legacyJournal || pathname === '/index.html' || pathname === '/ru' || pathname === '/uk') {
+  if (legacyJournal || pathname === '/index.html' || pathname === '/ru' || pathname === '/uk' || pathname === '/en') {
     const destination = legacyJournal ? journalPath(legacyJournal.language, legacyJournal.id) : storefrontHref('/', language);
     res.writeHead(301, { Location: destination + query,
       'Cache-Control': 'public, max-age=3600' });
@@ -641,16 +648,31 @@ function merchantUnitPricing(row, product, size) {
 const merchantFeedLanguages = new Map([
   ['/google-products.xml', 'es'],
   ['/google-products-ru.xml', 'ru'],
-  ['/google-products-uk.xml', 'uk']
+  ['/google-products-uk.xml', 'uk'],
+  ['/google-products-en.xml', 'en']
 ]);
 
 const merchantFeedCopy = {
+  en: ["products available online", "Products available for purchase at CatManDog"],
   es: ['productos disponibles online', 'Productos disponibles para compra en CatManDog'],
   ru: ['товары для заказа онлайн', 'Товары, доступные для покупки в CatManDog'],
   uk: ['товари для замовлення онлайн', 'Товари, доступні для покупки в CatManDog']
 };
 
 const merchantLanguage = {
+  en: { pets: {cat: 'Cats', dog: 'Dogs'}, audience: {cat: 'for cats', dog: 'for dogs'},
+    food: {dry: 'Dry food', wet: 'Wet food'}, genericFood: 'Food',
+    foodWords: /food|stew|mousse|pâté/iu, packaging: 'Pack size: ',
+    audienceWords: {cat: /cat|kitten/iu, dog: /dog|pupp/iu},
+    treats: {cat: 'Creamy cat treat', dog: 'Dog treat'}, productTypes: {
+      food: 'Food', dry: 'Dry food', wet: 'Wet food', snacks: 'Treats and snacks',
+      cream: 'Creamy treats', jerkies: 'Dried meat', chews: 'Natural chews',
+      litter: 'Litter and hygiene', gift: 'Gift boxes',
+      care: 'Grooming and care', nails: 'Nail care', coat: 'Coat care',
+      accessories: 'Toys and accessories', toys: 'Toys', beds: 'Beds',
+      scratching: 'Scratchers', mats: 'Lick mats', carriers: 'Carriers and travel bags',
+      bowls: 'Bowls and feeders', fountain: 'Water fountains', filter: 'Replacement filters'
+    } },
   es: { pets: {cat: 'Gatos', dog: 'Perros'}, audience: {cat: 'para gatos', dog: 'para perros'},
     food: {dry: 'Pienso seco', wet: 'Comida húmeda'}, genericFood: 'Alimento',
     foodWords: /pienso|comida húmeda|alimento (?:seco|húmedo)/iu, packaging: 'Formato: ',
@@ -769,15 +791,16 @@ function merchantFoodDescription(copy, row, product, language, size) {
 }
 
 const churuRetailPackFlavours = new Map([
-  ['tc-0707caf730-reference-pack', ['с курицей', 'з куркою']],
-  ['tc-dc3d6d94c2-reference-pack', ['с курицей и сыром', 'з куркою та сиром']],
-  ['tc-4e50c58957-reference-pack', ['с тунцом', 'з тунцем']],
-  ['tc-768abf17c2-reference-pack', ['с тунцом и гребешком', 'з тунцем і гребінцем']]
+  ['tc-0707caf730-reference-pack', ['с курицей', 'з куркою', 'chicken']],
+  ['tc-dc3d6d94c2-reference-pack', ['с курицей и сыром', 'з куркою та сиром', 'chicken and cheese']],
+  ['tc-4e50c58957-reference-pack', ['с тунцом', 'з тунцем', 'tuna']],
+  ['tc-768abf17c2-reference-pack', ['с тунцом и гребешком', 'з тунцем і гребінцем', 'tuna and scallop']]
 ]);
 
 function localizedMerchantPackDescription(variantId, language) {
   const flavours = churuRetailPackFlavours.get(variantId);
   if (!flavours) return '';
+  if (language === 'en') return `Churu creamy cat treats with ${flavours[2]}. Four 14 g sticks per pack, 56 g in total.`;
   if (language === 'ru') return `Кремовое лакомство Churu для кошек ${flavours[0]}. В упаковке 4 стика по 14 г, всего 56 г.`;
   if (language === 'uk') return `Кремові ласощі Churu для котів ${flavours[1]}. В упаковці 4 стіки по 14 г, усього 56 г.`;
   return '';
@@ -812,7 +835,7 @@ export async function serveMerchantFeed(req, res, pathname, db) {
     const copy = language === 'es' ? {
       name: published.name || productName(product), description: productDescription(product, published)
     } : localizedProductCopy(product, language);
-    const name = merchantBaseName(copy.name, row, product, language);
+    const name = language === 'en' ? catalogHeading(product.id, language, copy.name) : merchantBaseName(copy.name, row, product, language);
     const variantTitle = size.split(' · ').filter(part => part && !name.endsWith(part)).join(' · ');
     const override = Object.hasOwn(merchantCopyOverrides, row.variant_id) ? merchantCopyOverrides[row.variant_id] : null;
     const titleOverride = language === 'es' ? override?.title : override?.[language + 'Title'];
@@ -825,6 +848,7 @@ export async function serveMerchantFeed(req, res, pathname, db) {
     const assembled = Boolean(product.giftBoxType);
     const attributes = merchantVariantAttributes(row.variant_id, language, size);
     const variantNames = {
+      en: {size: "size", color: 'color', scent: 'scent'},
       es: {size: 'tamaño', color: 'color', scent: 'aroma'},
       ru: {size: 'размер', color: 'цвет', scent: 'аромат'},
       uk: {size: 'розмір', color: 'колір', scent: 'аромат'}
@@ -876,7 +900,7 @@ export function skuPublication(row) {
     id: row.product_id, name: row.name, description: row.description, image: row.image_path
   };
   const image = productImage(product, row);
-  const languages = ['es','ru','uk'].filter(language => {
+  const languages = ['es','ru','uk', 'en'].filter(language => {
     const copy = language === 'es' && !product.localized?.es
       ? { name: page?.name || productName(product), description: productDescription(product, page || {}) }
       : localizedProductCopy(product, language);

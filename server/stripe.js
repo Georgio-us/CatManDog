@@ -1,3 +1,4 @@
+import { englishItem } from './customer-item.js';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { isStaging } from './environment.js';
 import { storefrontLanguages, storefrontNavigationHref } from '../storefront-language-routes.js';
@@ -52,7 +53,7 @@ export async function createStripeCheckout(order, language = 'es', fetcher = fet
   cancel.hash = order.delivery_mode === 'pickup' ? '/pickup-cart?payment=cancelled' : '/checkout/payment-error';
   const params = new URLSearchParams({
     mode: 'payment',
-    locale: language === 'ru' ? 'ru' : 'es',
+    locale: language === 'en' ? 'en' : language === 'ru' ? 'ru' : 'es',
     client_reference_id: order.id,
     customer_email: order.email,
     success_url: success.href,
@@ -72,8 +73,10 @@ export async function createStripeCheckout(order, language = 'es', fetcher = fet
     if (amount <= 0) return;
     params.set(`line_items[${index}][price_data][currency]`, 'eur');
     params.set(`line_items[${index}][price_data][unit_amount]`, String(amount));
+    const display = language === 'en' ? englishItem(item.productId, item.name, item.variantLabel)
+      : { name: item.name, variant: item.variantLabel };
     params.set(`line_items[${index}][price_data][product_data][name]`,
-      `${item.name} - ${item.variantLabel} × ${item.qty}`.slice(0, 500));
+      `${display.name} - ${display.variant} × ${item.qty}`.slice(0, 500));
     params.set(`line_items[${index}][quantity]`, '1');
     charged += amount;
     index += 1;
@@ -83,8 +86,8 @@ export async function createStripeCheckout(order, language = 'es', fetcher = fet
     params.set(`line_items[${index}][price_data][unit_amount]`, String(order.delivery_cents));
     params.set(`line_items[${index}][price_data][product_data][name]`,
       order.delivery_mode === 'national'
-        ? language === 'ru' ? 'Доставка по Испании' : 'Envío a España'
-        : language === 'ru' ? 'Доставка по Валенсии' : 'Entrega en València');
+        ? language === 'en' ? 'Delivery within Spain' : language === 'ru' ? 'Доставка по Испании' : 'Envío a España'
+        : language === 'en' ? 'Delivery in Valencia' : language === 'ru' ? 'Доставка по Валенсии' : 'Entrega en València');
     params.set(`line_items[${index}][quantity]`, '1');
     charged += order.delivery_cents;
   }
