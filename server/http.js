@@ -53,7 +53,7 @@ export async function serveStatic(req, res, pathname) {
   const adminAsset = parts[0] === 'admin';
   const privateReviewPage = parts.length === 1 && parts[0] === 'review.html';
   const storefrontBundle = parts.length === 2 && parts[0] === 'storefront-build' &&
-    /^app-[A-Z0-9]{8}\.js$/u.test(parts[1]);
+    /^(?:app|english|chunk)-[A-Z0-9]{8}\.js$/u.test(parts[1]);
   res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream',
     'Content-Length': info.size, 'X-Content-Type-Options': 'nosniff',
     'Cache-Control': adminAsset || privateReviewPage ? 'no-store' :

@@ -441,7 +441,9 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
       `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(url)}">`).join('')
     : !data.robots ? languageAlternates(pathname, origin) : '';
   const isHome = pathname === '/';
-  const template = localizedShell(await readFile(shell, 'utf8'), language, isHome);
+  const template = localizedShell(await readFile(shell, 'utf8'), language, isHome)
+    .replace(/<!--preload-en:(\/storefront-build\/english-[A-Z0-9]{8}\.js)-->/u,
+      language === 'en' ? '<link rel="modulepreload" href="$1">' : '');
   let offerMarkup = '';
   if (db && published?.indexable && !data.robots) {
     const product = publicProduct(published, rows);

@@ -13,6 +13,8 @@ const result = await build({
   absWorkingDir: root,
   entryPoints: ['app.js'],
   bundle: true,
+  splitting: true,
+  chunkNames: '[name]-[hash]',
   format: 'esm',
   charset: 'utf8',
   minify: true,
@@ -33,10 +35,16 @@ const result = await build({
   }]
 });
 
-if (result.outputFiles.length !== 1) throw new Error('Expected one storefront JavaScript bundle');
-const [bundle] = result.outputFiles;
+const files = result.outputFiles;
+const entry = files.find(file => basename(file.path).startsWith('app-'));
+const english = files.find(file => basename(file.path).startsWith('english-'));
+if (!entry || !english) throw new Error('Missing storefront entry or English dictionary');
 await mkdir(resolve(output, 'assets'), { recursive: true });
-await writeFile(bundle.path, bundle.contents);
-await writeFile(resolve(output, 'index.html'), template.replace(entryScript,
-  (_match, open, close) => `${open}/storefront-build/${basename(bundle.path)}${close}`));
-console.log(`Storefront: ${basename(bundle.path)} (${bundle.contents.length} bytes)`);
+for (const file of files) {
+  await writeFile(file.path, file.contents);
+  console.log(`Storefront: ${basename(file.path)} (${file.contents.length} bytes)`);
+}
+const html = template.replace(entryScript,
+  (_match, open, close) => `${open}/storefront-build/${basename(entry.path)}${close}`);
+await writeFile(resolve(output, 'index.html'), html.replace('</head>',
+  `<!--preload-en:/storefront-build/${basename(english.path)}--></head>`));

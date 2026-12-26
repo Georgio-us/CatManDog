@@ -1,4 +1,3 @@
-import { translateEnglish } from './locales/english.js';
 import { journalPath, journalRoute, legacyJournalId } from './journal-routes.js';
 import { duvoDogAccessoryText } from './duvo-dog-accessories.js';
 import { es, esPatterns } from './locales/es.js?v=all-spain-final-20261128';
@@ -40,6 +39,11 @@ const referred = (() => {
 const currentJournal = journalRoute(globalThis.location?.pathname);
 const explicit = new URLSearchParams(globalThis.location?.search).get('lang');
 const language = storefrontLanguage(globalThis.location?.pathname || '', globalThis.location?.hash || '', saved, active ?? referred, explicit);
+// The browser navigates to a new document on language change. SSR serves all
+// languages in the same process, so it always needs the English dictionary.
+const translateEnglish = typeof window === 'undefined' || language === 'en'
+  ? (await import('./locales/english.js')).translateEnglish
+  : null;
 const translatedNodes = new WeakMap();
 const translatedAttributes = new WeakMap();
 const attributes = ['aria-label', 'title', 'placeholder', 'alt'];
