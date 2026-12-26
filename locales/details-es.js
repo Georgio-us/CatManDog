@@ -10,7 +10,7 @@ export const esDetails = {
   'Аромат зелёного чая': 'Aroma a té verde',
   'Упаковка 6 или 18 л': 'Formatos de 6 o 18 L',
   'Наполнитель из тофу': 'Arena de tofu',
-  'Комкующийся наполнитель': 'Arena aglomerante',
+
   'Аромат лаванды': 'Aroma a lavanda',
   'Упаковка 6 л': 'Formato de 6 L',
   'Упаковка 18 л': 'Formato de 18 L',
@@ -51,7 +51,7 @@ export const esDetails = {
   'Гранулы адаптированы к небольшим челюстям': 'Croquetas adaptadas a mandíbulas pequeñas',
   'Для котят с чувствительным пищеварением': 'Para gatitos con digestión sensible',
   'Применяйте по рекомендации ветеринарного врача': 'Utilizar bajo recomendación veterinaria',
-  'Рецепт с ягнёнком': 'Receta con cordero',
+
   'Для собак всех пород': 'Para perros de todas las razas',
   'Royal Canin Chihuahua Adult - сухой корм 3 кг в студийном свете': 'Royal Canin Chihuahua Adult - pienso seco de 3 kg fotografiado en estudio',
   'Royal Canin Gastrointestinal Kitten - сухой корм 2 кг в студийном свете': 'Royal Canin Gastrointestinal Kitten - pienso seco de 2 kg fotografiado en estudio',
@@ -63,8 +63,8 @@ export const esDetails = {
   'Roma Doodle той же модели и размера, другой принт': 'Roma Doodle del mismo modelo y tamaño, con otro estampado',
   'Nico Nature той же модели и размера, другой принт': 'Nico Nature del mismo modelo y tamaño, con otro estampado',
   'Мягкая плюшевая ткань': 'Tejido suave y mullido',
-  'Наполнитель из переработанного волокна': 'Relleno de fibra reciclada',
-  'Нескользящая основа': 'Base antideslizante',
+
+
   'Ткань pana ancha': 'Tejido de pana ancha',
   'Мягкий бортик': 'Borde suave',
   'Основание из ткани texpunt': 'Base de tejido texpunt',

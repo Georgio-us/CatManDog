@@ -126,3 +126,48 @@ test('English descriptions retain Latin product and recipe names from the origin
     }
   }
 });
+
+test('Product actions and variants use the same language as the page', async () => {
+  const { productCardLabel, productImageAlt } = await import('../product-card-labels.js');
+  const expected = {
+    en: 'Add to basket: Yommy Tofu Green tea · 6 l',
+    es: 'Añadir a la cesta: Yommy Tofu Té verde · 6 l',
+    uk: 'Додати до кошика: Yommy Tofu Зелений чай · 6 л',
+    ru: 'Добавить в корзину: Yommy Tofu Зелёный чай · 6 л'
+  };
+  for (const [lang, text] of Object.entries(expected)) {
+    assert.equal(productCardLabel('Добавить в корзину', 'Yommy Tofu', 'Зелёный чай · 6 л', lang), text);
+  }
+  assert.equal(productImageAlt({alt: {ru: 'Корм', en: 'Food'}}, 'en'), 'Food');
+  for (const p of catalogProducts) {
+    for (const image of [p.image, ...p.gallery || [], ...(p.variants || []).map(v => v.image)]) {
+      assert.doesNotMatch(productImageAlt(image, 'en'), /[а-яіїєё]|\b(pollo|con|para|perros|gatos)\b/iu, p.id);
+    }
+  }
+});
+
+test('English gift options and saved trip progress are localised', async () => {
+  const { dogLabels } = await import('../dog-gifts.js');
+  assert.equal(dogLabels('en').boar, 'Chicken and wild boar 100 g');
+  assert.equal(dogLabels('en').blue, 'Duvo+ blue bone XS');
+  assert.equal(translateEnglish('3 из 7 пунктов готово'), '3 of 7 completed');
+});
+
+test('English product descriptions and facts preserve named ingredients', () => {
+  const ingredients = {
+    сельд: /herring/i, лосос: /salmon/i, куриц: /chicken/i, треск: /cod/i,
+    индейк: /turkey/i, говяд: /beef/i, камбал: /flounder|plaice/i, утк: /duck/i,
+    перепел: /quail/i, клюкв: /cranberr/i, кролик: /rabbit/i, ягн: /lamb/i,
+    хек: /hake/i, свинин: /pork/i, овёс: /oat/i, сардин: /sardine/i,
+    яйц: /egg/i, олени: /venison|deer/i, черник: /blueberr|bilberr/i
+  };
+  for (const p of catalogProducts) {
+    const en = localizedProductCopy(p, 'en');
+    const pairs = [[p.description, en.description], ...(p.details || []).map((s, i) => [s, en.details[i]])];
+    for (const [source, translation] of pairs) {
+      for (const [stem, pattern] of Object.entries(ingredients)) {
+        if (source?.toLowerCase().includes(stem)) assert.match(translation, pattern, p.id + ' ' + stem);
+      }
+    }
+  }
+});

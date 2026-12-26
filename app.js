@@ -47,6 +47,7 @@ import { basketModel, pickupBasketPage, pickupCheckoutPage, pickupConfirmationPa
 import { activeHomeLanding } from './collections.js?v=yagu-toys-20261116';
 import { homePromotions, homeShortcutLanding } from './home-shortcuts.js?v=gift-box-preview-20261128-v2';
 import { handleCatPickClick } from './cat-picks.js?v=picks-seo-20261112';
+import { productCardLabel, productImageAlt } from './product-card-labels.js';
 import { installLocale, intlLocale, locale, translate } from './locale.js?v=rc-energy-4300-20261210';
 import { journalArticles, journalCard, journalCopy, renderJournalArticle, renderJournalList } from './journal-ui.js';
 import { journalPath, journalRoute, legacyJournalId } from './journal-routes.js';
@@ -373,7 +374,7 @@ function updateHeader(){
   favoriteLink.classList.toggle('has-favorites',favoriteCount>0);
   favoriteLink.innerHTML=icon('heart')+(favoriteCount?`<span class="cart-count" aria-hidden="true">${favoriteCount}</span>`:'');
   favoriteLink.setAttribute('aria-label',`${translate('Избранное')} (${favoriteCount})`);
-  const count=cart.reduce((n,x)=>n+x.qty,0);document.querySelector('#cart-link').innerHTML=icon('bag')+(count?`<span class="cart-count">${count}</span>`:'');document.querySelector('#cart-link').setAttribute('aria-label',locale()==='en' ? `Basil: ${count} ${count===1?"product":"products"}` : locale()==='es'?`Cesta: ${count} ${count===1?'producto':'productos'}`:`Корзина: ${itemCount(count)}`);}
+  const count=cart.reduce((n,x)=>n+x.qty,0);document.querySelector('#cart-link').innerHTML=icon('bag')+(count?`<span class="cart-count">${count}</span>`:'');document.querySelector('#cart-link').setAttribute('aria-label',locale()==='en' ? `Basket: ${count} ${count===1?"item":"items"}` : locale()==='es'?`Cesta: ${count} ${count===1?'producto':'productos'}`:`Корзина: ${itemCount(count)}`);}
 let storefrontRows = [];
 document.addEventListener('click', event => {
   const menu = document.querySelector('.nav-picks[open]');
@@ -484,7 +485,7 @@ function imageBlock(index,extra='',decorative=false){
     const supplier=index.presentation==='supplier';
     const studio=!supplier&&(index.presentation==='editorial'||
       /(?:\/assets\/(?:launch-studio-[^/]+|cats-atelier|merchant\/ai-origin-v1|[^/]+\/editorial)\/|\/media\/(?:launch-studio|churu-formats|confirmed-demand)-[^/]+\/|\/media\/yagu\/[^/]+-studio-v\d+\.webp)/u.test(index.src));
-    const alt=String(index.alt||'').replace(/\s*-\s*студийное изображение(?: рецептуры)?$/iu,'');
+    const alt=productImageAlt(index,locale());
     return `<div class="product-image real-product-image ${supplier?'supplier-product-image ':studio?'editorial-product-image ':''}${extra}"><img src="${escape(index.src)}" alt="${decorative ? '' : escape(alt)}" loading="lazy" decoding="async"></div>`;
   }
   return `<div class="product-image ${extra}" style="${imageStyle(index)}"></div>`;
@@ -546,10 +547,12 @@ function card(p,pickupSku=null,featuredSku=null,addIcon='bag',variantSelect='',s
   const displayPrice=pricing.amount===null?'Цена уточняется':pricing.min!==pricing.max?`${money(pricing.min)} - ${money(pricing.max)}`:`${p.gift==='personal'?'от ':''}${money(pricing.amount)}`;
   const linkFamily=commercial&&snapshots(p).length===1;
   const href=(stocked || (exactSku && (!linkFamily||hasOffer(sku))))?`${productHref(p.id)}?variant=${encodeURIComponent(sku.id)}${pickup?'&pickup=1':''}`:productHref(p.id);
+  const cardLabel = (label, option = exactSku ? sku.label : '') =>
+    escape(productCardLabel(label, heading, option, locale()));
   const action=(exactSku||stocked)&&configure
-    ? `<a class="product-card-action" href="${escape(href)}" aria-label="${actionLabel}: ${escape(heading)} ${escape(sku.label||'')}">${actionLabel}${icon('arrow')}</a>`
-    : `<button class="product-card-action" ${pickup?`data-pickup-add="${escape(sku.id)}" data-product-id="${escape(p.id)}"`:featuredSku?`data-add-variant="${escape(sku.id)}" data-product-id="${escape(p.id)}"`: `${configure?'data-configure':'data-add'}="${escape(p.id)}"`} aria-label="${actionLabel}: ${escape(heading)}${exactSku&&sku.label?` ${escape(sku.label)}`:''}">${buttonLabel}${icon(configure?'arrow':addIcon)}</button>`;
-  return `<article class="product-card ${p.isReal||pickup?'real-product-card':''}"><a class="product-card-open" href="${escape(href)}" data-product-id="${escape(p.id)}" aria-label="Открыть товар: ${escape(heading)}${exactSku&&sku.label?` ${escape(sku.label)}`:''}"></a><div class="product-media">${imageBlock(image)}${hasOffer(sku)?offerBadge(sku):''}${availabilityTag}<button class="icon-button favorite ${favorites.includes(p.id)?'selected':''}" data-favorite="${escape(p.id)}" aria-label="${favorites.includes(p.id)?'Убрать из избранного':'В избранное'}: ${escape(heading)}" aria-pressed="${favorites.includes(p.id)}">${icon('heart')}</button></div><div class="product-info"><small>${escape(p.brand||'CatManDog')}${exactSku&&sku.label?` · ${escape(sku.label)}`:p.weight?` · ${escape(p.weight)}`:''}${family?` · ${variantCount(p.variants.length)}`:''}</small><div class="product-title"><h3>${escape(heading)} <span class="product-open-cue">${icon('arrow')}</span></h3></div><span class="retail-label" ${caption?'':'aria-hidden="true"'}>${caption}</span>${variantSelect}<div class="product-price"><div class="product-price-values"><span>${displayPrice}</span>${oldPrice(sku,money)}${!exactSku&&!pricing.demo&&!family&&p.old?`<span class="old-price">${money(p.old)}</span>`:''}</div>${action}</div></div></article>`;
+    ? `<a class="product-card-action" href="${escape(href)}" aria-label="${cardLabel(buttonLabel,sku.label)}">${actionLabel}${icon('arrow')}</a>`
+    : `<button class="product-card-action" ${pickup?`data-pickup-add="${escape(sku.id)}" data-product-id="${escape(p.id)}"`:featuredSku?`data-add-variant="${escape(sku.id)}" data-product-id="${escape(p.id)}"`: `${configure?'data-configure':'data-add'}="${escape(p.id)}"`} aria-label="${cardLabel(buttonLabel)}">${buttonLabel}${icon(configure?'arrow':addIcon)}</button>`;
+  return `<article class="product-card ${p.isReal||pickup?'real-product-card':''}"><a class="product-card-open" href="${escape(href)}" data-product-id="${escape(p.id)}" aria-label="${cardLabel('Открыть товар')}"></a><div class="product-media">${imageBlock(image)}${hasOffer(sku)?offerBadge(sku):''}${availabilityTag}<button class="icon-button favorite ${favorites.includes(p.id)?'selected':''}" data-favorite="${escape(p.id)}" aria-label="${cardLabel(favorites.includes(p.id)?'Убрать из избранного':'В избранное','')}" aria-pressed="${favorites.includes(p.id)}">${icon('heart')}</button></div><div class="product-info"><small>${escape(p.brand||'CatManDog')}${exactSku&&sku.label?` · ${escape(sku.label)}`:p.weight?` · ${escape(p.weight)}`:''}${family?` · ${variantCount(p.variants.length)}`:''}</small><div class="product-title"><h3>${escape(heading)} <span class="product-open-cue">${icon('arrow')}</span></h3></div><span class="retail-label" ${caption?'':'aria-hidden="true"'}>${caption}</span>${variantSelect}<div class="product-price"><div class="product-price-values"><span>${displayPrice}</span>${oldPrice(sku,money)}${!exactSku&&!pricing.demo&&!family&&p.old?`<span class="old-price">${money(p.old)}</span>`:''}</div>${action}</div></div></article>`;
 }
 // Hand-curated pickup shelf. Keep exact SKU IDs here; filters retain this order.
 // New stock that has not been placed by the owner follows the curated cards.
@@ -1268,7 +1271,7 @@ function catalogSelection(params){
   const group=homeGroups.find(item=>item.id===params.get('group'));
   if(!group)return '';
   const feature=catalogCollection(group.id,params.get('feature'))?.[locale()]||homeFeatureOptions(group.id,catalogProducts).find(item=>item.id===params.get('feature'))?.label;
-  return `<div class="catalog-applied"><span>${selectedLabel[locale()]}: ${escape(group.label)}${params.get('brand')?` · ${escape(params.get('brand'))}`:''}${params.get('maxPrice')?` · до ${money(Number(params.get('maxPrice')))}`:''}${feature?` · ${escape(feature)}`:''}</span><a href="#/catalog?pet=${escape(params.get('pet')||'cat')}">Сбросить</a></div>`;
+  return `<div class="catalog-applied"><span>${selectedLabel[locale()]}: ${escape(translate(group.label))}${params.get('brand')?` · ${escape(params.get('brand'))}`:''}${params.get('maxPrice')?` · ${escape(translate('До'))} ${money(Number(params.get('maxPrice')))}`:''}${feature?` · ${escape(translate(feature))}`:''}</span><a href="#/catalog?pet=${escape(params.get('pet')||'cat')}">Сбросить</a></div>`;
 }
 function commercialStorefront() {
   const language = locale();

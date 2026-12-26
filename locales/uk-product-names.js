@@ -29,8 +29,8 @@ export const ukProductNames = {
   "Duvo+ Farmz - говяжьи копыта, 6 шт": "Duvo+ Farmz - яловичі копита, 6 шт",
   "Duvo+ Meat! - сушёная утиная грудка 100 г": "Duvo+ Meat! - сушена качина грудка 100 г",
   "Royal Canin Gastrointestinal Kitten - сухой корм": "Royal Canin Gastrointestinal Kitten - сухий корм",
-  "Royal Canin Kitten - соус": "Royal Canin Kitten - у соусі",
-  "Moderna CatConcept - лоток, лежанка и когтеточка": "Moderna CatConcept - лоток, лежанка й дряпка",
+
+
   ...yaguExpansionUkNames,
   ...Object.fromEntries(Object.entries(yaguToyExpansionUk)
     .filter(([key]) => key.startsWith('Duvo+'))),

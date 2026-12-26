@@ -46,7 +46,7 @@ const text = {
     mixedTitle: 'Choose the contents', churuTitle: 'Choose flavours for all 12 sticks',
     churuFlavor: 'Churu flavour', wetOne: 'First pouch', wetTwo: 'Second pouch', toy: 'Toy',
     tuna: 'Tuna', chicken: 'Chicken', cheese: 'Chicken with cheese', scallop: 'Tuna with scallop', royal: 'Royal Canin Sterilised 85 g',
-    leonardo: 'Leonardo Pollo 85 g', mice: 'Duvo+ - two mice',
+    leonardo: 'Leonardo Chicken 85 g', mice: 'Duvo+ - two mice',
     'leonardo-wet-pure-chicken': 'Leonardo Finest Selection Pure Chicken 85 g',
     kittenJelly: 'Royal Canin Kitten in Jelly 85 g', kittenGravy: 'Royal Canin Kitten in Gravy 85 g', persianPate: 'Royal Canin Persian Loaf 85 g',
     fish: 'Duvo+ - small fish', mouse: 'Duvo+ - mouse with tail',
@@ -173,7 +173,7 @@ function giftGroup(products, helpers) {
     const previewLabels = dog ? ['Training Treats','True Origins Wild',...({
       ru:[['Mini Adult','Косточка Duvo+'],['Курица и тыква','Канат Trixie']],
       uk:[['Mini Adult','Кісточка Duvo+'],['Курка й гарбуз','Канат Trixie']],
-      en: [['Mini Adult',"Duvo+ bone"],["Chicken and pumpkin","Trixie String"]],
+      en: [['Mini Adult',"Duvo+ bone"],["Chicken and pumpkin","Trixie rope toy"]],
       es:[['Mini Adult','Hueso Duvo+'],['Pollo y calabaza','Cuerda Trixie']]
     }[language] || [dc.slice(5,7),dc.slice(5,7)])[index]] : index ? [...copy.churuLabels, copy.mixedLabels[3]] : copy.mixedLabels;
     const previews = previewIds.map((item, itemIndex) => {
@@ -282,6 +282,7 @@ const availableWetIds = products => wetIds.filter(id => !id.startsWith('leonardo
     variant.id.endsWith('-85g') && variant.availableForCart !== false && variant.saleStatus !== 'unavailable')));
 
 function stickUnit(count, language) {
+  if (language === 'en') return count === 1 ? 'stick' : 'sticks';
   if (language === 'es') return 'sticks';
   const forms = language === 'uk'
     ? { one: 'стік', few: 'стіки', many: 'стіків', other: 'стіка' }

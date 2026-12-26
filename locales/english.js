@@ -16,6 +16,10 @@ export function translateEnglish(value) {
   if (!/[а-яё]/iu.test(source)) return value;
   return value
     .replace(/Показано (\d+) из (\d+)/gu, 'Showing $1 of $2')
+    .replace(/^(\d+) из (\d+)(?: пунктов)? готово$/u, '$1 of $2 completed')
+    .replace(/^Полезное для (.+)$/u, 'Resources for $1')
+    .replace(/^Собираем (.+) в поездку$/u, 'Getting $1 ready to travel')
+    .replace(/^Поездка (.+)$/u, 'Trip with $1')
     .replace(/(\d+) вариант(?:а|ов)?/gu, (_, n) => n + (n === '1' ? ' option' : ' options'))
     .replace(optionPattern, key => options[key])
     .replace(/Промокод (?=[A-Z0-9])/g,'Promo code ')
