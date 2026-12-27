@@ -1,3 +1,4 @@
+import { dryFoodCopy } from './december-dry-food.js';
 import { rewardEditorial } from './dog-reward-treats.js';
 import { albetDogCareEditorial } from './albet-dog-care.js';
 import { catalogEditorialRemaining } from './catalog-editorial-remaining.js';
@@ -48,7 +49,7 @@ export const catalogEditorialContent = {
   ...catalogEditorialLeonardoCorrections,
   ...catalogEditorialOwnat,
   ...royalCaninLabradorEditorial,
-  ...rewardEditorial, ...albetDogCareEditorial,
+  ...dryFoodCopy, ...rewardEditorial, ...albetDogCareEditorial,
   ...royalCaninEnergy4300Editorial,
   'leonardo-poultry': {
     source: 'https://www.leonardo-catfood.com/leonardo-adult-gf-poultry-1.8-kg',

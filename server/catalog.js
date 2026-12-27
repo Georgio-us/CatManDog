@@ -1,3 +1,4 @@
+import { decemberFoodPrices } from './december-food-prices.js';
 import { isStaging } from './environment.js';
 import { offerRow } from '../sku-offers.js';
 import { duvoDogBowlRetailPrices } from '../duvo-dog-accessories.js';
@@ -731,6 +732,16 @@ export async function importCatalog(db, items = products) {
           ELSE 'available' END,updated_at=now()
           FROM catalog_products p WHERE p.id=v.product_id AND p.active=true AND v.active=true`);
         await client.query("INSERT INTO catalog_migrations(name) VALUES('initial_brand_sale_status_2026_11_06')");
+      }
+      const foodRelease = await client.query(
+        'INSERT INTO catalog_migrations(name) VALUES($1) ON CONFLICT DO NOTHING RETURNING name',
+        ['maxi_advance_owner_prices_2026_12_27']);
+      if (foodRelease.rowCount) {
+        for (const [id, decision] of decemberFoodPrices) {
+          await client.query(`UPDATE catalog_variants SET price_confirmed=true, sale_status='available', updated_at=now()
+            WHERE id=$1 AND source_price_cents=$2 AND price_override_cents IS NULL AND price_confirmed=false`,
+          [id, decision.priceCents]);
+        }
       }
       const acanaWetUnavailableMigration = 'acana_wet_unavailable_2026_11_19';
       const acanaWetUnavailableDone = await client.query('SELECT 1 FROM catalog_migrations WHERE name=$1',

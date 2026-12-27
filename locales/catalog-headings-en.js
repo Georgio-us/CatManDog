@@ -401,6 +401,8 @@ export const englishHeadings = {
   "rc-sphynx-adult": "Royal Canin Sphynx Adult - dry food for adult Sphynx cats, 2 kg",
   "rc-sterilised": "Royal Canin Sterilised 37 - dry food for sterilised cats",
   "rc-sterilised-senior": "Royal Canin Sterilised 7+ - dry food for sterilised cats aged 7+",
+  "rc-maxi-puppy": "Royal Canin Maxi Puppy - dry food for large breed puppies",
+  "advance-gastro-sensitive-1500g": "Advance Veterinary Diets Gastroenteric Sensitive - veterinary dry cat food 1.5 kg",
   "rc-training-treats-110g": "Royal Canin Training Treats - dog training treats, 110 g",
   "rc-urinary": "Royal Canin Urinary Care - dry cat food",
   "rc-wet": "Royal Canin Sterilised in Gravy - wet food in gravy for sterilised cats, 85 g",

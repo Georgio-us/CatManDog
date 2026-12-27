@@ -1,3 +1,4 @@
+import { decemberFoodPrices } from './december-food-prices.js';
 import { purchaseReference } from './purchase-reference.js';
 import { isDecemberMarketVariant } from './market-product-publication.js';
 import { skuPublication } from './seo.js';
@@ -79,6 +80,6 @@ export function skuPassport(row, live, source) {
   else if (row.price_accepted && reference?.netCents != null &&
       Number.isInteger(row.sale_price_cents) && row.sale_price_cents <= estimate)
     issues.margin = 'Розница не выше базовой закупки с налогами';
-  return { publication, reference, route, referenceUrl, suppliers, article, estimate, baseCents, iva, recargo, unitCost, issues,
+  return { retailDecision: decemberFoodPrices.get(row.variant_id), publication, reference, route, referenceUrl, suppliers, article, estimate, baseCents, iva, recargo, unitCost, issues,
     checkedAt: reference ? String(reference.date || '').slice(0,10) || null : direct?.checkedAt || null };
 }

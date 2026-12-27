@@ -4,6 +4,8 @@ import { marketProducts } from './market-products.js';
 
 // Stable URL slugs for the current public catalog. Keep existing values when product names change.
 export const seoProductSlugs = Object.freeze({
+  'rc-maxi-puppy': 'royal-canin-maxi-puppy',
+  'advance-gastro-sensitive-1500g': 'advance-veterinary-diets-gastroenteric-sensitive-1-5kg',
   'dog-true-origins-wild-lamb-salmon-100g': 'true-origins-wild-lamb-salmon-100g',
   'rc-training-treats-110g': 'royal-canin-training-treats-110g',
   'albet-116094-250ml': 'beaphar-puppy-extra-soft',

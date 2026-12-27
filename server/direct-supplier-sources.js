@@ -69,6 +69,13 @@ export const directSupplierSources = Object.freeze({
     supplier: supplier.name, channel: 'B2B'
   }])),
   ...retailSources,
+  ...Object.fromEntries([
+    [1, '3006002', '3182550402460', 581], [4, '3006403', '3182550402149', 2234],
+    [10, '3006602', '3182550778305', 4692], [15, '3006803', '3182550402163', 7038]
+  ].map(([kg, code, ean, caseCents]) => ['rc-maxi-puppy-' + kg + 'kg', {
+    code, ean, caseCents, units:1, iva:10, checkedAt:'2026-03-01', supplier:'Royal Canin',
+    channel:'Тариф TIENDA', url:'https://webshop.royalcanin.com/es/es/'
+  }])),
   ...treatsSources,
   ...duvoBowlSources,
   'cmd-source-sku-fed555ebbd6d68b1': {
