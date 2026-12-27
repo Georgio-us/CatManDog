@@ -391,6 +391,8 @@ export const spanishHeadings = {
   "rc-sphynx-adult": "Royal Canin Sphynx Adult - pienso para gatos esfinge adultos, 2 kg",
   "rc-sterilised": "Royal Canin Sterilised 37 - pienso para gatos esterilizados",
   "rc-sterilised-senior": "Royal Canin Sterilised 7+ - pienso para gatos esterilizados a partir de 7 años",
+  "rc-maxi-puppy": "Royal Canin Maxi Puppy - pienso para cachorros de razas grandes",
+  "advance-gastro-sensitive-1500g": "Advance Veterinary Diets Gastroenteric Sensitive - pienso veterinario para gatos 1,5 kg",
   "rc-training-treats-110g": "Royal Canin Training Treats - premios de adiestramiento para perros, 110 g",
   "rc-urinary": "Royal Canin Urinary Care - pienso para gatos",
   "rc-wet": "Royal Canin Sterilised in Gravy - comida húmeda en salsa para gatos esterilizados, 85 g",

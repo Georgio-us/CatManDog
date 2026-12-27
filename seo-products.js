@@ -85,6 +85,7 @@ const releasedByCategory = {
     'cats-atelier-co-w-f60', 'cats-atelier-co-w-f75'
   ],
   '/catalogo/gatos/pienso-seco': [
+    'advance-gastro-sensitive-1500g',
     'leonardo-granula-start',
     'rc-sterilised-senior', 'rc-maine-coon', 'rc-british',
     'rc-sterilised', 'leonardo-poultry', 'acana-grasslands', 'orijen-original',
@@ -163,6 +164,7 @@ const releasedByCategory = {
     'albet-103058-200ml',
   ],
   '/catalogo/perros/pienso-seco': [
+    'rc-maxi-puppy',
     'rc-energy-4300-15kg',
     'rc-labrador-puppy-3kg', 'rc-labrador-puppy-12kg',
     'rc-labrador-adult-3kg', 'rc-labrador-adult-12kg',

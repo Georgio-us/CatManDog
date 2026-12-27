@@ -1,3 +1,4 @@
+import { decemberFoodPrices } from './december-food-prices.js';
 import { directSupplierSource, hillsAdvanceRetailPilot } from './direct-supplier-sources.js';
 
 // Exact B2B articles from the signed-in Yagu selection and style audit, 29 Oct.
@@ -157,6 +158,11 @@ export function purchaseReference(row, source, quote, baseCents) {
         date:item.price_date, article:item.article };
     return { ...unit, label:[item.supplier_name, item.source_file, tax(item.shop_price_tax_basis)].join(' · '),
       date:item.price_date, article:item.article };
+  }
+  if (row.variant_id === 'advance-gastro-sensitive-1500g' && source?.ean === '8410650215037') {
+    const { checkedAt, offers: [offer] } = decemberFoodPrices.get(row.variant_id);
+    return { article:'921503', cents:offer.cents, label:'Miscota · розничная закупка с IVA',
+      date:checkedAt, url:offer.url };
   }
   const b2b = directSupplierSource(row.variant_id, source);
   if (b2b?.caseCents) {

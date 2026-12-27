@@ -391,6 +391,8 @@ export const ukrainianHeadings = {
   "rc-sphynx-adult": "Royal Canin Sphynx Adult - сухий корм для дорослих сфінксів, 2 кг",
   "rc-sterilised": "Royal Canin Sterilised 37 - сухий корм для стерилізованих котів",
   "rc-sterilised-senior": "Royal Canin Sterilised 7+ - сухий корм для стерилізованих котів від 7 років",
+  "rc-maxi-puppy": "Royal Canin Maxi Puppy - сухий корм для цуценят великих порід",
+  "advance-gastro-sensitive-1500g": "Advance Veterinary Diets Gastroenteric Sensitive - ветеринарний сухий корм для котів 1,5 кг",
   "rc-training-treats-110g": "Royal Canin Training Treats - ласощі для дресирування собак, 110 г",
   "rc-urinary": "Royal Canin Urinary Care - сухий корм для котів",
   "rc-wet": "Royal Canin Sterilised in Gravy - вологий корм у соусі для стерилізованих котів, 85 г",

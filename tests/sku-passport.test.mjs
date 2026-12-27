@@ -161,7 +161,7 @@ test('Yagu uses the regular unit tariff plus IVA and recargo, even before the fi
 test('B2B purchase estimates match shop packs, keep case precision and leave sales alone', async () => {
   const { directSupplierSources } = await import('../server/direct-supplier-sources.js');
   const offers = Object.entries(directSupplierSources).filter(([, v]) => v.caseCents);
-  assert.equal(offers.length, 13);
+  assert.equal(offers.length, 17);
   for (const [variant_id, offer] of offers) {
     const row = { variant_id };
     const source = { ean:offer.ean };
@@ -174,4 +174,23 @@ test('B2B purchase estimates match shop packs, keep case precision and leave sal
   }
   const review = skuPassport({price_basis:'owner', price_review:'Проверить розницу'}, null, {});
   assert.equal(review.issues.retailReview,'Проверить розницу');
+});
+
+test('December dry food keeps owner prices separate from market and purchase references', async () => {
+  const { catalogRows } = await import('../server/catalog.js');
+  const rows = catalogRows().filter(r => ['advance-gastro-sensitive-1500g', 'rc-maxi-puppy'].includes(r.product.id));
+  assert.equal(rows.length, 5);
+  const expected = new Map([[899,647], [3399,2489], [6999,5227], [10499,7840], [2499,1603]]);
+  for (const {product, variant: v} of rows) {
+    const current = {variant_id:v.id, product_id:product.id, name:product.name, category:product.category,
+      sale_price_cents:v.sourcePriceCents, price_accepted:true};
+    const p = skuPassport(current, {...current, orderable:true, delivery_available:true}, v.source);
+    assert.ok(v.sourceOrderable);
+    assert.equal(p.retailDecision.priceCents, v.sourcePriceCents);
+    assert.equal(p.reference.cents, expected.get(v.sourcePriceCents));
+    assert.ok(p.retailDecision.offers.every(o => o.cents < v.sourcePriceCents && o.url.startsWith('https://')));
+    assert.equal(p.unitCost, null);
+    assert.equal(p.publication.path, '/producto/' + (product.pet === 'dog' ? 'royal-canin-maxi-puppy' : 'advance-veterinary-diets-gastroenteric-sensitive-1-5kg'));
+    assert.deepEqual(p.issues, {});
+  }
 });

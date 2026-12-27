@@ -1,4 +1,42 @@
 {
+  "rc-maxi-puppy": {
+    "productId": "rc-maxi-puppy",
+    "reviewedAt": "2026-12-27",
+    "sourceUrl": "https://www.royalcanin.com/es/dogs/products/retail-products/maxi-puppy-3006",
+    "saleUnit": "1 кг / 4 кг / 10 кг / 15 кг",
+    "variantIds": [
+      "rc-maxi-puppy-1kg",
+      "rc-maxi-puppy-4kg",
+      "rc-maxi-puppy-10kg",
+      "rc-maxi-puppy-15kg"
+    ],
+    "editorialSha256": "bed429244fbf0f895fa8ea33880f6f77ead542b310d7176d3160946280f58599",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://www.royalcanin.com/es/dogs/products/retail-products/maxi-puppy-3006",
+    "imagePaths": {
+      "rc-maxi-puppy-1kg": "/media/dog/rc-maxi-puppy.webp",
+      "rc-maxi-puppy-4kg": "/media/dog/rc-maxi-puppy.webp",
+      "rc-maxi-puppy-10kg": "/media/dog/rc-maxi-puppy.webp",
+      "rc-maxi-puppy-15kg": "/media/dog/rc-maxi-puppy.webp"
+    },
+    "note": "Общий студийный кадр без массы по фото IMG_5105, фасовка в селекторе"
+  },
+  "advance-gastro-sensitive-1500g": {
+    "productId": "advance-gastro-sensitive-1500g",
+    "reviewedAt": "2026-12-27",
+    "sourceUrl": "https://www.advance-affinity.com/es/es/gato/comida-gato/veterinary-diets-gastroenteric-sensitive-1000531.html",
+    "saleUnit": "1,5 кг",
+    "variantIds": [
+      "advance-gastro-sensitive-1500g"
+    ],
+    "editorialSha256": "1a50cf99962bf00c41d4a1279eba3bef1fe04833ab744fa9600c293306b92759",
+    "imageIdentityVerified": true,
+    "imageEvidenceUrl": "https://www.advance-affinity.com/es/es/gato/comida-gato/veterinary-diets-gastroenteric-sensitive-1000531.html",
+    "imagePaths": {
+      "advance-gastro-sensitive-1500g": "/media/cat/advance-gastro-sensitive-1500g.webp"
+    },
+    "note": "Студийный кадр 1,5 кг по фото IMG_5104 без ценника"
+  },
   "cmd-gift-box-mix": {
     "productId": "cmd-gift-box-mix",
     "reviewedAt": "2026-12-24",

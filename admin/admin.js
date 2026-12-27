@@ -3172,6 +3172,11 @@ function passportDetails(row) {
   ] : [['Витрина','Нет в активной выдаче']];
   const fields = [
     ['Категория', row.category], ['Артикул',p.article],
+    ...(p.retailDecision ? [
+      ['Решение от ' + p.retailDecision.checkedAt, money(p.retailDecision.priceCents)],
+      ['Почему такая цена', p.retailDecision.reason],
+      ...p.retailDecision.offers.map(o => [o.shop + ' · ' + p.retailDecision.checkedAt, money(o.cents)])
+    ] : []),
     ['Канал закупки',p.route || p.suppliers.join(', ')],
     ...(p.reference ? [[p.reference.example ? 'Пример комплектации' : 'Закупка за единицу',money(p.reference.cents)],['Основание',p.reference.label],
       ...(p.reference.units ? [[p.reference.netCents != null ? 'Коробка без IVA' : 'Коробка',money(p.reference.caseCents) + ' за ' + p.reference.units + ' шт']] : [])] : []),

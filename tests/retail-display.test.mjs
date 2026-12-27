@@ -69,7 +69,7 @@ test('first dog assortment retains its 22 original families and 43 priced varian
     && !item.id.startsWith('cmd-market-') && !item.id.startsWith('cmd-local-')
     && !item.id.startsWith('rc-labrador-')
     && item.id !== 'dog-true-origins-wild-lamb-salmon-100g' && item.id !== 'rc-training-treats-110g'
-    && item.id !== 'rc-energy-4300-15kg'
+    && item.id !== 'rc-maxi-puppy' && item.id !== 'rc-energy-4300-15kg'
     && !item.id.startsWith('churu-dog-')
     && !['dog-duvo-inox-flat', 'dog-duvo-inox-double'].includes(item.id)
     && !['royal-canin-chihuahua-adult', 'cmd-source-0f4a3ef9889b8ff3'].includes(item.id)
