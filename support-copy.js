@@ -1,5 +1,6 @@
 export const supportCopy = {
   ru: {
+    invite:'Помочь с выбором или доставкой?', contacts:'Другие способы связи',
     whatsapp:'Получить ответ в WhatsApp',
     phone:'Номер WhatsApp',
     phoneNote:'Укажите номер с кодом страны. Номер получит магазин в Telegram только для ответа на этот вопрос.',
@@ -15,6 +16,7 @@ export const supportCopy = {
     privacy:'Конфиденциальность', retry:'Повторить', reconnect:'Проверяем связь…'
   },
   uk: {
+    invite:'Допомогти з вибором чи доставкою?', contacts:'Інші способи зв’язку',
     whatsapp:'Отримати відповідь у WhatsApp',
     phone:'Номер WhatsApp',
     phoneNote:'Вкажіть номер із кодом країни. Магазин отримає його в Telegram лише для відповіді на це запитання.',
@@ -30,6 +32,7 @@ export const supportCopy = {
     privacy:'Конфіденційність', retry:'Повторити', reconnect:'Перевіряємо зв’язок…'
   },
   es: {
+    invite:'¿Te ayudamos a elegir o con el envío?', contacts:'Otras formas de contacto',
     whatsapp:'Recibir respuesta por WhatsApp',
     phone:'Número de WhatsApp',
     phoneNote:'Indica el número con prefijo internacional. La tienda lo recibirá en Telegram solo para responder a esta consulta.',
@@ -45,6 +48,7 @@ export const supportCopy = {
     privacy:'Privacidad', retry:'Reintentar', reconnect:'Comprobando la conexión…'
   },
   en: {
+    invite:'Need help choosing a product or arranging delivery?', contacts:'Other ways to contact us',
     whatsapp:'Get a reply on WhatsApp',
     phone:'WhatsApp number',
     phoneNote:'Include the country code. Our team will receive your number in Telegram only to answer this question.',

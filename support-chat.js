@@ -20,11 +20,14 @@ export function mountSupport(language) {
   root.setAttribute('data-no-translate','');
   root.id = 'shop-chat';
   root.innerHTML = `<button type="button" class="help-open" aria-label="${copy.title}" aria-haspopup="dialog">${chat}<span>${copy.title}</span></button>
+    <div class="help-invite" hidden><button type="button">${copy.invite}</button><button type="button" aria-label="${copy.close}">${icon('M6 6l12 12M18 6 6 18')}</button></div>
     <dialog aria-labelledby="help-title" data-clarity-mask="true">
-      <header><strong id="help-title">${copy.title}</strong><button type="button" aria-label="${copy.close}">${icon('M6 6l12 12M18 6 6 18')}</button></header>
-      <p>${copy.intro}</p>
+      <header><div class="help-mark">${chat}</div><strong id="help-title">${copy.title}</strong><button type="button" aria-label="${copy.close}">${icon('M6 6l12 12M18 6 6 18')}</button></header>
+      <div class="help-body"><p class="help-intro">${copy.intro}</p>
       <div class="help-log" role="log" aria-live="polite"></div>
-      <form><textarea maxlength="1200" rows="2" placeholder="${copy.write}" aria-label="${copy.write}" required></textarea>
+      <form><div class="help-compose"><textarea maxlength="1200" rows="1" placeholder="${copy.write}" aria-label="${copy.write}" required></textarea>
+          <button type="submit" disabled aria-label="${copy.send}">${icon('M12 19V5m-6 6 6-6 6 6')}</button>
+        </div>
         <label class="help-choice"><input type="checkbox" aria-controls="help-number"> ${copy.whatsapp}</label>
         <div id="help-number" hidden>
           <label for="help-phone">${copy.phone}</label>
@@ -32,10 +35,11 @@ export function mountSupport(language) {
           <small id="help-phone-note">${copy.phoneNote}</small>
           <span id="help-error" role="alert"></span>
         </div>
-        <button type="submit" disabled>${copy.send}</button></form>
+      </form>
       <p role="status"></p><button class="help-retry" type="button" hidden>${copy.retry}</button>
       <small>${copy.note} <a target="_blank" rel="noopener" href="/privacy${language==='ru'?'':'-'+language}.html#support-chat">${copy.privacy}</a></small>
-      <div class="help-contacts">${contacts}</div>
+      <details><summary>${copy.contacts}</summary><div class="help-contacts">${contacts}</div></details>
+      </div>
     </dialog>`;
   document.body.append(root);
   const el = selector => root.querySelector(selector);
@@ -55,6 +59,62 @@ export function mountSupport(language) {
     } catch { return 0; }
   };
   let until = store('until');
+  const invitation=el('.help-invite');
+  let hideTimer;
+  function dismiss() {
+    clearTimeout(hideTimer);
+    invitation.hidden=true;
+    launcher.classList.remove('nudged');
+  }
+  function quiet() {
+    dismiss();
+    try { sessionStorage.setItem('cmd-help-quiet','1'); } catch {}
+  }
+  function alreadyQuiet() {
+    try { return sessionStorage.getItem('cmd-help-quiet')==='1'; } catch { return true; }
+  }
+  invitation.firstElementChild.onclick=open;
+  invitation.lastElementChild.onclick=quiet;
+  // Carry visible time across page loads in this tab, without contacting the chat API.
+  const delay=15000;
+  let started, promptTimer;
+  function invite() {
+    if (alreadyQuiet() || panel.open || store('until')>Date.now() || document.hidden) return;
+    if (!launcher.getClientRects().length || launcher.classList.contains('has-reply') ||
+        document.activeElement?.matches('input,textarea,select,[contenteditable]') ||
+        /checkout|payment|success/i.test(location.pathname+location.hash)) return;
+    quiet();
+    invitation.hidden=false;
+    launcher.classList.add('nudged');
+    hideTimer=setTimeout(dismiss,10000);
+  }
+  function begin() {
+    if (started!==undefined || document.hidden || alreadyQuiet() || until>Date.now()) return;
+    let elapsed;
+    try { elapsed=Number(sessionStorage.getItem('cmd-help-elapsed')) || 0; } catch { return; }
+    started=performance.now()-elapsed;
+    promptTimer=setTimeout(invite,Math.max(0,delay-elapsed));
+  }
+  function pause() {
+    dismiss();
+    if(started===undefined) return;
+    clearTimeout(promptTimer);
+    if(!alreadyQuiet()) {
+      try { sessionStorage.setItem('cmd-help-elapsed',String(Math.min(delay,performance.now()-started))); } catch {}
+    }
+    started=undefined;
+  }
+  begin();
+  window.addEventListener('pagehide',pause);
+  window.addEventListener('pageshow',begin);
+  document.addEventListener('visibilitychange',()=>document.hidden ? pause() : begin());
+  window.addEventListener('catmandog:analytics-consent',()=>{
+    if (started!==undefined && performance.now()-started>=delay) invite();
+  });
+  window.addEventListener('hashchange',dismiss);
+  document.addEventListener('focusin',event=>{
+    if(event.target.matches('input,textarea,select,[contenteditable]')) dismiss();
+  });
   function schedule() {
     clearTimeout(timer);
     if (!document.hidden && (panel.open || until>Date.now()))
@@ -79,6 +139,7 @@ export function mountSupport(language) {
     const newest=messages.at(-1)?.id || '';
     const reply=messages.filter(m=>m.staff).at(-1)?.id;
     const unread=!panel.open && Number(reply)>store('seen');
+    if(unread) quiet();
     launcher.classList.toggle('has-reply',unread);
     launcher.setAttribute('aria-label',unread?copy.reply:copy.title);
     el('.help-open span').textContent=unread?copy.reply:copy.title;
@@ -114,10 +175,43 @@ export function mountSupport(language) {
     } finally {controls();schedule();}
   }
   function open() {
+    quiet();
     panel.showModal();
+    fit();
+    log.scrollTop=log.scrollHeight;
     launcher.classList.remove('has-reply');
     refresh();
   }
+  // Keep the sheet inside the visible area when the iOS keyboard opens.
+  function fit() {
+    if(!panel.open || !window.visualViewport) return;
+    const view=window.visualViewport;
+    panel.style.setProperty('--help-height',view.height+'px');
+    panel.style.setProperty('--help-bottom',Math.max(0,innerHeight-view.offsetTop-view.height)+'px');
+    if(form.contains(document.activeElement)) document.activeElement.scrollIntoView({block:'nearest'});
+  }
+  window.visualViewport?.addEventListener('resize',fit);
+  window.visualViewport?.addEventListener('scroll',fit);
+  const head=el('header');
+  let drag;
+  head.onpointerdown=e=>{
+    if(e.pointerType==='mouse' || !e.isPrimary || e.target.closest('button')) return;
+    head.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+  };
+  head.onpointermove=e=>{
+    if(drag?.id!==e.pointerId) return;
+    const y=e.clientY-drag.y;
+    if(y>0 && y>Math.abs(e.clientX-drag.x)) panel.style.translate='0 '+y+'px';
+    else panel.style.translate='';
+  };
+  head.onpointerup=head.onpointercancel=head.onlostpointercapture=e=>{
+    if(drag?.id!==e.pointerId) return;
+    const y=e.clientY-drag.y;
+    if(e.type==='pointerup' && y>60 && y>Math.abs(e.clientX-drag.x)) panel.close();
+    panel.style.translate='';
+    drag=null;
+  };
   launcher.onclick=open;
   el('header button').onclick=()=>panel.close();
   panel.onclose=()=>{
@@ -125,7 +219,11 @@ export function mountSupport(language) {
     if (pending && !busy) status.textContent=copy.failed;
   };
   retry.onclick=refresh;
-  input.oninput=controls;
+  function sizeInput() {
+    input.style.height='auto';
+    input.style.height=input.scrollHeight+'px';
+  }
+  input.oninput=()=>{sizeInput();controls();};
   function resetPhoneError() {
     error.textContent='';
     phone.removeAttribute('aria-invalid');
@@ -163,6 +261,7 @@ export function mountSupport(language) {
       if(!result.ok) throw new Error('failed');
       pending=null;
       input.value='';
+      sizeInput();
       choice.checked=false;
       phone.value='';
       details.hidden=true;
