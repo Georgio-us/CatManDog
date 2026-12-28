@@ -21,6 +21,10 @@ test('chat hint waits for 15 visible seconds, stays closed and does not repeat',
     document.dispatchEvent(new window.Event('visibilitychange'));
   };
   mountSupport('ru');
+  assert.equal(document.querySelector('#shop-chat form input'),null);
+  const contacts=document.querySelector('#shop-chat details');
+  assert.equal(contacts.open,false);
+  assert.ok(contacts.querySelector('a[href^="https://wa.me/"]'));
   const hint=document.querySelector('.help-invite');
   document.querySelector('.help-open').getClientRects=()=>[{}];
   advance(6000);
