@@ -1,10 +1,6 @@
 export const supportCopy = {
   ru: {
     invite:'Помочь с выбором или доставкой?', contacts:'Другие способы связи',
-    whatsapp:'Получить ответ в WhatsApp',
-    phone:'Номер WhatsApp',
-    phoneNote:'Укажите номер с кодом страны. Номер получит магазин в Telegram только для ответа на этот вопрос.',
-    invalidPhone:'Проверьте номер и код страны, например +34 600 000 000',
     sentWhatsapp:'Вопрос отправлен. Ответим в WhatsApp.',
     title:'Задать вопрос', intro:'Поможем выбрать товар или уточнить доставку', write:'Ваш вопрос', send:'Отправить',
     close:'Закрыть', reply:'Новый ответ', shop:'Поддержка', me:'Вы', wait:'Отправляем…',
@@ -17,10 +13,6 @@ export const supportCopy = {
   },
   uk: {
     invite:'Допомогти з вибором чи доставкою?', contacts:'Інші способи зв’язку',
-    whatsapp:'Отримати відповідь у WhatsApp',
-    phone:'Номер WhatsApp',
-    phoneNote:'Вкажіть номер із кодом країни. Магазин отримає його в Telegram лише для відповіді на це запитання.',
-    invalidPhone:'Перевірте номер і код країни, наприклад +34 600 000 000',
     sentWhatsapp:'Запитання надіслано. Відповімо у WhatsApp.',
     title:'Поставити запитання', intro:'Допоможемо вибрати товар або уточнити доставку', write:'Ваше запитання', send:'Надіслати',
     close:'Закрити', reply:'Нова відповідь', shop:'Підтримка', me:'Ви', wait:'Надсилаємо…',
@@ -33,10 +25,6 @@ export const supportCopy = {
   },
   es: {
     invite:'¿Te ayudamos a elegir o con el envío?', contacts:'Otras formas de contacto',
-    whatsapp:'Recibir respuesta por WhatsApp',
-    phone:'Número de WhatsApp',
-    phoneNote:'Indica el número con prefijo internacional. La tienda lo recibirá en Telegram solo para responder a esta consulta.',
-    invalidPhone:'Comprueba el número y el prefijo, por ejemplo +34 600 000 000',
     sentWhatsapp:'Mensaje enviado. Te responderemos por WhatsApp.',
     title:'¿Te ayudamos?', intro:'Pregúntanos por un producto o por la entrega', write:'Tu pregunta', send:'Enviar',
     close:'Cerrar', reply:'Nueva respuesta', shop:'Atención al cliente', me:'Tú', wait:'Enviando…',
@@ -49,10 +37,6 @@ export const supportCopy = {
   },
   en: {
     invite:'Need help choosing a product or arranging delivery?', contacts:'Other ways to contact us',
-    whatsapp:'Get a reply on WhatsApp',
-    phone:'WhatsApp number',
-    phoneNote:'Include the country code. Our team will receive your number in Telegram only to answer this question.',
-    invalidPhone:'Check the number and country code, for example +34 600 000 000',
     sentWhatsapp:'Message sent. We’ll reply on WhatsApp.',
     title:'Ask a question', intro:'Need help choosing a product or checking delivery times?', write:'Your question', send:'Send',
     close:'Close', reply:'New reply', shop:'Support', me:'You', wait:'Sending…',
