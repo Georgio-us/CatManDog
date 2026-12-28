@@ -23,7 +23,7 @@ test('visit recording returns stable browser ordinal, daily totals and ignores a
   const client = { async query(sql, args) {
     statements.push({ sql, args });
     if (sql.includes('SELECT 1 FROM site_visit_events')) return { rows: duplicate ? [{ '?column?': 1 }] : [] };
-    if (sql.includes('INSERT INTO site_visitors'))
+    if (sql.includes('UPDATE site_visitors'))
       return { rows: [{ visitor_number: '42', visit_count: 2 }] };
     if (sql.includes('AS visits_today'))
       return { rows: [{ visits_today: 9, visitors_today: 5, instagram_today: 3 }] };
@@ -40,6 +40,36 @@ test('visit recording returns stable browser ordinal, daily totals and ignores a
   assert.equal(statements.filter(({ sql }) => sql.includes('INSERT INTO site_visit_events')).length, 1);
 });
 
+test('two returning visits leave the next browser number available', async () => {
+  const visitors = new Map();
+  let next = 320;
+  let locked = false;
+  const client = { async query(sql, args) {
+    if (sql.includes('pg_advisory_xact_lock')) locked = true;
+    if (sql === 'COMMIT') locked = false;
+    if (sql.includes('UPDATE site_visitors')) {
+      assert.ok(locked);
+      const row = visitors.get(args[0]);
+      if (row) return { rows: [{ ...row, visit_count: ++row.visit_count }] };
+    }
+    if (sql.includes('INSERT INTO site_visitors')) {
+      assert.ok(locked);
+      assert.ok(!visitors.has(args[0]));
+      const row = { visitor_number: next++, visit_count: 1 };
+      visitors.set(args[0], row);
+      return { rows: [row] };
+    }
+    return { rows: [] };
+  }, release() {} };
+  const db = { async connect() { return client; } };
+  const results = [];
+  for (const id of [cartId, cartId, cartId, crypto.randomUUID()]) {
+    const visit = await recordSiteVisit(db, { cartId: id, visitId: crypto.randomUUID() });
+    results.push([visit.visitorNumber, visit.visitCount]);
+  }
+  assert.deepEqual(results, [[320, 1], [320, 2], [320, 3], [321, 1]]);
+});
+
 test('rapid internal catalog reloads do not create visits, but a later return does', async () => {
   let recent = true;
   let count = 1;
@@ -47,7 +77,7 @@ test('rapid internal catalog reloads do not create visits, but a later return do
   const client = { async query(sql, args) {
     if (sql.includes('WHERE visit_id=$1')) return { rows: [] };
     if (sql.includes("interval '10 minutes'")) return { rows: recent ? [{ '?column?': 1 }] : [] };
-    if (sql.includes('INSERT INTO site_visitors')) return { rows: [{ visitor_number: '127', visit_count: ++count }] };
+    if (sql.includes('UPDATE site_visitors')) return { rows: [{ visitor_number: '127', visit_count: ++count }] };
     if (sql.includes('INSERT INTO site_visit_events')) inserted.push(args);
     if (sql.includes('AS visits_today')) return { rows: [{ visits_today: count, visitors_today: 1 }] };
     return { rows: [] };
