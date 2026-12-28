@@ -1,3 +1,4 @@
+import { whatsappDigits } from './support-phone.js';
 import { supportCopy } from './support-copy.js';
 
 const icon = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -24,6 +25,13 @@ export function mountSupport(language) {
       <p>${copy.intro}</p>
       <div class="help-log" role="log" aria-live="polite"></div>
       <form><textarea maxlength="1200" rows="2" placeholder="${copy.write}" aria-label="${copy.write}" required></textarea>
+        <label class="help-choice"><input type="checkbox" aria-controls="help-number"> ${copy.whatsapp}</label>
+        <div id="help-number" hidden>
+          <label for="help-phone">${copy.phone}</label>
+          <input id="help-phone" type="tel" autocomplete="tel" maxlength="24" disabled placeholder="+34 600 000 000" aria-describedby="help-phone-note help-error">
+          <small id="help-phone-note">${copy.phoneNote}</small>
+          <span id="help-error" role="alert"></span>
+        </div>
         <button type="submit" disabled>${copy.send}</button></form>
       <p role="status"></p><button class="help-retry" type="button" hidden>${copy.retry}</button>
       <small>${copy.note} <a target="_blank" rel="noopener" href="/privacy${language==='ru'?'':'-'+language}.html#support-chat">${copy.privacy}</a></small>
@@ -33,6 +41,7 @@ export function mountSupport(language) {
   const el = selector => root.querySelector(selector);
   const panel=el('dialog'), launcher=el('.help-open'), log=el('.help-log'), form=el('form');
   const input=el('textarea'), send=el('form button'), status=el('[role=status]'), retry=el('.help-retry');
+  const choice=el('.help-choice input'), details=el('#help-number'), phone=el('#help-phone'), error=el('#help-error');
   const footer = document.querySelector('.footer a[href$="#/support"]');
   if (footer) {
     footer.insertAdjacentHTML('beforebegin',`<div class="help-contacts" data-no-translate><button type="button">${copy.title}</button>${contacts}</div>`);
@@ -63,6 +72,8 @@ export function mountSupport(language) {
   function controls() {
     send.disabled=busy || !ready || !input.value.trim();
     input.disabled=busy;
+    choice.disabled=busy;
+    phone.disabled=busy || !choice.checked;
   }
   function display(messages) {
     const newest=messages.at(-1)?.id || '';
@@ -94,7 +105,8 @@ export function mountSupport(language) {
       display(messages);
       ready=true;
       retry.hidden=true;
-      if(!pending) status.textContent=messages.length && !messages.at(-1).staff?copy.sent:'';
+      const latest=messages.at(-1);
+      if(!pending) status.textContent=!latest || latest.staff ? '' : latest.whatsapp ? copy.sentWhatsapp : copy.sent;
     } catch {
       if(turn!==generation) return;
       status.textContent=ready?copy.reconnect:copy.offline;
@@ -114,12 +126,34 @@ export function mountSupport(language) {
   };
   retry.onclick=refresh;
   input.oninput=controls;
+  function resetPhoneError() {
+    error.textContent='';
+    phone.removeAttribute('aria-invalid');
+  }
+  phone.oninput=resetPhoneError;
+  choice.onchange=()=>{
+    details.hidden=!choice.checked;
+    phone.value='';
+    resetPhoneError();
+    controls();
+    if(choice.checked) phone.focus();
+  };
   form.onsubmit=async event=>{
     event.preventDefault();
     event.stopPropagation();
     if(send.disabled) return;
     const text=input.value.trim();
-    if(pending?.text!==text) pending={text,language,key:crypto.randomUUID()};
+    const digits=choice.checked ? whatsappDigits(phone.value) : '';
+    if(choice.checked && !digits) {
+      phone.setAttribute('aria-invalid','true');
+      error.textContent=copy.invalidPhone;
+      phone.focus();
+      return;
+    }
+    const number=digits ? '+'+digits : undefined;
+    if(pending?.text!==text || pending.phone!==number) {
+      pending={text,language,key:crypto.randomUUID(),...(number ? {whatsapp:true,phone:number} : {})};
+    }
     busy=true;
     generation++;
     controls();
@@ -129,9 +163,13 @@ export function mountSupport(language) {
       if(!result.ok) throw new Error('failed');
       pending=null;
       input.value='';
+      choice.checked=false;
+      phone.value='';
+      details.hidden=true;
+      resetPhoneError();
       until=Date.now()+86400000;
       store('until',until);
-      status.textContent=copy.sent;
+      status.textContent=number ? copy.sentWhatsapp : copy.sent;
     } catch(error) {
       status.textContent=error.message==='429'?copy.limit:copy.failed;
     } finally {busy=false;controls();await refresh();}

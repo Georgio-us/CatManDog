@@ -39,3 +39,10 @@ body:has(#analytics-consent:not([hidden]),nav.open,.availability-request-overlay
   .help-open.has-reply {width:auto;padding:0 14px}
   #shop-chat dialog {inset:auto 2.5vw calc(8px + env(safe-area-inset-bottom)) auto;padding:16px}
 }
+#shop-chat .help-choice {display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+#shop-chat .help-choice input {appearance:auto;accent-color:var(--ink);width:20px;height:20px;margin:0;flex:none;cursor:pointer}
+#help-number label {display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+#help-phone {width:100%;font:inherit;font-size:16px;line-height:1.4;border:1px solid #ced2c3;padding:11px 13px;border-radius:14px}
+#shop-chat #help-phone-note {margin:7px 0 2px}
+#help-error {font-size:14px;color:#982618}
+#help-phone[aria-invalid] {border-color:#982618}

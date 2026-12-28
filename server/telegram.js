@@ -78,8 +78,12 @@ export function orderAlertText(order) {
     'Заказ в админке: https://catmandog.es/admin';
 }
 
-export const sendSupportMessage = (text, env = process.env, fetcher = fetch) =>
-  sendMessage(text, fetcher, env, undefined, true);
+export function sendSupportMessage(text, env = process.env, fetcher = fetch, number = '') {
+  const markup = number ? { inline_keyboard: [[{
+    text: 'Ответить в WhatsApp', url: `https://wa.me/${number}`
+  }]] } : undefined;
+  return sendMessage(text, fetcher, env, markup, true);
+}
 
 async function sendMessage(text, fetcher, env, markup, returnId = false) {
   if (!telegramReady(env)) return false;
