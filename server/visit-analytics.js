@@ -31,9 +31,14 @@ export async function recordSiteVisit(db, body) {
       if (recent.rows.length) { await client.query('COMMIT'); return null; }
     }
     const campaignId = visitCampaign(body);
-    const visitor = await client.query(`INSERT INTO site_visitors(cart_id) VALUES($1)
-      ON CONFLICT(cart_id) DO UPDATE SET visit_count=site_visitors.visit_count+1,last_seen_at=now()
-      RETURNING visitor_number,visit_count`, [body.cartId]);
+    // The transaction advisory lock above serializes this update/insert pair.
+    // INSERT ... ON CONFLICT would consume an identity value on every return.
+    let visitor = await client.query(`UPDATE site_visitors SET visit_count=visit_count+1,last_seen_at=now()
+      WHERE cart_id=$1 RETURNING visitor_number,visit_count`, [body.cartId]);
+    if (!visitor.rows.length) {
+      visitor = await client.query(`INSERT INTO site_visitors(cart_id) VALUES($1)
+        RETURNING visitor_number,visit_count`, [body.cartId]);
+    }
     await client.query(`INSERT INTO site_visit_events(visit_id,cart_id,source,campaign_id) VALUES($1,$2,$3,$4)`,
       [body.visitId, body.cartId, source, campaignId]);
     const totals = await client.query(`SELECT count(*)::integer AS visits_today,
