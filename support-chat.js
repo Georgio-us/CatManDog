@@ -1,0 +1,142 @@
+import { supportCopy } from './support-copy.js';
+
+const icon = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const chat = icon('M8 19 3 22l1-6a9 9 0 1 1 4 3ZM8 9h8m-8 4h5');
+const channel = {
+  es:['mascotas','Canal de Telegram'], ru:['ru','Канал в Telegram'],
+  uk:['ua','Канал у Telegram'], en:['mascotas','Telegram channel (ES)']
+};
+function contactLinks(language) {
+  const [code,label]=channel[language];
+  return `<a href="tel:+34665240277">+34 665 240 277</a><a href="mailto:support@catmandog.es">support@catmandog.es</a><a href="https://wa.me/34665240277" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://www.instagram.com/catmandog.es/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://t.me/catmandog_${code}_es" target="_blank" rel="noopener noreferrer">${label}</a>`;
+}
+
+export function mountSupport(language) {
+  const copy = supportCopy[language];
+  if (!copy || !document.querySelector('.footer') || document.querySelector('#shop-chat')) return;
+  const contacts = contactLinks(language);
+  const root = document.createElement('div');
+  root.setAttribute('data-no-translate','');
+  root.id = 'shop-chat';
+  root.innerHTML = `<button type="button" class="help-open" aria-label="${copy.title}" aria-haspopup="dialog">${chat}<span>${copy.title}</span></button>
+    <dialog aria-labelledby="help-title" data-clarity-mask="true">
+      <header><strong id="help-title">${copy.title}</strong><button type="button" aria-label="${copy.close}">${icon('M6 6l12 12M18 6 6 18')}</button></header>
+      <p>${copy.intro}</p>
+      <div class="help-log" role="log" aria-live="polite"></div>
+      <form><textarea maxlength="1200" rows="2" placeholder="${copy.write}" aria-label="${copy.write}" required></textarea>
+        <button type="submit" disabled>${copy.send}</button></form>
+      <p role="status"></p><button class="help-retry" type="button" hidden>${copy.retry}</button>
+      <small>${copy.note} <a target="_blank" rel="noopener" href="/privacy${language==='ru'?'':'-'+language}.html#support-chat">${copy.privacy}</a></small>
+      <div class="help-contacts">${contacts}</div>
+    </dialog>`;
+  document.body.append(root);
+  const el = selector => root.querySelector(selector);
+  const panel=el('dialog'), launcher=el('.help-open'), log=el('.help-log'), form=el('form');
+  const input=el('textarea'), send=el('form button'), status=el('[role=status]'), retry=el('.help-retry');
+  const footer = document.querySelector('.footer a[href$="#/support"]');
+  if (footer) {
+    footer.insertAdjacentHTML('beforebegin',`<div class="help-contacts" data-no-translate><button type="button">${copy.title}</button>${contacts}</div>`);
+    footer.previousElementSibling.querySelector('button').onclick = open;
+  }
+  let busy=false, ready=false, timer, last='', pending, generation=0;
+  const store = (name, value) => {
+    try {
+      if (value !== undefined) localStorage.setItem('cmd-help-'+name,String(value));
+      return Number(localStorage.getItem('cmd-help-'+name)) || 0;
+    } catch { return 0; }
+  };
+  let until = store('until');
+  function schedule() {
+    clearTimeout(timer);
+    if (!document.hidden && (panel.open || until>Date.now()))
+      timer=setTimeout(refresh,panel.open ? 4000 : 15000);
+  }
+  async function request(data) {
+    const response=await fetch('/api/support-chat',{
+      method:data?'POST':'GET',cache:'no-store',signal:AbortSignal.timeout(10000),
+      headers:{'X-Storefront-Chat':'1','Content-Type':'application/json'},
+      body:data?JSON.stringify(data):undefined
+    });
+    if(!response.ok) throw new Error(String(response.status));
+    return response.json();
+  }
+  function controls() {
+    send.disabled=busy || !ready || !input.value.trim();
+    input.disabled=busy;
+  }
+  function display(messages) {
+    const newest=messages.at(-1)?.id || '';
+    const reply=messages.filter(m=>m.staff).at(-1)?.id;
+    const unread=!panel.open && Number(reply)>store('seen');
+    launcher.classList.toggle('has-reply',unread);
+    launcher.setAttribute('aria-label',unread?copy.reply:copy.title);
+    el('.help-open span').textContent=unread?copy.reply:copy.title;
+    if(!panel.open) return;
+    if(reply) store('seen',reply);
+    if(last===newest) return;
+    last=newest;
+    log.replaceChildren(...messages.map(message=>{
+      const row=document.createElement('div'), label=document.createElement('b');
+      label.textContent=message.staff?copy.shop:copy.me;
+      if(!message.staff) row.className='mine';
+      row.append(label,document.createTextNode(message.body));
+      return row;
+    }));
+    log.scrollTop=log.scrollHeight;
+  }
+  async function refresh() {
+    if (busy) return;
+    const turn=++generation;
+    try {
+      const {messages}=await request();
+      if(turn!==generation) return;
+      if(!Array.isArray(messages)) throw new Error('unavailable');
+      display(messages);
+      ready=true;
+      retry.hidden=true;
+      if(!pending) status.textContent=messages.length && !messages.at(-1).staff?copy.sent:'';
+    } catch {
+      if(turn!==generation) return;
+      status.textContent=ready?copy.reconnect:copy.offline;
+      retry.hidden=false;
+    } finally {controls();schedule();}
+  }
+  function open() {
+    panel.showModal();
+    launcher.classList.remove('has-reply');
+    refresh();
+  }
+  launcher.onclick=open;
+  el('header button').onclick=()=>panel.close();
+  panel.onclose=()=>{
+    schedule();
+    if (pending && !busy) status.textContent=copy.failed;
+  };
+  retry.onclick=refresh;
+  input.oninput=controls;
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    if(send.disabled) return;
+    const text=input.value.trim();
+    if(pending?.text!==text) pending={text,language,key:crypto.randomUUID()};
+    busy=true;
+    generation++;
+    controls();
+    status.textContent=copy.wait;
+    try {
+      const result=await request(pending);
+      if(!result.ok) throw new Error('failed');
+      pending=null;
+      input.value='';
+      until=Date.now()+86400000;
+      store('until',until);
+      status.textContent=copy.sent;
+    } catch(error) {
+      status.textContent=error.message==='429'?copy.limit:copy.failed;
+    } finally {busy=false;controls();await refresh();}
+  };
+  document.addEventListener('visibilitychange',schedule);
+  window.addEventListener('pageshow',schedule);
+  if(until>Date.now()) refresh();
+}
