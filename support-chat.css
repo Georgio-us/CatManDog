@@ -1,0 +1,41 @@
+.help-open, #shop-chat dialog, .help-contacts {color:var(--ink);font:inherit}
+.help-open {
+  position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:18;
+  display:flex;align-items:center;gap:9px;border-radius:28px;padding:0 19px;height:48px;
+  background:var(--lime);font-size:15px;font-weight:650;box-shadow:0 3px 18px #26310c22;
+}
+.help-open:hover {background:#caed44}
+.help-open.has-reply:after {content:"";width:10px;height:10px;border-radius:50%;background:#21301c}
+body:has(#analytics-consent:not([hidden]),nav.open,.availability-request-overlay,dialog[open]) .help-open {display:none}
+#shop-chat dialog {
+  position:fixed;inset:auto 18px calc(18px + env(safe-area-inset-bottom)) auto;
+  width:min(385px,95vw);max-width:95vw;max-height:90dvh;margin:0;
+  background:white;padding:22px;border:1px solid #e1e4d7;border-radius:23px;
+  box-shadow:0 15px 70px #1a251324;overflow:auto;overscroll-behavior:contain;
+}
+#shop-chat dialog::backdrop {background:#22261e33}
+#shop-chat header {display:flex;align-items:center;justify-content:space-between;font-size:23px;letter-spacing:-.04em}
+#shop-chat header button {display:grid;place-items:center;background:#f4f5ef;border-radius:50%;width:42px;height:42px}
+#shop-chat p {font-size:15px;line-height:1.38;margin:8px 0 16px}
+#shop-chat form {display:flex;flex-direction:column;gap:10px}
+#shop-chat textarea {width:100%;font:inherit;font-size:16px;line-height:1.4;border:1px solid #ced2c3;padding:13px;border-radius:15px;resize:vertical;min-height:84px}
+#shop-chat form button {border-radius:24px;min-height:45px;background:var(--lime);font-size:15px;font-weight:650}
+#shop-chat form button:disabled {background:#eff1e9;color:#63685a;cursor:default}
+#shop-chat small, #shop-chat [role=status] {display:block;color:#575c51;font-size:13px;line-height:1.4;margin:12px 0}
+#shop-chat [role=status]:empty {display:none}
+#shop-chat small a,.help-retry {text-decoration:underline;text-underline-offset:3px}
+.help-contacts {display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:14px;margin:12px 0}
+.help-contacts button {font-weight:650;color:inherit}
+.help-contacts :is(button,a):hover {text-decoration:underline}
+#shop-chat .help-contacts {border-top:1px solid #e5e6de;padding-top:13px;margin-bottom:0;flex-direction:row;flex-wrap:wrap;gap:10px 16px}
+.help-log {overflow:auto;max-height:29dvh;display:flex;flex-direction:column;gap:8px}
+.help-log:not(:empty) {margin:0 0 14px}
+.help-log div {font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%;padding:10px 14px;align-self:flex-start;border-radius:14px;background:#f3f4ef}
+.help-log .mine {background:#edf9be;align-self:flex-end}
+.help-log b {display:block;font-size:12px;margin-bottom:3px}
+@media(max-width:680px){
+  .help-open {right:12px;bottom:calc(14px + env(safe-area-inset-bottom));height:48px;width:48px;padding:0;justify-content:center}
+  .help-open:not(.has-reply) span {display:none}
+  .help-open.has-reply {width:auto;padding:0 14px}
+  #shop-chat dialog {inset:auto 2.5vw calc(8px + env(safe-area-inset-bottom)) auto;padding:16px}
+}

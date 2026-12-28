@@ -1,3 +1,4 @@
+import { handleSupportChat } from './support-chat.js';
 import { reviewCosts } from './order-review.js';
 import { visitSummary } from './visit-summary.js';
 import { registerTimeline, appendActions, listTimelines, heatmap } from './timeline.js';
@@ -52,7 +53,7 @@ import { activatePaperCoupon, normalizeBuyerPhone, resolvePromo,
   savedPaperCoupon } from './promo.js';
 import { churuRepackOptions } from '../churu-retail-formats.js';
 import { salePriceDecision } from './sale-price-policy.js';
-import { sendTelegramReviewAlert, sendTelegramVisitAlert, telegramReady } from './telegram.js';
+import { sendSupportMessage, sendTelegramReviewAlert, sendTelegramVisitAlert, telegramReady } from './telegram.js';
 import { recordSiteVisit, deleteSiteVisitor, orderVisitAttribution } from './visit-analytics.js';
 import { listCampaignClicks } from './campaign-links.js';
 import { isStaging } from './environment.js';
@@ -2675,6 +2676,11 @@ export async function handleApi(db, req, res, pathname) {
       return await handleStripeWebhook(db, req, res);
     }
     if (!sameOrigin(req) && !['GET','HEAD'].includes(req.method)) bad('Источник запроса не разрешён', 403);
+    if (pathname === '/api/support-chat') {
+      return await handleSupportChat(db, req, res, {
+        ready: !isStaging() && telegramReady(), env: process.env, send: sendSupportMessage, rateLimit, secure: secure(req)
+      });
+    }
     if (pathname === '/api/telemetry/actions' && req.method === 'POST') {
       rateLimit(req,'visit-actions',1200,15);
       const body=await readJson(req,16384);

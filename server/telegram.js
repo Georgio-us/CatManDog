@@ -1,3 +1,4 @@
+import { receiveSupportReply } from './support-chat.js';
 import { telegramCommandText, telegramCampaignLabel } from './telegram-stats.js';
 import { telegramVisitPage } from '../visit-routes.js';
 
@@ -77,7 +78,10 @@ export function orderAlertText(order) {
     'Заказ в админке: https://catmandog.es/admin';
 }
 
-async function sendMessage(text, fetcher, env, markup) {
+export const sendSupportMessage = (text, env = process.env, fetcher = fetch) =>
+  sendMessage(text, fetcher, env, undefined, true);
+
+async function sendMessage(text, fetcher, env, markup, returnId = false) {
   if (!telegramReady(env)) return false;
   const response = await fetcher(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -88,7 +92,7 @@ async function sendMessage(text, fetcher, env, markup) {
   if (!response.ok) throw new Error(`Telegram API returned HTTP ${response.status}`);
   const result = await response.json().catch(() => null);
   if (result?.ok !== true) throw new Error('Telegram API did not accept the message');
-  return true;
+  return returnId ? result.result?.message_id : true;
 }
 
 export async function sendTelegramOrderAlert(order, fetcher = fetch, env = process.env) {
@@ -224,23 +228,35 @@ export async function pollTelegramCommands(db, fetcher = fetch, env = process.en
     const message = update.message;
     if (String(message?.chat?.id) === env.TELEGRAM_CHAT_ID &&
         typeof message?.text === 'string') {
-      const command = message.text.trim().split(/\s+/)[0].split('@')[0].toLowerCase();
-      const reply = await telegramCommandText(db, command);
-      if (reply) await sendMessage(reply, fetcher, env);
+      if (message.reply_to_message && !message.text.trim().startsWith('/')) {
+        await receiveSupportReply(db, message, env);
+      } else {
+        const command = message.text.trim().split(/\s+/)[0].split('@')[0].toLowerCase();
+        const reply = await telegramCommandText(db, command);
+        if (reply) await sendMessage(reply, fetcher, env);
+      }
     }
     await db.query(`INSERT INTO telegram_bot_state(name,value) VALUES('updates_offset',$1)
       ON CONFLICT(name) DO UPDATE SET value=EXCLUDED.value`, [nextOffset]);
   }
 }
 
-export function startTelegramCommands(db, { intervalMs = 20000, fetcher = fetch,
+export function startTelegramCommands(db, { intervalMs = 5000, fetcher = fetch,
   env = process.env } = {}) {
   if (!db || !telegramReady(env)) return () => {};
-  let running = false;
+  let running = false, cleanupAt = 0;
   const poll = async () => {
     if (running) return;
     running = true;
-    try { await pollTelegramCommands(db, fetcher, env); }
+    try {
+      if (Date.now() >= cleanupAt) {
+        cleanupAt = Date.now() + 3600000;
+        try {
+          await db.query("DELETE FROM support_chat_messages WHERE created_at <= now() - interval '24 hours'");
+        } catch { console.error('Support chat cleanup failed'); }
+      }
+      await pollTelegramCommands(db, fetcher, env);
+    }
     catch (error) { console.error('Telegram commands failed:', error.message); }
     finally { running = false; }
   };
