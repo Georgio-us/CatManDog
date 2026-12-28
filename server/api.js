@@ -2678,7 +2678,7 @@ export async function handleApi(db, req, res, pathname) {
     if (!sameOrigin(req) && !['GET','HEAD'].includes(req.method)) bad('Источник запроса не разрешён', 403);
     if (pathname === '/api/support-chat') {
       return await handleSupportChat(db, req, res, {
-        ready: !isStaging() && telegramReady(), env: process.env, send: sendSupportMessage, rateLimit, secure: secure(req)
+        ready: !isStaging() && telegramReady(), env: process.env, send: (text, number) => sendSupportMessage(text, process.env, fetch, number), rateLimit, secure: secure(req)
       });
     }
     if (pathname === '/api/telemetry/actions' && req.method === 'POST') {

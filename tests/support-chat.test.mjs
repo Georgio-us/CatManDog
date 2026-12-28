@@ -71,3 +71,29 @@ test('Every customer-facing chat state has all four languages',()=>{
     for(const text of Object.values(supportCopy[lang]))assert.ok(text.trim());
   }
 });
+
+test('WhatsApp is requested explicitly, with a valid international number and a manual reply button',async()=>{
+  const cookie=(await send({})).headers['Set-Cookie'];
+  const queries=[], outgoing=[];
+  const db={async query(sql,args){ queries.push(args);return {rows:[{id:7}]}; }};
+  const options={send:(text,number)=>sendSupportMessage(text,env,async(url,request)=>{
+    outgoing.push(JSON.parse(request.body));
+    return {ok:true,json:async()=>({ok:true,result:{message_id:45}})};
+  },number)};
+  for(const phone of ['','123','+34 12345','+34 600 000 000?text=hello',[],null]){
+    assert.equal((await send(db,{...payload,whatsapp:true,phone},cookie,options)).code,400);
+  }
+  assert.equal(queries.length,0);
+  assert.equal(outgoing.length,0);
+  for(const [phone,expected] of [['600 000 000','34600000000'],['0034 600-000-000','34600000000'],['+44 7700 900123','447700900123']]){
+    const response=await send(db,{...payload,whatsapp:true,phone},cookie,options);
+    assert.equal(response.code,200);
+    const msg=outgoing.at(-1);
+    assert.deepEqual(msg.reply_markup.inline_keyboard,[[{text:'Ответить в WhatsApp',url:'https://wa.me/'+expected}]]);
+    assert.ok(msg.text.includes('+'+expected));
+    assert.ok(!JSON.stringify([queries,response.data]).includes(expected));
+  }
+  await send(db,{...payload,whatsapp:false,phone:'+34600000000'},cookie,options);
+  assert.ok(!outgoing.at(-1).reply_markup);
+  assert.ok(!outgoing.at(-1).text.includes('34600000000'));
+});

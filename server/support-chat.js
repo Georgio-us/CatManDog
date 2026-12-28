@@ -1,3 +1,4 @@
+import { whatsappDigits } from '../support-phone.js';
 import { randomBytes } from 'node:crypto';
 import { tokenDigest } from './auth.js';
 import { json, readJson } from './http.js';
@@ -42,7 +43,7 @@ export async function handleSupportChat(db, req, res, { ready, env, send, rateLi
   const headers = {'Set-Cookie':`${cookieName}=${token}; Path=/api/support-chat; HttpOnly; SameSite=Strict; Max-Age=86400${secure ? '; Secure' : ''}`};
   if (req.method === 'GET') {
     if (!known) return json(res,200,{messages:[]},headers);
-    const history = await db.query(`SELECT id, request_id IS NULL AS staff,body FROM support_chat_messages
+    const history = await db.query(`SELECT id, request_id IS NULL AS staff,body,whatsapp_requested AS whatsapp FROM support_chat_messages
       WHERE session_hash=$1 AND chat_id=$2 AND telegram_id IS NOT NULL AND ${active}
       ORDER BY id DESC LIMIT 100`,[hash,chat]);
     return json(res,200,{messages:history.rows.reverse()});
@@ -51,20 +52,23 @@ export async function handleSupportChat(db, req, res, { ready, env, send, rateLi
   if (!known) return json(res,409,{error:'session'});
   rateLimit(req,'chat-burst',30,1);
   rateLimit(req,'chat-'+hash,8,1);
-  const { text, language, key } = await readJson(req,8192) || {};
+  const { text, language, key, whatsapp = false, phone } = await readJson(req,8192) || {};
   const body = typeof text === 'string' ? text.trim() : '';
   if (!body || body.length>1200 || body.includes('\0') || typeof key!=='string' || !requestId.test(key) ||
       !['en','es','ru','uk'].includes(language)) return json(res,400,{error:'invalid'});
-  const inserted = await db.query(`INSERT INTO support_chat_messages(session_hash,request_id,chat_id,body)
-    VALUES($1,$2,$3,$4) ON CONFLICT(session_hash,request_id) DO NOTHING RETURNING id`,[hash,key,chat,body]);
+  const number = whatsapp === true ? whatsappDigits(phone) : '';
+  if (typeof whatsapp !== 'boolean' || (whatsapp && !number)) return json(res,400,{error:'phone'});
+  const inserted = await db.query(`INSERT INTO support_chat_messages(session_hash,request_id,chat_id,body,whatsapp_requested)
+    VALUES($1,$2,$3,$4,$5) ON CONFLICT(session_hash,request_id) DO NOTHING RETURNING id`,[hash,key,chat,body,whatsapp]);
   const id = inserted.rows[0]?.id;
   if (!id) {
-    const prior = await db.query('SELECT telegram_id FROM support_chat_messages WHERE session_hash=$1 AND request_id=$2 AND body=$3',[hash,key,body]);
+    const prior = await db.query('SELECT telegram_id FROM support_chat_messages WHERE session_hash=$1 AND request_id=$2 AND body=$3 AND whatsapp_requested=$4',[hash,key,body,whatsapp]);
     return prior.rows[0]?.telegram_id ? json(res,200,{ok:true},headers) : json(res,409,{error:'pending'});
   }
   let telegramId;
   try {
-    telegramId = await send(`Вопрос с сайта · ${language.toUpperCase()} · #${hash.slice(0,8)}\nОтветьте текстом через «Ответить» на это сообщение\n\n${body}`);
+    const channel = number ? `Просит ответить в WhatsApp · +${number}` : 'Ответьте текстом через «Ответить» на это сообщение';
+    telegramId = await send(`Вопрос с сайта · ${language.toUpperCase()} · #${hash.slice(0,8)}\n${channel}\n\n${body}`, number);
     if (!Number.isSafeInteger(telegramId)) throw new Error('No message ID');
   } catch {
     await db.query('DELETE FROM support_chat_messages WHERE id=$1 AND telegram_id IS NULL',[id]);

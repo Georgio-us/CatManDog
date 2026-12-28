@@ -1004,5 +1004,6 @@ CREATE TABLE IF NOT EXISTS support_chat_messages (
   UNIQUE (session_hash, request_id),
   UNIQUE (chat_id, telegram_id)
 );
+ALTER TABLE support_chat_messages ADD COLUMN IF NOT EXISTS whatsapp_requested boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS support_chat_history ON support_chat_messages(session_hash,id);
 CREATE INDEX IF NOT EXISTS support_chat_expiry ON support_chat_messages(created_at);
