@@ -6004,3 +6004,20 @@ html:is([lang="ru"], [lang="es"], [lang="uk"]) .product-info h3 {
   .catalog-toolbar:has([data-toggle-filters][aria-expanded=false]) + .catalog-layout > .filters { display: none; }
 }
 .home-categories .section-head > .text-link { flex-shrink: 0; white-space: nowrap; }
+
+/* Product photo viewer */
+[data-open-photo] { cursor: zoom-in; }
+html:has(.photo-viewer[open]) { overflow: hidden; }
+dialog.photo-viewer {
+  position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100dvh;
+  max-width:none;max-height:none;background:#191b18;color:white;overflow:hidden;
+  overscroll-behavior:contain;touch-action:pinch-zoom;
+}
+.photo-viewer[open] {display:grid;place-items:center}
+.photo-viewer img {max-width:100%;max-height:calc(100dvh - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom));object-fit:contain;user-select:none;-webkit-touch-callout:none}
+.photo-viewer button,.photo-viewer output {position:absolute;color:white}
+.photo-viewer button {display:grid;place-items:center;border-radius:50%;background:#ffffff24;width:46px;height:46px;bottom:calc(10px + env(safe-area-inset-bottom))}
+.photo-viewer button:first-child {top:calc(10px + env(safe-area-inset-top));right:16px}
+.photo-viewer button:nth-of-type(2) {left:calc(50% - 112px)}
+.photo-viewer button:nth-of-type(3) {right:calc(50% - 112px)}
+.photo-viewer output {bottom:calc(22px + env(safe-area-inset-bottom));font-size:14px;line-height:22px}

@@ -1,6 +1,8 @@
+import { skuPhotos } from './sku-photos.js';
 export function productGallery(product, imageBlock, escape, language = 'ru') {
-  const images = [product.image, ...(product.gallery || [])]
-    .filter(image => image?.src && image.hiddenFromGallery !== true);
+  const images = [product.image, ...(product.gallery || []), ...skuPhotos(product.id)]
+    .filter(image => image?.src && image.hiddenFromGallery !== true)
+    .filter((image,i,all) => all.findIndex(other => other.src === image.src) === i);
   if (images.length < 2) return imageBlock(product.image, 'detail-image');
   const label = { ru:'Фотографии товара',en: "Product photos", es:'Fotos del producto',uk:'Фото товару' }[language] || 'Фотографии товара';
   const caption = image => typeof image.caption === 'object' ? image.caption[language] || image.caption.ru : image.caption || '';

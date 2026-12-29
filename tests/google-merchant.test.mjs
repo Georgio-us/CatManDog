@@ -468,3 +468,30 @@ test('English Merchant feed preserves the Spanish SKU, price, shipping and varia
   assert.match(feeds[1],/tuna.*56 g/u);
   assert.doesNotMatch(feeds[1],/[а-яіїє]|undefined/iu);
 });
+
+test('all feed languages include only reviewed, distinct gallery photos for the exact offer', async () => {
+  const { products } = await import('../data.js');
+  const ids = ['cmd-gift-box-mix', 'cmd-gift-box-churu-12'];
+  const gifts = ids.map(id => {
+    const p = products.find(product => product.id === id);
+    return {...stocked, product_id:id, variant_id:id, brand:'CatManDog', name:p.name,
+      image_path:p.image.src, label:''};
+  });
+  for (const suffix of ['', '-ru', '-uk', '-en']) {
+    const response = feedResponse();
+    await serveMerchantFeed({method:'GET'},response,`/google-products${suffix}.xml`,{query:sql=>sql.includes("FROM gift_box_stock") ? {rows:[{remaining:4}]} : dbWith([...gifts,stocked]).query(sql)});
+    const items = itemsById(response.body);
+    for(const [id,count] of [[ids[0],3],[ids[1],1],[stocked.variant_id,0]]) {
+      const offer = items.get(id);
+      assert.ok(offer,id);
+      const urls = [...offer.matchAll(/<g:additional_image_link>(.*?)<\/g:additional_image_link>/g)].map(m=>m[1]);
+      assert.equal(urls.length,count);
+      assert.equal(new Set(urls).size,count);
+      for(const url of urls) {
+        assert.ok(url.startsWith('https://catmandog.es/media/gift-box-'));
+        assert.ok(!offer.includes(`<g:image_link>${url}</g:image_link>`));
+        assert.ok(url.includes(id===ids[0] ? '/mixed-' : '/churu-'));
+      }
+    }
+  }
+});

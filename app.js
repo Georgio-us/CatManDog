@@ -30,6 +30,7 @@ import { atelierDescriptionMarkup } from './atelier-description.js';
 import { deliveryPage, litterDeliveryNotice } from './delivery-page.js?v=all-spain-20261128';
 import { deliveryLinkLabel, productDeliveryKind, deliveryTiming, importChargesNotice } from './delivery-timing.js?v=all-spain-20261128';
 import { atelierHasOptions, atelierDefaults, atelierSelection, atelierOptionsMarkup } from './atelier-configuration.js?v=atelier-click-colors-20261121';
+import { installPhotoViewer, photoLabel } from './photo-viewer.js';
 import { productGallery } from './product-gallery.js?v=atelier-hidden-studio-20261128';
 import { basketGroups, fulfillmentState, renderLiveBasket } from './live-basket-ui.js?v=all-spain-final-20261128';
 import { recommendForProduct } from './recommendations.js?v=atelier-related-20261121';
@@ -77,6 +78,7 @@ import { variantHref } from './variant-url.js';
 const products = initialProducts.filter(p => !p.id.startsWith('heybopet-'));
 const catalogProducts = products.filter(p => !p.catalogHidden);
 const app = document.querySelector('#app');
+installPhotoViewer(app, () => locale());
 // The localized server heading is specific to the family, not the current pack.
 const initialTitle = app.hasAttribute('data-server-content') ? document.title : null;
 const initialHeading = app.querySelector('h1')?.textContent;
@@ -488,7 +490,8 @@ function imageBlock(index,extra='',decorative=false){
     const studio=!supplier&&(index.presentation==='editorial'||
       /(?:\/assets\/(?:launch-studio-[^/]+|cats-atelier|merchant\/ai-origin-v1|[^/]+\/editorial)\/|\/media\/(?:launch-studio|churu-formats|confirmed-demand)-[^/]+\/|\/media\/yagu\/[^/]+-studio-v\d+\.webp)/u.test(index.src));
     const alt=productImageAlt(index,locale());
-    return `<div class="product-image real-product-image ${supplier?'supplier-product-image ':studio?'editorial-product-image ':''}${extra}"><img src="${escape(index.src)}" alt="${decorative ? '' : escape(alt)}" loading="lazy" decoding="async"></div>`;
+    const zoom = extra.split(' ').includes('detail-image') ? ` data-open-photo role="button" tabindex="0" aria-label="${photoLabel(locale())}"` : '';
+    return `<div${zoom} class="product-image real-product-image ${supplier?'supplier-product-image ':studio?'editorial-product-image ':''}${extra}"><img src="${escape(index.src)}" alt="${decorative ? '' : escape(alt)}" loading="lazy" decoding="async"></div>`;
   }
   return `<div class="product-image ${extra}" style="${imageStyle(index)}"></div>`;
 }

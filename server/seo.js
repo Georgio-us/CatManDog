@@ -1,3 +1,4 @@
+import { skuPhotos } from '../sku-photos.js';
 import { giftArtwork, giftCopy } from '../gift-collection.js';
 import { mainlandRate } from './mainland-rate.js';
 import { catalogHeading } from '../catalog-heading.js';
@@ -75,6 +76,11 @@ const absoluteImage = image => {
     return url.protocol === 'https:' ? url.href : '';
   } catch { return ''; }
 };
+function additionalImages(id, primary) {
+  const links = skuPhotos(id).filter(photo => !photo.hiddenFromGallery)
+    .map(photo => absoluteImage(photo.src)).filter(url => url && url !== primary);
+  return [...new Set(links)].slice(0, 10);
+}
 const price = cents => (cents / 100).toFixed(2);
 const variantUrl = (path, id) => `${origin}${path}?variant=${encodeURIComponent(id)}`;
 export const spanishVariantLabel = label => marketEs[label] || yaguExpansionEs[label] || churuFormatsEs[label] || editorialEs[label] || es[label] || String(label || '')
@@ -461,7 +467,7 @@ export async function seoDocument(requestPath, db = null, selectedVariantId = nu
         '@context': 'https://schema.org', '@type': 'Product',
         url: `${origin}${canonical}`, mainEntityOfPage: `${origin}${canonical}`,
         name: data.name, description: data.description,
-        ...(image ? { image: [image] } : {}),
+        ...(image ? { image: [image, ...additionalImages(selected.variant_id, image)] } : {}),
         sku: selected.variant_id,
         ...(gtin ? { [`gtin${gtin.length}`]: gtin } : {}),
         ...(product.brand ? { brand: { '@type': 'Brand', name: product.brand } } : {}),
@@ -864,6 +870,8 @@ export async function serveMerchantFeed(req, res, pathname, db) {
       `<item><g:id>${escapeXml(row.variant_id)}</g:id>`,
       generatedMerchantText('title', title), generatedMerchantText('description', description),
       `<link>${escapeXml(link)}</link><g:image_link>${escapeXml(image)}</g:image_link>`,
+      ...additionalImages(row.variant_id, image).map(url =>
+        `<g:additional_image_link>${escapeXml(url)}</g:additional_image_link>`),
       `<g:availability>${row.merchant_availability}</g:availability>`,
       `<g:price>${price(row.regularPriceCents ?? row.sale_price_cents)} EUR</g:price>`,
       row.offerPercent && `<g:sale_price>${price(row.sale_price_cents)} EUR</g:sale_price>`,
