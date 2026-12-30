@@ -842,3 +842,38 @@ test('manual offer endpoint checks previous values and records exact owner actio
   assert.equal(await change(0),200);
   assert.deepEqual(history,[4500,4250,4650,5000]);
 });
+
+test('private customer memos isolate buyers by key and reject stale edits and non-owners', async () => {
+  const id = 'aabbccdd-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  let role = 'owner';
+  const statements = [];
+  const db = { async query(sql, params) {
+    if (sql.includes('FROM staff_sessions')) return {rows:[{id:'owner',role}]};
+    assert.match(sql,/admin_customer_memos/);
+    statements.push(sql);
+    assert.equal(params[0],id);
+    if (params[2] === 8) return {rows:[]};
+    return {rows:[{memo:params[1] ?? '',revision:params[2] ? 2 : 1}]};
+  }};
+  async function send(kind, body) {
+    const path = '/api/admin/customers/' + kind + '/' + id + '/memo';
+    const out = response();
+    await handleApi(db,{method:body?'POST':'GET',url:path,headers:{cookie:'cmd_staff_session='+'e'.repeat(64)},
+      socket:{remoteAddress:'memo-test'},async *[Symbol.asyncIterator](){yield JSON.stringify(body);}},out.res,path);
+    return out.state;
+  }
+  for (const [kind,key] of [['external','external_id'],['account','customer_id'],['guest','guest_order_id']]) {
+    assert.equal((await send(kind)).status,200);
+    assert.ok(statements.at(-1).includes(key));
+    assert.equal((await send(kind,{memo:'  Кот  ',revision:0})).body.memo,'Кот');
+    assert.ok(statements.at(-1).includes('('+key+',memo)'));
+    assert.equal((await send(kind,{memo:'',revision:1})).body.memo,'');
+    assert.equal((await send(kind,{memo:'B',revision:8})).status,409);
+  }
+  assert.equal((await send('external',{memo:'x'.repeat(2001),revision:0})).status,400);
+  const count = statements.length;
+  role = 'support';
+  assert.equal((await send('external')).status,403);
+  assert.equal((await send('account',{memo:'abc',revision:0})).status,403);
+  assert.equal(statements.length,count);
+});

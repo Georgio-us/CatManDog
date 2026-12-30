@@ -1007,3 +1007,14 @@ CREATE TABLE IF NOT EXISTS support_chat_messages (
 ALTER TABLE support_chat_messages ADD COLUMN IF NOT EXISTS whatsapp_requested boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS support_chat_history ON support_chat_messages(session_hash,id);
 CREATE INDEX IF NOT EXISTS support_chat_expiry ON support_chat_messages(created_at);
+
+-- Private owner notes. Names are not identities. Never join these to shopper responses.
+CREATE TABLE IF NOT EXISTS admin_customer_memos (
+  customer_id uuid UNIQUE REFERENCES customers(id) ON DELETE CASCADE,
+  external_id uuid UNIQUE REFERENCES external_sales(id) ON DELETE CASCADE,
+  guest_order_id uuid UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+  memo text NOT NULL CHECK (char_length(memo) <= 2000),
+  revision integer NOT NULL DEFAULT 1,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (num_nonnulls(customer_id, external_id, guest_order_id) = 1)
+);

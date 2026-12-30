@@ -131,7 +131,7 @@ export function estimateOrderMargin(order) {
 }
 
 export async function loadAdminOrders(db) {
-  const { rows: orders } = await db.query(`SELECT o.id,o.number,o.customer_name,o.email,o.phone,
+  const { rows: orders } = await db.query(`SELECT o.id,o.number,o.customer_name,o.email,o.phone,o.customer_id,
     o.delivery_address,o.delivery_preference,o.status,o.payment_status,o.stock_state,
     o.subtotal_cents,o.discount_cents,o.delivery_cents,o.delivery_tax_rate_bps,
     o.total_cents,o.created_at,o.is_test,o.confirmation_sent_at,o.confirmation_error,
