@@ -384,6 +384,7 @@ function orderCard(order) {
         : order.review_invited ? 'Ссылка создана · отзыв ещё не получен' : 'Ссылка на отзыв ещё не создана'}</span>
       <label hidden>Ссылка покупателю<input class="wide-input" data-review-link readonly aria-label="Ссылка покупателю"></label></div>` : ''}
     ${!order.is_test ? `<details data-order-visit-attribution="${escape(order.id)}"><summary>Визиты перед заказом</summary><p class="admin-muted" data-order-visit-result role="status">Загружаю данные</p></details>` : ''}
+    ${order.is_test ? '' : order.customer_id ? saleMemo('account', order.customer_id) : saleMemo('guest', order.id)}
     ${order.delivery_note?`<p>Заметка о передаче - ${escape(order.delivery_note)}</p>`:''}
     ${order.items.filter(i=>i.originalItem).map(i=>`<p>Замена при сборке - ${escape(i.originalItem)} на ${escape(i.name)} · ${escape(i.variantLabel)} × ${i.qty} · сумма оплаты сохранена</p>`).join('')}
     ${orderPackagingForm(order)}
@@ -469,6 +470,7 @@ function externalSaleCard(sale) {
     <h2>${escape(sale.customerNote || sale.reference)} · продажа вне сайта</h2>
     <p class="admin-muted">${escape(day)} · ${escape(channel)} · ${sale.paymentStatus === 'paid' ? 'Оплата получена' : pending ? 'Оплата ожидается' : 'Оплата возвращена'} · ${sale.fulfillmentStatus === 'paid_pending_delivery' ? 'Ожидает передачи' : 'Передано покупателю'}</p>
     </div><strong>${euros(sale.grossCents)}</strong></div>
+    ${saleMemo('external', sale.id)}
     <ul class="admin-items">${sale.items.filter(item => item.quantity > 0 || item.physicalQuantity > 0).map(item => `<li><strong>${escape(item.name)}</strong> · ${item.quantity} шт × ${euros(item.unitPriceCents)}
       <br><span class="admin-muted">Закупка этой строки: ${externalPurchaseCost(item)}${item.purchaseDocumentRef ? ` · ${escape(item.purchaseDocumentRef)}` : ''}${item.variantId ? ` · SKU ${escape(item.variantId)} · вне склада ${item.physicalQuantity ?? item.quantity} шт` : ' · замена товара, каталожный склад не изменён'}</span>${externalCostReviewForm(sale, item)}</li>`).join('')}</ul>
     <p>Получено: ${euros(pending ? 0 : sale.grossCents)}${pending && sale.expectedCents !== null ? ` · К оплате: ${euros(sale.expectedCents)}` : ''}${!pending && sale.extraReceivedCents ? ` · Сверх стоимости товаров: ${euros(sale.extraReceivedCents)}` : ''} · Закупка товаров: ${sale.productCostCents == null ? 'Себестоимость не внесена' : euros(sale.productCostCents)} · Подарки: ${euros(sale.giftCostCents)}${sale.giftDescription ? ` (${escape(sale.giftDescription)})` : ''} · Упаковка: ${pendingCosts.includes('packaging') ? 'Уточняется' : euros(sale.packagingCostCents)} · Транспорт: ${pendingCosts.includes('delivery') ? 'Уточняется' : euros(sale.deliveryCostCents)}${sale.marginCents != null ? ` · Осталось: <strong>${euros(sale.marginCents)}</strong>` : ''}</p>
@@ -810,6 +812,17 @@ function renderVariants() {
 const shortDate = value => value ? new Date(value).toLocaleDateString('ru-RU') : 'Нет';
 const fulfillmentText = status => ({received:'Ожидает сборки',packing:'Собираем',delivering:'В пути',
   delivered:'Передано',handed_over:'Передано',paid_pending_delivery:'Ожидает передачи'})[status] || 'Уточнить выдачу';
+function memoForm(path, {memo = '', revision = 0}) {
+  return `<form class="customer-memo" data-memo="${escape(path)}" data-revision="${revision}">
+    <label>Заметка о клиенте<textarea name="memo" rows="3" maxlength="2000"
+      placeholder="Питомцы, предпочтения, договорённости">${escape(memo)}</textarea></label>
+    <div><button type="submit">Сохранить заметку</button> <small role="status">Видно только владельцу</small></div>
+  </form>`;
+}
+function saleMemo(kind, id) {
+  return id ? `<details data-sale-memo="${kind}/${escape(id)}"><summary>Заметка о клиенте</summary>
+    <div>Загружаю заметку</div></details>` : '';
+}
 function customerCard(customer) {
   const hasSale = Boolean(customer.last_order_at);
   const paid = customer.payment_status === 'paid';
@@ -821,6 +834,7 @@ function customerCard(customer) {
     <div><strong>${customer.last_amount == null ? '—' : euros(customer.last_amount)}</strong><small>${hasSale ? paid ? 'Оплачено' : 'Ждём оплату' : ''}</small></div>
     <div><strong>${hasSale ? fulfillmentText(customer.status) : 'Аккаунт'}</strong></div>
     ${disclosureIcon}</summary>
+    ${memoForm((customer.external ? 'external/' : 'account/') + customer.id, customer)}
     ${customer.external ? '<p class="admin-muted">Отдельная продажа без связи с аккаунтом. Состав и история доступны в разделе «Продажи».</p>' :
     `<p class="admin-muted">${escape(customer.contact_phone || '')} · Заказов ${customer.order_count} · Оплачено ${euros(customer.paid_total_cents)} · Питомцев ${customer.pet_count} · Вход ${escape(methods)} · Email ${customer.email_verified_at ? 'подтверждён' : 'не подтверждён'} · Аккаунт с ${escape(shortDate(customer.created_at))}</p>
     <div class="customer-detail" aria-live="polite"></div>`}</details></article>`;
@@ -828,7 +842,7 @@ function customerCard(customer) {
 async function loadCustomers() {
   const serial = ++customerLoadSerial;
   if (!$('customer-list')) $('admin-content').innerHTML = `<div class="audit-toolbar customer-toolbar">
-    <label>Найти покупателя<input id="customer-search" value="${escape(customerSearch)}" placeholder="Имя, email, телефон или номер продажи" autocomplete="off"></label>
+    <label>Найти покупателя<input id="customer-search" value="${escape(customerSearch)}" placeholder="Имя, email, телефон, заметка или номер продажи" autocomplete="off"></label>
     <span id="customer-count"></span></div><div id="customer-list"></div><div id="customer-pages" class="customer-pages"></div>`;
   $('customer-count').textContent = 'Загружаю';
   const params = new URLSearchParams({ q: customerSearch, page: String(customerPage) });
@@ -2090,10 +2104,18 @@ $('admin-content').addEventListener('toggle', event => {
     const host = details.querySelector('[data-passport]');
     if (host && !host.childElementCount) host.innerHTML = passportDetails(auditRows[Number(host.dataset.passport)]);
   }
+  if (details.open && details.dataset.saleMemo && !details.querySelector('form') && !details.dataset.loading) {
+    const path = details.dataset.saleMemo;
+    const host = details.querySelector('div');
+    details.dataset.loading = '1';
+    api('/api/admin/customers/' + path + '/memo').then(data => { host.innerHTML = memoForm(path, data); })
+      .catch(error => { host.textContent = error.message; }).finally(() => { delete details.dataset.loading; });
+  }
   if (details.matches('details[data-order-visit-attribution]') && details.open)
     void loadOrderVisitAttribution(details);
 }, true);
 $('admin-content').addEventListener('input', event => {
+  if (event.target.form?.dataset.memo) event.target.form.querySelector('[role="status"]').textContent = 'Есть несохранённые изменения';
   if (event.target.name === 'deliveryEuros' && event.target.form?.dataset.urgentOffer) {
     const form = event.target.form;
     const delivery = Number(event.target.value);
@@ -2837,6 +2859,21 @@ $('admin-content').addEventListener('submit', async event => {
   const submitButton = form.dataset.offer ? event.submitter : form.querySelector('button[type="submit"], button:not([type])');
   if (submitButton) submitButton.disabled = true;
   try {
+    if (form.dataset.memo) {
+      const status = form.querySelector('[role="status"]');
+      const field = form.elements.namedItem('memo');
+      field.readOnly = true;
+      status.textContent = 'Сохраняю';
+      try {
+        const saved = await api('/api/admin/customers/' + form.dataset.memo + '/memo', 'POST',
+          {memo:field.value, revision:Number(form.dataset.revision)});
+        form.dataset.revision = saved.revision;
+        field.value = saved.memo;
+        status.textContent = 'Заметка сохранена';
+      } catch (error) { status.textContent = error.message; }
+      finally { field.readOnly = false; submitButton.disabled = false; }
+      return;
+    }
     if (form.dataset.retailSplit) {
       const {retailSplit:id,target,qty,cents}=form.dataset;
       await api('/api/admin/marketing/retail-split','POST',{id,target,qty:Number(qty),cents:Number(cents)});

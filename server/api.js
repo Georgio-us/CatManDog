@@ -1039,6 +1039,32 @@ async function adminRoute(db, req, res, path) {
     return json(res, 200, { order: order.rows[0],
       preview: financePreview(order.rows[0], items.rows, profile.rows[0] || {}) });
   }
+  const memoRoute = path.match(/^\/api\/admin\/customers\/(account|external|guest)\/([a-f0-9-]+)\/memo$/);
+  if (memoRoute && ['GET', 'POST'].includes(req.method)) {
+    const [, kind, id] = memoRoute;
+    if (!validUuid(id)) bad('Некорректный покупатель');
+    const [table, key] = {account:['customers','customer_id'], external:['external_sales','external_id'],
+      guest:['orders','guest_order_id']}[kind];
+    const filter = kind === 'guest' ? ' AND t.customer_id IS NULL AND NOT t.is_test' : '';
+    if (req.method === 'GET') {
+      const {rows} = await db.query(`SELECT coalesce(m.memo,'') AS memo, coalesce(m.revision,0) AS revision
+        FROM ${table} t LEFT JOIN admin_customer_memos m ON m.${key}=t.id WHERE t.id=$1${filter}`, [id]);
+      if (!rows.length) bad('Покупатель не найден', 404);
+      return json(res, 200, rows[0]);
+    }
+    const body = await readJson(req, 16000);
+    if (typeof body?.memo !== 'string' || body.memo.length > 2000 || body.memo.includes('\0') ||
+        !Number.isSafeInteger(body.revision) || body.revision < 0) bad('Проверьте текст и версию заметки');
+    const args = [id, body.memo.trim()];
+    const result = body.revision === 0
+      ? await db.query(`INSERT INTO admin_customer_memos (${key},memo)
+          SELECT t.id,$2 FROM ${table} t WHERE t.id=$1${filter} ON CONFLICT DO NOTHING RETURNING memo, revision`, args)
+      : await db.query(`UPDATE admin_customer_memos m SET memo=$2,revision=m.revision+1,updated_at=now()
+          FROM ${table} t WHERE t.id=$1${filter} AND m.${key}=t.id AND m.revision=$3 RETURNING m.memo,m.revision`,
+        [...args, body.revision]);
+    if (!result.rows.length) bad('Карточка изменилась. Скопируйте текст и откройте карточку заново', 409);
+    return json(res, 200, result.rows[0]);
+  }
   if (path === '/api/admin/customers' && req.method === 'GET') {
     const params = new URL(req.url || path, 'http://localhost').searchParams;
     const search = cap(params.get('q'), 100).toLocaleLowerCase('ru');
@@ -1051,8 +1077,9 @@ async function adminRoute(db, req, res, path) {
       coalesce(order_counts.order_count,0)::integer AS order_count,
       coalesce(order_counts.paid_total_cents,0)::integer AS paid_total_cents,
       last_sale.sale_at AS last_order_at,last_sale.total_cents AS last_amount,last_sale.payment_status,last_sale.status,
-      false AS external,NULL::text AS reference,NULL::text AS date_basis
-      FROM customers c
+      false AS external,NULL::text AS reference,NULL::text AS date_basis,
+      coalesce(cm.memo,'') AS memo, coalesce(cm.revision,0) AS revision
+      FROM customers c LEFT JOIN admin_customer_memos cm ON cm.customer_id=c.id
       LEFT JOIN LATERAL (SELECT count(*)::integer AS pet_count FROM pets p
         WHERE p.customer_id=c.id) pet_counts ON true
       LEFT JOIN LATERAL (SELECT count(*)::integer AS order_count,
@@ -1063,17 +1090,17 @@ async function adminRoute(db, req, res, path) {
         ORDER BY sale_at DESC,o.id DESC LIMIT 1) last_sale ON true
       LEFT JOIN LATERAL (SELECT o.phone FROM orders o WHERE o.customer_id=c.id
         AND o.is_test=false ORDER BY o.created_at DESC LIMIT 1) last_order_contact ON true
-      WHERE $1='' OR strpos(lower(c.email),$1)>0 OR strpos(lower(c.name),$1)>0
+      WHERE $1='' OR strpos(lower(cm.memo),$1)>0 OR strpos(lower(c.email),$1)>0 OR strpos(lower(c.name),$1)>0
         OR strpos(lower(coalesce(nullif(c.phone,''),last_order_contact.phone,'')),$1)>0
     ), buyers AS (
       SELECT * FROM accounts
       UNION ALL
       SELECT id,'',customer_note,'','',NULL,false,false,created_at,0,1,gross_cents,
         sale_date::timestamp AT TIME ZONE 'Europe/Madrid',CASE WHEN payment_status='paid' THEN gross_cents ELSE expected_cents END,
-        payment_status,fulfillment_status,true,reference,date_basis
-      FROM external_sales WHERE payment_status!='refunded'
+        payment_status,fulfillment_status,true,reference,date_basis,coalesce(em.memo,''),coalesce(em.revision,0)
+      FROM external_sales s LEFT JOIN admin_customer_memos em ON em.external_id=s.id WHERE payment_status!='refunded'
         AND (payment_status='paid' OR fulfillment_status='handed_over')
-        AND ($1='' OR strpos(lower(customer_note),$1)>0 OR strpos(lower(reference),$1)>0)
+        AND ($1='' OR strpos(lower(em.memo),$1)>0 OR strpos(lower(customer_note),$1)>0 OR strpos(lower(reference),$1)>0)
     ) SELECT * FROM buyers
       ORDER BY last_order_at DESC NULLS LAST,created_at DESC,id DESC
       LIMIT 51 OFFSET $2`, [search, page * 50]);
